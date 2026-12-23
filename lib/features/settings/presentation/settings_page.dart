@@ -1,0 +1,212 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/icons/icon_view.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/providers/providers.dart';
+import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/controls.dart';
+import '../../../core/widgets/form.dart';
+import '../../../core/widgets/overlays.dart';
+import '../../../core/widgets/page.dart';
+import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/text_field.dart';
+import '../../achievements/presentation/aura_picker.dart';
+import '../../dashboard/presentation/customize_sheet.dart';
+import '../domain/app_settings.dart';
+
+/// Offers every language under its own name, so it can be found in any.
+Future<void> pickLanguage(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final current = ref.read(settingsProvider).localeCode;
+  final picked = await pickOption<String?>(
+    context,
+    title: l10n.settingsLanguage,
+    selected: languageName(current) == null ? null : current,
+    options: [
+      PickOption(null, l10n.settingsLanguageSystem, icon: VIcon.globe),
+      for (final language in languages) PickOption(language.code, language.name),
+    ],
+  );
+  if (picked == null) return;
+  await ref.read(updateSettingsProvider)((s) => s.copyWith(localeCode: () => picked.value));
+}
+
+Future<void> pickCurrency(BuildContext context, WidgetRef ref) async {
+  final picked = await pickOption<String>(
+    context,
+    title: context.l10n.settingsCurrency,
+    selected: ref.read(settingsProvider).currency,
+    options: [for (final code in Formats.currencies) PickOption(code, currencyLabel(code))],
+  );
+  if (picked?.value case final code?) {
+    await ref.read(updateSettingsProvider)((s) => s.copyWith(currency: code));
+  }
+}
+
+class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final update = ref.read(updateSettingsProvider);
+
+    return VPage(
+      title: l10n.settingsTitle,
+      slivers: [
+        PageBox(
+          top: 4,
+          child: FormGroup(
+            children: [
+              FormRow(
+                icon: VIcon.user,
+                label: l10n.settingsName,
+                value: settings.displayName.isEmpty
+                    ? l10n.settingsNameNone
+                    : settings.displayName,
+                onTap: () =>
+                    showVSheet<void>(context, builder: (context) => const _NameSheet()),
+              ),
+            ],
+          ),
+        ),
+        PageBox(child: SectionHeader(title: l10n.settingsAppearance)),
+        PageBox(
+          child: SegmentedGlass(
+            value: settings.theme,
+            onChanged: (theme) => update((s) => s.copyWith(theme: theme)),
+            segments: [
+              Segment(ThemeChoice.system, l10n.settingsThemeSystem),
+              Segment(ThemeChoice.light, l10n.settingsThemeLight),
+              Segment(ThemeChoice.dark, l10n.settingsThemeDark),
+            ],
+          ),
+        ),
+        const PageBox(top: 14, child: AuraPicker()),
+        PageBox(
+          top: 14,
+          child: FormGroup(
+            children: [
+              FormRow(
+                icon: VIcon.spark,
+                label: l10n.settingsReducedEffects,
+                detail: l10n.settingsReducedEffectsDetail,
+                trailing: VSwitch(
+                  value: settings.reducedEffects,
+                  label: l10n.settingsReducedEffects,
+                  onChanged: (v) => update((s) => s.copyWith(reducedEffects: v)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        PageBox(child: SectionHeader(title: l10n.settingsRegion)),
+        PageBox(
+          child: FormGroup(
+            children: [
+              FormRow(
+                icon: VIcon.globe,
+                label: l10n.settingsLanguage,
+                value: languageName(settings.localeCode) ?? l10n.settingsLanguageSystem,
+                onTap: () => pickLanguage(context, ref),
+              ),
+              FormRow(
+                icon: VIcon.coins,
+                label: l10n.settingsCurrency,
+                detail: l10n.settingsCurrencyDetail,
+                value: currencyLabel(settings.currency),
+                onTap: () => pickCurrency(context, ref),
+              ),
+            ],
+          ),
+        ),
+        PageBox(child: SectionHeader(title: l10n.settingsOrganize)),
+        PageBox(
+          child: FormGroup(
+            children: [
+              FormRow(
+                icon: VIcon.today,
+                label: l10n.dashCustomize,
+                onTap: () => showCustomizeSheet(context),
+              ),
+              FormRow(
+                icon: VIcon.tag,
+                label: l10n.categoriesTitle,
+                onTap: () => context.push('/categories'),
+              ),
+              FormRow(
+                icon: VIcon.bell,
+                label: l10n.settingsNotifications,
+                onTap: () => context.push('/settings/notifications'),
+              ),
+            ],
+          ),
+        ),
+        PageBox(child: SectionHeader(title: l10n.settingsMore)),
+        PageBox(
+          child: FormGroup(
+            children: [
+              FormRow(
+                icon: VIcon.shield,
+                label: l10n.settingsData,
+                onTap: () => context.push('/settings/data'),
+              ),
+              FormRow(
+                icon: VIcon.lock,
+                label: l10n.aboutPrivacy,
+                onTap: () => context.push('/settings/privacy'),
+              ),
+              FormRow(
+                icon: VIcon.info,
+                label: l10n.settingsAbout,
+                onTap: () => context.push('/settings/about'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NameSheet extends ConsumerStatefulWidget {
+  const _NameSheet();
+
+  @override
+  ConsumerState<_NameSheet> createState() => _NameSheetState();
+}
+
+class _NameSheetState extends ConsumerState<_NameSheet> {
+  late final _name = TextEditingController(text: ref.read(settingsProvider).displayName);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _name.text.trim();
+    await ref.read(updateSettingsProvider)((s) => s.copyWith(displayName: name));
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => VSheet(
+    title: context.l10n.settingsName,
+    footer: VButton(label: context.l10n.commonSave, expand: true, onTap: _save),
+    child: VTextField(
+      controller: _name,
+      hint: context.l10n.settingsNameHint,
+      icon: VIcon.user,
+      autofocus: true,
+      maxLength: 24,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => _save(),
+    ),
+  );
+}

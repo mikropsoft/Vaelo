@@ -1,0 +1,96 @@
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/domain/day.dart';
+import '../../../core/utils/clock.dart';
+import '../../achievements/data/xp_ledger.dart';
+import '../../achievements/domain/experience.dart';
+import '../domain/focus.dart';
+
+class DriftFocusRepository implements FocusRepository {
+  DriftFocusRepository(this._db, Clock clock) : _xp = XpLedger(_db, clock);
+
+  final AppDatabase _db;
+  final XpLedger _xp;
+
+  @override
+  Stream<List<FocusSession>> watchSessions() => _db.observe(
+    [_db.focusSessions],
+    () =>
+        (_db.select(_db.focusSessions)..orderBy([(s) => OrderingTerm.desc(s.startedAt)])).get(),
+  );
+
+  @override
+  Stream<ActiveFocus?> watchActive() => _db.observe([_db.activeFocusRows], loadActive);
+
+  @override
+  Future<ActiveFocus?> loadActive() async {
+    final row = await _db.select(_db.activeFocusRows).getSingleOrNull();
+    if (row == null) return null;
+    return ActiveFocus(
+      phase: row.phase,
+      round: row.round,
+      plannedSeconds: row.plannedSeconds,
+      startedAt: row.startedAt,
+      accumulatedMs: row.accumulatedMs,
+      resumedAt: row.resumedAt,
+      taskId: row.taskId,
+    );
+  }
+
+  @override
+  Future<void> saveActive(ActiveFocus? active) async {
+    if (active == null) {
+      await _db.delete(_db.activeFocusRows).go();
+      return;
+    }
+    await _db
+        .into(_db.activeFocusRows)
+        .insertOnConflictUpdate(
+          ActiveFocusRowsCompanion.insert(
+            id: const Value(1),
+            phase: active.phase,
+            round: active.round,
+            plannedSeconds: active.plannedSeconds,
+            startedAt: active.startedAt.toUtc(),
+            accumulatedMs: active.accumulatedMs,
+            resumedAt: Value(active.resumedAt?.toUtc()),
+            taskId: Value(active.taskId),
+          ),
+        );
+  }
+
+  @override
+  Future<FocusSession?> finishActive(DateTime now) => _db.transaction(() async {
+    final active = await loadActive();
+    if (active == null) return null;
+    await _db.delete(_db.activeFocusRows).go();
+    if (active.phase != FocusPhase.focus) return null;
+
+    final finished = active.isFinished(now);
+    final elapsed = active.elapsed(now).inSeconds;
+    if (!finished && elapsed < FocusRepository.minimumSeconds) return null;
+
+    final session = await _db
+        .into(_db.focusSessions)
+        .insertReturning(
+          FocusSessionsCompanion.insert(
+            taskId: Value(active.taskId),
+            plannedSeconds: active.plannedSeconds,
+            elapsedSeconds: elapsed,
+            startedAt: active.startedAt.toUtc(),
+            endedAt: (finished ? active.endsAt ?? now : now).toUtc(),
+            day: Day.of(active.startedAt),
+            completed: finished,
+          ),
+        );
+    await _xp.award('focus:${session.id}', XpSource.focus, XpRules.focus(elapsed));
+    return session;
+  });
+
+  @override
+  Future<void> deleteSession(int id) => _db.transaction(() async {
+    await (_db.delete(_db.focusSessions)..where((s) => s.id.equals(id))).go();
+    await _xp.revoke('focus:$id');
+  });
+}

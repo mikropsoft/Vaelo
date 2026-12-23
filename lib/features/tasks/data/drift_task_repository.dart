@@ -1,0 +1,306 @@
+import 'package:collection/collection.dart';
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/tag_store.dart';
+import '../../../core/domain/day.dart';
+import '../../../core/utils/clock.dart';
+import '../../achievements/data/xp_ledger.dart';
+import '../../achievements/domain/experience.dart';
+import '../domain/recurrence.dart';
+import '../domain/task.dart';
+
+class DriftTaskRepository implements TaskRepository {
+  DriftTaskRepository(this._db, this._clock)
+    : _xp = XpLedger(_db, _clock),
+      _tags = TagStore(_db);
+
+  final AppDatabase _db;
+  final Clock _clock;
+  final XpLedger _xp;
+  final TagStore _tags;
+
+  @override
+  Stream<List<TaskItem>> watchAll() => _db.observe(
+    [_db.tasks, _db.subtasks, _db.tags, _db.taskTags],
+    () => _db.transaction(() async {
+      final tasks = await (_db.select(
+        _db.tasks,
+      )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).get();
+      final subtasks = await (_db.select(
+        _db.subtasks,
+      )..orderBy([(s) => OrderingTerm(expression: s.sortOrder)])).get();
+      final links = await _db.select(_db.taskTags).join([
+        innerJoin(_db.tags, _db.tags.id.equalsExp(_db.taskTags.tagId)),
+      ]).get();
+
+      final subtasksByTask = subtasks.groupListsBy((s) => s.taskId);
+      final tagsByTask = <int, List<Tag>>{};
+      for (final row in links) {
+        tagsByTask
+            .putIfAbsent(row.readTable(_db.taskTags).taskId, () => [])
+            .add(row.readTable(_db.tags));
+      }
+      return [
+        for (final task in tasks)
+          TaskItem(
+            task: task,
+            subtasks: subtasksByTask[task.id] ?? const [],
+            tags: tagsByTask[task.id] ?? const [],
+          ),
+      ];
+    }),
+  );
+
+  @override
+  Stream<List<Tag>> watchTags() => _db.observe([
+    _db.tags,
+  ], () => (_db.select(_db.tags)..orderBy([(t) => OrderingTerm(expression: t.name)])).get());
+
+  @override
+  Stream<List<Postponement>> watchPostponements() =>
+      _db.observe([_db.postponements], _db.select(_db.postponements).get);
+
+  @override
+  Future<int> save(TaskDraft draft) => _db.transaction(() async {
+    final now = _clock();
+    final title = draft.title.trim();
+    if (title.isEmpty) throw ArgumentError.value(draft.title, 'title', 'must not be empty');
+
+    final existing = draft.id == null ? null : await _find(draft.id!);
+    final dueDay = draft.dueDay ?? (draft.recurrence == null ? null : Day.of(now));
+    final fields = TasksCompanion(
+      title: Value(title),
+      description: Value(draft.description.trim()),
+      priority: Value(draft.priority),
+      categoryId: Value(draft.categoryId),
+      goalId: Value(draft.goalId),
+      dueDay: Value(dueDay),
+      dueMinutes: Value(dueDay == null ? null : draft.dueMinutes),
+      reminderOffset: Value(dueDay == null ? null : draft.reminderOffset),
+      recurrence: Value(_anchor(draft.recurrence, dueDay, existing)),
+      updatedAt: Value(now.toUtc()),
+    );
+
+    final int id;
+    if (existing == null) {
+      id = await _db
+          .into(_db.tasks)
+          .insert(
+            fields.copyWith(sortOrder: Value(await _topOrder()), createdAt: Value(now.toUtc())),
+          );
+    } else {
+      id = existing.id;
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(fields);
+      await _notePostponement(existing, dueDay, now);
+    }
+
+    await _saveSubtasks(id, draft.subtasks);
+    await _tags.setTaskTags(id, draft.tags);
+    return id;
+  });
+
+  @override
+  Future<void> setDone(int id, {required bool done}) => _db.transaction(() async {
+    final task = await _find(id);
+    if (task == null || task.isDone == done) return;
+    final now = _clock();
+    await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+      TasksCompanion(
+        completedAt: Value(done ? now.toUtc() : null),
+        completedDay: Value(done ? Day.of(now) : null),
+        updatedAt: Value(now.toUtc()),
+      ),
+    );
+
+    if (done) {
+      final subtasks = await _subtasksOf(id);
+      await _xp.award(
+        'task:$id',
+        XpSource.task,
+        XpRules.task(
+          priority: task.priority.index,
+          subtasks: subtasks.where((s) => s.done).length,
+        ),
+      );
+      await _spawnNext(task, subtasks, now);
+    } else {
+      await _xp.revoke('task:$id');
+      await _removeUntouchedSpawn(id);
+    }
+  });
+
+  @override
+  Future<void> setSubtaskDone(int subtaskId, {required bool done}) => (_db.update(
+    _db.subtasks,
+  )..where((s) => s.id.equals(subtaskId))).write(SubtasksCompanion(done: Value(done)));
+
+  @override
+  Future<void> reschedule(int id, Day day) => _db.transaction(() async {
+    final task = await _find(id);
+    if (task == null || task.dueDay == day) return;
+    final now = _clock();
+    await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+      TasksCompanion(
+        dueDay: Value(day),
+        recurrence: Value(_anchor(task.recurrence, day, task)),
+        updatedAt: Value(now.toUtc()),
+      ),
+    );
+    await _notePostponement(task, day, now);
+  });
+
+  @override
+  Future<void> reorder(List<int> orderedIds) => _db.transaction(() async {
+    final rows = await (_db.select(_db.tasks)..where((t) => t.id.isIn(orderedIds))).get();
+    final slots = rows.map((t) => t.sortOrder).sorted((a, b) => a.compareTo(b));
+    // Equal places would leave the order between two tasks open.
+    for (var i = 1; i < slots.length; i++) {
+      if (slots[i] <= slots[i - 1]) slots[i] = slots[i - 1] + 1e-6;
+    }
+    final current = {for (final row in rows) row.id: row.sortOrder};
+    final ids = orderedIds.where(current.containsKey).toList();
+    for (final (index, id) in ids.indexed) {
+      if (current[id] == slots[index]) continue;
+      await (_db.update(
+        _db.tasks,
+      )..where((t) => t.id.equals(id))).write(TasksCompanion(sortOrder: Value(slots[index])));
+    }
+  });
+
+  @override
+  Future<void> delete(int id) => _db.transaction(() async {
+    await (_db.delete(_db.tasks)..where((t) => t.id.equals(id))).go();
+    await _tags.prune();
+  });
+
+  Future<Task?> _find(int id) =>
+      (_db.select(_db.tasks)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<List<Subtask>> _subtasksOf(int taskId) =>
+      (_db.select(_db.subtasks)
+            ..where((s) => s.taskId.equals(taskId))
+            ..orderBy([(s) => OrderingTerm(expression: s.sortOrder)]))
+          .get();
+
+  Future<double> _topOrder() async {
+    final first = _db.tasks.sortOrder.min();
+    final row = await (_db.selectOnly(_db.tasks)..addColumns([first])).getSingle();
+    return (row.read(first) ?? 1) - 1;
+  }
+
+  /// Keeps "the 31st" when an occurrence was clamped to a shorter month and the
+  /// user did not pick a new date.
+  Recurrence? _anchor(Recurrence? recurrence, Day? dueDay, Task? existing) {
+    if (recurrence == null || dueDay == null) return null;
+    final old = existing?.recurrence;
+    if (old != null && old.unit == recurrence.unit && existing!.dueDay == dueDay) {
+      return Recurrence(
+        unit: recurrence.unit,
+        interval: recurrence.interval,
+        weekdays: recurrence.weekdays,
+        anchorDay: old.anchorDay,
+      );
+    }
+    return recurrence.anchoredTo(dueDay);
+  }
+
+  Future<void> _notePostponement(Task before, Day? newDay, DateTime now) async {
+    final old = before.dueDay;
+    if (before.isDone || old == null || newDay == null || !newDay.isAfter(old)) return;
+    await _db
+        .into(_db.postponements)
+        .insert(
+          PostponementsCompanion.insert(
+            taskId: before.id,
+            fromDay: old,
+            toDay: newDay,
+            day: Day.of(now),
+          ),
+        );
+  }
+
+  Future<void> _saveSubtasks(int taskId, List<SubtaskDraft> drafts) async {
+    final kept = drafts.where((d) => d.title.trim().isNotEmpty).toList();
+    final keptIds = kept.map((d) => d.id).nonNulls.toList();
+    await (_db.delete(
+      _db.subtasks,
+    )..where((s) => s.taskId.equals(taskId) & s.id.isNotIn(keptIds))).go();
+    for (final (index, draft) in kept.indexed) {
+      final fields = SubtasksCompanion(
+        taskId: Value(taskId),
+        title: Value(draft.title.trim()),
+        done: Value(draft.done),
+        sortOrder: Value(index),
+      );
+      if (draft.id == null) {
+        await _db.into(_db.subtasks).insert(fields);
+      } else {
+        await (_db.update(
+          _db.subtasks,
+        )..where((s) => s.id.equals(draft.id!) & s.taskId.equals(taskId))).write(fields);
+      }
+    }
+  }
+
+  Future<void> _spawnNext(Task task, List<Subtask> subtasks, DateTime now) async {
+    final recurrence = task.recurrence;
+    final due = task.dueDay;
+    if (recurrence == null || due == null) return;
+    final alreadySpawned = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.spawnedFromId.equals(task.id))).get();
+    if (alreadySpawned.isNotEmpty) return;
+
+    final nextId = await _db
+        .into(_db.tasks)
+        .insert(
+          TasksCompanion.insert(
+            title: task.title,
+            description: task.description,
+            priority: task.priority,
+            categoryId: Value(task.categoryId),
+            goalId: Value(task.goalId),
+            dueDay: Value(recurrence.nextAfterCompletion(due: due, today: Day.of(now))),
+            dueMinutes: Value(task.dueMinutes),
+            reminderOffset: Value(task.reminderOffset),
+            recurrence: Value(recurrence),
+            spawnedFromId: Value(task.id),
+            sortOrder: task.sortOrder,
+            createdAt: now.toUtc(),
+            updatedAt: now.toUtc(),
+          ),
+        );
+    for (final subtask in subtasks) {
+      await _db
+          .into(_db.subtasks)
+          .insert(
+            SubtasksCompanion.insert(
+              taskId: nextId,
+              title: subtask.title,
+              done: false,
+              sortOrder: subtask.sortOrder,
+            ),
+          );
+    }
+    final links = await (_db.select(
+      _db.taskTags,
+    )..where((t) => t.taskId.equals(task.id))).get();
+    for (final link in links) {
+      await _db
+          .into(_db.taskTags)
+          .insert(TaskTagsCompanion.insert(taskId: nextId, tagId: link.tagId));
+    }
+  }
+
+  Future<void> _removeUntouchedSpawn(int id) async {
+    final spawned = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.spawnedFromId.equals(id))).get();
+    for (final task in spawned) {
+      if (!task.isDone && task.updatedAt == task.createdAt) {
+        await (_db.delete(_db.tasks)..where((t) => t.id.equals(task.id))).go();
+      }
+    }
+  }
+}

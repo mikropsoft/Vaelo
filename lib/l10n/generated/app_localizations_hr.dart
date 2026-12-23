@@ -1,0 +1,3799 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Croatian (`hr`).
+class AppLocalizationsHr extends AppLocalizations {
+  AppLocalizationsHr([String locale = 'hr']) : super(locale);
+
+  @override
+  String get appName => 'Vaelo';
+
+  @override
+  String get commonClose => 'Zatvori';
+
+  @override
+  String get commonBack => 'Natrag';
+
+  @override
+  String get commonCancel => 'Odustani';
+
+  @override
+  String get commonSave => 'Spremi';
+
+  @override
+  String get commonDone => 'Gotovo';
+
+  @override
+  String get commonDelete => 'Izbriši';
+
+  @override
+  String get commonEdit => 'Uredi';
+
+  @override
+  String get commonClear => 'Očisti';
+
+  @override
+  String get commonUndo => 'Poništi';
+
+  @override
+  String get commonAdd => 'Dodaj';
+
+  @override
+  String get commonNone => 'Nema';
+
+  @override
+  String get commonAll => 'Sve';
+
+  @override
+  String get commonMore => 'Više opcija';
+
+  @override
+  String get commonSearch => 'Traži';
+
+  @override
+  String get commonFilter => 'Filtriraj';
+
+  @override
+  String get commonLoading => 'Učitavanje';
+
+  @override
+  String get commonSeeAll => 'Prikaži sve';
+
+  @override
+  String get commonOff => 'Isključeno';
+
+  @override
+  String get commonDecrease => 'Smanji';
+
+  @override
+  String get commonIncrease => 'Povećaj';
+
+  @override
+  String get commonRequired => 'Ovo je polje obavezno';
+
+  @override
+  String get commonDiscardTitle => 'Odbaciti promjene?';
+
+  @override
+  String get commonDiscardMessage => 'Ono što je ovdje promijenjeno neće se spremiti.';
+
+  @override
+  String get commonDiscard => 'Odbaci';
+
+  @override
+  String get commonNoResults => 'Ništa nije pronađeno';
+
+  @override
+  String get commonNoResultsMessage => 'Pokušaj s drugom riječi ili manje filtara.';
+
+  @override
+  String get errorTitle => 'To nije uspjelo';
+
+  @override
+  String get errorMessage => 'Tvoji su podaci sigurni na ovom uređaju. Pokušaj ponovno.';
+
+  @override
+  String get errorRetry => 'Pokušaj ponovno';
+
+  @override
+  String get vaultTitle => 'Vaelo ne može otvoriti tvoje podatke';
+
+  @override
+  String get vaultMessage =>
+      'Ključ koji štiti tvoje podatke nije se mogao pročitati. Ništa nije izbrisano. Često pomaže ponovno pokrenuti telefon.';
+
+  @override
+  String get vaultRetry => 'Pokušaj ponovno';
+
+  @override
+  String get dayToday => 'Danas';
+
+  @override
+  String get dayTomorrow => 'Sutra';
+
+  @override
+  String get dayYesterday => 'Jučer';
+
+  @override
+  String get dayNextWeek => 'Sljedeći tjedan';
+
+  @override
+  String get timeAllDay => 'Cijeli dan';
+
+  @override
+  String durationMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min');
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(hours, locale: localeName, other: '$hours h');
+    return '$_temp0';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(hours, locale: localeName, other: '$hours h');
+    String _temp1 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min');
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get pickerDate => 'Odaberi datum';
+
+  @override
+  String get pickerTime => 'Odaberi vrijeme';
+
+  @override
+  String get pickerHour => 'Sat';
+
+  @override
+  String get pickerMinute => 'Minuta';
+
+  @override
+  String pickerUseTime(String time) {
+    return 'Postavi $time';
+  }
+
+  @override
+  String get pickerPreviousMonth => 'Prethodni mjesec';
+
+  @override
+  String get pickerNextMonth => 'Sljedeći mjesec';
+
+  @override
+  String pickerIconNumber(int number) {
+    String _temp0 = intl.Intl.pluralLogic(number, locale: localeName, other: '$number');
+    return 'Ikona $_temp0';
+  }
+
+  @override
+  String get hueDawn => 'Narančasta zora';
+
+  @override
+  String get hueTide => 'Morska zelena';
+
+  @override
+  String get hueGold => 'Zlatna';
+
+  @override
+  String get hueSky => 'Nebesko plava';
+
+  @override
+  String get hueLeaf => 'Lisnato zelena';
+
+  @override
+  String get hueRose => 'Ružičasta';
+
+  @override
+  String get hueIris => 'Ljubičasta perunika';
+
+  @override
+  String get hueClay => 'Glina';
+
+  @override
+  String get navToday => 'Danas';
+
+  @override
+  String get navTasks => 'Zadaci';
+
+  @override
+  String get navHabits => 'Navike';
+
+  @override
+  String get navSpaces => 'Prostori';
+
+  @override
+  String get navCreate => 'Stvori nešto novo';
+
+  @override
+  String get moduleCalendar => 'Kalendar';
+
+  @override
+  String get moduleGoals => 'Ciljevi';
+
+  @override
+  String get moduleNotes => 'Bilješke';
+
+  @override
+  String get moduleFinance => 'Novac';
+
+  @override
+  String get moduleFocus => 'Fokus';
+
+  @override
+  String get moduleJournal => 'Dnevnik';
+
+  @override
+  String get moduleReview => 'Tjedni pregled';
+
+  @override
+  String get moduleAchievements => 'Postignuća';
+
+  @override
+  String get moduleTimeline => 'Crta života';
+
+  @override
+  String get moduleStatistics => 'Statistika';
+
+  @override
+  String get moduleSettings => 'Postavke';
+
+  @override
+  String get categoryPersonal => 'Osobno';
+
+  @override
+  String get categoryWork => 'Posao';
+
+  @override
+  String get categoryHome => 'Dom';
+
+  @override
+  String get categoryErrands => 'Obaveze';
+
+  @override
+  String get categoryStudy => 'Učenje';
+
+  @override
+  String get categoryHealth => 'Zdravlje';
+
+  @override
+  String get categoryMind => 'Um';
+
+  @override
+  String get categoryMovement => 'Kretanje';
+
+  @override
+  String get categoryGrowth => 'Razvoj';
+
+  @override
+  String get categoryCareer => 'Karijera';
+
+  @override
+  String get categoryWellbeing => 'Dobrobit';
+
+  @override
+  String get categoryLearning => 'Obrazovanje';
+
+  @override
+  String get categoryFinances => 'Financije';
+
+  @override
+  String get categoryRelationships => 'Odnosi';
+
+  @override
+  String get categoryIdeas => 'Ideje';
+
+  @override
+  String get categoryReference => 'Podsjetnici';
+
+  @override
+  String get categoryGroceries => 'Namirnice';
+
+  @override
+  String get categoryHousing => 'Stanovanje';
+
+  @override
+  String get categoryTransport => 'Prijevoz';
+
+  @override
+  String get categoryDining => 'Jelo vani';
+
+  @override
+  String get categoryLeisure => 'Slobodno vrijeme';
+
+  @override
+  String get categoryShopping => 'Kupnja';
+
+  @override
+  String get categorySubscriptions => 'Pretplate';
+
+  @override
+  String get categorySalary => 'Plaća';
+
+  @override
+  String get categoryFreelance => 'Honorari';
+
+  @override
+  String get categoryGifts => 'Darovi';
+
+  @override
+  String get categoryOtherIncome => 'Ostali prihodi';
+
+  @override
+  String get categoryNone => 'Bez kategorije';
+
+  @override
+  String get categoryField => 'Kategorija';
+
+  @override
+  String get categoryNew => 'Nova kategorija';
+
+  @override
+  String get categoryEdit => 'Uredi kategoriju';
+
+  @override
+  String get categoryName => 'Naziv';
+
+  @override
+  String get categoryNameHint => 'Na primjer Vrt';
+
+  @override
+  String get categoryColor => 'Boja';
+
+  @override
+  String get categoryIcon => 'Ikona';
+
+  @override
+  String get categoryDeleteTitle => 'Izbrisati ovu kategoriju?';
+
+  @override
+  String get categoryDeleteMessage =>
+      'Sadržaj ostaje i samo gubi kategoriju. Njezin se proračun uklanja.';
+
+  @override
+  String get categoriesTitle => 'Kategorije';
+
+  @override
+  String get categoriesTasks => 'Zadaci';
+
+  @override
+  String get categoriesHabits => 'Navike';
+
+  @override
+  String get categoriesGoals => 'Ciljevi';
+
+  @override
+  String get categoriesNotes => 'Bilješke';
+
+  @override
+  String get reminderField => 'Podsjetnik';
+
+  @override
+  String get reminderNone => 'Bez podsjetnika';
+
+  @override
+  String get reminderAtTime => 'Točno na vrijeme';
+
+  @override
+  String reminderMinutesBefore(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minuta prije',
+      few: '$minutes minute prije',
+      one: '$minutes minutu prije',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderHoursBefore(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours sati prije',
+      few: '$hours sata prije',
+      one: '$hours sat prije',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderDaysBefore(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dana prije',
+      few: '$days dana prije',
+      one: '$days dan prije',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderPermissionTitle => 'Dopustiti obavijesti?';
+
+  @override
+  String get reminderPermissionMessage =>
+      'Vaelo treba tvoje dopuštenje da te podsjeti. Podsjetnici nastaju samo na ovom uređaju.';
+
+  @override
+  String get reminderPermissionAllow => 'Dopusti';
+
+  @override
+  String get reminderBlocked => 'Obavijesti za Vaelo blokirane su u postavkama Androida.';
+
+  @override
+  String get reminderOpenSettings => 'Otvori postavke';
+
+  @override
+  String get tagsField => 'Oznake';
+
+  @override
+  String get tagsHint => 'Dodaj oznaku';
+
+  @override
+  String tagsRemove(String name) {
+    return 'Ukloni oznaku $name';
+  }
+
+  @override
+  String get commonMissingTitle => 'Ovoga više nema';
+
+  @override
+  String get commonMissingMessage => 'Možda je izbrisano. Vrati se natrag i vidi sve ostalo.';
+
+  @override
+  String dayAtTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String notifyTaskBody(String when) {
+    return 'Rok: $when';
+  }
+
+  @override
+  String get notifyHabitBody => 'I mali se korak broji. Kreni kad ti odgovara.';
+
+  @override
+  String notifyHabitStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tvoj niz od $days dana čeka današnji dan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifySubscriptionTitle(String name) {
+    return '$name: uskoro se obnavlja';
+  }
+
+  @override
+  String notifySubscriptionBody(String amount, String day) {
+    return '$amount, $day';
+  }
+
+  @override
+  String get notifyBudgetTitle => 'Proračun je potrošen';
+
+  @override
+  String notifyBudgetBody(String name, String spent, String budget) {
+    return '$name: ovaj mjesec potrošeno $spent od $budget.';
+  }
+
+  @override
+  String get notifyFocusDoneTitle => 'Sesija fokusa završena';
+
+  @override
+  String get notifyFocusDoneBody => 'Bravo. Vrijeme je za pauzu.';
+
+  @override
+  String get notifyBreakDoneTitle => 'Pauza je gotova';
+
+  @override
+  String get notifyBreakDoneBody => 'Idemo u sljedeći krug?';
+
+  @override
+  String get notifyFocusRunning => 'Fokus u tijeku';
+
+  @override
+  String get notifyBreakRunning => 'Pauza u tijeku';
+
+  @override
+  String get notifyFocusLiveBody => 'Dodirni za povratak u Vaelo.';
+
+  @override
+  String get channelTasks => 'Podsjetnici za zadatke';
+
+  @override
+  String get channelHabits => 'Podsjetnici za navike';
+
+  @override
+  String get channelEvents => 'Podsjetnici za događaje';
+
+  @override
+  String get channelSubscriptions => 'Obnove pretplata';
+
+  @override
+  String get channelFocus => 'Fokus i pauze';
+
+  @override
+  String get channelFocusLive => 'Mjerač u tijeku';
+
+  @override
+  String get channelBudgets => 'Upozorenja o proračunu';
+
+  @override
+  String get tasksTitle => 'Zadaci';
+
+  @override
+  String get tasksViewToday => 'Danas';
+
+  @override
+  String get tasksViewUpcoming => 'Nadolazeći';
+
+  @override
+  String get tasksViewOverdue => 'Zakašnjeli';
+
+  @override
+  String get tasksViewAll => 'Otvoreni';
+
+  @override
+  String get tasksViewDone => 'Gotovi';
+
+  @override
+  String get tasksSearchHint => 'Traži zadatke, oznake i korake';
+
+  @override
+  String get tasksQuickAdd => 'Dodaj zadatak za danas';
+
+  @override
+  String get tasksQuickAddAny => 'Dodaj zadatak';
+
+  @override
+  String get tasksNew => 'Novi zadatak';
+
+  @override
+  String get tasksEdit => 'Uredi zadatak';
+
+  @override
+  String get tasksFieldTitle => 'Naslov';
+
+  @override
+  String get tasksFieldTitleHint => 'Što treba napraviti?';
+
+  @override
+  String get tasksFieldDescription => 'Opis';
+
+  @override
+  String get tasksFieldDescriptionHint => 'Detalji, poveznice, kontekst';
+
+  @override
+  String get tasksFieldPriority => 'Prioritet';
+
+  @override
+  String get tasksFieldDue => 'Rok';
+
+  @override
+  String get tasksFieldTime => 'Vrijeme';
+
+  @override
+  String get tasksFieldRepeat => 'Ponavljanje';
+
+  @override
+  String get tasksFieldGoal => 'Cilj';
+
+  @override
+  String get tasksFieldSteps => 'Koraci';
+
+  @override
+  String get tasksNoGoal => 'Nije povezano s ciljem';
+
+  @override
+  String get tasksNoDate => 'Bez datuma';
+
+  @override
+  String get tasksNoTime => 'Bilo kada';
+
+  @override
+  String get tasksStepHint => 'Dodaj korak';
+
+  @override
+  String get tasksStepRemove => 'Ukloni korak';
+
+  @override
+  String get tasksPriorityNone => 'Nema';
+
+  @override
+  String get tasksPriorityLow => 'Nizak';
+
+  @override
+  String get tasksPriorityMedium => 'Srednji';
+
+  @override
+  String get tasksPriorityHigh => 'Visok';
+
+  @override
+  String tasksPriorityLabel(String level) {
+    return 'Prioritet: $level';
+  }
+
+  @override
+  String get tasksRepeatNever => 'Ne ponavlja se';
+
+  @override
+  String get tasksRepeatDaily => 'Svaki dan';
+
+  @override
+  String tasksRepeatDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Svakih $count dana',
+      few: 'Svaka $count dana',
+      one: 'Svaki $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksRepeatWeekly => 'Svaki tjedan';
+
+  @override
+  String tasksRepeatWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Svakih $count tjedana',
+      few: 'Svaka $count tjedna',
+      one: 'Svaki $count tjedan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksRepeatMonthly => 'Svaki mjesec';
+
+  @override
+  String tasksRepeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Svakih $count mjeseci',
+      few: 'Svaka $count mjeseca',
+      one: 'Svaki $count mjesec',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksRepeatYearly => 'Svake godine';
+
+  @override
+  String tasksRepeatYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Svakih $count godina',
+      few: 'Svake $count godine',
+      one: 'Svaku $count godinu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatOnDays(String rule, String days) {
+    return '$rule: $days';
+  }
+
+  @override
+  String get tasksRepeatUnitDay => 'Dan';
+
+  @override
+  String get tasksRepeatUnitWeek => 'Tjedan';
+
+  @override
+  String get tasksRepeatUnitMonth => 'Mjesec';
+
+  @override
+  String get tasksRepeatUnitYear => 'Godina';
+
+  @override
+  String get tasksRepeatEvery => 'Razmak';
+
+  @override
+  String get tasksRepeatWeekdays => 'Na ove dane';
+
+  @override
+  String get tasksRepeatStop => 'Ne ponavljaj';
+
+  @override
+  String get tasksComplete => 'Označi kao gotovo';
+
+  @override
+  String get tasksReopen => 'Ponovno otvori';
+
+  @override
+  String get tasksCompletedToast => 'Gotovo. Bravo.';
+
+  @override
+  String tasksCompletedNext(String day) {
+    return 'Gotovo. Sljedeći: $day';
+  }
+
+  @override
+  String get tasksPostponedToast => 'Premješteno na sutra';
+
+  @override
+  String get tasksDeleteTitle => 'Izbrisati ovaj zadatak?';
+
+  @override
+  String get tasksDeleteMessage => 'Zadatak i njegovi koraci trajno se uklanjaju.';
+
+  @override
+  String get tasksEmptyTodayTitle => 'Za danas više nema ničega';
+
+  @override
+  String get tasksEmptyTodayMessage => 'Uživaj u slobodnom vremenu ili isplaniraj nešto malo.';
+
+  @override
+  String get tasksEmptyUpcomingTitle => 'Put je slobodan';
+
+  @override
+  String get tasksEmptyUpcomingMessage => 'Ovdje će čekati zadaci s kasnijim datumom.';
+
+  @override
+  String get tasksEmptyOverdueTitle => 'Sve je na vrijeme';
+
+  @override
+  String get tasksEmptyOverdueMessage => 'Nijedan zadatak ne kasni.';
+
+  @override
+  String get tasksEmptyAllTitle => 'Počni s jednim zadatkom';
+
+  @override
+  String get tasksEmptyAllMessage => 'Zapiši što ti je na umu. Detalje možeš dodati kasnije.';
+
+  @override
+  String get tasksEmptyDoneTitle => 'Još ništa nije dovršeno';
+
+  @override
+  String get tasksEmptyDoneMessage => 'Ovdje se skupljaju dovršeni zadaci.';
+
+  @override
+  String tasksStepsProgress(String done, String total) {
+    return 'Koraci: $done od $total';
+  }
+
+  @override
+  String get tasksDetail => 'Zadatak';
+
+  @override
+  String tasksCompletedOn(String day) {
+    return 'Dovršeno: $day';
+  }
+
+  @override
+  String tasksCreatedOn(String day) {
+    return 'Stvoreno: $day';
+  }
+
+  @override
+  String get tasksStartFocus => 'Fokusiraj se na ovo';
+
+  @override
+  String get tasksFilterTitle => 'Filtriraj zadatke';
+
+  @override
+  String get tasksFilterReset => 'Poništi filtre';
+
+  @override
+  String get tasksOverdue => 'Kasni';
+
+  @override
+  String get habitsTitle => 'Navike';
+
+  @override
+  String get habitsNew => 'Nova navika';
+
+  @override
+  String get habitsEdit => 'Uredi naviku';
+
+  @override
+  String get habitsDetail => 'Navika';
+
+  @override
+  String habitsProgressToday(String done, String total) {
+    return 'Gotovo $done od $total';
+  }
+
+  @override
+  String get habitsAllDone => 'Sve navike su odrađene. Prekrasno.';
+
+  @override
+  String get habitsKeepGoing => 'Jedan mali korak po korak.';
+
+  @override
+  String get habitsNoneDue => 'Ništa nije planirano za ovaj dan.';
+
+  @override
+  String get habitsEmptyTitle => 'Uzgoji svoju prvu naviku';
+
+  @override
+  String get habitsEmptyMessage => 'Odaberi nešto toliko malo da uspije i na najgori dan.';
+
+  @override
+  String get habitsFieldName => 'Naziv';
+
+  @override
+  String get habitsFieldNameHint => 'Na primjer Pročitaj 10 stranica';
+
+  @override
+  String get habitsFieldDescription => 'Zašto je važno';
+
+  @override
+  String get habitsFieldDescriptionHint => 'Razlog kojem se vraćaš';
+
+  @override
+  String get habitsFieldSchedule => 'Koliko često';
+
+  @override
+  String get habitsFieldTarget => 'Puta dnevno';
+
+  @override
+  String get habitsFieldStart => 'Datum početka';
+
+  @override
+  String get habitsFieldReminder => 'Dnevni podsjetnik';
+
+  @override
+  String get habitsFieldColor => 'Boja';
+
+  @override
+  String get habitsFieldIcon => 'Ikona';
+
+  @override
+  String get habitsScheduleDaily => 'Dnevno';
+
+  @override
+  String get habitsScheduleWeekdays => 'Dani';
+
+  @override
+  String get habitsSchedulePerWeek => 'Tjedno';
+
+  @override
+  String get habitsScheduleInterval => 'Drugo';
+
+  @override
+  String get habitsScheduleTimesPerWeek => 'Puta tjedno';
+
+  @override
+  String get habitsScheduleEveryDays => 'Razmak u danima';
+
+  @override
+  String get habitsLabelDaily => 'Svaki dan';
+
+  @override
+  String habitsLabelPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puta tjedno',
+      few: '$count puta tjedno',
+      one: '$count put tjedno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitsLabelInterval(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Svakih $count dana',
+      few: 'Svaka $count dana',
+      one: 'Svaki $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get habitsLabelWeekend => 'Vikendom';
+
+  @override
+  String get habitsLabelWorkdays => 'Radnim danom';
+
+  @override
+  String habitsStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dana',
+      few: '$count dana',
+      one: '$count dan',
+      zero: 'Još nema niza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitsStreakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tjedana',
+      few: '$count tjedna',
+      one: '$count tjedan',
+      zero: 'Još nema niza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get habitsStatCurrent => 'Trenutačni niz';
+
+  @override
+  String get habitsStatBest => 'Najbolji niz';
+
+  @override
+  String get habitsStatMonth => 'Zadnjih 30 dana';
+
+  @override
+  String get habitsStatWeek => 'Ovaj tjedan';
+
+  @override
+  String get habitsStatTotal => 'Ukupno';
+
+  @override
+  String get habitsHistoryHint => 'Dodirni prošli dan da ga promijeniš.';
+
+  @override
+  String get habitsWeeklyChart => 'Uspjeh po tjednima';
+
+  @override
+  String get habitsWeeklyChartLabel => 'Postotak uspjeha za svaki od zadnjih tjedana';
+
+  @override
+  String habitsMark(String name) {
+    return 'Označi kao odrađeno: $name';
+  }
+
+  @override
+  String habitsMarkCount(String name, String done, String total) {
+    return '$name: danas $done od $total. Dodaj jedno';
+  }
+
+  @override
+  String habitsUnmark(String name) {
+    return 'Očisti za ovaj dan: $name';
+  }
+
+  @override
+  String get habitsArchive => 'Arhiviraj';
+
+  @override
+  String get habitsRestore => 'Vrati';
+
+  @override
+  String get habitsArchived => 'Arhivirane navike';
+
+  @override
+  String get habitsArchivedToast => 'Navika je arhivirana';
+
+  @override
+  String get habitsRestoredToast => 'Navika je vraćena';
+
+  @override
+  String get habitsArchivedEmpty => 'Nema arhiviranih navika';
+
+  @override
+  String get habitsArchivedEmptyMessage =>
+      'Pauzirane navike ovdje se odmaraju sa svojom poviješću.';
+
+  @override
+  String get habitsDeleteTitle => 'Izbrisati ovu naviku?';
+
+  @override
+  String get habitsDeleteMessage =>
+      'Briše se i cijela njezina povijest. Arhiviraj je ako želiš sačuvati zapise.';
+
+  @override
+  String get habitsDone => 'Odrađeno';
+
+  @override
+  String get habitsNotDone => 'Nije odrađeno';
+
+  @override
+  String habitsWeekOf(String day) {
+    return 'Tjedan od $day';
+  }
+
+  @override
+  String get goalsTitle => 'Ciljevi';
+
+  @override
+  String get goalsNew => 'Novi cilj';
+
+  @override
+  String get goalsEdit => 'Uredi cilj';
+
+  @override
+  String get goalsDetail => 'Cilj';
+
+  @override
+  String get goalsActive => 'Aktivni';
+
+  @override
+  String get goalsCompleted => 'Postignuti';
+
+  @override
+  String get goalsShortTerm => 'Kratkoročni';
+
+  @override
+  String get goalsLongTerm => 'Dugoročni';
+
+  @override
+  String get goalsEmptyTitle => 'Imenuj svoj sljedeći vrh';
+
+  @override
+  String get goalsEmptyMessage => 'Postavi cilj, podijeli ga na etape i gledaj kako napreduje.';
+
+  @override
+  String get goalsEmptyCompletedTitle => 'Tvoja arhiva čeka';
+
+  @override
+  String get goalsEmptyCompletedMessage => 'Postignuti ciljevi ostaju ovdje.';
+
+  @override
+  String get goalsFieldTitle => 'Naslov';
+
+  @override
+  String get goalsFieldTitleHint => 'Na primjer Istrči polumaraton';
+
+  @override
+  String get goalsFieldDescription => 'Opis';
+
+  @override
+  String get goalsFieldDescriptionHint => 'Što će biti drukčije kad stigneš?';
+
+  @override
+  String get goalsFieldHorizon => 'Rok';
+
+  @override
+  String get goalsFieldStart => 'Početak';
+
+  @override
+  String get goalsFieldEnd => 'Ciljni datum';
+
+  @override
+  String get goalsFieldNoEnd => 'Bez kraja';
+
+  @override
+  String get goalsFieldTracking => 'Mjeri napredak prema';
+
+  @override
+  String get goalsFieldTarget => 'Ciljna vrijednost';
+
+  @override
+  String get goalsFieldUnit => 'Jedinica';
+
+  @override
+  String get goalsFieldUnitHint => 'km, stranice, …';
+
+  @override
+  String get goalsFieldMilestones => 'Etape';
+
+  @override
+  String get goalsTrackMilestones => 'Etape';
+
+  @override
+  String get goalsTrackTasks => 'Zadaci';
+
+  @override
+  String get goalsTrackValue => 'Broj';
+
+  @override
+  String get goalsMilestoneHint => 'Dodaj etapu';
+
+  @override
+  String get goalsMilestoneRemove => 'Ukloni etapu';
+
+  @override
+  String goalsMilestonesProgress(String done, String total) {
+    return 'Etape: $done od $total';
+  }
+
+  @override
+  String goalsTasksProgress(String done, String total) {
+    return 'Zadaci: $done od $total';
+  }
+
+  @override
+  String goalsValueProgress(String value, String target) {
+    return '$value od $target';
+  }
+
+  @override
+  String get goalsTargetInvalid => 'Unesi broj veći od nule';
+
+  @override
+  String get goalsEndBeforeStart => 'Ciljni datum je prije početka';
+
+  @override
+  String goalsDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Još $days dana',
+      few: 'Još $days dana',
+      one: 'Još $days dan',
+      zero: 'Rok je danas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalsDaysOver(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dana kašnjenja',
+      few: '$days dana kašnjenja',
+      one: '$days dan kašnjenja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsUpdateValue => 'Ažuriraj vrijednost';
+
+  @override
+  String get goalsCurrentValue => 'Trenutačna vrijednost';
+
+  @override
+  String get goalsComplete => 'Dovrši cilj';
+
+  @override
+  String get goalsReopen => 'Ponovno otvori cilj';
+
+  @override
+  String goalsCompletedOn(String day) {
+    return 'Postignuto: $day';
+  }
+
+  @override
+  String get goalsReadyTitle => 'Uspjelo ti je';
+
+  @override
+  String get goalsReadyMessage => 'Sve je gotovo. Dovrši cilj da ostane u tvojoj arhivi.';
+
+  @override
+  String get goalsLinkedTasks => 'Povezani zadaci';
+
+  @override
+  String get goalsAddTask => 'Dodaj zadatak';
+
+  @override
+  String get goalsNoTasks => 'Još nema zadataka. Dodaj sljedeći korak.';
+
+  @override
+  String get goalsNoMilestones => 'Još nema etapa. Uredi cilj da ih dodaš.';
+
+  @override
+  String get goalsChart => 'Napredak kroz vrijeme';
+
+  @override
+  String get goalsDeleteTitle => 'Izbrisati ovaj cilj?';
+
+  @override
+  String get goalsDeleteMessage => 'Njegove se etape brišu. Povezani zadaci ostaju.';
+
+  @override
+  String get goalsCelebrate => 'Cilj je postignut. Za to treba karaktera.';
+
+  @override
+  String get notesTitle => 'Bilješke';
+
+  @override
+  String get notesNew => 'Nova bilješka';
+
+  @override
+  String get notesNewChecklist => 'Novi popis';
+
+  @override
+  String get notesActive => 'Bilješke';
+
+  @override
+  String get notesFavorites => 'Omiljene';
+
+  @override
+  String get notesArchived => 'Arhiva';
+
+  @override
+  String get notesSearchHint => 'Traži bilješke i oznake';
+
+  @override
+  String get notesPinned => 'Prikvačene';
+
+  @override
+  String get notesOthers => 'Sve ostalo';
+
+  @override
+  String get notesEmptyTitle => 'Tiha stranica';
+
+  @override
+  String get notesEmptyMessage =>
+      'Ideje, popisi i stvari vrijedne čuvanja. Vaelo sprema dok pišeš.';
+
+  @override
+  String get notesEmptyFavorites => 'Još nema omiljenih';
+
+  @override
+  String get notesEmptyFavoritesMessage => 'Dodirni zvjezdicu u bilješci da ti bude pri ruci.';
+
+  @override
+  String get notesEmptyArchive => 'Arhiva je prazna';
+
+  @override
+  String get notesEmptyArchiveMessage => 'Spremljene bilješke i dalje možeš pronaći ovdje.';
+
+  @override
+  String get notesTitleHint => 'Naslov';
+
+  @override
+  String get notesBodyHint => 'Počni pisati…';
+
+  @override
+  String get notesItemHint => 'Dodaj stavku';
+
+  @override
+  String get notesItemRemove => 'Ukloni stavku';
+
+  @override
+  String get notesUntitled => 'Bez naslova';
+
+  @override
+  String notesEditedAt(String when) {
+    return 'Uređeno: $when';
+  }
+
+  @override
+  String get notesSaving => 'Spremanje…';
+
+  @override
+  String get notesPin => 'Prikvači';
+
+  @override
+  String get notesUnpin => 'Otkvači';
+
+  @override
+  String get notesFavorite => 'Dodaj u omiljene';
+
+  @override
+  String get notesUnfavorite => 'Ukloni iz omiljenih';
+
+  @override
+  String get notesArchive => 'Arhiviraj';
+
+  @override
+  String get notesUnarchive => 'Vrati iz arhive';
+
+  @override
+  String get notesArchivedToast => 'Bilješka je arhivirana';
+
+  @override
+  String get notesRestoredToast => 'Bilješka je vraćena';
+
+  @override
+  String get notesDetails => 'Detalji';
+
+  @override
+  String get notesColor => 'Boja';
+
+  @override
+  String get notesNoColor => 'Bez boje';
+
+  @override
+  String get notesDeleteTitle => 'Izbrisati ovu bilješku?';
+
+  @override
+  String get notesDeleteMessage => 'Bilješka se trajno uklanja.';
+
+  @override
+  String notesChecklistProgress(String done, String total) {
+    return '$done od $total';
+  }
+
+  @override
+  String get notesFormatBold => 'Podebljano';
+
+  @override
+  String get notesFormatItalic => 'Kurziv';
+
+  @override
+  String get notesFormatUnderline => 'Podcrtano';
+
+  @override
+  String get notesFormatStrike => 'Precrtano';
+
+  @override
+  String get notesFormatHighlight => 'Istaknuto';
+
+  @override
+  String get notesFormatHeading => 'Naslov';
+
+  @override
+  String get notesFormatBullets => 'Popis s točkama';
+
+  @override
+  String get notesFormatQuote => 'Citat';
+
+  @override
+  String get financeTitle => 'Novac';
+
+  @override
+  String get financeAdd => 'Novi unos';
+
+  @override
+  String get financeEdit => 'Uredi unos';
+
+  @override
+  String get financeNet => 'Preostalo ovaj mjesec';
+
+  @override
+  String get financeNetPast => 'Preostalo';
+
+  @override
+  String get financeIncome => 'Prihod';
+
+  @override
+  String get financeExpense => 'Trošak';
+
+  @override
+  String get financeExpenses => 'Troškovi';
+
+  @override
+  String get financeIncomes => 'Prihodi';
+
+  @override
+  String get financeOverallBudget => 'Cijeli mjesec';
+
+  @override
+  String financeBudgetSpent(String spent, String budget) {
+    return 'Potrošeno $spent od $budget';
+  }
+
+  @override
+  String financeBudgetLeft(String amount) {
+    return 'Preostalo $amount';
+  }
+
+  @override
+  String financeBudgetOver(String amount) {
+    return '$amount iznad proračuna';
+  }
+
+  @override
+  String financeBudgetWarning(String name, String amount) {
+    return '$name: mjesečni proračun premašen za $amount.';
+  }
+
+  @override
+  String financeBudgetClose(String name, String amount) {
+    return '$name: proračun je skoro potrošen. Preostalo $amount.';
+  }
+
+  @override
+  String get financeBudgets => 'Proračuni';
+
+  @override
+  String get financeBudgetsEdit => 'Uredi';
+
+  @override
+  String get financeBudgetsEmpty =>
+      'Postavi mjesečni limit i Vaelo će ti reći kad postane tijesno.';
+
+  @override
+  String get financeBudgetsSet => 'Postavi proračune';
+
+  @override
+  String get financeBudgetsIntro =>
+      'Limiti vrijede za svaki mjesec. Ostavi polje prazno ako ne želiš limit.';
+
+  @override
+  String financeBudgetField(String name) {
+    return 'Mjesečni limit: $name';
+  }
+
+  @override
+  String get financeBudgetRemove => 'Ukloni limit';
+
+  @override
+  String get financeNoLimit => 'Bez limita';
+
+  @override
+  String get financeCategories => 'Kamo je otišlo';
+
+  @override
+  String get financeOther => 'Ostalo';
+
+  @override
+  String get financeTrend => 'Potrošnja po mjesecima';
+
+  @override
+  String get financeRecent => 'Nedavni unosi';
+
+  @override
+  String get financeHistory => 'Povijest';
+
+  @override
+  String get financeHistorySearch => 'Traži u opisima';
+
+  @override
+  String get financeEmptyTitle => 'Čist početak';
+
+  @override
+  String get financeEmptyMessage => 'Dodaj što ulazi i što izlazi. Mjesec se zbraja sam.';
+
+  @override
+  String get financeFieldAmount => 'Iznos';
+
+  @override
+  String get financeAmountInvalid => 'Unesi iznos veći od nule';
+
+  @override
+  String get financeFieldDescription => 'Opis';
+
+  @override
+  String get financeFieldDescriptionHint => 'Za što je to bilo?';
+
+  @override
+  String get financeFieldDay => 'Datum';
+
+  @override
+  String get financeFieldStarred => 'Važno';
+
+  @override
+  String get financeFieldStarredDetail => 'Vidi se i na tvojoj crti života';
+
+  @override
+  String get financeFromSubscription => 'Upisano iz pretplate';
+
+  @override
+  String get financeDeleteTitle => 'Izbrisati ovaj unos?';
+
+  @override
+  String get financeDeleteMessage => 'Nestaje iz svih zbrojeva.';
+
+  @override
+  String financeUpcomingRenewals(String amount) {
+    return 'Obnove koje još dolaze ovaj mjesec: $amount';
+  }
+
+  @override
+  String get subsTitle => 'Pretplate';
+
+  @override
+  String get subsNew => 'Nova pretplata';
+
+  @override
+  String get subsEdit => 'Uredi pretplatu';
+
+  @override
+  String get subsPerMonth => 'Mjesečno';
+
+  @override
+  String get subsPerYear => 'Godišnje';
+
+  @override
+  String subsActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktivnih pretplata',
+      few: '$count aktivne pretplate',
+      one: '$count aktivna pretplata',
+      zero: 'Nema aktivnih pretplata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subsNext(String name, String day) {
+    return 'Sljedeća: $name, $day';
+  }
+
+  @override
+  String get subsUpcoming => 'Uskoro';
+
+  @override
+  String get subsPaused => 'Pauzirano';
+
+  @override
+  String get subsEmptyTitle => 'Još se ništa ne obnavlja';
+
+  @override
+  String get subsEmptyMessage =>
+      'Dodaj što redovito plaćaš. Svaka se obnova na svoj dan upisuje kao jedan trošak.';
+
+  @override
+  String get subsFieldName => 'Naziv';
+
+  @override
+  String get subsFieldNameHint => 'Na primjer Glazbena usluga';
+
+  @override
+  String get subsFieldCycle => 'Razdoblje plaćanja';
+
+  @override
+  String get subsWeekly => 'Tjedno';
+
+  @override
+  String get subsMonthly => 'Mjesečno';
+
+  @override
+  String get subsQuarterly => 'Tromjesečno';
+
+  @override
+  String get subsYearly => 'Godišnje';
+
+  @override
+  String get subsPerWeekShort => '/ tjedan';
+
+  @override
+  String get subsPerMonthShort => '/ mjesec';
+
+  @override
+  String get subsPerQuarterShort => '/ tromjesečje';
+
+  @override
+  String get subsPerYearShort => '/ godina';
+
+  @override
+  String get subsFieldStart => 'Prvo plaćanje';
+
+  @override
+  String get subsFieldStartDetail => 'Obnove prije današnjeg dana ne upisuju se';
+
+  @override
+  String get subsFieldNote => 'Bilješka';
+
+  @override
+  String get subsFieldNoteHint => 'Paket, račun ili kako otkazati';
+
+  @override
+  String get subsReminderDay => 'Istog dana';
+
+  @override
+  String get subsPause => 'Pauziraj';
+
+  @override
+  String get subsResume => 'Nastavi';
+
+  @override
+  String get subsPausedToast => 'Pauzirano. Nema obnova dok je ne nastaviš.';
+
+  @override
+  String get subsResumedToast => 'Nastavljeno';
+
+  @override
+  String get subsDeleteTitle => 'Izbrisati ovu pretplatu?';
+
+  @override
+  String get subsDeleteMessage => 'Već upisana plaćanja ostaju u povijesti.';
+
+  @override
+  String subsRenews(String day) {
+    return 'Obnavlja se: $day';
+  }
+
+  @override
+  String get subsBookedOnce => 'Obnove se same dodaju u troškove, točno jednom.';
+
+  @override
+  String get calendarTitle => 'Kalendar';
+
+  @override
+  String get calendarMonth => 'Mjesec';
+
+  @override
+  String get calendarWeek => 'Tjedan';
+
+  @override
+  String get calendarNewEvent => 'Novi događaj';
+
+  @override
+  String get calendarEditEvent => 'Uredi događaj';
+
+  @override
+  String get calendarToday => 'Idi na danas';
+
+  @override
+  String get calendarEvents => 'Događaji';
+
+  @override
+  String get calendarFilterTasks => 'Zadaci';
+
+  @override
+  String get calendarFilterHabits => 'Navike';
+
+  @override
+  String get calendarFilterGoals => 'Ciljevi';
+
+  @override
+  String get calendarFilterMoney => 'Obnove';
+
+  @override
+  String get calendarNothing => 'Ništa u planu';
+
+  @override
+  String get calendarNothingMessage => 'Slobodan dan. Uživaj u njemu ili ga ispuni.';
+
+  @override
+  String get calendarUpcoming => 'Nadolazeći događaji';
+
+  @override
+  String get calendarNoUpcoming => 'Nema događaja u sljedećih 60 dana.';
+
+  @override
+  String get calendarFieldTitle => 'Naslov';
+
+  @override
+  String get calendarFieldTitleHint => 'Što se događa?';
+
+  @override
+  String get calendarFieldAllDay => 'Cijeli dan';
+
+  @override
+  String get calendarFieldStarts => 'Početak';
+
+  @override
+  String get calendarFieldEnds => 'Kraj';
+
+  @override
+  String get calendarFieldLocation => 'Mjesto';
+
+  @override
+  String get calendarFieldLocationHint => 'Gdje?';
+
+  @override
+  String get calendarFieldNotes => 'Bilješke';
+
+  @override
+  String get calendarFieldNotesHint => 'Nešto za zapamtiti';
+
+  @override
+  String get calendarEndInvalid => 'Kraj je prije početka';
+
+  @override
+  String get calendarDeleteTitle => 'Izbrisati ovaj događaj?';
+
+  @override
+  String get calendarDeleteMessage => 'Događaj i njegov podsjetnik uklanjaju se.';
+
+  @override
+  String get calendarGoalDue => 'Ciljni datum';
+
+  @override
+  String calendarMilestoneDue(String goal) {
+    return 'Etapa cilja $goal';
+  }
+
+  @override
+  String get calendarHabitDone => 'Odrađeno';
+
+  @override
+  String get calendarRenewal => 'Obnova pretplate';
+
+  @override
+  String get calendarPreviousWeek => 'Prethodni tjedan';
+
+  @override
+  String get calendarNextWeek => 'Sljedeći tjedan';
+
+  @override
+  String calendarItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki',
+      few: '$count stavke',
+      one: '$count stavka',
+      zero: 'ništa u planu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarUntil(String day) {
+    return 'do $day';
+  }
+
+  @override
+  String get focusTitle => 'Fokus';
+
+  @override
+  String get focusToday => 'Današnji fokus';
+
+  @override
+  String focusGoalOf(String goal) {
+    return 'cilj: $goal';
+  }
+
+  @override
+  String get focusStart => 'Počni';
+
+  @override
+  String get focusPhaseFocus => 'Fokus';
+
+  @override
+  String get focusPhaseShortBreak => 'Kratka pauza';
+
+  @override
+  String get focusPhaseLongBreak => 'Duga pauza';
+
+  @override
+  String focusRoundOf(String round, String rounds) {
+    return 'Krug $round od $rounds';
+  }
+
+  @override
+  String get focusPause => 'Pauziraj';
+
+  @override
+  String get focusResume => 'Nastavi';
+
+  @override
+  String get focusFinish => 'Završi sada';
+
+  @override
+  String get focusSkipBreak => 'Preskoči pauzu';
+
+  @override
+  String get focusFinishTitle => 'Završiti ovu sesiju?';
+
+  @override
+  String focusFinishMessage(String minutes) {
+    return 'Dosadašnje vrijeme fokusa ostaje spremljeno: $minutes.';
+  }
+
+  @override
+  String get focusFinishShortMessage => 'Prošlo je manje od minute, pa se ništa ne bilježi.';
+
+  @override
+  String get focusPausedState => 'Pauzirano';
+
+  @override
+  String get focusReturn => 'Otvori sesiju';
+
+  @override
+  String focusEndsAt(String time) {
+    return 'Završava u $time';
+  }
+
+  @override
+  String get focusPlanTitle => 'Ritam';
+
+  @override
+  String get focusPlanEdit => 'Prilagodi ritam';
+
+  @override
+  String get focusFieldLength => 'Fokus';
+
+  @override
+  String get focusFieldShortBreak => 'Kratka pauza';
+
+  @override
+  String get focusFieldLongBreak => 'Duga pauza';
+
+  @override
+  String get focusFieldRounds => 'Krugova prije duge pauze';
+
+  @override
+  String get focusFieldGoal => 'Dnevni cilj';
+
+  @override
+  String get focusTask => 'Radiš na';
+
+  @override
+  String get focusTaskNone => 'Ništa određeno';
+
+  @override
+  String get focusTaskPick => 'Na čemu ćeš raditi?';
+
+  @override
+  String get focusDoneTitle => 'Bravo';
+
+  @override
+  String focusDoneMessage(String time) {
+    return '$time potpune pažnje.';
+  }
+
+  @override
+  String get focusBreakDoneTitle => 'Je li lakše?';
+
+  @override
+  String get focusBreakDoneMessage => 'Pauza je gotova. Kreni kad ti odgovara.';
+
+  @override
+  String get focusStartShortBreak => 'Počni kratku pauzu';
+
+  @override
+  String get focusStartLongBreak => 'Počni dugu pauzu';
+
+  @override
+  String get focusStartNext => 'Počni sljedeći krug';
+
+  @override
+  String get focusLeave => 'Dosta za sada';
+
+  @override
+  String focusXp(String xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get focusWeek => 'Ovaj tjedan';
+
+  @override
+  String get focusGoalLine => 'Cilj';
+
+  @override
+  String get focusHistory => 'Povijest sesija';
+
+  @override
+  String focusSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sesija',
+      few: '$count sesije',
+      one: '$count sesija',
+      zero: 'Nema sesija',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusAverage => 'Prosjek po aktivnom danu';
+
+  @override
+  String get focusBestDay => 'Najbolji dan';
+
+  @override
+  String get focusSessionFull => 'Dovršena';
+
+  @override
+  String get focusSessionPart => 'Završena ranije';
+
+  @override
+  String get focusDeleteTitle => 'Izbrisati ovu sesiju?';
+
+  @override
+  String get focusDeleteMessage => 'Njezino vrijeme i XP uklanjaju se.';
+
+  @override
+  String get focusEmptyTitle => 'Prostor za misli';
+
+  @override
+  String get focusEmptyMessage => 'Odaberi jednu stvar, pokreni mjerač i neka ostalo pričeka.';
+
+  @override
+  String get focusExactTitle => 'Neka mjerač zazvoni na vrijeme';
+
+  @override
+  String get focusExactMessage =>
+      'Android može odgoditi završni signal ako Vaelo ne smije postavljati točne alarme.';
+
+  @override
+  String get focusExactAllow => 'Dopusti';
+
+  @override
+  String get focusMinimize => 'Smanji';
+
+  @override
+  String get journalTitle => 'Dnevnik';
+
+  @override
+  String get journalToday => 'Kakav je bio dan?';
+
+  @override
+  String get journalWrite => 'Zapiši današnji dan';
+
+  @override
+  String get journalContinue => 'Nastavi današnji zapis';
+
+  @override
+  String get journalSearch => 'Traži u zapisima';
+
+  @override
+  String get journalMoodQuestion => 'Kako si?';
+
+  @override
+  String get journalMoodRough => 'Loše';
+
+  @override
+  String get journalMoodLow => 'Tužno';
+
+  @override
+  String get journalMoodSteady => 'Mirno';
+
+  @override
+  String get journalMoodGood => 'Dobro';
+
+  @override
+  String get journalMoodRadiant => 'Odlično';
+
+  @override
+  String get journalHighlight => 'Najljepši trenutak dana';
+
+  @override
+  String get journalHighlightHint => 'I sitnica se broji';
+
+  @override
+  String get journalRating => 'Kakav je dan bio u cjelini?';
+
+  @override
+  String journalRatingValue(String rating) {
+    return '$rating od 10';
+  }
+
+  @override
+  String get journalQuestions => 'Tri pitanja';
+
+  @override
+  String get journalAnswerHint => 'Tvoj odgovor';
+
+  @override
+  String get journalReflection => 'Još nešto na umu?';
+
+  @override
+  String get journalReflectionHint => 'Piši slobodno. Ovo ostaje na tvom uređaju.';
+
+  @override
+  String get journalPromptGrateful => 'Na čemu danas osjećaš zahvalnost?';
+
+  @override
+  String get journalPromptLearned => 'Što te današnji dan naučio?';
+
+  @override
+  String get journalPromptProud => 'Na što danas osjećaš ponos?';
+
+  @override
+  String get journalPromptChallenge => 'Što je bilo teško i kako si to riješiš?';
+
+  @override
+  String get journalPromptEnergy => 'Što ti je dalo snagu, a što ju je uzelo?';
+
+  @override
+  String get journalPromptKindness => 'Tko je bio dobar prema tebi ili kome pomažeš?';
+
+  @override
+  String get journalPromptDifferently => 'Što bi sljedeći put drukčije?';
+
+  @override
+  String get journalPromptLookingForward => 'Čemu se veseliš?';
+
+  @override
+  String get journalPromptLetGo => 'Što večeras možeš pustiti?';
+
+  @override
+  String get journalEmptyTitle => 'Tvoja priča počinje ovdje';
+
+  @override
+  String get journalEmptyMessage =>
+      'Nekoliko iskrenih redaka dnevno. Šifrirano i samo na ovom uređaju.';
+
+  @override
+  String get journalEntries => 'Zapisi';
+
+  @override
+  String get journalMonthEmpty => 'Nema zapisa u ovom mjesecu.';
+
+  @override
+  String journalStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dana zaredom',
+      few: '$days dana zaredom',
+      one: '$days dan zaredom',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get journalDeleteTitle => 'Izbrisati ovaj zapis?';
+
+  @override
+  String get journalDeleteMessage =>
+      'Tvoje riječi i raspoloženje za ovaj dan trajno se uklanjaju.';
+
+  @override
+  String get journalNoWords => 'Samo raspoloženje';
+
+  @override
+  String get journalPrivate => 'Privatno. Nikad ne napušta ovaj uređaj.';
+
+  @override
+  String get journalFuture => 'Ovaj dan još nije došao.';
+
+  @override
+  String get reviewTitle => 'Tjedni pregled';
+
+  @override
+  String get reviewScore => 'Rezultat tjedna';
+
+  @override
+  String reviewScoreUp(String points) {
+    return '$points bodova više nego tjedan prije';
+  }
+
+  @override
+  String reviewScoreDown(String points) {
+    return '$points bodova manje nego tjedan prije';
+  }
+
+  @override
+  String get reviewScoreSame => 'Isto kao tjedan prije';
+
+  @override
+  String get reviewScoreNone =>
+      'Još nema dovoljno podataka. Rezultat se pojavi kad počneš planirati, bilježiti ili se fokusirati.';
+
+  @override
+  String get reviewCompleted => 'Dovršeno';
+
+  @override
+  String get reviewPostponed => 'Odgođeno';
+
+  @override
+  String get reviewHabitRate => 'Navike';
+
+  @override
+  String get reviewFocusTime => 'Vrijeme fokusa';
+
+  @override
+  String get reviewCompletedTasks => 'Što je napravljeno';
+
+  @override
+  String get reviewPostponedTasks => 'Što je pomaknuto dalje';
+
+  @override
+  String get reviewNoCompleted => 'Ovaj tjedan nema dovršenih zadataka.';
+
+  @override
+  String reviewMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'i još $count');
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewHabits => 'Navike';
+
+  @override
+  String reviewHabitCount(String done, String expected) {
+    return '$done od $expected';
+  }
+
+  @override
+  String get reviewGoals => 'Ciljevi u pokretu';
+
+  @override
+  String reviewGoalChange(String before, String after) {
+    return 'S $before na $after';
+  }
+
+  @override
+  String get reviewNoGoals => 'Nijedan se cilj ovaj tjedan nije pomaknuo.';
+
+  @override
+  String get reviewMoney => 'Novac';
+
+  @override
+  String get reviewMoneyNet => 'Preostalo';
+
+  @override
+  String get reviewMood => 'Prosječno raspoloženje';
+
+  @override
+  String get reviewNotes => 'Tvoje bilješke';
+
+  @override
+  String get reviewWins => 'Što je prošlo dobro?';
+
+  @override
+  String get reviewWinsHint => 'Pobjede, velike i male';
+
+  @override
+  String get reviewLessons => 'Što nosiš sa sobom?';
+
+  @override
+  String get reviewLessonsHint => 'Nešto za zadržati, promijeniti ili prestati';
+
+  @override
+  String get reviewIntentions => 'Namjere za ovaj tjedan';
+
+  @override
+  String get reviewNextIntentions => 'Postavi za sljedeći tjedan';
+
+  @override
+  String get reviewIntentionHint => 'Jedna stvar koja je važna';
+
+  @override
+  String get reviewIntentionRemove => 'Ukloni namjeru';
+
+  @override
+  String get reviewNoIntentions => 'Ništa nije postavljeno za ovaj tjedan.';
+
+  @override
+  String get achTitle => 'Postignuća';
+
+  @override
+  String achLevel(String level) {
+    return 'Razina $level';
+  }
+
+  @override
+  String achXpTotal(String xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String achToNext(String xp, String level) {
+    return '$xp XP do razine $level';
+  }
+
+  @override
+  String get achBadges => 'Značke';
+
+  @override
+  String achUnlockedCount(String unlocked, String total) {
+    return '$unlocked od $total';
+  }
+
+  @override
+  String get achGroupTasks => 'Obavljene stvari';
+
+  @override
+  String get achGroupHabits => 'Navike';
+
+  @override
+  String get achGroupFocus => 'Fokus';
+
+  @override
+  String get achGroupGoals => 'Ciljevi';
+
+  @override
+  String get achGroupReflection => 'Promišljanje';
+
+  @override
+  String get achGroupConsistency => 'Dosljednost';
+
+  @override
+  String achProgress(String value, String target) {
+    return '$value od $target';
+  }
+
+  @override
+  String achUnlockedOn(String day) {
+    return 'Osvojeno: $day';
+  }
+
+  @override
+  String get achLocked => 'Još nije osvojeno';
+
+  @override
+  String achReward(String xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get achRewards => 'Svjetovi boja';
+
+  @override
+  String get achRewardsMessage => 'Nove razine otključavaju nove boje za cijelu aplikaciju.';
+
+  @override
+  String achRewardLocked(String level) {
+    return 'Od razine $level';
+  }
+
+  @override
+  String get achRewardApplied => 'U upotrebi';
+
+  @override
+  String get achHistory => 'Povijest XP';
+
+  @override
+  String get achHistoryEmpty => 'XP se pojavi ovdje čim nešto dovršiš.';
+
+  @override
+  String get achXpWeek => 'XP u zadnjih 7 dana';
+
+  @override
+  String get achSourceTask => 'Zadatak dovršen';
+
+  @override
+  String get achSourceHabit => 'Navika odrađena';
+
+  @override
+  String get achSourceFocus => 'Sesija fokusa';
+
+  @override
+  String get achSourceGoal => 'Cilj postignut';
+
+  @override
+  String get achSourceMilestone => 'Etapa postignuta';
+
+  @override
+  String get achSourceJournal => 'Zapis u dnevniku';
+
+  @override
+  String get achSourceReview => 'Tjedni pregled';
+
+  @override
+  String get achSourceAchievement => 'Značka osvojena';
+
+  @override
+  String get achUnlockedTitle => 'Značka osvojena';
+
+  @override
+  String achLevelUpTitle(String level) {
+    return 'Razina $level';
+  }
+
+  @override
+  String get achLevelUpMessage => 'Tvoj se ustrajan rad vidi.';
+
+  @override
+  String achLevelUpReward(String name) {
+    return '$name je sada dostupno u Svjetovima boja.';
+  }
+
+  @override
+  String achManyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Osvojeno $count znački',
+      few: 'Osvojene $count značke',
+      one: 'Osvojena $count značka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get achManyMessage => 'Bilo je posla. Sve su u Postignućima.';
+
+  @override
+  String get achContinue => 'Nastavi';
+
+  @override
+  String get achView => 'Prikaži sve';
+
+  @override
+  String get auraDawn => 'Zora';
+
+  @override
+  String get auraTide => 'Plima';
+
+  @override
+  String get auraPolar => 'Polarna';
+
+  @override
+  String get auraRosewood => 'Palisander';
+
+  @override
+  String get auraMeadow => 'Livada';
+
+  @override
+  String get auraTwilight => 'Sumrak';
+
+  @override
+  String get auraSolar => 'Sunce';
+
+  @override
+  String get badgeFirstStep => 'Prvi korak';
+
+  @override
+  String get badgeFirstStepInfo => 'Dovrši prvi zadatak';
+
+  @override
+  String get badgeSteadyHands => 'Sigurna ruka';
+
+  @override
+  String get badgeSteadyHandsInfo => 'Dovrši 25 zadataka';
+
+  @override
+  String get badgeCentury => 'Stotka';
+
+  @override
+  String get badgeCenturyInfo => 'Dovrši 100 zadataka';
+
+  @override
+  String get badgeUnstoppable => 'Nezaustavljivo';
+
+  @override
+  String get badgeUnstoppableInfo => 'Dovrši 500 zadataka';
+
+  @override
+  String get badgeEyeOnTheBall => 'Oko na cilju';
+
+  @override
+  String get badgeEyeOnTheBallInfo => 'Dovrši 20 zadataka visokog prioriteta';
+
+  @override
+  String get badgeThreeInARow => 'Tri zaredom';
+
+  @override
+  String get badgeThreeInARowInfo => 'Dovrši zadatak 3 dana zaredom';
+
+  @override
+  String get badgeWeekOfWins => 'Tjedan pobjeda';
+
+  @override
+  String get badgeWeekOfWinsInfo => 'Dovrši zadatak 7 dana zaredom';
+
+  @override
+  String get badgeMonthOfWins => 'Mjesec pobjeda';
+
+  @override
+  String get badgeMonthOfWinsInfo => 'Dovrši zadatak 30 dana zaredom';
+
+  @override
+  String get badgeSeedPlanted => 'Posijano sjeme';
+
+  @override
+  String get badgeSeedPlantedInfo => 'Prvi put označi naviku';
+
+  @override
+  String get badgeWeekStreak => 'Ritam';
+
+  @override
+  String get badgeWeekStreakInfo => 'Dosegni niz od 7 s navikom';
+
+  @override
+  String get badgeTakingRoot => 'Pušta korijenje';
+
+  @override
+  String get badgeTakingRootInfo => 'Dosegni niz od 21 s navikom';
+
+  @override
+  String get badgeSecondNature => 'Druga priroda';
+
+  @override
+  String get badgeSecondNatureInfo => 'Dosegni niz od 66 s navikom';
+
+  @override
+  String get badgeHundredCheckIns => 'Sto puta';
+
+  @override
+  String get badgeHundredCheckInsInfo => 'Označi navike 100 puta';
+
+  @override
+  String get badgeDeepBreath => 'Dubok dah';
+
+  @override
+  String get badgeDeepBreathInfo => 'Dovrši prvu sesiju fokusa';
+
+  @override
+  String get badgeInTheZone => 'U zanosu';
+
+  @override
+  String get badgeInTheZoneInfo => 'Fokusiraj se 2 sata u jednom danu';
+
+  @override
+  String get badgeTenHours => 'Deset sati dubine';
+
+  @override
+  String get badgeTenHoursInfo => 'Fokusiraj se ukupno 10 sati';
+
+  @override
+  String get badgeFiftyHours => 'Majstorstvo tišine';
+
+  @override
+  String get badgeFiftyHoursInfo => 'Fokusiraj se ukupno 50 sati';
+
+  @override
+  String get badgeFirstMilestone => 'Na karti';
+
+  @override
+  String get badgeFirstMilestoneInfo => 'Dosegni prvu etapu';
+
+  @override
+  String get badgeSummit => 'Vrh';
+
+  @override
+  String get badgeSummitInfo => 'Postigni cilj';
+
+  @override
+  String get badgeMountainRange => 'Planinski lanac';
+
+  @override
+  String get badgeMountainRangeInfo => 'Postigni 5 ciljeva';
+
+  @override
+  String get badgeDearDiary => 'Dragi dnevniče';
+
+  @override
+  String get badgeDearDiaryInfo => 'Napiši prvi zapis u dnevnik';
+
+  @override
+  String get badgeHonestWeek => 'Iskren tjedan';
+
+  @override
+  String get badgeHonestWeekInfo => 'Piši dnevnik 7 dana zaredom';
+
+  @override
+  String get badgePenInHand => 'Olovka u ruci';
+
+  @override
+  String get badgePenInHandInfo => 'Napiši 25 bilješki';
+
+  @override
+  String get badgeLookingBack => 'Pogled unatrag';
+
+  @override
+  String get badgeLookingBackInfo => 'Napiši prvi tjedni pregled';
+
+  @override
+  String get badgeFourSundays => 'Četiri nedjelje';
+
+  @override
+  String get badgeFourSundaysInfo => 'Napiši 4 tjedna pregleda';
+
+  @override
+  String get badgeLevelFive => 'U usponu';
+
+  @override
+  String get badgeLevelFiveInfo => 'Dosegni razinu 5';
+
+  @override
+  String get badgeLevelTen => 'Točno u podne';
+
+  @override
+  String get badgeLevelTenInfo => 'Dosegni razinu 10';
+
+  @override
+  String get timelineTitle => 'Crta života';
+
+  @override
+  String get timelineTasks => 'Zadaci';
+
+  @override
+  String get timelineHabits => 'Navike';
+
+  @override
+  String get timelineGoals => 'Ciljevi';
+
+  @override
+  String get timelineFocus => 'Fokus';
+
+  @override
+  String get timelineJournal => 'Dnevnik';
+
+  @override
+  String get timelineNotes => 'Bilješke';
+
+  @override
+  String get timelineMoney => 'Novac';
+
+  @override
+  String get timelineBadges => 'Značke';
+
+  @override
+  String get timelineTaskDone => 'Dovršen zadatak';
+
+  @override
+  String timelineHabitStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dosegnut niz od $days dana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timelineMilestone => 'Dosegnuta etapa';
+
+  @override
+  String get timelineGoal => 'Postignut cilj';
+
+  @override
+  String timelineFocused(String time) {
+    return 'Fokus: $time';
+  }
+
+  @override
+  String get timelineJournalWritten => 'Zapis u dnevniku';
+
+  @override
+  String get timelineNoteWritten => 'Napisana bilješka';
+
+  @override
+  String timelineMoneyIn(String amount) {
+    return 'Primljeno $amount';
+  }
+
+  @override
+  String timelineMoneyOut(String amount) {
+    return 'Potrošeno $amount';
+  }
+
+  @override
+  String get timelineBadge => 'Osvojena značka';
+
+  @override
+  String get timelineEmptyTitle => 'Tvoja crta počinje danas';
+
+  @override
+  String get timelineEmptyMessage =>
+      'Ovdje se skupljaju dovršeni zadaci, nizovi, bilješke i etape.';
+
+  @override
+  String get timelineAllTime => 'Cijelo vrijeme';
+
+  @override
+  String get statsTitle => 'Statistika';
+
+  @override
+  String get statsDay => 'Dan';
+
+  @override
+  String get statsWeek => 'Tjedan';
+
+  @override
+  String get statsMonth => 'Mjesec';
+
+  @override
+  String get statsScore => 'Produktivnost';
+
+  @override
+  String get statsScoreInfo => 'Kako rezultat radi';
+
+  @override
+  String get statsScoreExplain =>
+      'Rezultat važe dovršene zadatke (40), odrađene navike (30), fokus u odnosu na tvoj cilj (20) i dane s dnevnikom (10). Ono što ne koristiš ne računa se, pa nikad ne snižava rezultat.';
+
+  @override
+  String get statsNoData => 'Ništa nije zabilježeno u ovom razdoblju';
+
+  @override
+  String get statsNoDataMessage => 'Isplaniraj zadatak, označi naviku ili se malo fokusiraj.';
+
+  @override
+  String get statsGrowth => 'Rast kroz vrijeme';
+
+  @override
+  String get statsTasks => 'Zadaci';
+
+  @override
+  String get statsTaskRate => 'Udio dovršenih';
+
+  @override
+  String get statsTasksDone => 'Dovršeno po danu';
+
+  @override
+  String statsDoneOf(String done, String total) {
+    return 'Gotovo $done od $total';
+  }
+
+  @override
+  String get statsHabits => 'Navike';
+
+  @override
+  String get statsHabitRate => 'Postotak uspjeha';
+
+  @override
+  String statsHabitDone(String done, String expected) {
+    return 'Odrađeno $done od $expected';
+  }
+
+  @override
+  String get statsFocus => 'Fokus';
+
+  @override
+  String get statsFocusPerDay => 'Fokus po danu';
+
+  @override
+  String get statsGoals => 'Napredak ciljeva';
+
+  @override
+  String get statsMoney => 'Novac';
+
+  @override
+  String get statsMoneyPerDay => 'Potrošeno po danu';
+
+  @override
+  String get statsMood => 'Raspoloženje';
+
+  @override
+  String get statsPrevious => 'Prethodno razdoblje';
+
+  @override
+  String get statsNext => 'Sljedeće razdoblje';
+
+  @override
+  String statsPoints(String points) {
+    return '$points bod.';
+  }
+
+  @override
+  String statsVersusUp(String points) {
+    return '+$points u odnosu na prethodno razdoblje';
+  }
+
+  @override
+  String statsVersusDown(String points) {
+    return '−$points u odnosu na prethodno razdoblje';
+  }
+
+  @override
+  String get statsVersusSame => 'Bez promjene u odnosu na prethodno razdoblje';
+
+  @override
+  String get dashMorning => 'Dobro jutro';
+
+  @override
+  String get dashAfternoon => 'Dobar dan';
+
+  @override
+  String get dashEvening => 'Dobra večer';
+
+  @override
+  String get dashNight => 'Laku noć';
+
+  @override
+  String dashGreetingName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get dashDone => 'dana odrađeno';
+
+  @override
+  String get dashNothingPlanned => 'Još ništa u planu';
+
+  @override
+  String get dashClear => 'Za danas je sve gotovo';
+
+  @override
+  String get dashArcLabel => 'Današnji napredak';
+
+  @override
+  String get dashAgenda => 'Slijedi';
+
+  @override
+  String get dashAgendaEmpty => 'Dan ti je slobodan. Dodaj ono najvažnije.';
+
+  @override
+  String dashPriorities(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prioriteta',
+      few: '$count prioriteta',
+      one: '$count prioritet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashEventsSoon => 'Uskoro';
+
+  @override
+  String get dashOverdue => 'Zakašnjeli';
+
+  @override
+  String get dashOverdueMove => 'Premjesti sve na danas';
+
+  @override
+  String get dashOverdueMoved => 'Premješteno na danas';
+
+  @override
+  String get dashHabits => 'Navike';
+
+  @override
+  String dashHabitsCount(String done, String total) {
+    return '$done od $total';
+  }
+
+  @override
+  String dashHabitsMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jučer propušteno $count navika',
+      few: 'Jučer propuštene $count navike',
+      one: 'Jučer propuštena $count navika',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashHabitsEmpty => 'Počni s jednom malom navikom.';
+
+  @override
+  String get dashGoals => 'Ciljevi';
+
+  @override
+  String get dashGoalsEmpty => 'Što želiš postići?';
+
+  @override
+  String get dashFocus => 'Fokus danas';
+
+  @override
+  String get dashFocusStart => 'Počni';
+
+  @override
+  String get dashMoney => 'Novac ovaj mjesec';
+
+  @override
+  String dashMoneySpent(String month) {
+    return 'troškovi $month';
+  }
+
+  @override
+  String dashMoneyEmpty(String month) {
+    return 'Zapiši prvi trošak $month.';
+  }
+
+  @override
+  String get dashMood => 'Kako si?';
+
+  @override
+  String get dashReviewReady => 'Tjedni pregled je spreman';
+
+  @override
+  String get dashReviewReadyMessage => 'Pogledaj kako je prošao tjedan i pripremi sljedeći.';
+
+  @override
+  String get dashIntentions => 'Namjere za ovaj tjedan';
+
+  @override
+  String get dashIntentionsEmpty => 'Odaberi što je važno ovaj tjedan.';
+
+  @override
+  String get dashSpark => 'Misao za danas';
+
+  @override
+  String get dashCustomize => 'Prilagodi Danas';
+
+  @override
+  String get dashCustomizeMessage =>
+      'Povuci za promjenu redoslijeda. Isključi što ti ne treba.';
+
+  @override
+  String get dashQuickTask => 'Zadatak';
+
+  @override
+  String get dashQuickHabit => 'Navika';
+
+  @override
+  String get dashQuickGoal => 'Cilj';
+
+  @override
+  String get dashQuickNote => 'Bilješka';
+
+  @override
+  String get dashQuickExpense => 'Trošak';
+
+  @override
+  String get dashQuickIncome => 'Prihod';
+
+  @override
+  String get dashQuickEvent => 'Događaj';
+
+  @override
+  String get dashQuickFocus => 'Fokus';
+
+  @override
+  String get dashQuickJournal => 'Dnevnik';
+
+  @override
+  String get dashCreateTitle => 'Što ti je na umu?';
+
+  @override
+  String get spark1 => 'Jedna gotova stvar vrijedi više od pet započetih.';
+
+  @override
+  String get spark2 => 'Mali koraci, svakoga dana, pretvore se u udaljenost.';
+
+  @override
+  String get spark3 => 'Počni prije nego što osjetiš spremnost.';
+
+  @override
+  String get spark4 => 'Odmor je dio posla, a ne bijeg od njega.';
+
+  @override
+  String get spark5 => 'Napravi ono teško dok je dan mlad.';
+
+  @override
+  String get spark6 => 'Ono što ponavljaš, to i postaješ.';
+
+  @override
+  String get spark7 => 'Ostavi u danu malo mjesta za sreću.';
+
+  @override
+  String get spark8 => 'Napredak voli društvo. Poveži naviku s nečim što već radiš.';
+
+  @override
+  String get spark9 => 'Jasan plan je vrsta mira.';
+
+  @override
+  String get spark10 => 'Ne moraš sve. Moraš samo sljedeću stvar.';
+
+  @override
+  String get spark11 => 'Pažnja je najrjeđi dar. Daj je jednoj stvari.';
+
+  @override
+  String get spark12 => 'Jučer je lekcija, a ne presuda.';
+
+  @override
+  String get spark13 => 'Neka bude lako početi, a teško preskočiti.';
+
+  @override
+  String get spark14 => 'Reci jednom ne i reći ćeš da nečemu boljem.';
+
+  @override
+  String get spark15 => 'Sporo je glatko, a glatko stiže na cilj.';
+
+  @override
+  String get spark16 => 'Slavi obične dane. Oni nose sve ostale.';
+
+  @override
+  String get spark17 => 'Ako traje dvije minute, neka to budu dvije minute sada.';
+
+  @override
+  String get spark18 => 'Sunce izlazi tiho. Tako i dobar rad.';
+
+  @override
+  String get spark19 => 'Završi dan i pusti ga.';
+
+  @override
+  String get spark20 => 'Znatiželja će te odvesti dalje od pritiska.';
+
+  @override
+  String get spark21 => 'Zapiši to i um će moći pustiti.';
+
+  @override
+  String get hubTitle => 'Prostori';
+
+  @override
+  String get hubPlan => 'Planiraj';
+
+  @override
+  String get hubReflect => 'Promišljaj';
+
+  @override
+  String get hubGrow => 'Rasti';
+
+  @override
+  String hubEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count događaja danas',
+      few: '$count događaja danas',
+      one: '$count događaj danas',
+      zero: 'Danas nema događaja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hubGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktivnih ciljeva',
+      few: '$count aktivna cilja',
+      one: '$count aktivan cilj',
+      zero: 'Nema aktivnih ciljeva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hubNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bilješki',
+      few: '$count bilješke',
+      one: '$count bilješka',
+      zero: 'Još nema bilješki',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hubMoney(String amount) {
+    return 'Potrošeno ovaj mjesec: $amount';
+  }
+
+  @override
+  String hubFocus(String time) {
+    return 'Danas $time';
+  }
+
+  @override
+  String get hubFocusRunning => 'Sesija u tijeku';
+
+  @override
+  String get hubJournalToday => 'Danas zapisano';
+
+  @override
+  String get hubJournalOpen => 'Danas još ništa';
+
+  @override
+  String hubReview(String day) {
+    return 'Tjedan od $day';
+  }
+
+  @override
+  String hubAchievements(String level) {
+    return 'Razina $level';
+  }
+
+  @override
+  String hubTimeline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trenutaka',
+      few: '$count trenutka',
+      one: '$count trenutak',
+      zero: 'Još ništa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hubStatistics => 'Izvještaji i rast';
+
+  @override
+  String get hubSettings => 'Izgled, podsjetnici, kopija';
+
+  @override
+  String get settingsTitle => 'Postavke';
+
+  @override
+  String get settingsName => 'Tvoje ime';
+
+  @override
+  String get settingsNameHint => 'Kako te Vaelo pozdravlja';
+
+  @override
+  String get settingsNameNone => 'Nije postavljeno';
+
+  @override
+  String get settingsAppearance => 'Izgled';
+
+  @override
+  String get settingsThemeSystem => 'Sustav';
+
+  @override
+  String get settingsThemeLight => 'Svijetlo';
+
+  @override
+  String get settingsThemeDark => 'Tamno';
+
+  @override
+  String get settingsReducedEffects => 'Smanji efekte';
+
+  @override
+  String get settingsReducedEffectsDetail =>
+      'Manje zamućenja i kretanja, glatkije na starijim telefonima';
+
+  @override
+  String get settingsRegion => 'Jezik i regija';
+
+  @override
+  String get settingsLanguage => 'Jezik';
+
+  @override
+  String get settingsLanguageName => 'Hrvatski';
+
+  @override
+  String get settingsLanguageSystem => 'Kao na uređaju';
+
+  @override
+  String get settingsCurrency => 'Valuta';
+
+  @override
+  String get settingsCurrencyDetail => 'Mijenja znak, iznosi ostaju isti';
+
+  @override
+  String get settingsOrganize => 'Organizacija';
+
+  @override
+  String get settingsNotifications => 'Obavijesti';
+
+  @override
+  String get settingsNotificationsOn => 'Uključeno';
+
+  @override
+  String get settingsNotificationsOff => 'Isključeno';
+
+  @override
+  String get settingsData => 'Podaci i kopija';
+
+  @override
+  String get settingsAbout => 'O aplikaciji Vaelo';
+
+  @override
+  String get settingsMore => 'Više';
+
+  @override
+  String get notifTitle => 'Obavijesti';
+
+  @override
+  String get notifBlockedTitle => 'Obavijesti su isključene';
+
+  @override
+  String get notifBlockedMessage =>
+      'Android trenutačno ne dopušta aplikaciji Vaelo slanje obavijesti.';
+
+  @override
+  String get notifAllow => 'Dopusti';
+
+  @override
+  String get notifTopics => 'Podsjeti me na';
+
+  @override
+  String get notifTopicTasks => 'Zadaci';
+
+  @override
+  String get notifTopicHabits => 'Navike';
+
+  @override
+  String get notifTopicEvents => 'Događaji';
+
+  @override
+  String get notifTopicSubscriptions => 'Obnove pretplata';
+
+  @override
+  String get notifTopicFocus => 'Sesije fokusa i pauze';
+
+  @override
+  String get notifTopicBudgets => 'Potrošeni proračuni';
+
+  @override
+  String get notifAllDay => 'Vrijeme za cjelodnevne stavke';
+
+  @override
+  String get notifAllDayDetail => 'Zadaci i događaji bez vremena te obnove';
+
+  @override
+  String get notifExact => 'Točno vrijeme';
+
+  @override
+  String get notifExactOn => 'Podsjetnici zvone u minutu';
+
+  @override
+  String get notifExactOff => 'Android može odgoditi podsjetnike za nekoliko minuta';
+
+  @override
+  String get notifLocal =>
+      'Svaki podsjetnik nastaje na ovom uređaju. Ništa se ne šalje internetom.';
+
+  @override
+  String get dataTitle => 'Podaci i kopija';
+
+  @override
+  String get dataBackup => 'Sigurnosna kopija';
+
+  @override
+  String get dataBackupCreate => 'Napravi kopiju';
+
+  @override
+  String get dataBackupCreateDetail => 'Jedna JSON datoteka sa svime u njoj';
+
+  @override
+  String get dataBackupPlain => 'Datoteka kopije nije šifrirana. Čuvaj je na sigurnom mjestu.';
+
+  @override
+  String get dataBackupSaved => 'Kopija je spremljena';
+
+  @override
+  String get dataRestore => 'Vrati iz kopije';
+
+  @override
+  String get dataRestoreDetail => 'Zamjenjuje ono što je na ovom uređaju';
+
+  @override
+  String get dataRestoreTitle => 'Vratiti ovu kopiju?';
+
+  @override
+  String dataRestoreMessage(String date, String rows) {
+    return 'Kopija od $date ($rows). Zamjenjuje se sve što je sada u aplikaciji Vaelo.';
+  }
+
+  @override
+  String dataRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zapisa',
+      few: '$count zapisa',
+      one: '$count zapis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataRestoreConfirm => 'Vrati';
+
+  @override
+  String get dataRestored => 'Kopija je vraćena';
+
+  @override
+  String get dataExport => 'Izvoz';
+
+  @override
+  String get dataExportDetail => 'CSV datoteke za proračunske tablice';
+
+  @override
+  String get dataExportTasks => 'Zadaci';
+
+  @override
+  String get dataExportHabits => 'Zapisi navika';
+
+  @override
+  String get dataExportMoney => 'Novčani unosi';
+
+  @override
+  String get dataExportFocus => 'Sesije fokusa';
+
+  @override
+  String get dataExportSaved => 'Datoteka je spremljena';
+
+  @override
+  String get dataReset => 'Počni ispočetka';
+
+  @override
+  String get dataResetAction => 'Izbriši sve podatke';
+
+  @override
+  String get dataResetDetail => 'Briše sve zadatke, bilješke, unose i postavke';
+
+  @override
+  String get dataResetTitle => 'Izbrisati sve?';
+
+  @override
+  String get dataResetMessage =>
+      'Svi podaci iz aplikacije Vaelo trajno se uklanjaju s ovog uređaja. Prvo napravi kopiju ako bi ti mogli zatrebati.';
+
+  @override
+  String get dataResetAgainTitle => 'Sigurno?';
+
+  @override
+  String get dataResetAgainMessage => 'Ovo je zadnji korak. Ne može se poništiti.';
+
+  @override
+  String get dataResetConfirm => 'Izbriši sve';
+
+  @override
+  String get dataErrorNotJson => 'Ova datoteka nije kopija aplikacije Vaelo.';
+
+  @override
+  String get dataErrorNewer =>
+      'Ova je kopija iz novije verzije aplikacije Vaelo. Prvo ažuriraj aplikaciju.';
+
+  @override
+  String get dataErrorCorrupted =>
+      'Ova je kopija oštećena. Tvoji sadašnji podaci nisu promijenjeni.';
+
+  @override
+  String get dataErrorSave => 'Datoteka se nije mogla spremiti.';
+
+  @override
+  String get dataErrorRead => 'Datoteka se nije mogla pročitati.';
+
+  @override
+  String get csvDate => 'Datum';
+
+  @override
+  String get csvTitle => 'Naslov';
+
+  @override
+  String get csvDone => 'Gotovo';
+
+  @override
+  String get csvDue => 'Rok';
+
+  @override
+  String get csvPriority => 'Prioritet';
+
+  @override
+  String get csvCategory => 'Kategorija';
+
+  @override
+  String get csvTags => 'Oznake';
+
+  @override
+  String get csvHabit => 'Navika';
+
+  @override
+  String get csvCount => 'Broj';
+
+  @override
+  String get csvTarget => 'Cilj';
+
+  @override
+  String get csvType => 'Vrsta';
+
+  @override
+  String get csvAmount => 'Iznos';
+
+  @override
+  String get csvCurrency => 'Valuta';
+
+  @override
+  String get csvDescription => 'Opis';
+
+  @override
+  String get csvStart => 'Početak';
+
+  @override
+  String get csvEnd => 'Kraj';
+
+  @override
+  String get csvMinutes => 'Minute';
+
+  @override
+  String get csvTask => 'Zadatak';
+
+  @override
+  String get csvYes => 'da';
+
+  @override
+  String get csvNo => 'ne';
+
+  @override
+  String get aboutTitle => 'O aplikaciji';
+
+  @override
+  String get aboutTagline => 'Tvoj dan, u pravom svjetlu.';
+
+  @override
+  String aboutVersion(String version, String build) {
+    return 'Verzija $version ($build)';
+  }
+
+  @override
+  String get aboutDescription =>
+      'Vaelo spaja zadatke, navike, ciljeve, bilješke, novac i fokus na jednom mirnom mjestu. Radi bez računa i bez interneta.';
+
+  @override
+  String get aboutPrivacy => 'Privatnost';
+
+  @override
+  String get aboutLicenses => 'Licence otvorenog koda';
+
+  @override
+  String aboutLicensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count licenci',
+      few: '$count licence',
+      one: '$count licenca',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutSource => 'Besplatno i otvorenog koda pod licencom MIT';
+
+  @override
+  String get creditsTitle => 'Zasluge';
+
+  @override
+  String get creditsRole => 'Razvoj';
+
+  @override
+  String creditsText(String name) {
+    return 'Dizajn i razvoj aplikacije Vaelo: $name.';
+  }
+
+  @override
+  String get creditsOpen => 'Otvori profil na GitHubu';
+
+  @override
+  String get creditsFailed => 'Nijedna aplikacija nije mogla otvoriti poveznicu.';
+
+  @override
+  String get privacyTitle => 'Privatnost';
+
+  @override
+  String get privacyIntro => 'Vaelo je napravljen tako da tvoj život ostane tvoj.';
+
+  @override
+  String get privacyLocalTitle => 'Sve ostaje ovdje';
+
+  @override
+  String get privacyLocal =>
+      'Tvoji su podaci spremljeni samo na ovom uređaju. Nema računa, nema poslužitelja, nema oblaka.';
+
+  @override
+  String get privacyEncryptedTitle => 'Šifrirana pohrana';
+
+  @override
+  String get privacyEncrypted =>
+      'Baza podataka šifrirana je nasumičnim ključem koji štiti Android Keystore.';
+
+  @override
+  String get privacyOfflineTitle => 'Bez pristupa internetu';
+
+  @override
+  String get privacyOffline =>
+      'Vaelo ne može na internet. Bez analitike, bez oglasa, bez praćenja.';
+
+  @override
+  String get privacyRemindersTitle => 'Lokalni podsjetnici';
+
+  @override
+  String get privacyReminders =>
+      'Obavijesti nastaju na tvom uređaju i skrivaju sadržaj na zaključanom zaslonu ako je Android tako postavljen.';
+
+  @override
+  String get privacyBackupTitle => 'Ti odlučuješ o kopijama';
+
+  @override
+  String get privacyBackup =>
+      'Podaci napuštaju Vaelo samo kad ti napraviš kopiju ili izvoz. Androidovo automatsko kopiranje u oblak isključeno je za ovu aplikaciju.';
+
+  @override
+  String get welcomeTitle => 'Vaelo ti želi dobrodošlicu';
+
+  @override
+  String get welcomeMessage =>
+      'Zadaci, navike, ciljevi, bilješke, novac i fokus. Jedno mirno mjesto, u cijelosti na tvom telefonu.';
+
+  @override
+  String get welcomeStart => 'Kreni';
+
+  @override
+  String get welcomePointOffline => 'Radi bez interneta i bez računa';
+
+  @override
+  String get welcomePointPrivate => 'Šifrirano i samo na ovom uređaju';
+
+  @override
+  String get welcomePointTogether => 'Sve povezano u jednom prikazu';
+
+  @override
+  String get setupTitle => 'Prilagodi ga sebi';
+
+  @override
+  String get setupName => 'Kako da te Vaelo zove?';
+
+  @override
+  String get setupNameHint => 'Tvoje ime (nije obavezno)';
+
+  @override
+  String get setupTheme => 'Koje svjetlo više voliš?';
+
+  @override
+  String get setupCurrency => 'Tvoja valuta';
+
+  @override
+  String get setupContinue => 'Nastavi';
+
+  @override
+  String get readyTitle => 'Kreni kad ti odgovara';
+
+  @override
+  String get readyMessage => 'Počni s čistom stranicom ili prvo razgledaj s primjerima.';
+
+  @override
+  String get readyFresh => 'Počni od nule';
+
+  @override
+  String get readySample => 'Istraži s primjerima';
+
+  @override
+  String get readySampleNote =>
+      'Primjere možeš izbrisati u bilo kojem trenutku: Postavke, Podaci i kopija.';
+
+  @override
+  String get readyLoading => 'Pripremam tvoj dan…';
+
+  @override
+  String get sampleHabitWalk => 'Jutarnja šetnja';
+
+  @override
+  String get sampleHabitRead => 'Pročitaj 20 stranica';
+
+  @override
+  String get sampleHabitWater => 'Pij vodu';
+
+  @override
+  String get sampleHabitStrength => 'Trening snage';
+
+  @override
+  String get sampleHabitMeditate => 'Meditacija';
+
+  @override
+  String get sampleHabitPlan => 'Isplaniraj sutra';
+
+  @override
+  String get sampleGoalRun => 'Istrči 10 kilometara';
+
+  @override
+  String get sampleGoalRunInfo => 'Polako povećavaj: dva lagana trčanja i jedno dugo tjedno.';
+
+  @override
+  String get sampleGoalRunUnit => 'km';
+
+  @override
+  String get sampleGoalPortfolio => 'Objavi moj portfolio';
+
+  @override
+  String get sampleGoalPortfolioInfo => 'Mala stranica s pet projekata do kojih mi je stalo.';
+
+  @override
+  String get sampleGoalPortfolioStep1 => 'Odaberi pet projekata';
+
+  @override
+  String get sampleGoalPortfolioStep2 => 'Napiši opise projekata';
+
+  @override
+  String get sampleGoalPortfolioStep3 => 'Osmisli početnu stranicu';
+
+  @override
+  String get sampleGoalPortfolioStep4 => 'Izradi i isprobaj na mobitelu';
+
+  @override
+  String get sampleGoalPortfolioStep5 => 'Objavi i podijeli';
+
+  @override
+  String get sampleGoalTrip => 'Uštedi za Japan';
+
+  @override
+  String get sampleGoalTripInfo => 'Dva tjedna u proljeće: Tokio, Kyoto i obala.';
+
+  @override
+  String get sampleGoalPhoto => 'Završi tečaj fotografije';
+
+  @override
+  String get sampleGoalPhotoStep1 => 'Svjetlo i kompozicija';
+
+  @override
+  String get sampleGoalPhotoStep2 => 'Ulična fotografija';
+
+  @override
+  String get sampleGoalPhotoStep3 => 'Završni projekt';
+
+  @override
+  String get sampleTaskSlides => 'Dovrši kvartalnu prezentaciju';
+
+  @override
+  String get sampleTaskSlidesInfo => 'Najviše deset slajdova. Počni s pričom kupca.';
+
+  @override
+  String get sampleTaskSlidesStep1 => 'Ažuriraj brojke';
+
+  @override
+  String get sampleTaskSlidesStep2 => 'Pojednostavi grafikone';
+
+  @override
+  String get sampleTaskSlidesStep3 => 'Jednom uvježbaj naglas';
+
+  @override
+  String get sampleTaskInbox => 'Odgovori na tri važna e-maila';
+
+  @override
+  String get sampleTaskStandup => 'Kratki sastanak tima';
+
+  @override
+  String get sampleTaskCase => 'Napiši drugi opis projekta';
+
+  @override
+  String get sampleTaskGroceries => 'Kupi namirnice za tjedan';
+
+  @override
+  String get sampleTaskPlants => 'Zalij biljke';
+
+  @override
+  String get sampleTaskCall => 'Nazovi baku';
+
+  @override
+  String get sampleTaskDentist => 'Naruči auto na tehnički pregled';
+
+  @override
+  String get sampleTaskBill => 'Pošalji račun';
+
+  @override
+  String get sampleTaskHero => 'Skiciraj početnu stranicu portfolija';
+
+  @override
+  String get sampleTaskShoes => 'Kupi nove tenisice za trčanje';
+
+  @override
+  String get sampleTaskHotel => 'Usporedi hotele u Kyotu';
+
+  @override
+  String get sampleTaskReport => 'Pregledaj izvještaj tima';
+
+  @override
+  String get sampleTaskPassport => 'Obnovi putovnicu';
+
+  @override
+  String get samplePast1 => 'Pripremi dnevni red sastanka';
+
+  @override
+  String get samplePast2 => 'Sredi radnu površinu';
+
+  @override
+  String get samplePast3 => 'Plati račun za struju';
+
+  @override
+  String get samplePast4 => 'Napravi nacrt članka';
+
+  @override
+  String get samplePast5 => 'Popravi lampu u kuhinji';
+
+  @override
+  String get samplePast6 => 'Napravi kopiju fotografija';
+
+  @override
+  String get samplePast7 => 'Pošalji mišljenje dizajnerima';
+
+  @override
+  String get samplePast8 => 'Podigni paket';
+
+  @override
+  String get samplePast9 => 'Isplaniraj izlet za vikend';
+
+  @override
+  String get samplePast10 => 'Ažuriraj plan projekta';
+
+  @override
+  String get samplePast11 => 'Pospremi radno mjesto';
+
+  @override
+  String get samplePast12 => 'Nauči deset novih riječi';
+
+  @override
+  String get samplePast13 => 'Pripremi ručak za sutra';
+
+  @override
+  String get samplePast14 => 'Napiši bilješke o izdanju';
+
+  @override
+  String get samplePast15 => 'Vrati knjige u knjižnicu';
+
+  @override
+  String get samplePast16 => 'Istegni se deset minuta';
+
+  @override
+  String get sampleTagDeep => 'dubok rad';
+
+  @override
+  String get sampleTagQuick => 'brzo';
+
+  @override
+  String get sampleTagTravel => 'putovanje';
+
+  @override
+  String get sampleTagKitchen => 'kuhinja';
+
+  @override
+  String get sampleNoteKyotoTitle => 'Kyoto u četiri dana';
+
+  @override
+  String get sampleNoteKyoto =>
+      'Kreni rano\n• Fushimi Inari prije osam\n• Čaj u Ujiju drugog dana\n• Ostavi jedno popodne bez plana\nTihe ulice iza hramova su najljepši dio.';
+
+  @override
+  String get sampleNoteIdeasTitle => 'Ideje za portfolio';
+
+  @override
+  String get sampleNoteIdeas =>
+      'Pokaži proces, a ne samo rezultat.\nJedna stranica po projektu, jedna rečenica o tome zašto je bio važan.';
+
+  @override
+  String get sampleNoteMarketTitle => 'Tržnica za vikend';
+
+  @override
+  String get sampleNoteMarket1 => 'Rajčice';
+
+  @override
+  String get sampleNoteMarket2 => 'Svježi bosiljak';
+
+  @override
+  String get sampleNoteMarket3 => 'Kruh s kiselim tijestom';
+
+  @override
+  String get sampleNoteMarket4 => 'Masline';
+
+  @override
+  String get sampleNotePastaTitle => 'Tjestenina s limunom';
+
+  @override
+  String get sampleNotePasta =>
+      'Prvo korica, na kraju sok. Sačuvaj šalicu vode od tjestenine i sve dovrši u tavi.';
+
+  @override
+  String get sampleNoteBooksTitle => 'Knjige za čitanje';
+
+  @override
+  String get sampleNoteBooks1 => 'Roman uz more';
+
+  @override
+  String get sampleNoteBooks2 => 'Nešto o arhitekturi';
+
+  @override
+  String get sampleNoteBooks3 => 'Eseji za vlak';
+
+  @override
+  String get sampleNoteMeetingTitle => 'Radionica tima';
+
+  @override
+  String get sampleNoteMeeting =>
+      'Odluke\n• Prvo objavi novu dobrodošlicu\n• Do kraja mjeseca isprobaj s petero ljudi';
+
+  @override
+  String get sampleNoteQuoteTitle => 'Vrijedi zapamtiti';
+
+  @override
+  String get sampleNoteQuote => 'Jasnoća dolazi od rada, a ne od razmišljanja o radu.';
+
+  @override
+  String get sampleMoneySalary => 'Plaća';
+
+  @override
+  String get sampleMoneyFreelance => 'Dizajn logotipa';
+
+  @override
+  String get sampleMoneyRent => 'Najamnina';
+
+  @override
+  String get sampleMoneyMarket => 'Tržnica';
+
+  @override
+  String get sampleMoneySupermarket => 'Supermarket';
+
+  @override
+  String get sampleMoneyTrain => 'Karta za vlak';
+
+  @override
+  String get sampleMoneyFuel => 'Gorivo';
+
+  @override
+  String get sampleMoneyCoffee => 'Kava s prijateljem';
+
+  @override
+  String get sampleMoneyDinner => 'Večera vani';
+
+  @override
+  String get sampleMoneyLunch => 'Ručak iza ugla';
+
+  @override
+  String get sampleMoneyCinema => 'Kino';
+
+  @override
+  String get sampleMoneyBooks => 'Knjižara';
+
+  @override
+  String get sampleMoneyPharmacy => 'Ljekarna';
+
+  @override
+  String get sampleMoneyShoes => 'Zimska jakna';
+
+  @override
+  String get sampleSubMusic => 'Glazbena usluga';
+
+  @override
+  String get sampleSubCloud => 'Pohrana u oblaku';
+
+  @override
+  String get sampleSubGym => 'Dvorana za penjanje';
+
+  @override
+  String get sampleSubMagazine => 'Časopis o dizajnu';
+
+  @override
+  String get sampleEventDinner => 'Večera s Majom';
+
+  @override
+  String get sampleEventDinnerPlace => 'Mali vrt';
+
+  @override
+  String get sampleEventWorkshop => 'Radionica tima';
+
+  @override
+  String get sampleEventWorkshopPlace => 'Soba 4';
+
+  @override
+  String get sampleEventDentist => 'Zubar';
+
+  @override
+  String get sampleEventTrip => 'Vikend u planinama';
+
+  @override
+  String get sampleEventConcert => 'Koncert na otvorenom';
+
+  @override
+  String get sampleDay1 => 'Kava na suncu prije nego što se itko drugi probudio.';
+
+  @override
+  String get sampleDay2 => 'Prezentacija je prošla bolje od očekivanog.';
+
+  @override
+  String get sampleDay3 => 'Dug razgovor sa starim prijateljem.';
+
+  @override
+  String get sampleDay4 => 'Našla se greška koja nas je mučila cijeli tjedan.';
+
+  @override
+  String get sampleDay5 => 'Novo jelo, i uspjelo je.';
+
+  @override
+  String get sampleDay6 => 'Najdulje trčanje do sada.';
+
+  @override
+  String get sampleDay7 => 'Večer bez ijednog ekrana.';
+
+  @override
+  String get sampleDay8 => 'Netko mi je zahvalio za sitnicu koje se više nisam ni sjećao.';
+
+  @override
+  String get sampleDay9 => 'Prva stranica jako dobre knjige.';
+
+  @override
+  String get sampleDay10 => 'Kiša na prozoru i nikamo ne treba ići.';
+
+  @override
+  String get sampleReflection1 =>
+      'Miran dan. Primjećujem da bolje radim kad je telefon u drugoj sobi.';
+
+  @override
+  String get sampleReflection2 =>
+      'Previše sastanaka, ali šetnja do kuće sve je vratila na mjesto.';
+
+  @override
+  String get sampleReflection3 =>
+      'Želim da jutra budu spora. Ona odlučuju kako će proći ostatak.';
+
+  @override
+  String get sampleAnswer1 => 'Na tome što je danas bilo dovoljno vremena.';
+
+  @override
+  String get sampleAnswer2 => 'Početi je veći dio posla.';
+
+  @override
+  String get sampleWin1 => 'Niz šetnji traje i prezentacija je gotova.';
+
+  @override
+  String get sampleWin2 => 'Tri večeri pravog fokusa na portfolio.';
+
+  @override
+  String get sampleLesson1 => 'Manje planova za ponedjeljak.';
+
+  @override
+  String get sampleLesson2 => 'Ujutro fokus, poslijepodne sastanci.';
+
+  @override
+  String get sampleIntention1 => 'Dovrši drugi opis projekta';
+
+  @override
+  String get sampleIntention2 => 'Dva trčanja i jedna duga šetnja';
+
+  @override
+  String get sampleIntention3 => 'Jedna večer izvan mreže';
+}

@@ -1,0 +1,6 @@
+# Copy this file to key.properties and fill in your own values.
+# Neither key.properties nor the keystore may be committed.
+storeFile=/absolute/path/to/your-release-key.jks
+storePassword=
+keyAlias=
+keyPassword=

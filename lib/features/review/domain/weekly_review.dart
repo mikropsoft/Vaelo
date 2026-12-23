@@ -1,0 +1,48 @@
+import '../../../core/domain/day.dart';
+
+class WeeklyReview {
+  const WeeklyReview({
+    required this.id,
+    required this.weekStart,
+    required this.wins,
+    required this.lessons,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final Day weekStart;
+  final String wins;
+  final String lessons;
+  final DateTime updatedAt;
+}
+
+/// Something the user wants to get done during [weekStart]'s week.
+class WeeklyIntention {
+  const WeeklyIntention({
+    required this.id,
+    required this.weekStart,
+    required this.title,
+    required this.done,
+    required this.sortOrder,
+  });
+
+  final int id;
+  final Day weekStart;
+  final String title;
+  final bool done;
+  final int sortOrder;
+}
+
+abstract interface class ReviewRepository {
+  Stream<List<WeeklyReview>> watchReviews();
+  Stream<List<WeeklyIntention>> watchIntentions();
+
+  Future<void> saveReview({
+    required Day weekStart,
+    required String wins,
+    required String lessons,
+  });
+  Future<void> addIntention(Day weekStart, String title);
+  Future<void> setIntentionDone(int id, {required bool done});
+  Future<void> deleteIntention(int id);
+}

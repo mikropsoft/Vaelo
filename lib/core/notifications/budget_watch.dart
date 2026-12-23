@@ -1,0 +1,52 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/finance/domain/finance_summary.dart';
+import '../../features/settings/domain/app_settings.dart';
+import '../database/app_database.dart';
+import '../domain/day.dart';
+import '../providers/category_lookup.dart';
+import '../providers/providers.dart';
+import 'reminder_sync.dart' show channelName;
+
+/// Tells the user once per month and budget when it is used up.
+final budgetWatchProvider = Provider<void>((ref) {
+  ref.listen(snapshotProvider, (previous, next) async {
+    final data = next.value;
+    if (data == null || previous?.value == null) return;
+    if (identical(previous!.value!.entries, data.entries)) return;
+    if (ref.read(settingsProvider).mutedTopics.contains(ReminderTopic.budgets)) return;
+
+    final month = DayRange.month(data.today);
+    final summary = FinanceSummary(range: month, entries: data.entries);
+    final db = ref.read(databaseProvider);
+    for (final status in summary.budgetStatuses(data.budgets)) {
+      if (status.level != BudgetLevel.over) continue;
+      final key = 'budgetNotice:${status.budget.categoryId ?? 'all'}:${month.start.iso}';
+      final seen = await (db.select(
+        db.settingRows,
+      )..where((r) => r.key.equals(key))).getSingleOrNull();
+      if (seen != null) continue;
+      await db
+          .into(db.settingRows)
+          .insertOnConflictUpdate(SettingRowsCompanion.insert(key: key, value: '1'));
+      final formats = ref.read(formatsProvider);
+      final category = ref.read(categoryByIdProvider)[status.budget.categoryId];
+      await ref
+          .read(notificationGatewayProvider)
+          .show(
+            id: 910000000 + (status.budget.categoryId ?? 0),
+            topic: ReminderTopic.budgets,
+            channelName: channelName(formats.l10n, ReminderTopic.budgets),
+            title: formats.l10n.notifyBudgetTitle,
+            body: formats.l10n.notifyBudgetBody(
+              category == null
+                  ? formats.l10n.financeOverallBudget
+                  : categoryLabel(formats.l10n, category),
+              formats.money(status.spent),
+              formats.money(status.budget.amount),
+            ),
+            route: '/finance',
+          );
+    }
+  });
+});

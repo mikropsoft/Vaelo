@@ -1,0 +1,247 @@
+<p align="center">
+  <img src="assets/branding/vaelo-cover.png" alt="Vaelo – your day, in the right light" width="100%">
+</p>
+
+<h1 align="center">Vaelo</h1>
+
+<p align="center">
+  <b>Your day, in the right light.</b><br>
+  Tasks, habits, goals, notes, money and focus in one calm Android app.<br>
+  Offline, private, open source and at home in 30 languages.
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#download">Download</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#languages">Languages</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+Vaelo replaces a folder of separate productivity apps with one place where everything knows about everything else. Finish a task and your goal moves, your week gets a better score and your timeline remembers the moment. It needs no account, no server and no internet connection. The app does not even ask for the internet permission.
+
+<table>
+  <tr>
+    <td width="33%"><img src="assets/screenshots/01-dashboard.png" alt="Your whole day at a glance"></td>
+    <td width="33%"><img src="assets/screenshots/02-task-management.png" alt="Plan less, finish more"></td>
+    <td width="33%"><img src="assets/screenshots/03-habit-tracker.png" alt="Small steps, every day"></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="assets/screenshots/04-goals-and-notes.png" alt="Goals to reach, notes to keep"></td>
+    <td width="33%"><img src="assets/screenshots/05-finance-and-statistics.png" alt="Know your money and your progress"></td>
+    <td width="33%"><img src="assets/screenshots/06-light-and-dark.png" alt="Bright by day, gentle by night"></td>
+  </tr>
+</table>
+
+## Features
+
+| Module | What it does |
+| --- | --- |
+| **Today** | A sun that travels across your day, open tasks, habits, focus time, goals, money and mood. Tiles can be hidden and reordered. |
+| **Tasks** | Priorities, categories, tags, steps, due times, reminders, repeating tasks, search, filters, sorting and drag to reorder. |
+| **Habits** | Daily, chosen weekdays or times per week, measurable targets, streaks, success rates, calendar, notes and an archive. |
+| **Goals** | Short and long term goals with milestones or numbers, linked tasks and habits, progress over time. |
+| **Notes** | Rich text and checklists that save while you type, colors, tags, search, pins, favorites and an archive. |
+| **Money** | Income and expenses, categories, monthly budgets, charts and a searchable history. |
+| **Subscriptions** | Renewal reminders and yearly cost. Every renewal is booked as an expense exactly once. |
+| **Calendar** | Events, tasks, goals, habits and renewals by month or week. |
+| **Focus** | A Pomodoro timer that stays correct in the background and after the app was closed. |
+| **Journal** | Mood, a rating, daily questions and free writing, with a monthly view. |
+| **Weekly review** | A score, what got done, what moved on, and intentions for the week ahead. |
+| **Achievements** | XP, levels and badges. The same action never pays twice. Levels unlock new color moods. |
+| **Life timeline** | Everything you did in order, with filters by kind and period. |
+| **Statistics** | Day, week and month, always computed from the same data as the other screens. |
+| **Your data** | JSON backup and restore, CSV export and a full reset. |
+
+Light, dark and system themes, seven color moods and a *Reduce effects* switch for older phones are included. The interface is written from scratch and uses neither Material nor Cupertino widgets.
+
+## Download
+
+1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.0.0.apk`.
+2. Open the file. Android may ask you once to allow installs from your browser or file manager.
+3. Start Vaelo and begin with an empty day or with sample data to look around.
+
+Vaelo needs Android 7.0 or newer. The release page also lists the SHA-256 checksum of the file.
+
+## Screenshots
+
+Every picture shows the real app with the sample data you can load on the first start. They are rendered by the app's own Flutter engine from its real database with [`tool/capture_screens_test.dart`](tool/capture_screens_test.dart).
+
+<table>
+  <tr>
+    <td><img src="assets/screenshots/raw/01-dashboard.png" alt="Today"></td>
+    <td><img src="assets/screenshots/raw/02-tasks.png" alt="Tasks"></td>
+    <td><img src="assets/screenshots/raw/04-habits.png" alt="Habits"></td>
+    <td><img src="assets/screenshots/raw/06-goals.png" alt="Goals"></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/raw/09-note-editor.png" alt="Note editor"></td>
+    <td><img src="assets/screenshots/raw/10-finance.png" alt="Money"></td>
+    <td><img src="assets/screenshots/raw/11-subscriptions.png" alt="Subscriptions"></td>
+    <td><img src="assets/screenshots/raw/14-calendar.png" alt="Calendar"></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/raw/21-focus-session.png" alt="Focus session"></td>
+    <td><img src="assets/screenshots/raw/15-journal.png" alt="Journal"></td>
+    <td><img src="assets/screenshots/raw/16-weekly-review.png" alt="Weekly review"></td>
+    <td><img src="assets/screenshots/raw/17-achievements.png" alt="Achievements"></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/raw/18-timeline.png" alt="Life timeline"></td>
+    <td><img src="assets/screenshots/raw/22-dashboard-light.png" alt="Today in the light theme"></td>
+    <td><img src="assets/screenshots/raw/26-finance-light.png" alt="Money in the light theme"></td>
+    <td><img src="assets/screenshots/raw/27-statistics-light.png" alt="Statistics in the light theme"></td>
+  </tr>
+</table>
+
+More screens are in [`assets/screenshots/raw`](assets/screenshots/raw).
+
+## Languages
+
+Vaelo speaks 30 languages. It follows the phone, and you can choose another language in Vaelo's settings or, from Android 13, in the app settings of the phone.
+
+| | | | | |
+| --- | --- | --- | --- | --- |
+| العربية | Български | Čeština | Dansk | Deutsch |
+| Ελληνικά | English | Español | Suomi | Français |
+| हिन्दी | Hrvatski | Magyar | Bahasa Indonesia | Italiano |
+| 日本語 | 한국어 | Nederlands | Norsk | Polski |
+| Português (Brasil) | Română | Русский | Slovenčina | Svenska |
+| Türkçe | Українська | Tiếng Việt | 简体中文 | 繁體中文 |
+
+<table>
+  <tr>
+    <td><img src="assets/screenshots/raw/29-dashboard-arabic.png" alt="Today in Arabic, from right to left"></td>
+    <td><img src="assets/screenshots/raw/30-tasks-japanese.png" alt="Tasks in Japanese"></td>
+    <td><img src="assets/screenshots/raw/31-finance-german.png" alt="Money in German"></td>
+    <td><img src="assets/screenshots/raw/32-habits-hindi.png" alt="Habits in Hindi"></td>
+  </tr>
+</table>
+
+Dates, numbers, money, plurals and the first example entries follow the language too. Arabic turns the whole interface around, including charts and icons that point somewhere. Labels that are too long for a small phone shrink a little or move to a second line, so nothing is cut off.
+
+A test opens every screen in every language on two phone sizes and fails if a label is cut, becomes too small or breaks in the middle of a word. Found a phrase that sounds odd? [Corrections are very welcome](CONTRIBUTING.md#languages).
+
+## Privacy
+
+- **Local only.** Everything is stored on the device. There is no account, no server and no analytics.
+- **No internet permission.** Android itself guarantees that Vaelo cannot send anything.
+- **Encrypted at rest.** The database is encrypted with a random key that is protected by the Android Keystore.
+- **Copies are your decision.** Data leaves the app only when you create a backup or an export. Android's automatic cloud backup is switched off. Backup files are plain JSON so that you can always read them, so keep them in a safe place.
+
+## Offline first
+
+The database is the only source of truth. Screens watch it and update when it changes. Reminders are planned on the device, survive a restart of the phone and follow changes of the time zone. A running focus session is stored with its end time, so it is right even if Android closed the app in between.
+
+## Built with
+
+| | |
+| --- | --- |
+| Framework | [Flutter](https://flutter.dev) and Dart |
+| State | [Riverpod](https://riverpod.dev) |
+| Navigation | [GoRouter](https://pub.dev/packages/go_router) |
+| Database | [Drift](https://drift.simonbinder.eu) on encrypted SQLite |
+| Notifications | [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) |
+| Texts | Official Flutter localization with ARB files |
+| Typeface | [Inter](https://rsms.me/inter/), bundled with the app |
+
+## Getting started
+
+You need:
+
+- Flutter **3.50** or newer (Dart 3.14)
+- JDK 17 or newer
+- The Android SDK with platform 37
+- A phone or emulator with Android 7.0 or newer
+
+```bash
+flutter pub get
+flutter run
+```
+
+Generated code is part of the repository. Create it again after changing the tables or the texts:
+
+```bash
+dart run build_runner build
+flutter gen-l10n
+```
+
+Run the checks:
+
+```bash
+dart format --output=none --set-exit-if-changed lib test tool
+dart analyze lib test tool
+flutter test
+```
+
+`test/languages` holds the tour through all languages. It is the slowest part, so leave it out while you work: `flutter test test/domain test/data test/widgets`.
+
+## Building an APK
+
+```bash
+flutter build apk --release
+```
+
+The result is `build/app/outputs/apk/release/Vaelo-v1.0.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.)
+
+Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.0.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
+
+```bash
+keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Copy `android/key.properties.example` to `android/key.properties`, fill in your values and build again. Keystores and `key.properties` are ignored by Git. Check the signature with:
+
+```bash
+apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.0.0.apk
+```
+
+Keep the keystore and its password safe. Android accepts updates only if they are signed with the same key.
+
+## Architecture
+
+Vaelo follows Clean Architecture, one folder per feature. Dependencies point inwards: presentation and data know the domain, the domain knows neither of them.
+
+```text
+lib/
+├── app/                 Start, router, navigation shell, app lifecycle
+├── core/
+│   ├── database/        Drift tables, migrations, encryption, backup
+│   ├── domain/          Shared value types such as Day and Hue
+│   ├── icons/           Hand-drawn icon set
+│   ├── l10n/            Dates, numbers and money in the user's language
+│   ├── notifications/   Reminder planning and the Android gateway
+│   ├── providers/       Dependency injection and shared streams
+│   ├── theme/           Colors, spacing, typography, motion
+│   └── widgets/         The glass design system
+├── features/
+│   └── <feature>/
+│       ├── domain/      Entities, rules and repository contracts
+│       ├── data/        Drift implementations
+│       └── presentation/  Pages, widgets and controllers
+└── l10n/                One ARB file per language and generated localizations
+```
+
+A few rules keep the modules consistent:
+
+- **One snapshot.** Today, Weekly review, Statistics, Life timeline and Achievements are computed from the same `DataSnapshot`, so they can never disagree.
+- **Unique keys instead of checks.** Renewals and XP are written with keys that the database accepts only once. A second attempt has no effect.
+- **Days are not moments.** Due days, habits and streaks use the `Day` type without a time zone. Moments are stored in UTC.
+- **Migrations are tested.** Schema versions are exported to `drift_schemas/` and checked by the tests.
+
+```text
+assets/     Fonts, icon, cover and screenshots
+test/       Unit, database, widget and end-to-end tests
+tool/       Renders the screenshots
+```
+
+## Contributing
+
+Bug reports, ideas, translations and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## License
+
+Vaelo is released under the [MIT License](LICENSE). Inter is licensed under the [SIL Open Font License](assets/fonts/Inter-LICENSE.txt).

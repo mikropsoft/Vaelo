@@ -1,0 +1,230 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/core/icons/v_icons.dart';
+import 'package:vaelo/core/l10n/l10n.dart';
+import 'package:vaelo/core/providers/providers.dart';
+import 'package:vaelo/core/widgets/buttons.dart';
+import 'package:vaelo/core/widgets/overlays.dart';
+import 'package:vaelo/core/widgets/pickers.dart';
+import 'package:vaelo/features/calendar/presentation/event_editor.dart';
+import 'package:vaelo/features/categories/domain/category.dart';
+import 'package:vaelo/features/categories/presentation/category_field.dart';
+import 'package:vaelo/features/dashboard/presentation/create_sheet.dart';
+import 'package:vaelo/features/dashboard/presentation/customize_sheet.dart';
+import 'package:vaelo/features/finance/presentation/entry_editor.dart';
+import 'package:vaelo/features/finance/presentation/subscription_editor.dart';
+import 'package:vaelo/features/focus/presentation/focus_plan_sheet.dart';
+import 'package:vaelo/features/goals/presentation/goal_editor.dart';
+import 'package:vaelo/features/habits/presentation/habit_editor.dart';
+import 'package:vaelo/features/settings/domain/app_settings.dart';
+import 'package:vaelo/features/tasks/domain/recurrence.dart';
+import 'package:vaelo/features/tasks/presentation/recurrence_sheet.dart';
+import 'package:vaelo/features/tasks/presentation/task_editor.dart';
+
+import 'app_harness.dart';
+import 'layout_audit.dart';
+
+/// Walks through the whole app in every language, on the smallest phone with
+/// the largest text and once more on a common phone. Nothing may overflow, and
+/// no text of the interface may be cut, broken inside a word or tiny.
+///
+/// The languages are spread over [parts] files so that they run side by side.
+void tourLanguages(int part, {int parts = 10}) {
+  setUpAll(() async {
+    await loadFonts();
+    await loadScriptFonts();
+  });
+
+  final codes = [for (final l in AppLocalizations.supportedLocales) localeCodeOf(l)];
+  for (var i = part; i < codes.length; i += parts) {
+    final code = codes[i];
+    testWidgets('$code fits a small phone with large text', (tester) async {
+      final tour = _Tour(tester, code, size: const Size(320, 640), textScale: 1.3);
+      await tour.run(() async {
+        await tour.start(samples: true);
+        await tour.pages(allRoutes);
+        await tour.sheets();
+        await tour.app.stop();
+        await tour.start();
+        await tour.pages(_canBeEmpty);
+        await tour.app.stop();
+        await tour.start(onboarded: false);
+        await tour.welcome();
+        await tour.app.stop();
+      });
+    });
+    testWidgets('$code fits a common phone', (tester) async {
+      final tour = _Tour(tester, code, size: const Size(360, 740), textScale: 1);
+      await tour.run(() async {
+        await tour.start(samples: true);
+        await tour.pages(allRoutes);
+        await tour.app.stop();
+      });
+    });
+  }
+}
+
+const _canBeEmpty = [
+  '/', '/tasks', '/habits', '/habits/archive', '/spaces', '/goals', '/notes', '/finance', //
+  '/finance/history', '/finance/budgets', '/finance/subscriptions', '/calendar', '/focus',
+  '/focus/history', '/journal', '/review', '/achievements', '/timeline', '/statistics',
+];
+
+class _Tour {
+  _Tour(this.tester, this.code, {required this.size, required this.textScale});
+
+  final WidgetTester tester;
+  final String code;
+  final Size size;
+  final double textScale;
+
+  late AppHarness app;
+  late final _arb =
+      jsonDecode(File('lib/l10n/app_$code.arb').readAsStringSync()) as Map<String, Object?>;
+
+  /// The titles, names and notes of the sample data in this language.
+  late final _typed = [
+    for (final MapEntry(:key, :value) in _arb.entries)
+      if (key.startsWith('sample') && value is String) ...value.split('\n'),
+  ].where((text) => text.length > 1).toList();
+
+  final _problems = <String>{};
+  String _place = '';
+
+  Future<void> run(Future<void> Function() visit) async {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final onError = FlutterError.onError;
+    FlutterError.onError = (details) =>
+        _problems.add('$_place: ${details.toString().split('\n').take(14).join(' | ')}');
+    try {
+      await visit();
+    } finally {
+      FlutterError.onError = onError;
+    }
+    expect(_problems, isEmpty);
+  }
+
+  Future<void> start({bool samples = false, bool onboarded = true}) async {
+    app = await AppHarness.start(
+      tester,
+      now: DateTime(2026, 7, 22, 14, 20),
+      samples: samples,
+      size: size,
+      padding: const EdgeInsets.only(top: 28, bottom: 20),
+      settings: AppSettings(onboarded: onboarded, displayName: 'Alex', localeCode: code),
+    );
+    app.breath = Duration.zero;
+  }
+
+  Future<void> pages(List<String> routes) async {
+    for (final route in routes) {
+      _place = route;
+      await app.go(route);
+      await _read(find.byType(CustomScrollView).hitTestable());
+    }
+  }
+
+  Future<void> sheets() async {
+    await app.go('/');
+    final data = app.container.read(snapshotProvider).value!;
+    final day = data.today;
+    final sheets = <String, Future<Object?> Function(BuildContext)>{
+      'create': showCreateSheet,
+      'customize': showCustomizeSheet,
+      'new task': showTaskEditor,
+      'task': (context) => showTaskEditor(context, item: data.tasks.first),
+      'repeat': (context) => pickRecurrence(
+        context,
+        initial: const Recurrence(unit: RecurrenceUnit.weekly, interval: 2, weekdays: {1, 3}),
+        day: day,
+      ),
+      'new habit': showHabitEditor,
+      for (final habit in data.habits.take(4))
+        'habit ${habit.id}': (context) => showHabitEditor(context, habit: habit),
+      'new goal': showGoalEditor,
+      for (final goal in data.goals.take(3))
+        'goal ${goal.id}': (context) => showGoalEditor(context, item: goal),
+      'entry': showEntryEditor,
+      'subscription': showSubscriptionEditor,
+      'event': (context) => showEventEditor(context, day: day),
+      'category': (context) => showCategoryEditor(context, module: CategoryModule.expense),
+      'focus plan': showFocusPlan,
+      'day': (context) => pickDay(context, today: day, initial: day),
+      'time': (context) => pickTime(context, initial: 545),
+      for (final MapEntry(:key, :value) in _arb.entries)
+        if (key.endsWith('DeleteTitle') && _arb[key.replaceAll('Title', 'Message')] is String)
+          key: (context) => confirmAction(
+            context,
+            title: '$value',
+            message: '${_arb[key.replaceAll('Title', 'Message')]}',
+            confirmLabel: context.l10n.commonDelete,
+          ),
+    };
+    NavigatorState navigator() => tester.state(find.byType(Navigator).first);
+    for (final MapEntry(key: name, value: open) in sheets.entries) {
+      _place = name;
+      unawaited(open(tester.element(find.byType(CustomScrollView).first)));
+      await app.settle(6);
+      expect(navigator().canPop(), isTrue, reason: '$name did not open');
+      await _read(
+        find.descendant(
+          of: find.byType(VSheet),
+          matching: find.byType(SingleChildScrollView).hitTestable(),
+        ),
+      );
+      navigator().popUntil((route) => route.settings is Page);
+      await app.settle(4);
+    }
+    _place = 'filter';
+    await app.go('/tasks');
+    await app.tap(
+      find.byWidgetPredicate((w) => w is IconOrb && w.icon == VIcon.filter).hitTestable(),
+    );
+    await _read(
+      find.descendant(
+        of: find.byType(VSheet),
+        matching: find.byType(SingleChildScrollView).hitTestable(),
+      ),
+    );
+  }
+
+  Future<void> welcome() async {
+    for (var step = 0; step < 3; step++) {
+      _place = 'welcome $step';
+      await _read(find.byType(SingleChildScrollView).hitTestable());
+      if (step < 2) await app.tap(find.byType(VButton).last);
+    }
+  }
+
+  /// Looks at what is on the screen, then scrolls on to the end.
+  Future<void> _read(Finder page) async {
+    _look();
+    while (page.evaluate().isNotEmpty && _scrollsOn(page.last)) {
+      await tester.drag(page.last, const Offset(0, -500));
+      await app.settle(3);
+      _look();
+    }
+  }
+
+  bool _scrollsOn(Finder page) =>
+      tester
+          .state<ScrollableState>(
+            find.descendant(of: page, matching: find.byType(Scrollable)).first,
+          )
+          .position
+          .extentAfter >
+      1;
+
+  void _look() {
+    for (final (:flaw, :text, :detail) in auditTexts(tester)) {
+      // What people type may be cut in a list; its own page shows all of it.
+      if (_typed.any(text.contains)) continue;
+      _problems.add('$_place: ${flaw.name} "$text" ($detail)');
+    }
+  }
+}

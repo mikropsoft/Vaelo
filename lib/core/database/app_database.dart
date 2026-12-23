@@ -1,0 +1,122 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart';
+
+import '../../features/achievements/domain/experience.dart';
+import '../../features/calendar/domain/calendar_event.dart';
+import '../../features/categories/domain/category.dart';
+import '../../features/finance/domain/finance.dart';
+import '../../features/focus/domain/focus.dart';
+import '../../features/goals/domain/goal.dart';
+import '../../features/habits/domain/habit.dart';
+import '../../features/journal/domain/journal.dart';
+import '../../features/notes/domain/note.dart';
+import '../../features/review/domain/weekly_review.dart';
+import '../../features/tasks/domain/recurrence.dart';
+import '../../features/tasks/domain/task.dart';
+import '../domain/day.dart';
+import '../domain/hue.dart';
+import 'converters.dart';
+import 'default_categories.dart';
+import 'migrations.dart';
+import 'tables.dart';
+
+part 'app_database.g.dart';
+
+@DriftDatabase(
+  tables: [
+    Categories,
+    Goals,
+    Milestones,
+    GoalValues,
+    Tasks,
+    Subtasks,
+    Postponements,
+    Tags,
+    TaskTags,
+    Habits,
+    HabitLogs,
+    Notes,
+    NoteChecks,
+    NoteTags,
+    Subscriptions,
+    LedgerEntries,
+    Budgets,
+    CalendarEvents,
+    FocusSessions,
+    ActiveFocusRows,
+    JournalEntries,
+    JournalAnswers,
+    WeeklyReviews,
+    WeeklyIntentions,
+    XpEvents,
+    AchievementUnlocks,
+    SettingRows,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.executor);
+
+  static const currentSchema = 1;
+
+  @override
+  int get schemaVersion => currentSchema;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await insertDefaultCategories();
+    },
+    onUpgrade: (m, from, to) => runMigrations(this, m, from: from, to: to),
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+
+  Future<void> insertDefaultCategories() => batch((b) {
+    b.insertAll(categories, defaultCategories);
+  });
+
+  /// Emits [load]'s result now and again after every committed change to
+  /// [tables]. Changes that arrive while loading trigger one more load.
+  Stream<T> observe<T>(
+    List<ResultSetImplementation<HasResultSet, dynamic>> tables,
+    Future<T> Function() load,
+  ) {
+    late final StreamController<T> controller;
+    StreamSubscription<void>? updates;
+    var loading = false;
+    var stale = false;
+
+    Future<void> refresh() async {
+      if (loading) {
+        stale = true;
+        return;
+      }
+      loading = true;
+      do {
+        stale = false;
+        try {
+          final value = await load();
+          if (!controller.isClosed) controller.add(value);
+        } on Object catch (error, stack) {
+          if (!controller.isClosed) controller.addError(error, stack);
+        }
+      } while (stale && !controller.isClosed);
+      loading = false;
+    }
+
+    controller = StreamController<T>(
+      onListen: () {
+        updates = tableUpdates(TableUpdateQuery.onAllTables(tables)).listen((_) => refresh());
+        unawaited(refresh());
+      },
+      onCancel: () async {
+        await updates?.cancel();
+        unawaited(controller.close());
+      },
+    );
+    return controller.stream;
+  }
+}

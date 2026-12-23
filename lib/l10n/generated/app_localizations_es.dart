@@ -1,0 +1,3766 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appName => 'Vaelo';
+
+  @override
+  String get commonClose => 'Cerrar';
+
+  @override
+  String get commonBack => 'Atrás';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonDone => 'Listo';
+
+  @override
+  String get commonDelete => 'Eliminar';
+
+  @override
+  String get commonEdit => 'Editar';
+
+  @override
+  String get commonClear => 'Borrar';
+
+  @override
+  String get commonUndo => 'Deshacer';
+
+  @override
+  String get commonAdd => 'Añadir';
+
+  @override
+  String get commonNone => 'Ninguno';
+
+  @override
+  String get commonAll => 'Todo';
+
+  @override
+  String get commonMore => 'Más opciones';
+
+  @override
+  String get commonSearch => 'Buscar';
+
+  @override
+  String get commonFilter => 'Filtrar';
+
+  @override
+  String get commonLoading => 'Cargando';
+
+  @override
+  String get commonSeeAll => 'Ver todo';
+
+  @override
+  String get commonOff => 'Desactivado';
+
+  @override
+  String get commonDecrease => 'Reducir';
+
+  @override
+  String get commonIncrease => 'Aumentar';
+
+  @override
+  String get commonRequired => 'Este campo es obligatorio';
+
+  @override
+  String get commonDiscardTitle => '¿Descartar los cambios?';
+
+  @override
+  String get commonDiscardMessage => 'Lo que cambiaste aquí no se guardará.';
+
+  @override
+  String get commonDiscard => 'Descartar';
+
+  @override
+  String get commonNoResults => 'No se encontró nada';
+
+  @override
+  String get commonNoResultsMessage => 'Prueba con otra palabra o con menos filtros.';
+
+  @override
+  String get errorTitle => 'Eso no funcionó';
+
+  @override
+  String get errorMessage => 'Tus datos están a salvo en este dispositivo. Inténtalo de nuevo.';
+
+  @override
+  String get errorRetry => 'Reintentar';
+
+  @override
+  String get vaultTitle => 'Vaelo no puede abrir tus datos';
+
+  @override
+  String get vaultMessage =>
+      'No se pudo leer la clave que protege tus datos. No se ha borrado nada. Reiniciar el teléfono suele ayudar.';
+
+  @override
+  String get vaultRetry => 'Reintentar';
+
+  @override
+  String get dayToday => 'Hoy';
+
+  @override
+  String get dayTomorrow => 'Mañana';
+
+  @override
+  String get dayYesterday => 'Ayer';
+
+  @override
+  String get dayNextWeek => 'Próxima semana';
+
+  @override
+  String get timeAllDay => 'Todo el día';
+
+  @override
+  String durationMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min');
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(hours, locale: localeName, other: '$hours h');
+    return '$_temp0';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(hours, locale: localeName, other: '$hours h');
+    String _temp1 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min');
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get pickerDate => 'Elige una fecha';
+
+  @override
+  String get pickerTime => 'Elige una hora';
+
+  @override
+  String get pickerHour => 'Hora';
+
+  @override
+  String get pickerMinute => 'Minuto';
+
+  @override
+  String pickerUseTime(String time) {
+    return 'Usar $time';
+  }
+
+  @override
+  String get pickerPreviousMonth => 'Mes anterior';
+
+  @override
+  String get pickerNextMonth => 'Mes siguiente';
+
+  @override
+  String pickerIconNumber(int number) {
+    String _temp0 = intl.Intl.pluralLogic(number, locale: localeName, other: '$number');
+    return 'Icono $_temp0';
+  }
+
+  @override
+  String get hueDawn => 'Naranja alba';
+
+  @override
+  String get hueTide => 'Verde marea';
+
+  @override
+  String get hueGold => 'Dorado';
+
+  @override
+  String get hueSky => 'Azul cielo';
+
+  @override
+  String get hueLeaf => 'Verde hoja';
+
+  @override
+  String get hueRose => 'Rosa';
+
+  @override
+  String get hueIris => 'Violeta iris';
+
+  @override
+  String get hueClay => 'Arcilla';
+
+  @override
+  String get navToday => 'Hoy';
+
+  @override
+  String get navTasks => 'Tareas';
+
+  @override
+  String get navHabits => 'Hábitos';
+
+  @override
+  String get navSpaces => 'Espacios';
+
+  @override
+  String get navCreate => 'Crear algo nuevo';
+
+  @override
+  String get moduleCalendar => 'Calendario';
+
+  @override
+  String get moduleGoals => 'Metas';
+
+  @override
+  String get moduleNotes => 'Notas';
+
+  @override
+  String get moduleFinance => 'Dinero';
+
+  @override
+  String get moduleFocus => 'Enfoque';
+
+  @override
+  String get moduleJournal => 'Diario';
+
+  @override
+  String get moduleReview => 'Resumen semanal';
+
+  @override
+  String get moduleAchievements => 'Logros';
+
+  @override
+  String get moduleTimeline => 'Línea de vida';
+
+  @override
+  String get moduleStatistics => 'Estadísticas';
+
+  @override
+  String get moduleSettings => 'Ajustes';
+
+  @override
+  String get categoryPersonal => 'Personal';
+
+  @override
+  String get categoryWork => 'Trabajo';
+
+  @override
+  String get categoryHome => 'Casa';
+
+  @override
+  String get categoryErrands => 'Recados';
+
+  @override
+  String get categoryStudy => 'Estudio';
+
+  @override
+  String get categoryHealth => 'Salud';
+
+  @override
+  String get categoryMind => 'Mente';
+
+  @override
+  String get categoryMovement => 'Movimiento';
+
+  @override
+  String get categoryGrowth => 'Crecimiento';
+
+  @override
+  String get categoryCareer => 'Carrera';
+
+  @override
+  String get categoryWellbeing => 'Bienestar';
+
+  @override
+  String get categoryLearning => 'Aprendizaje';
+
+  @override
+  String get categoryFinances => 'Finanzas';
+
+  @override
+  String get categoryRelationships => 'Relaciones';
+
+  @override
+  String get categoryIdeas => 'Ideas';
+
+  @override
+  String get categoryReference => 'Referencia';
+
+  @override
+  String get categoryGroceries => 'Supermercado';
+
+  @override
+  String get categoryHousing => 'Vivienda';
+
+  @override
+  String get categoryTransport => 'Transporte';
+
+  @override
+  String get categoryDining => 'Comer fuera';
+
+  @override
+  String get categoryLeisure => 'Ocio';
+
+  @override
+  String get categoryShopping => 'Compras';
+
+  @override
+  String get categorySubscriptions => 'Suscripciones';
+
+  @override
+  String get categorySalary => 'Sueldo';
+
+  @override
+  String get categoryFreelance => 'Autónomo';
+
+  @override
+  String get categoryGifts => 'Regalos';
+
+  @override
+  String get categoryOtherIncome => 'Otros ingresos';
+
+  @override
+  String get categoryNone => 'Sin categoría';
+
+  @override
+  String get categoryField => 'Categoría';
+
+  @override
+  String get categoryNew => 'Nueva categoría';
+
+  @override
+  String get categoryEdit => 'Editar categoría';
+
+  @override
+  String get categoryName => 'Nombre';
+
+  @override
+  String get categoryNameHint => 'Por ejemplo Jardín';
+
+  @override
+  String get categoryColor => 'Color';
+
+  @override
+  String get categoryIcon => 'Icono';
+
+  @override
+  String get categoryDeleteTitle => '¿Eliminar esta categoría?';
+
+  @override
+  String get categoryDeleteMessage =>
+      'Lo que contiene se queda y solo pierde la categoría. Si tiene un presupuesto, se elimina.';
+
+  @override
+  String get categoriesTitle => 'Categorías';
+
+  @override
+  String get categoriesTasks => 'Tareas';
+
+  @override
+  String get categoriesHabits => 'Hábitos';
+
+  @override
+  String get categoriesGoals => 'Metas';
+
+  @override
+  String get categoriesNotes => 'Notas';
+
+  @override
+  String get reminderField => 'Recordatorio';
+
+  @override
+  String get reminderNone => 'Sin recordatorio';
+
+  @override
+  String get reminderAtTime => 'A la hora exacta';
+
+  @override
+  String reminderMinutesBefore(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutos antes',
+      one: '$minutes minuto antes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderHoursBefore(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours horas antes',
+      one: '$hours hora antes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderDaysBefore(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días antes',
+      one: '$days día antes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderPermissionTitle => '¿Permitir notificaciones?';
+
+  @override
+  String get reminderPermissionMessage =>
+      'Vaelo necesita tu permiso para avisarte. Los recordatorios se crean solo en este dispositivo.';
+
+  @override
+  String get reminderPermissionAllow => 'Permitir';
+
+  @override
+  String get reminderBlocked =>
+      'Las notificaciones de Vaelo están bloqueadas en los ajustes de Android.';
+
+  @override
+  String get reminderOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get tagsField => 'Etiquetas';
+
+  @override
+  String get tagsHint => 'Añade una etiqueta';
+
+  @override
+  String tagsRemove(String name) {
+    return 'Quitar la etiqueta $name';
+  }
+
+  @override
+  String get commonMissingTitle => 'Esto ya no está aquí';
+
+  @override
+  String get commonMissingMessage =>
+      'Puede que se haya eliminado. Vuelve atrás para ver todo lo demás.';
+
+  @override
+  String dayAtTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String notifyTaskBody(String when) {
+    return 'Vence: $when';
+  }
+
+  @override
+  String get notifyHabitBody => 'Un paso pequeño también cuenta. Cuando quieras.';
+
+  @override
+  String notifyHabitStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tu racha de $days días espera el día de hoy.',
+      one: 'Tu racha de $days día espera el día de hoy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifySubscriptionTitle(String name) {
+    return '$name se renueva pronto';
+  }
+
+  @override
+  String notifySubscriptionBody(String amount, String day) {
+    return '$amount, $day';
+  }
+
+  @override
+  String get notifyBudgetTitle => 'Presupuesto alcanzado';
+
+  @override
+  String notifyBudgetBody(String name, String spent, String budget) {
+    return '$name: $spent de $budget gastados este mes.';
+  }
+
+  @override
+  String get notifyFocusDoneTitle => 'Sesión de enfoque completa';
+
+  @override
+  String get notifyFocusDoneBody => 'Bien hecho. Toca un descanso.';
+
+  @override
+  String get notifyBreakDoneTitle => 'El descanso terminó';
+
+  @override
+  String get notifyBreakDoneBody => '¿Vamos con la siguiente ronda?';
+
+  @override
+  String get notifyFocusRunning => 'En enfoque';
+
+  @override
+  String get notifyBreakRunning => 'En descanso';
+
+  @override
+  String get notifyFocusLiveBody => 'Toca para volver a Vaelo.';
+
+  @override
+  String get channelTasks => 'Recordatorios de tareas';
+
+  @override
+  String get channelHabits => 'Recordatorios de hábitos';
+
+  @override
+  String get channelEvents => 'Recordatorios de eventos';
+
+  @override
+  String get channelSubscriptions => 'Renovaciones de suscripciones';
+
+  @override
+  String get channelFocus => 'Enfoque y descansos';
+
+  @override
+  String get channelFocusLive => 'Temporizador en marcha';
+
+  @override
+  String get channelBudgets => 'Avisos de presupuesto';
+
+  @override
+  String get tasksTitle => 'Tareas';
+
+  @override
+  String get tasksViewToday => 'Hoy';
+
+  @override
+  String get tasksViewUpcoming => 'Próximas';
+
+  @override
+  String get tasksViewOverdue => 'Atrasadas';
+
+  @override
+  String get tasksViewAll => 'Abiertas';
+
+  @override
+  String get tasksViewDone => 'Hechas';
+
+  @override
+  String get tasksSearchHint => 'Busca tareas, etiquetas y pasos';
+
+  @override
+  String get tasksQuickAdd => 'Añade una tarea para hoy';
+
+  @override
+  String get tasksQuickAddAny => 'Añade una tarea';
+
+  @override
+  String get tasksNew => 'Nueva tarea';
+
+  @override
+  String get tasksEdit => 'Editar tarea';
+
+  @override
+  String get tasksFieldTitle => 'Título';
+
+  @override
+  String get tasksFieldTitleHint => '¿Qué hay que hacer?';
+
+  @override
+  String get tasksFieldDescription => 'Descripción';
+
+  @override
+  String get tasksFieldDescriptionHint => 'Detalles, enlaces, contexto';
+
+  @override
+  String get tasksFieldPriority => 'Prioridad';
+
+  @override
+  String get tasksFieldDue => 'Fecha límite';
+
+  @override
+  String get tasksFieldTime => 'Hora';
+
+  @override
+  String get tasksFieldRepeat => 'Repetir';
+
+  @override
+  String get tasksFieldGoal => 'Meta';
+
+  @override
+  String get tasksFieldSteps => 'Pasos';
+
+  @override
+  String get tasksNoGoal => 'Sin meta vinculada';
+
+  @override
+  String get tasksNoDate => 'Sin fecha';
+
+  @override
+  String get tasksNoTime => 'A cualquier hora';
+
+  @override
+  String get tasksStepHint => 'Añade un paso';
+
+  @override
+  String get tasksStepRemove => 'Quitar paso';
+
+  @override
+  String get tasksPriorityNone => 'Ninguna';
+
+  @override
+  String get tasksPriorityLow => 'Baja';
+
+  @override
+  String get tasksPriorityMedium => 'Media';
+
+  @override
+  String get tasksPriorityHigh => 'Alta';
+
+  @override
+  String tasksPriorityLabel(String level) {
+    return 'Prioridad: $level';
+  }
+
+  @override
+  String get tasksRepeatNever => 'No se repite';
+
+  @override
+  String get tasksRepeatDaily => 'Cada día';
+
+  @override
+  String tasksRepeatDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Cada $count días');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksRepeatWeekly => 'Cada semana';
+
+  @override
+  String tasksRepeatWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cada $count semanas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksRepeatMonthly => 'Cada mes';
+
+  @override
+  String tasksRepeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cada $count meses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksRepeatYearly => 'Cada año';
+
+  @override
+  String tasksRepeatYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Cada $count años');
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatOnDays(String rule, String days) {
+    return '$rule: $days';
+  }
+
+  @override
+  String get tasksRepeatUnitDay => 'Día';
+
+  @override
+  String get tasksRepeatUnitWeek => 'Semana';
+
+  @override
+  String get tasksRepeatUnitMonth => 'Mes';
+
+  @override
+  String get tasksRepeatUnitYear => 'Año';
+
+  @override
+  String get tasksRepeatEvery => 'Cada';
+
+  @override
+  String get tasksRepeatWeekdays => 'Estos días';
+
+  @override
+  String get tasksRepeatStop => 'No repetir';
+
+  @override
+  String get tasksComplete => 'Marcar como hecha';
+
+  @override
+  String get tasksReopen => 'Reabrir';
+
+  @override
+  String get tasksCompletedToast => 'Hecho. Buen trabajo.';
+
+  @override
+  String tasksCompletedNext(String day) {
+    return 'Hecho. La próxima: $day';
+  }
+
+  @override
+  String get tasksPostponedToast => 'Pasada a mañana';
+
+  @override
+  String get tasksDeleteTitle => '¿Eliminar esta tarea?';
+
+  @override
+  String get tasksDeleteMessage => 'La tarea y sus pasos se eliminan para siempre.';
+
+  @override
+  String get tasksEmptyTodayTitle => 'No queda nada para hoy';
+
+  @override
+  String get tasksEmptyTodayMessage => 'Disfruta del espacio o planea algo pequeño.';
+
+  @override
+  String get tasksEmptyUpcomingTitle => 'El camino está despejado';
+
+  @override
+  String get tasksEmptyUpcomingMessage => 'Las tareas con fecha posterior esperarán aquí.';
+
+  @override
+  String get tasksEmptyOverdueTitle => 'Todo al día';
+
+  @override
+  String get tasksEmptyOverdueMessage => 'Ninguna tarea está atrasada.';
+
+  @override
+  String get tasksEmptyAllTitle => 'Empieza con una tarea';
+
+  @override
+  String get tasksEmptyAllMessage =>
+      'Anota lo que tienes en mente. Los detalles pueden venir después.';
+
+  @override
+  String get tasksEmptyDoneTitle => 'Aún no hay nada terminado';
+
+  @override
+  String get tasksEmptyDoneMessage => 'Las tareas hechas se reúnen aquí.';
+
+  @override
+  String tasksStepsProgress(String done, String total) {
+    return '$done de $total pasos';
+  }
+
+  @override
+  String get tasksDetail => 'Tarea';
+
+  @override
+  String tasksCompletedOn(String day) {
+    return 'Hecha: $day';
+  }
+
+  @override
+  String tasksCreatedOn(String day) {
+    return 'Creada: $day';
+  }
+
+  @override
+  String get tasksStartFocus => 'Enfocarme en esto';
+
+  @override
+  String get tasksFilterTitle => 'Filtrar tareas';
+
+  @override
+  String get tasksFilterReset => 'Restablecer filtros';
+
+  @override
+  String get tasksOverdue => 'Atrasada';
+
+  @override
+  String get habitsTitle => 'Hábitos';
+
+  @override
+  String get habitsNew => 'Nuevo hábito';
+
+  @override
+  String get habitsEdit => 'Editar hábito';
+
+  @override
+  String get habitsDetail => 'Hábito';
+
+  @override
+  String habitsProgressToday(String done, String total) {
+    return '$done de $total hechos';
+  }
+
+  @override
+  String get habitsAllDone => 'Todos los hábitos hechos. Precioso.';
+
+  @override
+  String get habitsKeepGoing => 'Un pequeño paso cada vez.';
+
+  @override
+  String get habitsNoneDue => 'Nada programado para este día.';
+
+  @override
+  String get habitsEmptyTitle => 'Cultiva tu primer hábito';
+
+  @override
+  String get habitsEmptyMessage =>
+      'Elige algo tan pequeño que puedas hacerlo hasta en tu peor día.';
+
+  @override
+  String get habitsFieldName => 'Nombre';
+
+  @override
+  String get habitsFieldNameHint => 'Por ejemplo Leer 10 páginas';
+
+  @override
+  String get habitsFieldDescription => 'Por qué importa';
+
+  @override
+  String get habitsFieldDescriptionHint => 'Una razón a la que volver';
+
+  @override
+  String get habitsFieldSchedule => 'Frecuencia';
+
+  @override
+  String get habitsFieldTarget => 'Veces al día';
+
+  @override
+  String get habitsFieldStart => 'Fecha de inicio';
+
+  @override
+  String get habitsFieldReminder => 'Recordatorio diario';
+
+  @override
+  String get habitsFieldColor => 'Color';
+
+  @override
+  String get habitsFieldIcon => 'Icono';
+
+  @override
+  String get habitsScheduleDaily => 'Diario';
+
+  @override
+  String get habitsScheduleWeekdays => 'Días';
+
+  @override
+  String get habitsSchedulePerWeek => 'Semanal';
+
+  @override
+  String get habitsScheduleInterval => 'Otro';
+
+  @override
+  String get habitsScheduleTimesPerWeek => 'Veces por semana';
+
+  @override
+  String get habitsScheduleEveryDays => 'Días de intervalo';
+
+  @override
+  String get habitsLabelDaily => 'Cada día';
+
+  @override
+  String habitsLabelPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count veces por semana',
+      one: 'Una vez por semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitsLabelInterval(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Cada $count días');
+    return '$_temp0';
+  }
+
+  @override
+  String get habitsLabelWeekend => 'Fines de semana';
+
+  @override
+  String get habitsLabelWorkdays => 'Entre semana';
+
+  @override
+  String habitsStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '$count día',
+      zero: 'Aún sin racha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitsStreakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semanas',
+      one: '$count semana',
+      zero: 'Aún sin racha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get habitsStatCurrent => 'Racha actual';
+
+  @override
+  String get habitsStatBest => 'Mejor racha';
+
+  @override
+  String get habitsStatMonth => 'Últimos 30 días';
+
+  @override
+  String get habitsStatWeek => 'Esta semana';
+
+  @override
+  String get habitsStatTotal => 'Total';
+
+  @override
+  String get habitsHistoryHint => 'Toca un día pasado para cambiarlo.';
+
+  @override
+  String get habitsWeeklyChart => 'Éxito por semana';
+
+  @override
+  String get habitsWeeklyChartLabel => 'Porcentaje de éxito de cada una de las últimas semanas';
+
+  @override
+  String habitsMark(String name) {
+    return 'Marcar $name como hecho';
+  }
+
+  @override
+  String habitsMarkCount(String name, String done, String total) {
+    return '$name: $done de $total hoy. Añadir uno';
+  }
+
+  @override
+  String habitsUnmark(String name) {
+    return 'Borrar $name de este día';
+  }
+
+  @override
+  String get habitsArchive => 'Archivar';
+
+  @override
+  String get habitsRestore => 'Restaurar';
+
+  @override
+  String get habitsArchived => 'Hábitos archivados';
+
+  @override
+  String get habitsArchivedToast => 'Hábito archivado';
+
+  @override
+  String get habitsRestoredToast => 'Hábito restaurado';
+
+  @override
+  String get habitsArchivedEmpty => 'No hay hábitos archivados';
+
+  @override
+  String get habitsArchivedEmptyMessage =>
+      'Los hábitos en pausa descansan aquí con su historial.';
+
+  @override
+  String get habitsDeleteTitle => '¿Eliminar este hábito?';
+
+  @override
+  String get habitsDeleteMessage =>
+      'También se elimina todo su historial. Archívalo si quieres conservarlo.';
+
+  @override
+  String get habitsDone => 'Hecho';
+
+  @override
+  String get habitsNotDone => 'Sin hacer';
+
+  @override
+  String habitsWeekOf(String day) {
+    return 'Semana del $day';
+  }
+
+  @override
+  String get goalsTitle => 'Metas';
+
+  @override
+  String get goalsNew => 'Nueva meta';
+
+  @override
+  String get goalsEdit => 'Editar meta';
+
+  @override
+  String get goalsDetail => 'Meta';
+
+  @override
+  String get goalsActive => 'Activas';
+
+  @override
+  String get goalsCompleted => 'Cumplidas';
+
+  @override
+  String get goalsShortTerm => 'Corto plazo';
+
+  @override
+  String get goalsLongTerm => 'Largo plazo';
+
+  @override
+  String get goalsEmptyTitle => 'Ponle nombre a tu próxima cima';
+
+  @override
+  String get goalsEmptyMessage => 'Fija una meta, divídela en etapas y mira cómo avanza.';
+
+  @override
+  String get goalsEmptyCompletedTitle => 'Tu archivo te espera';
+
+  @override
+  String get goalsEmptyCompletedMessage => 'Las metas cumplidas se guardan aquí.';
+
+  @override
+  String get goalsFieldTitle => 'Título';
+
+  @override
+  String get goalsFieldTitleHint => 'Por ejemplo Correr media maratón';
+
+  @override
+  String get goalsFieldDescription => 'Descripción';
+
+  @override
+  String get goalsFieldDescriptionHint => '¿Qué será distinto cuando llegues?';
+
+  @override
+  String get goalsFieldHorizon => 'Horizonte';
+
+  @override
+  String get goalsFieldStart => 'Inicio';
+
+  @override
+  String get goalsFieldEnd => 'Fecha objetivo';
+
+  @override
+  String get goalsFieldNoEnd => 'Sin fecha final';
+
+  @override
+  String get goalsFieldTracking => 'Medir el progreso por';
+
+  @override
+  String get goalsFieldTarget => 'Valor objetivo';
+
+  @override
+  String get goalsFieldUnit => 'Unidad';
+
+  @override
+  String get goalsFieldUnitHint => 'km, páginas, …';
+
+  @override
+  String get goalsFieldMilestones => 'Etapas';
+
+  @override
+  String get goalsTrackMilestones => 'Etapas';
+
+  @override
+  String get goalsTrackTasks => 'Tareas';
+
+  @override
+  String get goalsTrackValue => 'Un número';
+
+  @override
+  String get goalsMilestoneHint => 'Añade una etapa';
+
+  @override
+  String get goalsMilestoneRemove => 'Quitar etapa';
+
+  @override
+  String goalsMilestonesProgress(String done, String total) {
+    return '$done de $total etapas';
+  }
+
+  @override
+  String goalsTasksProgress(String done, String total) {
+    return '$done de $total tareas';
+  }
+
+  @override
+  String goalsValueProgress(String value, String target) {
+    return '$value de $target';
+  }
+
+  @override
+  String get goalsTargetInvalid => 'Escribe un número mayor que cero';
+
+  @override
+  String get goalsEndBeforeStart => 'La fecha objetivo es anterior al inicio';
+
+  @override
+  String goalsDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Quedan $days días',
+      one: 'Queda $days día',
+      zero: 'Vence hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalsDaysOver(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días de retraso',
+      one: '$days día de retraso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsUpdateValue => 'Actualizar valor';
+
+  @override
+  String get goalsCurrentValue => 'Valor actual';
+
+  @override
+  String get goalsComplete => 'Completar meta';
+
+  @override
+  String get goalsReopen => 'Reabrir meta';
+
+  @override
+  String goalsCompletedOn(String day) {
+    return 'Cumplida: $day';
+  }
+
+  @override
+  String get goalsReadyTitle => 'Lo lograste';
+
+  @override
+  String get goalsReadyMessage =>
+      'Todo está hecho. Completa la meta para guardarla en tu archivo.';
+
+  @override
+  String get goalsLinkedTasks => 'Tareas vinculadas';
+
+  @override
+  String get goalsAddTask => 'Añadir tarea';
+
+  @override
+  String get goalsNoTasks => 'Aún no hay tareas. Añade el siguiente paso.';
+
+  @override
+  String get goalsNoMilestones => 'Aún no hay etapas. Edita la meta para añadirlas.';
+
+  @override
+  String get goalsChart => 'Progreso en el tiempo';
+
+  @override
+  String get goalsDeleteTitle => '¿Eliminar esta meta?';
+
+  @override
+  String get goalsDeleteMessage => 'Sus etapas se eliminan. Las tareas vinculadas se quedan.';
+
+  @override
+  String get goalsCelebrate => 'Meta cumplida. Hacía falta carácter.';
+
+  @override
+  String get notesTitle => 'Notas';
+
+  @override
+  String get notesNew => 'Nueva nota';
+
+  @override
+  String get notesNewChecklist => 'Nueva lista';
+
+  @override
+  String get notesActive => 'Notas';
+
+  @override
+  String get notesFavorites => 'Favoritas';
+
+  @override
+  String get notesArchived => 'Archivo';
+
+  @override
+  String get notesSearchHint => 'Busca notas y etiquetas';
+
+  @override
+  String get notesPinned => 'Fijadas';
+
+  @override
+  String get notesOthers => 'Todo lo demás';
+
+  @override
+  String get notesEmptyTitle => 'Una página en calma';
+
+  @override
+  String get notesEmptyMessage =>
+      'Ideas, listas y cosas que vale la pena guardar. Vaelo guarda mientras escribes.';
+
+  @override
+  String get notesEmptyFavorites => 'Aún no hay favoritas';
+
+  @override
+  String get notesEmptyFavoritesMessage => 'Toca la estrella de una nota para tenerla a mano.';
+
+  @override
+  String get notesEmptyArchive => 'El archivo está vacío';
+
+  @override
+  String get notesEmptyArchiveMessage => 'Las notas que guardes se podrán buscar aquí.';
+
+  @override
+  String get notesTitleHint => 'Título';
+
+  @override
+  String get notesBodyHint => 'Empieza a escribir…';
+
+  @override
+  String get notesItemHint => 'Añade un elemento';
+
+  @override
+  String get notesItemRemove => 'Quitar elemento';
+
+  @override
+  String get notesUntitled => 'Sin título';
+
+  @override
+  String notesEditedAt(String when) {
+    return 'Editada: $when';
+  }
+
+  @override
+  String get notesSaving => 'Guardando…';
+
+  @override
+  String get notesPin => 'Fijar';
+
+  @override
+  String get notesUnpin => 'Dejar de fijar';
+
+  @override
+  String get notesFavorite => 'Añadir a favoritas';
+
+  @override
+  String get notesUnfavorite => 'Quitar de favoritas';
+
+  @override
+  String get notesArchive => 'Archivar';
+
+  @override
+  String get notesUnarchive => 'Sacar del archivo';
+
+  @override
+  String get notesArchivedToast => 'Nota archivada';
+
+  @override
+  String get notesRestoredToast => 'Nota restaurada';
+
+  @override
+  String get notesDetails => 'Detalles';
+
+  @override
+  String get notesColor => 'Color';
+
+  @override
+  String get notesNoColor => 'Sin color';
+
+  @override
+  String get notesDeleteTitle => '¿Eliminar esta nota?';
+
+  @override
+  String get notesDeleteMessage => 'La nota se elimina para siempre.';
+
+  @override
+  String notesChecklistProgress(String done, String total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get notesFormatBold => 'Negrita';
+
+  @override
+  String get notesFormatItalic => 'Cursiva';
+
+  @override
+  String get notesFormatUnderline => 'Subrayado';
+
+  @override
+  String get notesFormatStrike => 'Tachado';
+
+  @override
+  String get notesFormatHighlight => 'Resaltado';
+
+  @override
+  String get notesFormatHeading => 'Encabezado';
+
+  @override
+  String get notesFormatBullets => 'Lista con viñetas';
+
+  @override
+  String get notesFormatQuote => 'Cita';
+
+  @override
+  String get financeTitle => 'Dinero';
+
+  @override
+  String get financeAdd => 'Nuevo registro';
+
+  @override
+  String get financeEdit => 'Editar registro';
+
+  @override
+  String get financeNet => 'Queda este mes';
+
+  @override
+  String get financeNetPast => 'Sobrante';
+
+  @override
+  String get financeIncome => 'Ingreso';
+
+  @override
+  String get financeExpense => 'Gasto';
+
+  @override
+  String get financeExpenses => 'Gastos';
+
+  @override
+  String get financeIncomes => 'Ingresos';
+
+  @override
+  String get financeOverallBudget => 'Mes completo';
+
+  @override
+  String financeBudgetSpent(String spent, String budget) {
+    return '$spent de $budget gastados';
+  }
+
+  @override
+  String financeBudgetLeft(String amount) {
+    return 'Quedan $amount';
+  }
+
+  @override
+  String financeBudgetOver(String amount) {
+    return '$amount por encima';
+  }
+
+  @override
+  String financeBudgetWarning(String name, String amount) {
+    return '$name supera su presupuesto mensual en $amount.';
+  }
+
+  @override
+  String financeBudgetClose(String name, String amount) {
+    return '$name está casi agotado. Quedan $amount.';
+  }
+
+  @override
+  String get financeBudgets => 'Presupuestos';
+
+  @override
+  String get financeBudgetsEdit => 'Editar';
+
+  @override
+  String get financeBudgetsEmpty =>
+      'Fija un límite mensual y Vaelo te avisará cuando se acerque.';
+
+  @override
+  String get financeBudgetsSet => 'Fijar presupuestos';
+
+  @override
+  String get financeBudgetsIntro =>
+      'Los límites valen para cada mes. Deja un campo vacío si no quieres límite.';
+
+  @override
+  String financeBudgetField(String name) {
+    return 'Límite mensual para $name';
+  }
+
+  @override
+  String get financeBudgetRemove => 'Quitar límite';
+
+  @override
+  String get financeNoLimit => 'Sin límite';
+
+  @override
+  String get financeCategories => 'Adónde se fue';
+
+  @override
+  String get financeOther => 'Otros';
+
+  @override
+  String get financeTrend => 'Gastos por mes';
+
+  @override
+  String get financeRecent => 'Registros recientes';
+
+  @override
+  String get financeHistory => 'Historial';
+
+  @override
+  String get financeHistorySearch => 'Busca en las descripciones';
+
+  @override
+  String get financeEmptyTitle => 'Un comienzo limpio';
+
+  @override
+  String get financeEmptyMessage => 'Añade lo que entra y lo que sale. El mes se suma solo.';
+
+  @override
+  String get financeFieldAmount => 'Importe';
+
+  @override
+  String get financeAmountInvalid => 'Escribe un importe mayor que cero';
+
+  @override
+  String get financeFieldDescription => 'Descripción';
+
+  @override
+  String get financeFieldDescriptionHint => '¿Para qué fue?';
+
+  @override
+  String get financeFieldDay => 'Fecha';
+
+  @override
+  String get financeFieldStarred => 'Importante';
+
+  @override
+  String get financeFieldStarredDetail => 'También aparece en tu línea de vida';
+
+  @override
+  String get financeFromSubscription => 'Registrado desde una suscripción';
+
+  @override
+  String get financeDeleteTitle => '¿Eliminar este registro?';
+
+  @override
+  String get financeDeleteMessage => 'Desaparece de todos los totales.';
+
+  @override
+  String financeUpcomingRenewals(String amount) {
+    return 'Renovaciones pendientes este mes: $amount';
+  }
+
+  @override
+  String get subsTitle => 'Suscripciones';
+
+  @override
+  String get subsNew => 'Nueva suscripción';
+
+  @override
+  String get subsEdit => 'Editar suscripción';
+
+  @override
+  String get subsPerMonth => 'Al mes';
+
+  @override
+  String get subsPerYear => 'Al año';
+
+  @override
+  String subsActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suscripciones activas',
+      one: '$count suscripción activa',
+      zero: 'Sin suscripciones activas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subsNext(String name, String day) {
+    return 'Siguiente: $name, $day';
+  }
+
+  @override
+  String get subsUpcoming => 'Próximamente';
+
+  @override
+  String get subsPaused => 'En pausa';
+
+  @override
+  String get subsEmptyTitle => 'Aún no se renueva nada';
+
+  @override
+  String get subsEmptyMessage =>
+      'Añade lo que pagas con regularidad. Cada renovación se registra como un gasto el día que toca.';
+
+  @override
+  String get subsFieldName => 'Nombre';
+
+  @override
+  String get subsFieldNameHint => 'Por ejemplo Música en streaming';
+
+  @override
+  String get subsFieldCycle => 'Ciclo de pago';
+
+  @override
+  String get subsWeekly => 'Semanal';
+
+  @override
+  String get subsMonthly => 'Mensual';
+
+  @override
+  String get subsQuarterly => 'Trimestral';
+
+  @override
+  String get subsYearly => 'Anual';
+
+  @override
+  String get subsPerWeekShort => '/ semana';
+
+  @override
+  String get subsPerMonthShort => '/ mes';
+
+  @override
+  String get subsPerQuarterShort => '/ trimestre';
+
+  @override
+  String get subsPerYearShort => '/ año';
+
+  @override
+  String get subsFieldStart => 'Primer pago';
+
+  @override
+  String get subsFieldStartDetail => 'Las renovaciones anteriores a hoy no se registran';
+
+  @override
+  String get subsFieldNote => 'Nota';
+
+  @override
+  String get subsFieldNoteHint => 'Plan, cuenta o cómo cancelar';
+
+  @override
+  String get subsReminderDay => 'El mismo día';
+
+  @override
+  String get subsPause => 'Pausar';
+
+  @override
+  String get subsResume => 'Reanudar';
+
+  @override
+  String get subsPausedToast => 'En pausa. No habrá renovaciones hasta que la reanudes.';
+
+  @override
+  String get subsResumedToast => 'Reanudada';
+
+  @override
+  String get subsDeleteTitle => '¿Eliminar esta suscripción?';
+
+  @override
+  String get subsDeleteMessage => 'Los pagos ya registrados se quedan en tu historial.';
+
+  @override
+  String subsRenews(String day) {
+    return 'Se renueva: $day';
+  }
+
+  @override
+  String get subsBookedOnce => 'Las renovaciones se añaden solas a tus gastos, una única vez.';
+
+  @override
+  String get calendarTitle => 'Calendario';
+
+  @override
+  String get calendarMonth => 'Mes';
+
+  @override
+  String get calendarWeek => 'Semana';
+
+  @override
+  String get calendarNewEvent => 'Nuevo evento';
+
+  @override
+  String get calendarEditEvent => 'Editar evento';
+
+  @override
+  String get calendarToday => 'Ir a hoy';
+
+  @override
+  String get calendarEvents => 'Eventos';
+
+  @override
+  String get calendarFilterTasks => 'Tareas';
+
+  @override
+  String get calendarFilterHabits => 'Hábitos';
+
+  @override
+  String get calendarFilterGoals => 'Metas';
+
+  @override
+  String get calendarFilterMoney => 'Renovaciones';
+
+  @override
+  String get calendarNothing => 'Nada planeado';
+
+  @override
+  String get calendarNothingMessage => 'Un día libre. Disfrútalo o llénalo.';
+
+  @override
+  String get calendarUpcoming => 'Próximos eventos';
+
+  @override
+  String get calendarNoUpcoming => 'No hay eventos en los próximos 60 días.';
+
+  @override
+  String get calendarFieldTitle => 'Título';
+
+  @override
+  String get calendarFieldTitleHint => '¿Qué va a pasar?';
+
+  @override
+  String get calendarFieldAllDay => 'Todo el día';
+
+  @override
+  String get calendarFieldStarts => 'Empieza';
+
+  @override
+  String get calendarFieldEnds => 'Termina';
+
+  @override
+  String get calendarFieldLocation => 'Lugar';
+
+  @override
+  String get calendarFieldLocationHint => '¿Dónde?';
+
+  @override
+  String get calendarFieldNotes => 'Notas';
+
+  @override
+  String get calendarFieldNotesHint => 'Lo que conviene recordar';
+
+  @override
+  String get calendarEndInvalid => 'El final es anterior al inicio';
+
+  @override
+  String get calendarDeleteTitle => '¿Eliminar este evento?';
+
+  @override
+  String get calendarDeleteMessage => 'Se eliminan el evento y su recordatorio.';
+
+  @override
+  String get calendarGoalDue => 'Fecha objetivo de la meta';
+
+  @override
+  String calendarMilestoneDue(String goal) {
+    return 'Etapa de $goal';
+  }
+
+  @override
+  String get calendarHabitDone => 'Hecho';
+
+  @override
+  String get calendarRenewal => 'Renovación de suscripción';
+
+  @override
+  String get calendarPreviousWeek => 'Semana anterior';
+
+  @override
+  String get calendarNextWeek => 'Semana siguiente';
+
+  @override
+  String calendarItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '$count elemento',
+      zero: 'nada planeado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarUntil(String day) {
+    return 'hasta el $day';
+  }
+
+  @override
+  String get focusTitle => 'Enfoque';
+
+  @override
+  String get focusToday => 'Enfoque de hoy';
+
+  @override
+  String focusGoalOf(String goal) {
+    return 'meta: $goal';
+  }
+
+  @override
+  String get focusStart => 'Empezar';
+
+  @override
+  String get focusPhaseFocus => 'Enfoque';
+
+  @override
+  String get focusPhaseShortBreak => 'Descanso corto';
+
+  @override
+  String get focusPhaseLongBreak => 'Descanso largo';
+
+  @override
+  String focusRoundOf(String round, String rounds) {
+    return 'Ronda $round de $rounds';
+  }
+
+  @override
+  String get focusPause => 'Pausar';
+
+  @override
+  String get focusResume => 'Reanudar';
+
+  @override
+  String get focusFinish => 'Terminar ahora';
+
+  @override
+  String get focusSkipBreak => 'Saltar el descanso';
+
+  @override
+  String get focusFinishTitle => '¿Terminar esta sesión?';
+
+  @override
+  String focusFinishMessage(String minutes) {
+    return 'El tiempo que llevas se conserva: $minutes.';
+  }
+
+  @override
+  String get focusFinishShortMessage =>
+      'Ha pasado menos de un minuto, así que no se registra nada.';
+
+  @override
+  String get focusPausedState => 'En pausa';
+
+  @override
+  String get focusReturn => 'Abrir sesión';
+
+  @override
+  String focusEndsAt(String time) {
+    return 'Termina a las $time';
+  }
+
+  @override
+  String get focusPlanTitle => 'Ritmo';
+
+  @override
+  String get focusPlanEdit => 'Ajustar el ritmo';
+
+  @override
+  String get focusFieldLength => 'Enfoque';
+
+  @override
+  String get focusFieldShortBreak => 'Descanso corto';
+
+  @override
+  String get focusFieldLongBreak => 'Descanso largo';
+
+  @override
+  String get focusFieldRounds => 'Rondas antes del descanso largo';
+
+  @override
+  String get focusFieldGoal => 'Meta diaria';
+
+  @override
+  String get focusTask => 'Trabajando en';
+
+  @override
+  String get focusTaskNone => 'Nada en concreto';
+
+  @override
+  String get focusTaskPick => '¿En qué vas a trabajar?';
+
+  @override
+  String get focusDoneTitle => 'Bien hecho';
+
+  @override
+  String focusDoneMessage(String time) {
+    return '$time de atención plena.';
+  }
+
+  @override
+  String get focusBreakDoneTitle => '¿Con energía?';
+
+  @override
+  String get focusBreakDoneMessage => 'Tu descanso terminó. Cuando quieras.';
+
+  @override
+  String get focusStartShortBreak => 'Iniciar descanso corto';
+
+  @override
+  String get focusStartLongBreak => 'Iniciar descanso largo';
+
+  @override
+  String get focusStartNext => 'Iniciar la siguiente ronda';
+
+  @override
+  String get focusLeave => 'Listo por ahora';
+
+  @override
+  String focusXp(String xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get focusWeek => 'Esta semana';
+
+  @override
+  String get focusGoalLine => 'Meta';
+
+  @override
+  String get focusHistory => 'Historial de sesiones';
+
+  @override
+  String focusSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sesiones',
+      one: '$count sesión',
+      zero: 'Sin sesiones',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get focusAverage => 'Media por día activo';
+
+  @override
+  String get focusBestDay => 'Mejor día';
+
+  @override
+  String get focusSessionFull => 'Completa';
+
+  @override
+  String get focusSessionPart => 'Terminada antes';
+
+  @override
+  String get focusDeleteTitle => '¿Eliminar esta sesión?';
+
+  @override
+  String get focusDeleteMessage => 'Se eliminan su tiempo y sus XP.';
+
+  @override
+  String get focusEmptyTitle => 'Espacio para pensar';
+
+  @override
+  String get focusEmptyMessage =>
+      'Elige una cosa, inicia el temporizador y deja que el resto espere.';
+
+  @override
+  String get focusExactTitle => 'Que el temporizador suene a tiempo';
+
+  @override
+  String get focusExactMessage =>
+      'Android puede retrasar la señal final si Vaelo no tiene permiso para programar alarmas exactas.';
+
+  @override
+  String get focusExactAllow => 'Permitir';
+
+  @override
+  String get focusMinimize => 'Minimizar';
+
+  @override
+  String get journalTitle => 'Diario';
+
+  @override
+  String get journalToday => '¿Qué tal fue hoy?';
+
+  @override
+  String get journalWrite => 'Escribir la entrada de hoy';
+
+  @override
+  String get journalContinue => 'Seguir con la entrada de hoy';
+
+  @override
+  String get journalSearch => 'Busca en tus entradas';
+
+  @override
+  String get journalMoodQuestion => '¿Cómo te sientes?';
+
+  @override
+  String get journalMoodRough => 'Fatal';
+
+  @override
+  String get journalMoodLow => 'Bajo';
+
+  @override
+  String get journalMoodSteady => 'Estable';
+
+  @override
+  String get journalMoodGood => 'Bien';
+
+  @override
+  String get journalMoodRadiant => 'Radiante';
+
+  @override
+  String get journalHighlight => 'El mejor momento del día';
+
+  @override
+  String get journalHighlightHint => 'Algo pequeño también cuenta';
+
+  @override
+  String get journalRating => '¿Cómo fue el día en general?';
+
+  @override
+  String journalRatingValue(String rating) {
+    return '$rating de 10';
+  }
+
+  @override
+  String get journalQuestions => 'Tres preguntas';
+
+  @override
+  String get journalAnswerHint => 'Tu respuesta';
+
+  @override
+  String get journalReflection => '¿Algo más en mente?';
+
+  @override
+  String get journalReflectionHint => 'Escribe con libertad. Esto se queda en tu dispositivo.';
+
+  @override
+  String get journalPromptGrateful => '¿Qué agradeces hoy?';
+
+  @override
+  String get journalPromptLearned => '¿Qué aprendiste hoy?';
+
+  @override
+  String get journalPromptProud => '¿Qué te enorgullece hoy?';
+
+  @override
+  String get journalPromptChallenge => '¿Qué fue difícil y cómo lo afrontaste?';
+
+  @override
+  String get journalPromptEnergy => '¿Qué te dio energía y qué te la quitó?';
+
+  @override
+  String get journalPromptKindness => '¿Quién fue amable contigo o a quién ayudaste?';
+
+  @override
+  String get journalPromptDifferently => '¿Qué harías de otra manera?';
+
+  @override
+  String get journalPromptLookingForward => '¿Qué esperas con ilusión?';
+
+  @override
+  String get journalPromptLetGo => '¿Qué puedes soltar esta noche?';
+
+  @override
+  String get journalEmptyTitle => 'Tu historia empieza aquí';
+
+  @override
+  String get journalEmptyMessage =>
+      'Unas pocas líneas sinceras al día. Cifradas y solo en este dispositivo.';
+
+  @override
+  String get journalEntries => 'Entradas';
+
+  @override
+  String get journalMonthEmpty => 'No hay entradas este mes.';
+
+  @override
+  String journalStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días seguidos',
+      one: '$days día seguido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get journalDeleteTitle => '¿Eliminar esta entrada?';
+
+  @override
+  String get journalDeleteMessage =>
+      'Tus palabras y tu ánimo de este día se eliminan para siempre.';
+
+  @override
+  String get journalNoWords => 'Solo ánimo';
+
+  @override
+  String get journalPrivate => 'Privado. Nunca sale de este dispositivo.';
+
+  @override
+  String get journalFuture => 'Este día aún no ha llegado.';
+
+  @override
+  String get reviewTitle => 'Resumen semanal';
+
+  @override
+  String get reviewScore => 'Puntuación semanal';
+
+  @override
+  String reviewScoreUp(String points) {
+    return '$points puntos más que la semana anterior';
+  }
+
+  @override
+  String reviewScoreDown(String points) {
+    return '$points puntos menos que la semana anterior';
+  }
+
+  @override
+  String get reviewScoreSame => 'Igual que la semana anterior';
+
+  @override
+  String get reviewScoreNone =>
+      'Aún faltan datos. La puntuación aparece cuando planificas, registras o te enfocas.';
+
+  @override
+  String get reviewCompleted => 'Hechas';
+
+  @override
+  String get reviewPostponed => 'Aplazadas';
+
+  @override
+  String get reviewHabitRate => 'Hábitos cumplidos';
+
+  @override
+  String get reviewFocusTime => 'Tiempo de enfoque';
+
+  @override
+  String get reviewCompletedTasks => 'Lo que hiciste';
+
+  @override
+  String get reviewPostponedTasks => 'Lo que se aplazó';
+
+  @override
+  String get reviewNoCompleted => 'No se terminó ninguna tarea esta semana.';
+
+  @override
+  String reviewMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'y $count más');
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewHabits => 'Hábitos';
+
+  @override
+  String reviewHabitCount(String done, String expected) {
+    return '$done de $expected';
+  }
+
+  @override
+  String get reviewGoals => 'Metas en marcha';
+
+  @override
+  String reviewGoalChange(String before, String after) {
+    return 'De $before a $after';
+  }
+
+  @override
+  String get reviewNoGoals => 'Ninguna meta avanzó esta semana.';
+
+  @override
+  String get reviewMoney => 'Dinero';
+
+  @override
+  String get reviewMoneyNet => 'Sobrante';
+
+  @override
+  String get reviewMood => 'Ánimo medio';
+
+  @override
+  String get reviewNotes => 'Tus notas';
+
+  @override
+  String get reviewWins => '¿Qué salió bien?';
+
+  @override
+  String get reviewWinsHint => 'Logros, grandes y pequeños';
+
+  @override
+  String get reviewLessons => '¿Qué te llevas?';
+
+  @override
+  String get reviewLessonsHint => 'Algo que mantener, cambiar o dejar';
+
+  @override
+  String get reviewIntentions => 'Intenciones de esta semana';
+
+  @override
+  String get reviewNextIntentions => 'Definir la próxima semana';
+
+  @override
+  String get reviewIntentionHint => 'Una cosa que importa';
+
+  @override
+  String get reviewIntentionRemove => 'Quitar intención';
+
+  @override
+  String get reviewNoIntentions => 'Nada definido para esta semana.';
+
+  @override
+  String get achTitle => 'Logros';
+
+  @override
+  String achLevel(String level) {
+    return 'Nivel $level';
+  }
+
+  @override
+  String achXpTotal(String xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String achToNext(String xp, String level) {
+    return '$xp XP para el nivel $level';
+  }
+
+  @override
+  String get achBadges => 'Insignias';
+
+  @override
+  String achUnlockedCount(String unlocked, String total) {
+    return '$unlocked de $total';
+  }
+
+  @override
+  String get achGroupTasks => 'Cosas hechas';
+
+  @override
+  String get achGroupHabits => 'Hábitos';
+
+  @override
+  String get achGroupFocus => 'Enfoque';
+
+  @override
+  String get achGroupGoals => 'Metas';
+
+  @override
+  String get achGroupReflection => 'Reflexión';
+
+  @override
+  String get achGroupConsistency => 'Constancia';
+
+  @override
+  String achProgress(String value, String target) {
+    return '$value de $target';
+  }
+
+  @override
+  String achUnlockedOn(String day) {
+    return 'Conseguida: $day';
+  }
+
+  @override
+  String get achLocked => 'Aún sin conseguir';
+
+  @override
+  String achReward(String xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get achRewards => 'Mundos de color';
+
+  @override
+  String get achRewardsMessage => 'Los nuevos niveles desbloquean colores para toda la app.';
+
+  @override
+  String achRewardLocked(String level) {
+    return 'Se abre en el nivel $level';
+  }
+
+  @override
+  String get achRewardApplied => 'En uso';
+
+  @override
+  String get achHistory => 'Historial de XP';
+
+  @override
+  String get achHistoryEmpty => 'Los XP aparecen aquí en cuanto terminas algo.';
+
+  @override
+  String get achXpWeek => 'XP de los últimos 7 días';
+
+  @override
+  String get achSourceTask => 'Tarea hecha';
+
+  @override
+  String get achSourceHabit => 'Hábito cumplido';
+
+  @override
+  String get achSourceFocus => 'Sesión de enfoque';
+
+  @override
+  String get achSourceGoal => 'Meta cumplida';
+
+  @override
+  String get achSourceMilestone => 'Etapa alcanzada';
+
+  @override
+  String get achSourceJournal => 'Entrada de diario';
+
+  @override
+  String get achSourceReview => 'Resumen semanal';
+
+  @override
+  String get achSourceAchievement => 'Insignia conseguida';
+
+  @override
+  String get achUnlockedTitle => 'Insignia conseguida';
+
+  @override
+  String achLevelUpTitle(String level) {
+    return 'Nivel $level';
+  }
+
+  @override
+  String get achLevelUpMessage => 'Tu trabajo constante se nota.';
+
+  @override
+  String achLevelUpReward(String name) {
+    return '$name ya está disponible en Mundos de color.';
+  }
+
+  @override
+  String achManyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count insignias conseguidas',
+      one: '$count insignia conseguida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get achManyMessage => 'No has parado. Encuéntralas todas en Logros.';
+
+  @override
+  String get achContinue => 'Continuar';
+
+  @override
+  String get achView => 'Ver todas';
+
+  @override
+  String get auraDawn => 'Alba';
+
+  @override
+  String get auraTide => 'Marea';
+
+  @override
+  String get auraPolar => 'Polar';
+
+  @override
+  String get auraRosewood => 'Palisandro';
+
+  @override
+  String get auraMeadow => 'Pradera';
+
+  @override
+  String get auraTwilight => 'Crepúsculo';
+
+  @override
+  String get auraSolar => 'Solar';
+
+  @override
+  String get badgeFirstStep => 'Primer paso';
+
+  @override
+  String get badgeFirstStepInfo => 'Completa tu primera tarea';
+
+  @override
+  String get badgeSteadyHands => 'Manos firmes';
+
+  @override
+  String get badgeSteadyHandsInfo => 'Completa 25 tareas';
+
+  @override
+  String get badgeCentury => 'Centena';
+
+  @override
+  String get badgeCenturyInfo => 'Completa 100 tareas';
+
+  @override
+  String get badgeUnstoppable => 'Imparable';
+
+  @override
+  String get badgeUnstoppableInfo => 'Completa 500 tareas';
+
+  @override
+  String get badgeEyeOnTheBall => 'La vista en la meta';
+
+  @override
+  String get badgeEyeOnTheBallInfo => 'Completa 20 tareas de prioridad alta';
+
+  @override
+  String get badgeThreeInARow => 'Tres seguidos';
+
+  @override
+  String get badgeThreeInARowInfo => 'Completa una tarea 3 días seguidos';
+
+  @override
+  String get badgeWeekOfWins => 'Semana de logros';
+
+  @override
+  String get badgeWeekOfWinsInfo => 'Completa una tarea 7 días seguidos';
+
+  @override
+  String get badgeMonthOfWins => 'Mes de logros';
+
+  @override
+  String get badgeMonthOfWinsInfo => 'Completa una tarea 30 días seguidos';
+
+  @override
+  String get badgeSeedPlanted => 'Semilla plantada';
+
+  @override
+  String get badgeSeedPlantedInfo => 'Marca un hábito por primera vez';
+
+  @override
+  String get badgeWeekStreak => 'Ritmo';
+
+  @override
+  String get badgeWeekStreakInfo => 'Alcanza una racha de 7 en un hábito';
+
+  @override
+  String get badgeTakingRoot => 'Echando raíces';
+
+  @override
+  String get badgeTakingRootInfo => 'Alcanza una racha de 21 en un hábito';
+
+  @override
+  String get badgeSecondNature => 'Segunda naturaleza';
+
+  @override
+  String get badgeSecondNatureInfo => 'Alcanza una racha de 66 en un hábito';
+
+  @override
+  String get badgeHundredCheckIns => 'Cien veces';
+
+  @override
+  String get badgeHundredCheckInsInfo => 'Marca hábitos 100 veces';
+
+  @override
+  String get badgeDeepBreath => 'Respira hondo';
+
+  @override
+  String get badgeDeepBreathInfo => 'Termina tu primera sesión de enfoque';
+
+  @override
+  String get badgeInTheZone => 'En plena concentración';
+
+  @override
+  String get badgeInTheZoneInfo => 'Enfócate 2 horas en un día';
+
+  @override
+  String get badgeTenHours => 'Diez horas de calma';
+
+  @override
+  String get badgeTenHoursInfo => 'Enfócate 10 horas en total';
+
+  @override
+  String get badgeFiftyHours => 'Maestría del silencio';
+
+  @override
+  String get badgeFiftyHoursInfo => 'Enfócate 50 horas en total';
+
+  @override
+  String get badgeFirstMilestone => 'En el mapa';
+
+  @override
+  String get badgeFirstMilestoneInfo => 'Alcanza tu primera etapa';
+
+  @override
+  String get badgeSummit => 'Cima';
+
+  @override
+  String get badgeSummitInfo => 'Completa una meta';
+
+  @override
+  String get badgeMountainRange => 'Cordillera';
+
+  @override
+  String get badgeMountainRangeInfo => 'Completa 5 metas';
+
+  @override
+  String get badgeDearDiary => 'Querido diario';
+
+  @override
+  String get badgeDearDiaryInfo => 'Escribe tu primera entrada de diario';
+
+  @override
+  String get badgeHonestWeek => 'Semana sincera';
+
+  @override
+  String get badgeHonestWeekInfo => 'Escribe en tu diario 7 días seguidos';
+
+  @override
+  String get badgePenInHand => 'Pluma en mano';
+
+  @override
+  String get badgePenInHandInfo => 'Escribe 25 notas';
+
+  @override
+  String get badgeLookingBack => 'Mirar atrás';
+
+  @override
+  String get badgeLookingBackInfo => 'Escribe tu primer resumen semanal';
+
+  @override
+  String get badgeFourSundays => 'Cuatro domingos';
+
+  @override
+  String get badgeFourSundaysInfo => 'Escribe 4 resúmenes semanales';
+
+  @override
+  String get badgeLevelFive => 'En ascenso';
+
+  @override
+  String get badgeLevelFiveInfo => 'Alcanza el nivel 5';
+
+  @override
+  String get badgeLevelTen => 'Pleno mediodía';
+
+  @override
+  String get badgeLevelTenInfo => 'Alcanza el nivel 10';
+
+  @override
+  String get timelineTitle => 'Línea de vida';
+
+  @override
+  String get timelineTasks => 'Tareas';
+
+  @override
+  String get timelineHabits => 'Hábitos';
+
+  @override
+  String get timelineGoals => 'Metas';
+
+  @override
+  String get timelineFocus => 'Enfoque';
+
+  @override
+  String get timelineJournal => 'Diario';
+
+  @override
+  String get timelineNotes => 'Notas';
+
+  @override
+  String get timelineMoney => 'Dinero';
+
+  @override
+  String get timelineBadges => 'Insignias';
+
+  @override
+  String get timelineTaskDone => 'Tarea completada';
+
+  @override
+  String timelineHabitStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Racha de $days días',
+      one: 'Racha de $days día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timelineMilestone => 'Etapa alcanzada';
+
+  @override
+  String get timelineGoal => 'Meta cumplida';
+
+  @override
+  String timelineFocused(String time) {
+    return 'Enfoque durante $time';
+  }
+
+  @override
+  String get timelineJournalWritten => 'Entrada de diario escrita';
+
+  @override
+  String get timelineNoteWritten => 'Nota escrita';
+
+  @override
+  String timelineMoneyIn(String amount) {
+    return 'Recibido: $amount';
+  }
+
+  @override
+  String timelineMoneyOut(String amount) {
+    return 'Gastado: $amount';
+  }
+
+  @override
+  String get timelineBadge => 'Insignia conseguida';
+
+  @override
+  String get timelineEmptyTitle => 'Tu línea empieza hoy';
+
+  @override
+  String get timelineEmptyMessage => 'Tareas hechas, rachas, notas y etapas se reúnen aquí.';
+
+  @override
+  String get timelineAllTime => 'Todo el tiempo';
+
+  @override
+  String get statsTitle => 'Estadísticas';
+
+  @override
+  String get statsDay => 'Día';
+
+  @override
+  String get statsWeek => 'Semana';
+
+  @override
+  String get statsMonth => 'Mes';
+
+  @override
+  String get statsScore => 'Productividad';
+
+  @override
+  String get statsScoreInfo => 'Cómo funciona la puntuación';
+
+  @override
+  String get statsScoreExplain =>
+      'La puntuación pondera las tareas hechas (40), los hábitos cumplidos (30), el enfoque frente a tu meta (20) y los días de diario (10). Lo que no usas queda fuera, así que nunca la baja.';
+
+  @override
+  String get statsNoData => 'Nada registrado en este periodo';
+
+  @override
+  String get statsNoDataMessage => 'Planea una tarea, marca un hábito o enfócate un rato.';
+
+  @override
+  String get statsGrowth => 'Crecimiento en el tiempo';
+
+  @override
+  String get statsTasks => 'Tareas';
+
+  @override
+  String get statsTaskRate => 'Porcentaje completado';
+
+  @override
+  String get statsTasksDone => 'Hechas por día';
+
+  @override
+  String statsDoneOf(String done, String total) {
+    return '$done de $total hechas';
+  }
+
+  @override
+  String get statsHabits => 'Hábitos';
+
+  @override
+  String get statsHabitRate => 'Porcentaje de éxito';
+
+  @override
+  String statsHabitDone(String done, String expected) {
+    return '$done de $expected cumplidos';
+  }
+
+  @override
+  String get statsFocus => 'Enfoque';
+
+  @override
+  String get statsFocusPerDay => 'Enfoque por día';
+
+  @override
+  String get statsGoals => 'Progreso de las metas';
+
+  @override
+  String get statsMoney => 'Dinero';
+
+  @override
+  String get statsMoneyPerDay => 'Gasto por día';
+
+  @override
+  String get statsMood => 'Ánimo';
+
+  @override
+  String get statsPrevious => 'Periodo anterior';
+
+  @override
+  String get statsNext => 'Periodo siguiente';
+
+  @override
+  String statsPoints(String points) {
+    return '$points pts';
+  }
+
+  @override
+  String statsVersusUp(String points) {
+    return '+$points respecto al periodo anterior';
+  }
+
+  @override
+  String statsVersusDown(String points) {
+    return '−$points respecto al periodo anterior';
+  }
+
+  @override
+  String get statsVersusSame => 'Sin cambios respecto al periodo anterior';
+
+  @override
+  String get dashMorning => 'Buenos días';
+
+  @override
+  String get dashAfternoon => 'Buenas tardes';
+
+  @override
+  String get dashEvening => 'Buenas noches';
+
+  @override
+  String get dashNight => 'Buenas noches';
+
+  @override
+  String dashGreetingName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get dashDone => 'del día completado';
+
+  @override
+  String get dashNothingPlanned => 'Aún no hay nada planeado';
+
+  @override
+  String get dashClear => 'Todo hecho por hoy';
+
+  @override
+  String get dashArcLabel => 'Progreso de hoy';
+
+  @override
+  String get dashAgenda => 'A continuación';
+
+  @override
+  String get dashAgendaEmpty => 'Tu día está abierto. Añade lo que más importa.';
+
+  @override
+  String dashPriorities(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prioridades',
+      one: '$count prioridad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashEventsSoon => 'Próximamente';
+
+  @override
+  String get dashOverdue => 'Atrasadas';
+
+  @override
+  String get dashOverdueMove => 'Pasar todo a hoy';
+
+  @override
+  String get dashOverdueMoved => 'Pasado a hoy';
+
+  @override
+  String get dashHabits => 'Hábitos';
+
+  @override
+  String dashHabitsCount(String done, String total) {
+    return '$done de $total';
+  }
+
+  @override
+  String dashHabitsMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ayer faltaron $count hábitos',
+      one: 'Ayer faltó $count hábito',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashHabitsEmpty => 'Empieza con un hábito pequeño.';
+
+  @override
+  String get dashGoals => 'Metas';
+
+  @override
+  String get dashGoalsEmpty => '¿Qué te gustaría lograr?';
+
+  @override
+  String get dashFocus => 'Enfoque de hoy';
+
+  @override
+  String get dashFocusStart => 'Empezar';
+
+  @override
+  String get dashMoney => 'Dinero este mes';
+
+  @override
+  String dashMoneySpent(String month) {
+    return 'gastados en $month';
+  }
+
+  @override
+  String dashMoneyEmpty(String month) {
+    return 'Anota el primer gasto de $month.';
+  }
+
+  @override
+  String get dashMood => '¿Cómo estás?';
+
+  @override
+  String get dashReviewReady => 'Tu resumen semanal está listo';
+
+  @override
+  String get dashReviewReadyMessage => 'Mira cómo fue la semana y prepara la siguiente.';
+
+  @override
+  String get dashIntentions => 'Intenciones de la semana';
+
+  @override
+  String get dashIntentionsEmpty => 'Elige lo que importa esta semana.';
+
+  @override
+  String get dashSpark => 'Una idea para hoy';
+
+  @override
+  String get dashCustomize => 'Personalizar Hoy';
+
+  @override
+  String get dashCustomizeMessage => 'Arrastra para ordenar. Desactiva lo que no necesites.';
+
+  @override
+  String get dashQuickTask => 'Tarea';
+
+  @override
+  String get dashQuickHabit => 'Hábito';
+
+  @override
+  String get dashQuickGoal => 'Meta';
+
+  @override
+  String get dashQuickNote => 'Nota';
+
+  @override
+  String get dashQuickExpense => 'Gasto';
+
+  @override
+  String get dashQuickIncome => 'Ingreso';
+
+  @override
+  String get dashQuickEvent => 'Evento';
+
+  @override
+  String get dashQuickFocus => 'Enfoque';
+
+  @override
+  String get dashQuickJournal => 'Diario';
+
+  @override
+  String get dashCreateTitle => '¿Qué tienes en mente?';
+
+  @override
+  String get spark1 => 'Una cosa terminada vale más que cinco empezadas.';
+
+  @override
+  String get spark2 => 'Los pasos pequeños, dados cada día, se vuelven distancia.';
+
+  @override
+  String get spark3 => 'Empieza antes de sentirte listo.';
+
+  @override
+  String get spark4 => 'Descansar es parte del trabajo, no una pausa de él.';
+
+  @override
+  String get spark5 => 'Haz lo difícil mientras el día es joven.';
+
+  @override
+  String get spark6 => 'Lo que repites es en lo que te conviertes.';
+
+  @override
+  String get spark7 => 'Deja en el día un poco de sitio para la suerte.';
+
+  @override
+  String get spark8 => 'Al progreso le gusta la compañía. Une un hábito a algo que ya haces.';
+
+  @override
+  String get spark9 => 'Un plan claro es una forma de calma.';
+
+  @override
+  String get spark10 => 'No tienes que hacerlo todo. Solo lo siguiente.';
+
+  @override
+  String get spark11 => 'La atención es el regalo más escaso. Dásela a una sola cosa.';
+
+  @override
+  String get spark12 => 'Ayer es una lección, no una condena.';
+
+  @override
+  String get spark13 => 'Haz que empezar sea fácil y saltárselo difícil.';
+
+  @override
+  String get spark14 => 'Di que no una vez y dirás que sí a algo mejor.';
+
+  @override
+  String get spark15 => 'Despacio es fluido, y lo fluido llega.';
+
+  @override
+  String get spark16 => 'Celebra los días corrientes. Ellos sostienen el resto.';
+
+  @override
+  String get spark17 => 'Si lleva dos minutos, que sean dos minutos ahora.';
+
+  @override
+  String get spark18 => 'El sol sale en silencio. El buen trabajo también.';
+
+  @override
+  String get spark19 => 'Termina el día y déjalo ir.';
+
+  @override
+  String get spark20 => 'La curiosidad te llevará más lejos que la presión.';
+
+  @override
+  String get spark21 => 'Escríbelo, y tu mente podrá soltarlo.';
+
+  @override
+  String get hubTitle => 'Espacios';
+
+  @override
+  String get hubPlan => 'Planear';
+
+  @override
+  String get hubReflect => 'Reflexionar';
+
+  @override
+  String get hubGrow => 'Crecer';
+
+  @override
+  String hubEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos hoy',
+      one: '$count evento hoy',
+      zero: 'Hoy no hay eventos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hubGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count metas activas',
+      one: '$count meta activa',
+      zero: 'Sin metas activas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hubNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notas',
+      one: '$count nota',
+      zero: 'Aún sin notas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hubMoney(String amount) {
+    return '$amount gastados este mes';
+  }
+
+  @override
+  String hubFocus(String time) {
+    return '$time hoy';
+  }
+
+  @override
+  String get hubFocusRunning => 'Sesión en marcha';
+
+  @override
+  String get hubJournalToday => 'Escrito hoy';
+
+  @override
+  String get hubJournalOpen => 'Hoy aún sin escribir';
+
+  @override
+  String hubReview(String day) {
+    return 'Semana del $day';
+  }
+
+  @override
+  String hubAchievements(String level) {
+    return 'Nivel $level';
+  }
+
+  @override
+  String hubTimeline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count momentos',
+      one: '$count momento',
+      zero: 'Aún nada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hubStatistics => 'Informes y crecimiento';
+
+  @override
+  String get hubSettings => 'Aspecto, avisos, copia';
+
+  @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
+  String get settingsName => 'Tu nombre';
+
+  @override
+  String get settingsNameHint => 'Así te saluda Vaelo';
+
+  @override
+  String get settingsNameNone => 'Sin definir';
+
+  @override
+  String get settingsAppearance => 'Aspecto';
+
+  @override
+  String get settingsThemeSystem => 'Sistema';
+
+  @override
+  String get settingsThemeLight => 'Claro';
+
+  @override
+  String get settingsThemeDark => 'Oscuro';
+
+  @override
+  String get settingsReducedEffects => 'Reducir efectos';
+
+  @override
+  String get settingsReducedEffectsDetail =>
+      'Menos desenfoque y movimiento, más fluido en teléfonos antiguos';
+
+  @override
+  String get settingsRegion => 'Idioma y región';
+
+  @override
+  String get settingsLanguage => 'Idioma';
+
+  @override
+  String get settingsLanguageName => 'Español';
+
+  @override
+  String get settingsLanguageSystem => 'Igual que el dispositivo';
+
+  @override
+  String get settingsCurrency => 'Moneda';
+
+  @override
+  String get settingsCurrencyDetail => 'Cambia el símbolo, los importes siguen igual';
+
+  @override
+  String get settingsOrganize => 'Organizar';
+
+  @override
+  String get settingsNotifications => 'Notificaciones';
+
+  @override
+  String get settingsNotificationsOn => 'Activadas';
+
+  @override
+  String get settingsNotificationsOff => 'Desactivadas';
+
+  @override
+  String get settingsData => 'Datos y copia';
+
+  @override
+  String get settingsAbout => 'Acerca de Vaelo';
+
+  @override
+  String get settingsMore => 'Más';
+
+  @override
+  String get notifTitle => 'Notificaciones';
+
+  @override
+  String get notifBlockedTitle => 'Las notificaciones están desactivadas';
+
+  @override
+  String get notifBlockedMessage => 'Ahora mismo Android no deja que Vaelo te avise.';
+
+  @override
+  String get notifAllow => 'Permitir';
+
+  @override
+  String get notifTopics => 'Avísame de';
+
+  @override
+  String get notifTopicTasks => 'Tareas';
+
+  @override
+  String get notifTopicHabits => 'Hábitos';
+
+  @override
+  String get notifTopicEvents => 'Eventos';
+
+  @override
+  String get notifTopicSubscriptions => 'Renovaciones de suscripciones';
+
+  @override
+  String get notifTopicFocus => 'Sesiones de enfoque y descansos';
+
+  @override
+  String get notifTopicBudgets => 'Presupuestos agotados';
+
+  @override
+  String get notifAllDay => 'Hora para lo de todo el día';
+
+  @override
+  String get notifAllDayDetail => 'Tareas y eventos sin hora, y renovaciones';
+
+  @override
+  String get notifExact => 'Hora exacta';
+
+  @override
+  String get notifExactOn => 'Los recordatorios suenan al minuto';
+
+  @override
+  String get notifExactOff => 'Android puede retrasar los recordatorios unos minutos';
+
+  @override
+  String get notifLocal =>
+      'Cada recordatorio se crea en este dispositivo. No se envía nada por internet.';
+
+  @override
+  String get dataTitle => 'Datos y copia';
+
+  @override
+  String get dataBackup => 'Copia de seguridad';
+
+  @override
+  String get dataBackupCreate => 'Crear copia';
+
+  @override
+  String get dataBackupCreateDetail => 'Un archivo JSON con todo dentro';
+
+  @override
+  String get dataBackupPlain =>
+      'El archivo de la copia no está cifrado. Guárdalo en un lugar seguro.';
+
+  @override
+  String get dataBackupSaved => 'Copia guardada';
+
+  @override
+  String get dataRestore => 'Restaurar copia';
+
+  @override
+  String get dataRestoreDetail => 'Reemplaza lo que hay en este dispositivo';
+
+  @override
+  String get dataRestoreTitle => '¿Restaurar esta copia?';
+
+  @override
+  String dataRestoreMessage(String date, String rows) {
+    return 'Copia del $date ($rows). Se reemplaza todo lo que hay ahora en Vaelo.';
+  }
+
+  @override
+  String dataRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '$count registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataRestoreConfirm => 'Restaurar';
+
+  @override
+  String get dataRestored => 'Copia restaurada';
+
+  @override
+  String get dataExport => 'Exportar';
+
+  @override
+  String get dataExportDetail => 'Archivos CSV para hojas de cálculo';
+
+  @override
+  String get dataExportTasks => 'Tareas';
+
+  @override
+  String get dataExportHabits => 'Registro de hábitos';
+
+  @override
+  String get dataExportMoney => 'Registros de dinero';
+
+  @override
+  String get dataExportFocus => 'Sesiones de enfoque';
+
+  @override
+  String get dataExportSaved => 'Archivo guardado';
+
+  @override
+  String get dataReset => 'Empezar de cero';
+
+  @override
+  String get dataResetAction => 'Eliminar todos los datos';
+
+  @override
+  String get dataResetDetail => 'Borra todas las tareas, notas, registros y ajustes';
+
+  @override
+  String get dataResetTitle => '¿Eliminar todo?';
+
+  @override
+  String get dataResetMessage =>
+      'Todos los datos de Vaelo se eliminan de este dispositivo para siempre. Crea antes una copia si puedes necesitarlos.';
+
+  @override
+  String get dataResetAgainTitle => '¿Seguro?';
+
+  @override
+  String get dataResetAgainMessage => 'Es el último paso. No se puede deshacer.';
+
+  @override
+  String get dataResetConfirm => 'Eliminar todo';
+
+  @override
+  String get dataErrorNotJson => 'Este archivo no es una copia de Vaelo.';
+
+  @override
+  String get dataErrorNewer =>
+      'Esta copia es de una versión más nueva de Vaelo. Actualiza primero la app.';
+
+  @override
+  String get dataErrorCorrupted =>
+      'Esta copia está dañada. Tus datos actuales no han cambiado.';
+
+  @override
+  String get dataErrorSave => 'No se pudo guardar el archivo.';
+
+  @override
+  String get dataErrorRead => 'No se pudo leer el archivo.';
+
+  @override
+  String get csvDate => 'Fecha';
+
+  @override
+  String get csvTitle => 'Título';
+
+  @override
+  String get csvDone => 'Hecho';
+
+  @override
+  String get csvDue => 'Vence';
+
+  @override
+  String get csvPriority => 'Prioridad';
+
+  @override
+  String get csvCategory => 'Categoría';
+
+  @override
+  String get csvTags => 'Etiquetas';
+
+  @override
+  String get csvHabit => 'Hábito';
+
+  @override
+  String get csvCount => 'Cantidad';
+
+  @override
+  String get csvTarget => 'Objetivo';
+
+  @override
+  String get csvType => 'Tipo';
+
+  @override
+  String get csvAmount => 'Importe';
+
+  @override
+  String get csvCurrency => 'Moneda';
+
+  @override
+  String get csvDescription => 'Descripción';
+
+  @override
+  String get csvStart => 'Inicio';
+
+  @override
+  String get csvEnd => 'Fin';
+
+  @override
+  String get csvMinutes => 'Minutos';
+
+  @override
+  String get csvTask => 'Tarea';
+
+  @override
+  String get csvYes => 'sí';
+
+  @override
+  String get csvNo => 'no';
+
+  @override
+  String get aboutTitle => 'Acerca de';
+
+  @override
+  String get aboutTagline => 'Tu día, bajo la luz adecuada.';
+
+  @override
+  String aboutVersion(String version, String build) {
+    return 'Versión $version ($build)';
+  }
+
+  @override
+  String get aboutDescription =>
+      'Vaelo reúne tareas, hábitos, metas, notas, dinero y enfoque en un solo lugar tranquilo. Funciona sin cuenta y sin internet.';
+
+  @override
+  String get aboutPrivacy => 'Privacidad';
+
+  @override
+  String get aboutLicenses => 'Licencias de código abierto';
+
+  @override
+  String aboutLicensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count licencias',
+      one: '$count licencia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutSource => 'Gratis y de código abierto con licencia MIT';
+
+  @override
+  String get creditsTitle => 'Créditos';
+
+  @override
+  String get creditsRole => 'Desarrollo';
+
+  @override
+  String creditsText(String name) {
+    return 'Vaelo fue diseñado y desarrollado por $name.';
+  }
+
+  @override
+  String get creditsOpen => 'Abrir perfil de GitHub';
+
+  @override
+  String get creditsFailed => 'Ninguna app pudo abrir el enlace.';
+
+  @override
+  String get privacyTitle => 'Privacidad';
+
+  @override
+  String get privacyIntro => 'Vaelo está hecho para que tu vida siga siendo tuya.';
+
+  @override
+  String get privacyLocalTitle => 'Todo se queda aquí';
+
+  @override
+  String get privacyLocal =>
+      'Tus datos se guardan solo en este dispositivo. No hay cuenta, ni servidor, ni nube.';
+
+  @override
+  String get privacyEncryptedTitle => 'Cifrado al guardar';
+
+  @override
+  String get privacyEncrypted =>
+      'La base de datos está cifrada con una clave aleatoria que protege Android Keystore.';
+
+  @override
+  String get privacyOfflineTitle => 'Sin permiso de internet';
+
+  @override
+  String get privacyOffline =>
+      'Vaelo no puede conectarse. Sin analíticas, sin anuncios, sin rastreo.';
+
+  @override
+  String get privacyRemindersTitle => 'Recordatorios locales';
+
+  @override
+  String get privacyReminders =>
+      'Las notificaciones se crean en tu dispositivo y ocultan su contenido en la pantalla de bloqueo si así lo configuras en Android.';
+
+  @override
+  String get privacyBackupTitle => 'Tú decides sobre las copias';
+
+  @override
+  String get privacyBackup =>
+      'Los datos solo salen de Vaelo cuando tú creas una copia o una exportación. La copia automática de Android en la nube está desactivada para esta app.';
+
+  @override
+  String get welcomeTitle => 'Te damos la bienvenida a Vaelo';
+
+  @override
+  String get welcomeMessage =>
+      'Tareas, hábitos, metas, notas, dinero y enfoque. Un lugar tranquilo, entero en tu teléfono.';
+
+  @override
+  String get welcomeStart => 'Empezar';
+
+  @override
+  String get welcomePointOffline => 'Funciona sin internet ni cuenta';
+
+  @override
+  String get welcomePointPrivate => 'Cifrado y solo en este dispositivo';
+
+  @override
+  String get welcomePointTogether => 'Todo conectado en una sola vista';
+
+  @override
+  String get setupTitle => 'Hazlo tuyo';
+
+  @override
+  String get setupName => '¿Cómo quieres que te llame Vaelo?';
+
+  @override
+  String get setupNameHint => 'Tu nombre (opcional)';
+
+  @override
+  String get setupTheme => '¿Qué luz prefieres?';
+
+  @override
+  String get setupCurrency => 'Tu moneda';
+
+  @override
+  String get setupContinue => 'Continuar';
+
+  @override
+  String get readyTitle => 'Cuando quieras';
+
+  @override
+  String get readyMessage =>
+      'Empieza con una página en blanco o echa primero un vistazo con datos de ejemplo.';
+
+  @override
+  String get readyFresh => 'Empezar en blanco';
+
+  @override
+  String get readySample => 'Explorar con ejemplos';
+
+  @override
+  String get readySampleNote =>
+      'Puedes eliminar los ejemplos cuando quieras en Ajustes, Datos y copia.';
+
+  @override
+  String get readyLoading => 'Preparando tu día…';
+
+  @override
+  String get sampleHabitWalk => 'Paseo matutino';
+
+  @override
+  String get sampleHabitRead => 'Leer 20 páginas';
+
+  @override
+  String get sampleHabitWater => 'Beber agua';
+
+  @override
+  String get sampleHabitStrength => 'Entrenar fuerza';
+
+  @override
+  String get sampleHabitMeditate => 'Meditar';
+
+  @override
+  String get sampleHabitPlan => 'Planear mañana';
+
+  @override
+  String get sampleGoalRun => 'Correr 10 kilómetros';
+
+  @override
+  String get sampleGoalRunInfo =>
+      'Avanzar poco a poco: dos carreras suaves y una larga por semana.';
+
+  @override
+  String get sampleGoalRunUnit => 'km';
+
+  @override
+  String get sampleGoalPortfolio => 'Publicar mi portafolio';
+
+  @override
+  String get sampleGoalPortfolioInfo =>
+      'Una web pequeña con cinco proyectos que me importan mucho.';
+
+  @override
+  String get sampleGoalPortfolioStep1 => 'Elegir cinco proyectos';
+
+  @override
+  String get sampleGoalPortfolioStep2 => 'Escribir los casos de estudio';
+
+  @override
+  String get sampleGoalPortfolioStep3 => 'Diseñar la página de inicio';
+
+  @override
+  String get sampleGoalPortfolioStep4 => 'Montar y probar en el móvil';
+
+  @override
+  String get sampleGoalPortfolioStep5 => 'Publicar y compartir';
+
+  @override
+  String get sampleGoalTrip => 'Ahorrar para Japón';
+
+  @override
+  String get sampleGoalTripInfo => 'Dos semanas en primavera: Tokio, Kioto y la costa.';
+
+  @override
+  String get sampleGoalPhoto => 'Terminar el curso de fotografía';
+
+  @override
+  String get sampleGoalPhotoStep1 => 'Luz y composición';
+
+  @override
+  String get sampleGoalPhotoStep2 => 'Fotografía callejera';
+
+  @override
+  String get sampleGoalPhotoStep3 => 'Proyecto final';
+
+  @override
+  String get sampleTaskSlides => 'Terminar la presentación trimestral';
+
+  @override
+  String get sampleTaskSlidesInfo =>
+      'Diez diapositivas como máximo. Empezar con la historia del cliente.';
+
+  @override
+  String get sampleTaskSlidesStep1 => 'Actualizar las cifras';
+
+  @override
+  String get sampleTaskSlidesStep2 => 'Simplificar los gráficos';
+
+  @override
+  String get sampleTaskSlidesStep3 => 'Ensayar una vez en voz alta';
+
+  @override
+  String get sampleTaskInbox => 'Responder tres correos importantes';
+
+  @override
+  String get sampleTaskStandup => 'Reunión rápida del equipo';
+
+  @override
+  String get sampleTaskCase => 'Escribir el segundo caso de estudio';
+
+  @override
+  String get sampleTaskGroceries => 'Hacer la compra de la semana';
+
+  @override
+  String get sampleTaskPlants => 'Regar las plantas';
+
+  @override
+  String get sampleTaskCall => 'Llamar a la abuela';
+
+  @override
+  String get sampleTaskDentist => 'Reservar la revisión del coche';
+
+  @override
+  String get sampleTaskBill => 'Enviar la factura';
+
+  @override
+  String get sampleTaskHero => 'Bocetar la página del portafolio';
+
+  @override
+  String get sampleTaskShoes => 'Comprar zapatillas para correr';
+
+  @override
+  String get sampleTaskHotel => 'Comparar hoteles en Kioto';
+
+  @override
+  String get sampleTaskReport => 'Revisar el informe del equipo';
+
+  @override
+  String get sampleTaskPassport => 'Renovar el pasaporte';
+
+  @override
+  String get samplePast1 => 'Preparar el orden del día';
+
+  @override
+  String get samplePast2 => 'Ordenar el escritorio';
+
+  @override
+  String get samplePast3 => 'Pagar la factura de la luz';
+
+  @override
+  String get samplePast4 => 'Hacer el esquema del artículo';
+
+  @override
+  String get samplePast5 => 'Arreglar la lámpara de la cocina';
+
+  @override
+  String get samplePast6 => 'Hacer copia de las fotos';
+
+  @override
+  String get samplePast7 => 'Enviar comentarios al equipo de diseño';
+
+  @override
+  String get samplePast8 => 'Recoger el paquete';
+
+  @override
+  String get samplePast9 => 'Planear la escapada del finde';
+
+  @override
+  String get samplePast10 => 'Actualizar el plan del proyecto';
+
+  @override
+  String get samplePast11 => 'Ordenar el espacio de trabajo';
+
+  @override
+  String get samplePast12 => 'Aprender diez palabras nuevas';
+
+  @override
+  String get samplePast13 => 'Preparar la comida de mañana';
+
+  @override
+  String get samplePast14 => 'Escribir las notas de la versión';
+
+  @override
+  String get samplePast15 => 'Devolver los libros a la biblioteca';
+
+  @override
+  String get samplePast16 => 'Estirar diez minutos';
+
+  @override
+  String get sampleTagDeep => 'trabajo profundo';
+
+  @override
+  String get sampleTagQuick => 'rápido';
+
+  @override
+  String get sampleTagTravel => 'viaje';
+
+  @override
+  String get sampleTagKitchen => 'cocina';
+
+  @override
+  String get sampleNoteKyotoTitle => 'Kioto en cuatro días';
+
+  @override
+  String get sampleNoteKyoto =>
+      'Empezar temprano\n• Fushimi Inari antes de las ocho\n• Té en Uji el segundo día\n• Dejar una tarde sin plan\nLas calles tranquilas detrás de los templos son lo mejor.';
+
+  @override
+  String get sampleNoteIdeasTitle => 'Ideas para el portafolio';
+
+  @override
+  String get sampleNoteIdeas =>
+      'Mostrar el proceso, no solo el resultado.\nUna página por proyecto, una frase que explique por qué importó.';
+
+  @override
+  String get sampleNoteMarketTitle => 'Mercado del fin de semana';
+
+  @override
+  String get sampleNoteMarket1 => 'Tomates';
+
+  @override
+  String get sampleNoteMarket2 => 'Albahaca fresca';
+
+  @override
+  String get sampleNoteMarket3 => 'Pan de masa madre';
+
+  @override
+  String get sampleNoteMarket4 => 'Aceitunas';
+
+  @override
+  String get sampleNotePastaTitle => 'Pasta al limón';
+
+  @override
+  String get sampleNotePasta =>
+      'Primero la ralladura, al final el jugo. Guardar una taza del agua de cocción y terminarlo todo en la sartén.';
+
+  @override
+  String get sampleNoteBooksTitle => 'Libros por leer';
+
+  @override
+  String get sampleNoteBooks1 => 'Una novela junto al mar';
+
+  @override
+  String get sampleNoteBooks2 => 'Algo sobre arquitectura';
+
+  @override
+  String get sampleNoteBooks3 => 'Ensayos para el tren';
+
+  @override
+  String get sampleNoteMeetingTitle => 'Taller del equipo';
+
+  @override
+  String get sampleNoteMeeting =>
+      'Decisiones\n• Lanzar primero la nueva bienvenida\n• Probar con cinco personas antes de fin de mes';
+
+  @override
+  String get sampleNoteQuoteTitle => 'Para recordar';
+
+  @override
+  String get sampleNoteQuote => 'La claridad viene de hacer, no de pensar en hacer.';
+
+  @override
+  String get sampleMoneySalary => 'Sueldo';
+
+  @override
+  String get sampleMoneyFreelance => 'Diseño de logo';
+
+  @override
+  String get sampleMoneyRent => 'Alquiler';
+
+  @override
+  String get sampleMoneyMarket => 'Mercado local';
+
+  @override
+  String get sampleMoneySupermarket => 'Supermercado';
+
+  @override
+  String get sampleMoneyTrain => 'Billete de tren';
+
+  @override
+  String get sampleMoneyFuel => 'Combustible';
+
+  @override
+  String get sampleMoneyCoffee => 'Café con un amigo';
+
+  @override
+  String get sampleMoneyDinner => 'Cena fuera';
+
+  @override
+  String get sampleMoneyLunch => 'Almuerzo en la esquina';
+
+  @override
+  String get sampleMoneyCinema => 'Cine';
+
+  @override
+  String get sampleMoneyBooks => 'Librería';
+
+  @override
+  String get sampleMoneyPharmacy => 'Farmacia';
+
+  @override
+  String get sampleMoneyShoes => 'Chaqueta de invierno';
+
+  @override
+  String get sampleSubMusic => 'Música en streaming';
+
+  @override
+  String get sampleSubCloud => 'Almacenamiento en la nube';
+
+  @override
+  String get sampleSubGym => 'Gimnasio de escalada';
+
+  @override
+  String get sampleSubMagazine => 'Revista de diseño';
+
+  @override
+  String get sampleEventDinner => 'Cena con Maya';
+
+  @override
+  String get sampleEventDinnerPlace => 'El Jardincito';
+
+  @override
+  String get sampleEventWorkshop => 'Taller del equipo';
+
+  @override
+  String get sampleEventWorkshopPlace => 'Sala 4';
+
+  @override
+  String get sampleEventDentist => 'Dentista';
+
+  @override
+  String get sampleEventTrip => 'Fin de semana en la montaña';
+
+  @override
+  String get sampleEventConcert => 'Concierto al aire libre';
+
+  @override
+  String get sampleDay1 => 'Un café al sol antes de que nadie más despertara.';
+
+  @override
+  String get sampleDay2 => 'La presentación salió mejor de lo esperado.';
+
+  @override
+  String get sampleDay3 => 'Una larga llamada con un viejo amigo.';
+
+  @override
+  String get sampleDay4 => 'Encontré el error que nos molestaba desde hacía una semana.';
+
+  @override
+  String get sampleDay5 => 'Cociné algo nuevo y salió bien.';
+
+  @override
+  String get sampleDay6 => 'Corrí más lejos que nunca.';
+
+  @override
+  String get sampleDay7 => 'Una tarde sin ninguna pantalla.';
+
+  @override
+  String get sampleDay8 => 'Alguien me dio las gracias por algo pequeño que había olvidado.';
+
+  @override
+  String get sampleDay9 => 'La primera página de un libro muy bueno.';
+
+  @override
+  String get sampleDay10 => 'Lluvia en la ventana y ningún sitio adonde ir.';
+
+  @override
+  String get sampleReflection1 =>
+      'Día tranquilo. Noté que trabajo mejor cuando el teléfono está en otra habitación.';
+
+  @override
+  String get sampleReflection2 =>
+      'Demasiadas reuniones, pero volver a casa a pie puso las cosas en su sitio.';
+
+  @override
+  String get sampleReflection3 => 'Quiero mañanas lentas. Deciden cómo va el resto.';
+
+  @override
+  String get sampleAnswer1 => 'Que hoy hubo tiempo suficiente.';
+
+  @override
+  String get sampleAnswer2 => 'Empezar es la mayor parte del trabajo.';
+
+  @override
+  String get sampleWin1 => 'Mantuve la racha de paseos y terminé la presentación.';
+
+  @override
+  String get sampleWin2 => 'Tres tardes de verdadero enfoque en el portafolio.';
+
+  @override
+  String get sampleLesson1 => 'Planear menos cosas los lunes.';
+
+  @override
+  String get sampleLesson2 => 'Enfoque por la mañana, reuniones por la tarde.';
+
+  @override
+  String get sampleIntention1 => 'Terminar el segundo caso de estudio';
+
+  @override
+  String get sampleIntention2 => 'Dos carreras y un paseo largo';
+
+  @override
+  String get sampleIntention3 => 'Una tarde sin conexión';
+}

@@ -1,0 +1,47 @@
+# Dart and Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+.widget_preview/
+/build/
+/coverage/
+**/doc/api/
+app.*.symbols
+app.*.map.json
+
+# Signing: never commit keys or passwords
+*key.properties
+*.jks
+*.keystore
+*.p12
+.env
+
+# Personal data from the app
+vaelo-backup-*.json
+*.sqlite
+*.db
+
+# Finished apps belong on the releases page, not in the source code
+*.apk
+*.apk.sha256
+*.aab
+/release/
+
+# Android
+.kotlin/
+*.hprof
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.log
+*.swp
+.DS_Store
+Thumbs.db

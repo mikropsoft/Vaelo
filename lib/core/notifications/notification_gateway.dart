@@ -1,0 +1,43 @@
+import '../../features/settings/domain/app_settings.dart';
+import 'reminder_planner.dart';
+
+/// The only door to Android notifications, so everything else can be tested
+/// without a device.
+abstract interface class NotificationGateway {
+  /// [onOpen] receives the route of a tapped notification, including the one
+  /// that launched the app.
+  Future<void> initialize({required void Function(String route) onOpen});
+
+  Future<bool> isAllowed();
+  Future<bool> requestPermission();
+  Future<void> openSystemSettings();
+
+  /// Whether Android lets the app fire at the exact minute.
+  Future<bool> canScheduleExact();
+  Future<void> requestExact();
+
+  /// Re-reads the device time zone. Returns true if it changed.
+  Future<bool> refreshTimeZone();
+
+  Future<Set<int>> pendingIds();
+  Future<void> schedule(PlannedReminder reminder, {required String channelName});
+  Future<void> show({
+    required int id,
+    required ReminderTopic topic,
+    required String channelName,
+    required String title,
+    required String body,
+    required String route,
+  });
+
+  /// A silent notification with a live countdown.
+  Future<void> showCountdown({
+    required int id,
+    required String channelName,
+    required String title,
+    required String body,
+    required DateTime endsAt,
+    required String route,
+  });
+  Future<void> cancel(int id);
+}

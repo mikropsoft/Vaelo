@@ -1,0 +1,268 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/domain/day.dart';
+import '../../../core/domain/hue.dart';
+import '../../../core/icons/icon_view.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/providers/providers.dart';
+import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/controls.dart';
+import '../../../core/widgets/form.dart';
+import '../../../core/widgets/glass.dart';
+import '../../../core/widgets/overlays.dart';
+import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/reminder_field.dart';
+import '../../../core/widgets/text_field.dart';
+import '../../../core/widgets/unsaved_guard.dart';
+import '../../categories/domain/category.dart';
+import '../../categories/presentation/category_field.dart';
+import '../domain/finance.dart';
+import 'amount_field.dart';
+
+Future<void> showSubscriptionEditor(BuildContext context, {Subscription? subscription}) =>
+    showVSheet<void>(
+      context,
+      builder: (context) => SubscriptionEditor(subscription: subscription),
+    );
+
+class SubscriptionEditor extends ConsumerStatefulWidget {
+  const SubscriptionEditor({super.key, this.subscription});
+
+  final Subscription? subscription;
+
+  @override
+  ConsumerState<SubscriptionEditor> createState() => _SubscriptionEditorState();
+}
+
+class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
+  late final _sub = widget.subscription;
+  late final _name = TextEditingController(text: _sub?.name ?? '');
+  late final _amount = TextEditingController(
+    text: _sub == null ? '' : ref.read(formatsProvider).amountInput(_sub.amount),
+  );
+  late final _note = TextEditingController(text: _sub?.note ?? '');
+  late BillingCycle _cycle = _sub?.cycle ?? BillingCycle.monthly;
+  late int? _categoryId = _sub == null ? _defaultCategory() : _sub.categoryId;
+  late Hue _hue = _sub?.hue ?? Hue.iris;
+  late Day _start = _sub?.startDay ?? ref.read(todayProvider);
+  late int? _reminderDays = _sub?.reminderDays;
+  bool _submitted = false;
+  bool _saving = false;
+  bool _changed = false;
+
+  int? _defaultCategory() => (ref.read(categoriesProvider).value ?? const <Category>[])
+      .where((c) => c.presetKey == 'subscriptions')
+      .firstOrNull
+      ?.id;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in [_name, _amount, _note]) {
+      controller.addListener(() {
+        _changed = true;
+        if (_submitted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _amount.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _set(VoidCallback change) => setState(() {
+    _changed = true;
+    change();
+  });
+
+  Future<void> _save() async {
+    setState(() => _submitted = true);
+    final amount = parseAmount(_amount.text);
+    if (_name.text.trim().isEmpty || amount == null || amount <= 0 || _saving) return;
+    _saving = true;
+    await ref
+        .read(financeRepositoryProvider)
+        .saveSubscription(
+          SubscriptionDraft(
+            id: _sub?.id,
+            name: _name.text,
+            amount: amount,
+            cycle: _cycle,
+            categoryId: _categoryId,
+            hue: _hue,
+            startDay: _start,
+            reminderDays: _reminderDays,
+            note: _note.text,
+          ),
+        );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _togglePause() async {
+    final l10n = context.l10n;
+    final paused = _sub!.paused;
+    await ref.read(financeRepositoryProvider).setSubscriptionPaused(_sub.id, paused: !paused);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    Toasts.show(
+      context,
+      paused ? l10n.subsResumedToast : l10n.subsPausedToast,
+      icon: paused ? VIcon.play : VIcon.pause,
+    );
+  }
+
+  Future<void> _delete() async {
+    final l10n = context.l10n;
+    final ok = await confirmAction(
+      context,
+      title: l10n.subsDeleteTitle,
+      message: l10n.subsDeleteMessage,
+      confirmLabel: l10n.commonDelete,
+    );
+    if (!ok) return;
+    await ref.read(financeRepositoryProvider).deleteSubscription(_sub!.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  String _reminderText(AppLocalizations l10n, int? days) => switch (days) {
+    null => l10n.reminderNone,
+    0 => l10n.subsReminderDay,
+    _ => l10n.reminderDaysBefore(days),
+  };
+
+  Future<void> _pickReminder() async {
+    final l10n = context.l10n;
+    final picked = await pickOption<int?>(
+      context,
+      title: l10n.reminderField,
+      selected: _reminderDays,
+      options: [
+        for (final days in const [null, 0, 1, 2, 3, 7, 14])
+          PickOption(days, _reminderText(l10n, days)),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    if (picked.value != null && !await ensureNotifications(context, ref)) return;
+    _set(() => _reminderDays = picked.value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final amount = parseAmount(_amount.text);
+    final today = ref.watch(todayProvider);
+    return UnsavedGuard(
+      dirty: () => _changed,
+      child: VSheet(
+        title: _sub == null ? l10n.subsNew : l10n.subsEdit,
+        trailing: _sub == null
+            ? null
+            : IconOrb(icon: VIcon.trash, label: l10n.commonDelete, size: 42, onTap: _delete),
+        footer: Row(
+          children: [
+            if (_sub != null) ...[
+              Expanded(
+                child: VButton(
+                  label: _sub.paused ? l10n.subsResume : l10n.subsPause,
+                  icon: _sub.paused ? VIcon.play : VIcon.pause,
+                  kind: ButtonKind.glass,
+                  expand: true,
+                  onTap: _togglePause,
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: VButton(label: l10n.commonSave, expand: true, onTap: _save),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            VTextField(
+              controller: _name,
+              label: l10n.subsFieldName,
+              hint: l10n.subsFieldNameHint,
+              maxLength: 60,
+              autofocus: _sub == null,
+              textInputAction: TextInputAction.next,
+              error: _submitted && _name.text.trim().isEmpty ? l10n.commonRequired : null,
+            ),
+            const SizedBox(height: 16),
+            AmountField(
+              controller: _amount,
+              label: l10n.financeFieldAmount,
+              error: _submitted && (amount == null || amount <= 0)
+                  ? l10n.financeAmountInvalid
+                  : null,
+            ),
+            const SizedBox(height: 18),
+            FormBlock(
+              label: l10n.subsFieldCycle,
+              child: SegmentedGlass(
+                value: _cycle,
+                onChanged: (c) => _set(() => _cycle = c),
+                segments: [
+                  Segment(BillingCycle.weekly, l10n.subsWeekly),
+                  Segment(BillingCycle.monthly, l10n.subsMonthly),
+                  Segment(BillingCycle.quarterly, l10n.subsQuarterly),
+                  Segment(BillingCycle.yearly, l10n.subsYearly),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            FormGroup(
+              children: [
+                FormRow(
+                  icon: VIcon.calendar,
+                  label: l10n.subsFieldStart,
+                  detail: _start.isBefore(today) ? l10n.subsFieldStartDetail : null,
+                  value: context.fmt.date(_start),
+                  onTap: () async {
+                    final picked = await pickDay(context, today: today, initial: _start);
+                    if (picked?.value case final day?) _set(() => _start = day);
+                  },
+                ),
+                CategoryField(
+                  module: CategoryModule.expense,
+                  categoryId: _categoryId,
+                  onChanged: (id) => _set(() => _categoryId = id),
+                ),
+                FormRow(
+                  icon: VIcon.bell,
+                  label: l10n.reminderField,
+                  value: _reminderText(l10n, _reminderDays),
+                  onTap: _pickReminder,
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            VTextField(
+              controller: _note,
+              label: l10n.subsFieldNote,
+              hint: l10n.subsFieldNoteHint,
+              minLines: 2,
+              maxLines: 5,
+              maxLength: 500,
+            ),
+            const SizedBox(height: 18),
+            FormBlock(
+              label: l10n.habitsFieldColor,
+              child: GlassPanel(
+                shadow: false,
+                padding: const EdgeInsets.all(10),
+                child: HuePicker(value: _hue, onChanged: (h) => _set(() => _hue = h)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,625 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:collection/collection.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/domain/day.dart';
+import '../../../core/domain/hue.dart';
+import '../../../core/icons/icon_view.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/providers/providers.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/aurora_background.dart';
+import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/controls.dart';
+import '../../../core/widgets/fit_text.dart';
+import '../../../core/widgets/form.dart';
+import '../../../core/widgets/glass.dart';
+import '../../../core/widgets/overlays.dart';
+import '../../../core/widgets/page.dart';
+import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/states.dart';
+import '../../../core/widgets/tag_field.dart';
+import '../../../core/widgets/text_field.dart';
+import '../../categories/domain/category.dart';
+import '../../categories/presentation/category_field.dart';
+import '../../tasks/domain/task.dart';
+import '../domain/note.dart';
+import '../domain/rich_document.dart';
+import 'rich_text_controller.dart';
+
+class NoteEditorPage extends ConsumerWidget {
+  const NoteEditorPage({super.key, this.id, this.kind = NoteKind.text});
+
+  /// Null for a new note.
+  final int? id;
+  final NoteKind kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (id == null) return NoteEditor(kind: kind);
+    final notes = ref.watch(notesProvider);
+    final item = notes.value?.where((n) => n.id == id).firstOrNull;
+    if (item != null) return NoteEditor(key: ValueKey(id), kind: item.note.kind, item: item);
+    return VPage(
+      title: context.l10n.notesTitle,
+      slivers: [
+        PageBox(
+          child: notes.hasValue
+              ? EmptyState(
+                  icon: VIcon.notes,
+                  title: context.l10n.commonMissingTitle,
+                  message: context.l10n.commonMissingMessage,
+                )
+              : const LoadingState(),
+        ),
+      ],
+    );
+  }
+}
+
+class NoteEditor extends ConsumerStatefulWidget {
+  const NoteEditor({super.key, required this.kind, this.item});
+
+  final NoteKind kind;
+  final NoteItem? item;
+
+  @override
+  ConsumerState<NoteEditor> createState() => _NoteEditorState();
+}
+
+class _CheckField {
+  _CheckField(String text, {this.done = false})
+    : controller = TextEditingController(text: text);
+  final TextEditingController controller;
+  final focus = FocusNode();
+  bool done;
+
+  void dispose() {
+    controller.dispose();
+    focus.dispose();
+  }
+}
+
+class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObserver {
+  late final NoteRepository _repository;
+  late int? _id = widget.item?.id;
+  late final _title = TextEditingController(text: widget.item?.note.title ?? '');
+  late final _body = RichTextController(RichDocument.decode(widget.item?.note.body ?? ''));
+  final _titleFocus = FocusNode();
+  final _bodyFocus = FocusNode();
+  late final List<_CheckField> _checks = [
+    for (final c in widget.item?.checks ?? const <NoteCheck>[])
+      _CheckField(c.content, done: c.done),
+    if (widget.kind == NoteKind.checklist && (widget.item?.checks.isEmpty ?? true))
+      _CheckField(''),
+  ];
+  late int? _categoryId = widget.item?.note.categoryId;
+  late Hue? _hue = widget.item?.note.hue;
+  late List<String> _tags = [for (final t in widget.item?.tags ?? const <Tag>[]) t.name];
+
+  Timer? _debounce;
+  Future<void> _queue = Future.value();
+  late String _savedFingerprint;
+  bool _pendingSave = false;
+  bool _deleted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository = ref.read(noteRepositoryProvider);
+    _savedFingerprint = _fingerprint;
+    WidgetsBinding.instance.addObserver(this);
+    _title.addListener(_onEdited);
+    _body.addListener(_onEdited);
+    for (final check in _checks) {
+      check.controller.addListener(_onEdited);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _flush();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _debounce?.cancel();
+    if (!_deleted) {
+      final wasBlank = _isBlank;
+      _flush();
+      if (wasBlank) {
+        _queue = _queue.then((_) async {
+          if (_id != null) await _repository.delete(_id!);
+        });
+      }
+    }
+    _title.dispose();
+    _body.dispose();
+    _titleFocus.dispose();
+    _bodyFocus.dispose();
+    for (final check in _checks) {
+      check.dispose();
+    }
+    super.dispose();
+  }
+
+  NoteDraft get _draft => NoteDraft(
+    id: _id,
+    kind: widget.kind,
+    title: _title.text,
+    body: widget.kind == NoteKind.text ? _body.document.encode() : '',
+    plainText: widget.kind == NoteKind.text ? _body.text.trim() : '',
+    categoryId: _categoryId,
+    hue: _hue,
+    tags: _tags,
+    checks: [for (final c in _checks) NoteCheckDraft(content: c.controller.text, done: c.done)],
+  );
+
+  String get _fingerprint {
+    final d = _draft;
+    return [
+      d.title,
+      d.body,
+      d.categoryId,
+      d.hue?.name,
+      d.tags.join('\u0001'),
+      for (final c in d.checks) '${c.done}${c.content}',
+    ].join('\u0000');
+  }
+
+  bool get _isBlank =>
+      _title.text.trim().isEmpty &&
+      _body.text.trim().isEmpty &&
+      _checks.every((c) => c.controller.text.trim().isEmpty);
+
+  void _onEdited() {
+    if (_fingerprint == _savedFingerprint) return;
+    if (!_pendingSave) setState(() => _pendingSave = true);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 600), _flush);
+  }
+
+  /// Saves the current content if it changed. Saves run one after another, so
+  /// a new note can never be created twice.
+  void _flush() {
+    _debounce?.cancel();
+    final fingerprint = _fingerprint;
+    if (fingerprint == _savedFingerprint || _deleted) return;
+    if (_id == null && _isBlank) return;
+    _savedFingerprint = fingerprint;
+    final draft = _draft;
+    _queue = _queue.then((_) async {
+      if (_deleted) return;
+      _id = await _repository.save(
+        NoteDraft(
+          id: _id,
+          kind: draft.kind,
+          title: draft.title,
+          body: draft.body,
+          plainText: draft.plainText,
+          categoryId: draft.categoryId,
+          hue: draft.hue,
+          checks: draft.checks,
+          tags: draft.tags,
+        ),
+      );
+      if (mounted) setState(() => _pendingSave = _fingerprint != _savedFingerprint);
+    });
+  }
+
+  void _change(VoidCallback change) {
+    setState(change);
+    _onEdited();
+  }
+
+  Future<int?> _ensureSaved() async {
+    _flush();
+    await _queue;
+    return _id;
+  }
+
+  NoteItem? get _live => ref.read(notesProvider).value?.firstWhereOrNull((n) => n.id == _id);
+
+  Future<void> _showDetails() async {
+    FocusScope.of(context).unfocus();
+    await showVSheet<void>(
+      context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, refresh) {
+          final l10n = context.l10n;
+          void change(VoidCallback apply) {
+            _change(apply);
+            refresh(() {});
+          }
+
+          return VSheet(
+            title: l10n.notesDetails,
+            footer: VButton(
+              label: l10n.commonDone,
+              expand: true,
+              onTap: () => Navigator.of(context).pop(),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FormGroup(
+                  children: [
+                    CategoryField(
+                      module: CategoryModule.note,
+                      categoryId: _categoryId,
+                      onChanged: (id) => change(() => _categoryId = id),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                FormBlock(
+                  label: l10n.notesColor,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GlassPanel(
+                        shadow: false,
+                        padding: const EdgeInsets.all(10),
+                        child: HuePicker(value: _hue, onChanged: (h) => change(() => _hue = h)),
+                      ),
+                      const SizedBox(height: 10),
+                      VChip(
+                        label: l10n.notesNoColor,
+                        selected: _hue == null,
+                        onTap: () => change(() => _hue = null),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                TagField(tags: _tags, onChanged: (tags) => change(() => _tags = tags)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _delete() async {
+    final l10n = context.l10n;
+    final ok = await confirmAction(
+      context,
+      title: l10n.notesDeleteTitle,
+      message: l10n.notesDeleteMessage,
+      confirmLabel: l10n.commonDelete,
+    );
+    if (!ok) return;
+    await _queue;
+    _deleted = true;
+    if (_id != null) await _repository.delete(_id!);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _toggleArchive(bool archived) async {
+    final id = await _ensureSaved();
+    if (id == null) return;
+    await _repository.setArchived(id, archived: !archived);
+    if (!mounted) return;
+    Toasts.show(
+      context,
+      archived ? context.l10n.notesRestoredToast : context.l10n.notesArchivedToast,
+      icon: VIcon.archive,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    ref.watch(notesProvider);
+    final live = _live?.note;
+    final pinned = live?.pinned ?? false;
+    final favorite = live?.favorite ?? false;
+    final archived = live?.isArchived ?? false;
+    final gutter = pageGutter(context);
+
+    return Stack(
+      children: [
+        const Positioned.fill(child: AuroraBackground()),
+        Padding(
+          padding: EdgeInsets.only(top: media.viewPadding.top),
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(gutter - 2, 8, gutter - 2, 6),
+                child: Row(
+                  children: [
+                    IconOrb(
+                      icon: VIcon.back,
+                      label: l10n.commonBack,
+                      onTap: () => Navigator.of(context).maybePop(),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _SaveState(saving: _pendingSave, updatedAt: live?.updatedAt),
+                    ),
+                    IconOrb(
+                      icon: VIcon.pin,
+                      label: pinned ? l10n.notesUnpin : l10n.notesPin,
+                      active: pinned,
+                      onTap: () async {
+                        final id = await _ensureSaved();
+                        if (id != null) await _repository.setPinned(id, pinned: !pinned);
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    IconOrb(
+                      icon: VIcon.star,
+                      label: favorite ? l10n.notesUnfavorite : l10n.notesFavorite,
+                      active: favorite,
+                      onTap: () async {
+                        final id = await _ensureSaved();
+                        if (id != null) await _repository.setFavorite(id, favorite: !favorite);
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    IconOrb(
+                      icon: VIcon.more,
+                      label: l10n.commonMore,
+                      onTap: () => _showMenu(archived),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsetsDirectional.fromSTEB(gutter, 10, gutter, 32),
+                  children: [
+                    VEditable(
+                      controller: _title,
+                      focusNode: _titleFocus,
+                      hint: l10n.notesTitleHint,
+                      style: context.text.title,
+                      maxLines: null,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => widget.kind == NoteKind.text
+                          ? _bodyFocus.requestFocus()
+                          : _checks.firstOrNull?.focus.requestFocus(),
+                    ),
+                    const SizedBox(height: 14),
+                    if (widget.kind == NoteKind.text)
+                      VEditable(
+                        controller: _body,
+                        focusNode: _bodyFocus,
+                        hint: l10n.notesBodyHint,
+                        autofocus: widget.item == null,
+                        style: context.text.body.copyWith(fontSize: 16, height: 1.55),
+                        minLines: 14,
+                        maxLines: null,
+                        inputFormatters: const [BulletFormatter()],
+                      )
+                    else
+                      ..._checklist(context),
+                  ],
+                ),
+              ),
+              if (widget.kind == NoteKind.text)
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    gutter,
+                    8,
+                    gutter,
+                    12 + math.max(keyboard, media.viewPadding.bottom),
+                  ),
+                  child: _FormatBar(controller: _body, onToggled: _onEdited),
+                )
+              else
+                SizedBox(height: math.max(keyboard, media.viewPadding.bottom)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _showMenu(bool archived) async {
+    final l10n = context.l10n;
+    final picked = await pickOption<int>(
+      context,
+      title: l10n.commonMore,
+      options: [
+        PickOption(0, l10n.notesDetails, icon: VIcon.palette),
+        PickOption(1, archived ? l10n.notesUnarchive : l10n.notesArchive, icon: VIcon.archive),
+        PickOption(2, l10n.commonDelete, icon: VIcon.trash, color: context.colors.danger),
+      ],
+    );
+    if (!mounted) return;
+    switch (picked?.value) {
+      case 0:
+        await _showDetails();
+      case 1:
+        await _toggleArchive(archived);
+      case 2:
+        await _delete();
+    }
+  }
+
+  List<Widget> _checklist(BuildContext context) {
+    final l10n = context.l10n;
+    void addAfter(int index) {
+      final field = _CheckField('')..controller.addListener(_onEdited);
+      _change(() => _checks.insert(index + 1, field));
+      WidgetsBinding.instance.addPostFrameCallback((_) => field.focus.requestFocus());
+    }
+
+    return [
+      for (final (index, check) in _checks.indexed)
+        Row(
+          key: ObjectKey(check),
+          children: [
+            VCheck(
+              value: check.done,
+              squared: true,
+              size: 24,
+              label: check.controller.text,
+              onChanged: (v) => _change(() => check.done = v),
+            ),
+            const SizedBox(width: 2),
+            Expanded(
+              child: VEditable(
+                controller: check.controller,
+                focusNode: check.focus,
+                hint: l10n.notesItemHint,
+                textInputAction: TextInputAction.next,
+                style: context.text.body.copyWith(
+                  fontSize: 16,
+                  color: check.done ? context.colors.inkFaint : null,
+                  decoration: check.done ? TextDecoration.lineThrough : null,
+                ),
+                onSubmitted: (_) => addAfter(index),
+              ),
+            ),
+            IconOrb(
+              icon: VIcon.close,
+              label: l10n.notesItemRemove,
+              size: 36,
+              quiet: true,
+              onTap: () {
+                _change(() => _checks.remove(check));
+                WidgetsBinding.instance.addPostFrameCallback((_) => check.dispose());
+              },
+            ),
+          ],
+        ),
+      const SizedBox(height: 10),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: VButton(
+          label: l10n.notesItemHint,
+          icon: VIcon.plus,
+          kind: ButtonKind.glass,
+          compact: true,
+          onTap: () => addAfter(_checks.length - 1),
+        ),
+      ),
+    ];
+  }
+}
+
+class _SaveState extends ConsumerWidget {
+  const _SaveState({required this.saving, required this.updatedAt});
+
+  final bool saving;
+  final DateTime? updatedAt;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final fmt = context.fmt;
+    final at = updatedAt;
+    final text = saving
+        ? l10n.notesSaving
+        : at == null
+        ? ''
+        : l10n.notesEditedAt(
+            Day.of(at) == ref.watch(todayProvider)
+                ? fmt.timeOf(at)
+                : fmt.relative(Day.of(at), ref.watch(todayProvider)),
+          );
+    return AnimatedSwitcher(
+      duration: Motion.quick,
+      child: Align(
+        key: ValueKey(text),
+        alignment: AlignmentDirectional.centerStart,
+        child: FitText(text, maxLines: 2, style: context.text.caption),
+      ),
+    );
+  }
+}
+
+class _FormatBar extends StatelessWidget {
+  const _FormatBar({required this.controller, required this.onToggled});
+
+  final RichTextController controller;
+  final VoidCallback onToggled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final marks = [
+      (TextMark.heading, VIcon.headline, l10n.notesFormatHeading),
+      (TextMark.bold, VIcon.bold, l10n.notesFormatBold),
+      (TextMark.italic, VIcon.italic, l10n.notesFormatItalic),
+      (TextMark.underline, VIcon.underline, l10n.notesFormatUnderline),
+      (TextMark.strike, VIcon.strike, l10n.notesFormatStrike),
+      (TextMark.highlight, VIcon.marker, l10n.notesFormatHighlight),
+      (TextMark.quote, VIcon.quote, l10n.notesFormatQuote),
+    ];
+    return TextFieldTapRegion(
+      child: GlassPanel(
+        blur: true,
+        radius: 27,
+        padding: const EdgeInsets.all(6),
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => ClipRRect(
+            borderRadius: BorderRadius.circular(21),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final (mark, icon, label) in marks)
+                    _FormatButton(
+                      icon: icon,
+                      label: label,
+                      active: controller.isActive(mark),
+                      onTap: () {
+                        controller.toggle(mark);
+                        onToggled();
+                      },
+                    ),
+                  _FormatButton(
+                    icon: VIcon.bullets,
+                    label: l10n.notesFormatBullets,
+                    active: controller.inBulletLine,
+                    onTap: controller.toggleBullets,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FormatButton extends StatelessWidget {
+  const _FormatButton({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final VIcon icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 2),
+    child: IconOrb(
+      icon: icon,
+      label: label,
+      size: 40,
+      active: active,
+      quiet: !active,
+      onTap: onTap,
+    ),
+  );
+}

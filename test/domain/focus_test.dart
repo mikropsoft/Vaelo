@@ -1,0 +1,46 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/features/focus/domain/focus.dart';
+
+void main() {
+  final start = DateTime(2026, 3, 11, 10);
+  ActiveFocus running() => ActiveFocus(
+    phase: FocusPhase.focus,
+    round: 1,
+    plannedSeconds: 25 * 60,
+    startedAt: start,
+    accumulatedMs: 0,
+    resumedAt: start,
+    taskId: null,
+  );
+
+  test('the remaining time follows the clock, not a counter', () {
+    final focus = running();
+    expect(
+      focus.remaining(start.add(const Duration(minutes: 10))),
+      const Duration(minutes: 15),
+    );
+    expect(focus.isFinished(start.add(const Duration(minutes: 25))), isTrue);
+    expect(focus.remaining(start.add(const Duration(hours: 9))), Duration.zero);
+    expect(focus.endsAt, start.add(const Duration(minutes: 25)));
+  });
+
+  test('pauses do not count', () {
+    final paused = running().paused(start.add(const Duration(minutes: 5)));
+    expect(paused.endsAt, isNull);
+    expect(paused.elapsed(start.add(const Duration(hours: 2))), const Duration(minutes: 5));
+    final resumed = paused.resumed(start.add(const Duration(hours: 2)));
+    expect(resumed.endsAt, start.add(const Duration(hours: 2, minutes: 20)));
+  });
+
+  test('a clock set backwards never adds time', () {
+    expect(running().elapsed(start.subtract(const Duration(hours: 1))), Duration.zero);
+  });
+
+  test('a long break follows the last round and the cycle restarts', () {
+    const plan = FocusPlan(rounds: 2);
+    expect(plan.after(FocusPhase.focus, 1), (phase: FocusPhase.shortBreak, round: 1));
+    expect(plan.after(FocusPhase.shortBreak, 1), (phase: FocusPhase.focus, round: 2));
+    expect(plan.after(FocusPhase.focus, 2), (phase: FocusPhase.longBreak, round: 2));
+    expect(plan.after(FocusPhase.longBreak, 2), (phase: FocusPhase.focus, round: 1));
+  });
+}

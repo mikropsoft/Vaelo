@@ -1,0 +1,5069 @@
+{
+  "@@locale": "en",
+  "appName": "Vaelo",
+  "@appName": {
+    "description": "The product name, never translated"
+  },
+  "commonClose": "Close",
+  "@commonClose": {
+    "description": "Shared words and actions"
+  },
+  "commonBack": "Back",
+  "@commonBack": {
+    "description": "Shared words and actions"
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Shared words and actions"
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Shared words and actions"
+  },
+  "commonDone": "Done",
+  "@commonDone": {
+    "description": "Shared words and actions"
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Shared words and actions"
+  },
+  "commonEdit": "Edit",
+  "@commonEdit": {
+    "description": "Shared words and actions"
+  },
+  "commonClear": "Clear",
+  "@commonClear": {
+    "description": "Shared words and actions"
+  },
+  "commonUndo": "Undo",
+  "@commonUndo": {
+    "description": "Shared words and actions"
+  },
+  "commonAdd": "Add",
+  "@commonAdd": {
+    "description": "Shared words and actions"
+  },
+  "commonNone": "None",
+  "@commonNone": {
+    "description": "Shared words and actions"
+  },
+  "commonAll": "All",
+  "@commonAll": {
+    "description": "Shared words and actions"
+  },
+  "commonMore": "More options",
+  "@commonMore": {
+    "description": "Shared words and actions"
+  },
+  "commonSearch": "Search",
+  "@commonSearch": {
+    "description": "Shared words and actions"
+  },
+  "commonFilter": "Filter",
+  "@commonFilter": {
+    "description": "Shared words and actions"
+  },
+  "commonLoading": "Loading",
+  "@commonLoading": {
+    "description": "Shared words and actions"
+  },
+  "commonSeeAll": "See all",
+  "@commonSeeAll": {
+    "description": "Shared words and actions"
+  },
+  "commonOff": "Off",
+  "@commonOff": {
+    "description": "Shared words and actions"
+  },
+  "commonDecrease": "Decrease",
+  "@commonDecrease": {
+    "description": "Shared words and actions"
+  },
+  "commonIncrease": "Increase",
+  "@commonIncrease": {
+    "description": "Shared words and actions"
+  },
+  "commonRequired": "This field is required",
+  "@commonRequired": {
+    "description": "Shared words and actions"
+  },
+  "commonDiscardTitle": "Discard changes?",
+  "@commonDiscardTitle": {
+    "description": "Shared words and actions"
+  },
+  "commonDiscardMessage": "What you changed here will not be saved.",
+  "@commonDiscardMessage": {
+    "description": "Shared words and actions"
+  },
+  "commonDiscard": "Discard",
+  "@commonDiscard": {
+    "description": "Shared words and actions"
+  },
+  "commonNoResults": "Nothing found",
+  "@commonNoResults": {
+    "description": "Shared words and actions"
+  },
+  "commonNoResultsMessage": "Try a different word or fewer filters.",
+  "@commonNoResultsMessage": {
+    "description": "Shared words and actions"
+  },
+  "errorTitle": "That did not work",
+  "@errorTitle": {
+    "description": "Shared words and actions"
+  },
+  "errorMessage": "Your data is safe on this device. Please try again.",
+  "@errorMessage": {
+    "description": "Shared words and actions"
+  },
+  "errorRetry": "Try again",
+  "@errorRetry": {
+    "description": "Shared words and actions"
+  },
+  "vaultTitle": "Vaelo cannot open your data",
+  "@vaultTitle": {
+    "description": "Shared words and actions"
+  },
+  "vaultMessage": "The key that protects your data could not be read. Nothing has been deleted. Restarting your phone often helps.",
+  "@vaultMessage": {
+    "description": "Shared words and actions"
+  },
+  "vaultRetry": "Try again",
+  "@vaultRetry": {
+    "description": "Shared words and actions"
+  },
+  "dayToday": "Today",
+  "@dayToday": {
+    "description": "Dates and times"
+  },
+  "dayTomorrow": "Tomorrow",
+  "@dayTomorrow": {
+    "description": "Dates and times"
+  },
+  "dayYesterday": "Yesterday",
+  "@dayYesterday": {
+    "description": "Dates and times"
+  },
+  "dayNextWeek": "Next week",
+  "@dayNextWeek": {
+    "description": "Dates and times"
+  },
+  "timeAllDay": "All day",
+  "@timeAllDay": {
+    "description": "Dates and times"
+  },
+  "durationMinutes": "{minutes, plural, other{{minutes} min}}",
+  "@durationMinutes": {
+    "description": "Dates and times",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours, plural, other{{hours} h}}",
+  "@durationHours": {
+    "description": "Dates and times",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours, plural, other{{hours} h}} {minutes, plural, other{{minutes} min}}",
+  "@durationHoursMinutes": {
+    "description": "Dates and times",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerDate": "Pick a date",
+  "@pickerDate": {
+    "description": "Dates and times"
+  },
+  "pickerTime": "Pick a time",
+  "@pickerTime": {
+    "description": "Dates and times"
+  },
+  "pickerHour": "Hour",
+  "@pickerHour": {
+    "description": "Dates and times"
+  },
+  "pickerMinute": "Minute",
+  "@pickerMinute": {
+    "description": "Dates and times"
+  },
+  "pickerUseTime": "Use {time}",
+  "@pickerUseTime": {
+    "description": "Dates and times",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerPreviousMonth": "Previous month",
+  "@pickerPreviousMonth": {
+    "description": "Dates and times"
+  },
+  "pickerNextMonth": "Next month",
+  "@pickerNextMonth": {
+    "description": "Dates and times"
+  },
+  "pickerIconNumber": "Icon {number, plural, other{{number}}}",
+  "@pickerIconNumber": {
+    "description": "Dates and times",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "hueDawn": "Dawn orange",
+  "@hueDawn": {
+    "description": "Names of the item colors"
+  },
+  "hueTide": "Tide green",
+  "@hueTide": {
+    "description": "Names of the item colors"
+  },
+  "hueGold": "Gold",
+  "@hueGold": {
+    "description": "Names of the item colors"
+  },
+  "hueSky": "Sky blue",
+  "@hueSky": {
+    "description": "Names of the item colors"
+  },
+  "hueLeaf": "Leaf green",
+  "@hueLeaf": {
+    "description": "Names of the item colors"
+  },
+  "hueRose": "Rose",
+  "@hueRose": {
+    "description": "Names of the item colors"
+  },
+  "hueIris": "Iris violet",
+  "@hueIris": {
+    "description": "Names of the item colors"
+  },
+  "hueClay": "Clay",
+  "@hueClay": {
+    "description": "Names of the item colors"
+  },
+  "navToday": "Today",
+  "@navToday": {
+    "description": "Names of the app areas"
+  },
+  "navTasks": "Tasks",
+  "@navTasks": {
+    "description": "Names of the app areas"
+  },
+  "navHabits": "Habits",
+  "@navHabits": {
+    "description": "Names of the app areas"
+  },
+  "navSpaces": "Spaces",
+  "@navSpaces": {
+    "description": "Names of the app areas"
+  },
+  "navCreate": "Create something new",
+  "@navCreate": {
+    "description": "Names of the app areas"
+  },
+  "moduleCalendar": "Calendar",
+  "@moduleCalendar": {
+    "description": "Names of the app areas"
+  },
+  "moduleGoals": "Goals",
+  "@moduleGoals": {
+    "description": "Names of the app areas"
+  },
+  "moduleNotes": "Notes",
+  "@moduleNotes": {
+    "description": "Names of the app areas"
+  },
+  "moduleFinance": "Money",
+  "@moduleFinance": {
+    "description": "Names of the app areas"
+  },
+  "moduleFocus": "Focus",
+  "@moduleFocus": {
+    "description": "Names of the app areas"
+  },
+  "moduleJournal": "Journal",
+  "@moduleJournal": {
+    "description": "Names of the app areas"
+  },
+  "moduleReview": "Weekly review",
+  "@moduleReview": {
+    "description": "Names of the app areas"
+  },
+  "moduleAchievements": "Achievements",
+  "@moduleAchievements": {
+    "description": "Names of the app areas"
+  },
+  "moduleTimeline": "Life timeline",
+  "@moduleTimeline": {
+    "description": "Names of the app areas"
+  },
+  "moduleStatistics": "Statistics",
+  "@moduleStatistics": {
+    "description": "Names of the app areas"
+  },
+  "moduleSettings": "Settings",
+  "@moduleSettings": {
+    "description": "Names of the app areas"
+  },
+  "categoryPersonal": "Personal",
+  "@categoryPersonal": {
+    "description": "Built-in category names"
+  },
+  "categoryWork": "Work",
+  "@categoryWork": {
+    "description": "Built-in category names"
+  },
+  "categoryHome": "Home",
+  "@categoryHome": {
+    "description": "Built-in category names"
+  },
+  "categoryErrands": "Errands",
+  "@categoryErrands": {
+    "description": "Built-in category names"
+  },
+  "categoryStudy": "Study",
+  "@categoryStudy": {
+    "description": "Built-in category names"
+  },
+  "categoryHealth": "Health",
+  "@categoryHealth": {
+    "description": "Built-in category names"
+  },
+  "categoryMind": "Mind",
+  "@categoryMind": {
+    "description": "Built-in category names"
+  },
+  "categoryMovement": "Movement",
+  "@categoryMovement": {
+    "description": "Built-in category names"
+  },
+  "categoryGrowth": "Growth",
+  "@categoryGrowth": {
+    "description": "Built-in category names"
+  },
+  "categoryCareer": "Career",
+  "@categoryCareer": {
+    "description": "Built-in category names"
+  },
+  "categoryWellbeing": "Wellbeing",
+  "@categoryWellbeing": {
+    "description": "Built-in category names"
+  },
+  "categoryLearning": "Learning",
+  "@categoryLearning": {
+    "description": "Built-in category names"
+  },
+  "categoryFinances": "Finances",
+  "@categoryFinances": {
+    "description": "Built-in category names"
+  },
+  "categoryRelationships": "Relationships",
+  "@categoryRelationships": {
+    "description": "Built-in category names"
+  },
+  "categoryIdeas": "Ideas",
+  "@categoryIdeas": {
+    "description": "Built-in category names"
+  },
+  "categoryReference": "Reference",
+  "@categoryReference": {
+    "description": "Built-in category names"
+  },
+  "categoryGroceries": "Groceries",
+  "@categoryGroceries": {
+    "description": "Built-in category names"
+  },
+  "categoryHousing": "Housing",
+  "@categoryHousing": {
+    "description": "Built-in category names"
+  },
+  "categoryTransport": "Transport",
+  "@categoryTransport": {
+    "description": "Built-in category names"
+  },
+  "categoryDining": "Eating out",
+  "@categoryDining": {
+    "description": "Built-in category names"
+  },
+  "categoryLeisure": "Leisure",
+  "@categoryLeisure": {
+    "description": "Built-in category names"
+  },
+  "categoryShopping": "Shopping",
+  "@categoryShopping": {
+    "description": "Built-in category names"
+  },
+  "categorySubscriptions": "Subscriptions",
+  "@categorySubscriptions": {
+    "description": "Built-in category names"
+  },
+  "categorySalary": "Salary",
+  "@categorySalary": {
+    "description": "Built-in category names"
+  },
+  "categoryFreelance": "Freelance",
+  "@categoryFreelance": {
+    "description": "Built-in category names"
+  },
+  "categoryGifts": "Gifts",
+  "@categoryGifts": {
+    "description": "Built-in category names"
+  },
+  "categoryOtherIncome": "Other income",
+  "@categoryOtherIncome": {
+    "description": "Built-in category names"
+  },
+  "categoryNone": "No category",
+  "@categoryNone": {
+    "description": "Built-in category names"
+  },
+  "categoryField": "Category",
+  "@categoryField": {
+    "description": "Built-in category names"
+  },
+  "categoryNew": "New category",
+  "@categoryNew": {
+    "description": "Built-in category names"
+  },
+  "categoryEdit": "Edit category",
+  "@categoryEdit": {
+    "description": "Built-in category names"
+  },
+  "categoryName": "Name",
+  "@categoryName": {
+    "description": "Built-in category names"
+  },
+  "categoryNameHint": "For example Garden",
+  "@categoryNameHint": {
+    "description": "Built-in category names"
+  },
+  "categoryColor": "Color",
+  "@categoryColor": {
+    "description": "Built-in category names"
+  },
+  "categoryIcon": "Icon",
+  "@categoryIcon": {
+    "description": "Built-in category names"
+  },
+  "categoryDeleteTitle": "Delete this category?",
+  "@categoryDeleteTitle": {
+    "description": "Built-in category names"
+  },
+  "categoryDeleteMessage": "Items in it stay and simply lose their category. A budget for it is removed.",
+  "@categoryDeleteMessage": {
+    "description": "Built-in category names"
+  },
+  "categoriesTitle": "Categories",
+  "@categoriesTitle": {
+    "description": "Built-in category names"
+  },
+  "categoriesTasks": "Tasks",
+  "@categoriesTasks": {
+    "description": "Built-in category names"
+  },
+  "categoriesHabits": "Habits",
+  "@categoriesHabits": {
+    "description": "Built-in category names"
+  },
+  "categoriesGoals": "Goals",
+  "@categoriesGoals": {
+    "description": "Built-in category names"
+  },
+  "categoriesNotes": "Notes",
+  "@categoriesNotes": {
+    "description": "Built-in category names"
+  },
+  "reminderField": "Reminder",
+  "@reminderField": {
+    "description": "Reminder choices"
+  },
+  "reminderNone": "No reminder",
+  "@reminderNone": {
+    "description": "Reminder choices"
+  },
+  "reminderAtTime": "At the time",
+  "@reminderAtTime": {
+    "description": "Reminder choices"
+  },
+  "reminderMinutesBefore": "{minutes, plural, other{{minutes} minutes before}}",
+  "@reminderMinutesBefore": {
+    "description": "Reminder choices",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderHoursBefore": "{hours, plural, =1{1 hour before} other{{hours} hours before}}",
+  "@reminderHoursBefore": {
+    "description": "Reminder choices",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderDaysBefore": "{days, plural, =1{1 day before} other{{days} days before}}",
+  "@reminderDaysBefore": {
+    "description": "Reminder choices",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderPermissionTitle": "Allow notifications?",
+  "@reminderPermissionTitle": {
+    "description": "Reminder choices"
+  },
+  "reminderPermissionMessage": "Vaelo needs your permission to remind you. Reminders are created on this device only.",
+  "@reminderPermissionMessage": {
+    "description": "Reminder choices"
+  },
+  "reminderPermissionAllow": "Allow",
+  "@reminderPermissionAllow": {
+    "description": "Reminder choices"
+  },
+  "reminderBlocked": "Notifications are blocked for Vaelo in the Android settings.",
+  "@reminderBlocked": {
+    "description": "Reminder choices"
+  },
+  "reminderOpenSettings": "Open settings",
+  "@reminderOpenSettings": {
+    "description": "Reminder choices"
+  },
+  "tagsField": "Tags",
+  "@tagsField": {
+    "description": "Reminder choices"
+  },
+  "tagsHint": "Add a tag",
+  "@tagsHint": {
+    "description": "Reminder choices"
+  },
+  "tagsRemove": "Remove tag {name}",
+  "@tagsRemove": {
+    "description": "Reminder choices",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonMissingTitle": "This is no longer here",
+  "@commonMissingTitle": {
+    "description": "Detail page of a deleted item"
+  },
+  "commonMissingMessage": "It may have been deleted. Go back to see everything else.",
+  "@commonMissingMessage": {
+    "description": "Reminder choices"
+  },
+  "dayAtTime": "{day} at {time}",
+  "@dayAtTime": {
+    "description": "For example: Today at 14:00",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyTaskBody": "Due {when}",
+  "@notifyTaskBody": {
+    "description": "Notification texts",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyHabitBody": "A small step counts. Ready when you are.",
+  "@notifyHabitBody": {
+    "description": "Notification texts"
+  },
+  "notifyHabitStreak": "{days, plural, other{Your {days}-day streak is waiting for today.}}",
+  "@notifyHabitStreak": {
+    "description": "Notification texts",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "notifySubscriptionTitle": "{name} renews soon",
+  "@notifySubscriptionTitle": {
+    "description": "Notification texts",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifySubscriptionBody": "{amount}, {day}",
+  "@notifySubscriptionBody": {
+    "description": "Notification texts",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyBudgetTitle": "Budget reached",
+  "@notifyBudgetTitle": {
+    "description": "Notification texts"
+  },
+  "notifyBudgetBody": "{name}: {spent} of {budget} spent this month.",
+  "@notifyBudgetBody": {
+    "description": "Notification texts",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyFocusDoneTitle": "Focus session complete",
+  "@notifyFocusDoneTitle": {
+    "description": "Notification texts"
+  },
+  "notifyFocusDoneBody": "Well done. Time for a break.",
+  "@notifyFocusDoneBody": {
+    "description": "Notification texts"
+  },
+  "notifyBreakDoneTitle": "Break is over",
+  "@notifyBreakDoneTitle": {
+    "description": "Notification texts"
+  },
+  "notifyBreakDoneBody": "Ready for the next round?",
+  "@notifyBreakDoneBody": {
+    "description": "Notification texts"
+  },
+  "notifyFocusRunning": "Focusing",
+  "@notifyFocusRunning": {
+    "description": "Notification texts"
+  },
+  "notifyBreakRunning": "On a break",
+  "@notifyBreakRunning": {
+    "description": "Notification texts"
+  },
+  "notifyFocusLiveBody": "Tap to return to Vaelo.",
+  "@notifyFocusLiveBody": {
+    "description": "Notification texts"
+  },
+  "channelTasks": "Task reminders",
+  "@channelTasks": {
+    "description": "Notification texts"
+  },
+  "channelHabits": "Habit reminders",
+  "@channelHabits": {
+    "description": "Notification texts"
+  },
+  "channelEvents": "Event reminders",
+  "@channelEvents": {
+    "description": "Notification texts"
+  },
+  "channelSubscriptions": "Subscription renewals",
+  "@channelSubscriptions": {
+    "description": "Notification texts"
+  },
+  "channelFocus": "Focus and breaks",
+  "@channelFocus": {
+    "description": "Notification texts"
+  },
+  "channelFocusLive": "Running timer",
+  "@channelFocusLive": {
+    "description": "Notification texts"
+  },
+  "channelBudgets": "Budget alerts",
+  "@channelBudgets": {
+    "description": "Notification texts"
+  },
+  "tasksTitle": "Tasks",
+  "@tasksTitle": {
+    "description": "Tasks"
+  },
+  "tasksViewToday": "Today",
+  "@tasksViewToday": {
+    "description": "Tasks"
+  },
+  "tasksViewUpcoming": "Upcoming",
+  "@tasksViewUpcoming": {
+    "description": "Tasks"
+  },
+  "tasksViewOverdue": "Overdue",
+  "@tasksViewOverdue": {
+    "description": "Tasks"
+  },
+  "tasksViewAll": "Open",
+  "@tasksViewAll": {
+    "description": "Tasks"
+  },
+  "tasksViewDone": "Done",
+  "@tasksViewDone": {
+    "description": "Tasks"
+  },
+  "tasksSearchHint": "Search tasks, tags and steps",
+  "@tasksSearchHint": {
+    "description": "Tasks"
+  },
+  "tasksQuickAdd": "Add a task for today",
+  "@tasksQuickAdd": {
+    "description": "Tasks"
+  },
+  "tasksQuickAddAny": "Add a task",
+  "@tasksQuickAddAny": {
+    "description": "Tasks"
+  },
+  "tasksNew": "New task",
+  "@tasksNew": {
+    "description": "Tasks"
+  },
+  "tasksEdit": "Edit task",
+  "@tasksEdit": {
+    "description": "Tasks"
+  },
+  "tasksFieldTitle": "Title",
+  "@tasksFieldTitle": {
+    "description": "Tasks"
+  },
+  "tasksFieldTitleHint": "What needs to be done?",
+  "@tasksFieldTitleHint": {
+    "description": "Tasks"
+  },
+  "tasksFieldDescription": "Description",
+  "@tasksFieldDescription": {
+    "description": "Tasks"
+  },
+  "tasksFieldDescriptionHint": "Details, links, context",
+  "@tasksFieldDescriptionHint": {
+    "description": "Tasks"
+  },
+  "tasksFieldPriority": "Priority",
+  "@tasksFieldPriority": {
+    "description": "Tasks"
+  },
+  "tasksFieldDue": "Due date",
+  "@tasksFieldDue": {
+    "description": "Tasks"
+  },
+  "tasksFieldTime": "Time",
+  "@tasksFieldTime": {
+    "description": "Tasks"
+  },
+  "tasksFieldRepeat": "Repeat",
+  "@tasksFieldRepeat": {
+    "description": "Tasks"
+  },
+  "tasksFieldGoal": "Goal",
+  "@tasksFieldGoal": {
+    "description": "Tasks"
+  },
+  "tasksFieldSteps": "Steps",
+  "@tasksFieldSteps": {
+    "description": "Tasks"
+  },
+  "tasksNoGoal": "Not linked to a goal",
+  "@tasksNoGoal": {
+    "description": "Tasks"
+  },
+  "tasksNoDate": "No date",
+  "@tasksNoDate": {
+    "description": "Tasks"
+  },
+  "tasksNoTime": "Any time",
+  "@tasksNoTime": {
+    "description": "Tasks"
+  },
+  "tasksStepHint": "Add a step",
+  "@tasksStepHint": {
+    "description": "Tasks"
+  },
+  "tasksStepRemove": "Remove step",
+  "@tasksStepRemove": {
+    "description": "Tasks"
+  },
+  "tasksPriorityNone": "None",
+  "@tasksPriorityNone": {
+    "description": "Tasks"
+  },
+  "tasksPriorityLow": "Low",
+  "@tasksPriorityLow": {
+    "description": "Tasks"
+  },
+  "tasksPriorityMedium": "Medium",
+  "@tasksPriorityMedium": {
+    "description": "Tasks"
+  },
+  "tasksPriorityHigh": "High",
+  "@tasksPriorityHigh": {
+    "description": "Tasks"
+  },
+  "tasksPriorityLabel": "{level} priority",
+  "@tasksPriorityLabel": {
+    "description": "Tasks",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksRepeatNever": "Does not repeat",
+  "@tasksRepeatNever": {
+    "description": "Tasks"
+  },
+  "tasksRepeatDaily": "Every day",
+  "@tasksRepeatDaily": {
+    "description": "Tasks"
+  },
+  "tasksRepeatDays": "{count, plural, other{Every {count} days}}",
+  "@tasksRepeatDays": {
+    "description": "Tasks: count is always 2 or more",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksRepeatWeekly": "Every week",
+  "@tasksRepeatWeekly": {
+    "description": "Tasks"
+  },
+  "tasksRepeatWeeks": "{count, plural, other{Every {count} weeks}}",
+  "@tasksRepeatWeeks": {
+    "description": "Tasks: count is always 2 or more",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksRepeatMonthly": "Every month",
+  "@tasksRepeatMonthly": {
+    "description": "Tasks"
+  },
+  "tasksRepeatMonths": "{count, plural, other{Every {count} months}}",
+  "@tasksRepeatMonths": {
+    "description": "Tasks: count is always 2 or more",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksRepeatYearly": "Every year",
+  "@tasksRepeatYearly": {
+    "description": "Tasks"
+  },
+  "tasksRepeatYears": "{count, plural, other{Every {count} years}}",
+  "@tasksRepeatYears": {
+    "description": "Tasks: count is always 2 or more",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksRepeatOnDays": "{rule} on {days}",
+  "@tasksRepeatOnDays": {
+    "description": "For example: Every week on Mon, Thu",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksRepeatUnitDay": "Day",
+  "@tasksRepeatUnitDay": {
+    "description": "Tasks"
+  },
+  "tasksRepeatUnitWeek": "Week",
+  "@tasksRepeatUnitWeek": {
+    "description": "Tasks"
+  },
+  "tasksRepeatUnitMonth": "Month",
+  "@tasksRepeatUnitMonth": {
+    "description": "Tasks"
+  },
+  "tasksRepeatUnitYear": "Year",
+  "@tasksRepeatUnitYear": {
+    "description": "Tasks"
+  },
+  "tasksRepeatEvery": "Every",
+  "@tasksRepeatEvery": {
+    "description": "Tasks"
+  },
+  "tasksRepeatWeekdays": "On these days",
+  "@tasksRepeatWeekdays": {
+    "description": "Tasks"
+  },
+  "tasksRepeatStop": "Do not repeat",
+  "@tasksRepeatStop": {
+    "description": "Tasks"
+  },
+  "tasksComplete": "Mark as done",
+  "@tasksComplete": {
+    "description": "Tasks"
+  },
+  "tasksReopen": "Mark as open",
+  "@tasksReopen": {
+    "description": "Tasks"
+  },
+  "tasksCompletedToast": "Done. Nice work.",
+  "@tasksCompletedToast": {
+    "description": "Tasks"
+  },
+  "tasksCompletedNext": "Done. Next one: {day}",
+  "@tasksCompletedNext": {
+    "description": "Tasks",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksPostponedToast": "Moved to tomorrow",
+  "@tasksPostponedToast": {
+    "description": "Shown after a task was swiped to the next day"
+  },
+  "tasksDeleteTitle": "Delete this task?",
+  "@tasksDeleteTitle": {
+    "description": "Tasks"
+  },
+  "tasksDeleteMessage": "The task and its steps are removed for good.",
+  "@tasksDeleteMessage": {
+    "description": "Tasks"
+  },
+  "tasksEmptyTodayTitle": "Nothing left for today",
+  "@tasksEmptyTodayTitle": {
+    "description": "Tasks"
+  },
+  "tasksEmptyTodayMessage": "Enjoy the space, or plan something small.",
+  "@tasksEmptyTodayMessage": {
+    "description": "Tasks"
+  },
+  "tasksEmptyUpcomingTitle": "The road ahead is clear",
+  "@tasksEmptyUpcomingTitle": {
+    "description": "Tasks"
+  },
+  "tasksEmptyUpcomingMessage": "Tasks with a later date will wait here.",
+  "@tasksEmptyUpcomingMessage": {
+    "description": "Tasks"
+  },
+  "tasksEmptyOverdueTitle": "All caught up",
+  "@tasksEmptyOverdueTitle": {
+    "description": "Tasks"
+  },
+  "tasksEmptyOverdueMessage": "No task is past its date.",
+  "@tasksEmptyOverdueMessage": {
+    "description": "Tasks"
+  },
+  "tasksEmptyAllTitle": "Start with one task",
+  "@tasksEmptyAllTitle": {
+    "description": "Tasks"
+  },
+  "tasksEmptyAllMessage": "Write down what is on your mind. You can add details later.",
+  "@tasksEmptyAllMessage": {
+    "description": "Tasks"
+  },
+  "tasksEmptyDoneTitle": "Nothing finished yet",
+  "@tasksEmptyDoneTitle": {
+    "description": "Tasks"
+  },
+  "tasksEmptyDoneMessage": "Completed tasks collect here.",
+  "@tasksEmptyDoneMessage": {
+    "description": "Tasks"
+  },
+  "tasksStepsProgress": "{done} of {total} steps",
+  "@tasksStepsProgress": {
+    "description": "Tasks",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksDetail": "Task",
+  "@tasksDetail": {
+    "description": "Tasks"
+  },
+  "tasksCompletedOn": "Completed {day}",
+  "@tasksCompletedOn": {
+    "description": "Tasks",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksCreatedOn": "Created {day}",
+  "@tasksCreatedOn": {
+    "description": "Tasks",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksStartFocus": "Focus on this",
+  "@tasksStartFocus": {
+    "description": "Tasks"
+  },
+  "tasksFilterTitle": "Filter tasks",
+  "@tasksFilterTitle": {
+    "description": "Tasks"
+  },
+  "tasksFilterReset": "Reset filters",
+  "@tasksFilterReset": {
+    "description": "Tasks"
+  },
+  "tasksOverdue": "Overdue",
+  "@tasksOverdue": {
+    "description": "Tasks"
+  },
+  "habitsTitle": "Habits",
+  "@habitsTitle": {
+    "description": "Habits"
+  },
+  "habitsNew": "New habit",
+  "@habitsNew": {
+    "description": "Habits"
+  },
+  "habitsEdit": "Edit habit",
+  "@habitsEdit": {
+    "description": "Habits"
+  },
+  "habitsDetail": "Habit",
+  "@habitsDetail": {
+    "description": "Habits"
+  },
+  "habitsProgressToday": "{done} of {total} done",
+  "@habitsProgressToday": {
+    "description": "Habits",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsAllDone": "Every habit done. Beautiful.",
+  "@habitsAllDone": {
+    "description": "Habits"
+  },
+  "habitsKeepGoing": "One small step at a time.",
+  "@habitsKeepGoing": {
+    "description": "Habits"
+  },
+  "habitsNoneDue": "Nothing scheduled for this day.",
+  "@habitsNoneDue": {
+    "description": "Habits"
+  },
+  "habitsEmptyTitle": "Grow your first habit",
+  "@habitsEmptyTitle": {
+    "description": "Habits"
+  },
+  "habitsEmptyMessage": "Pick something small enough to do on your worst day.",
+  "@habitsEmptyMessage": {
+    "description": "Habits"
+  },
+  "habitsFieldName": "Name",
+  "@habitsFieldName": {
+    "description": "Habits"
+  },
+  "habitsFieldNameHint": "For example Read 10 pages",
+  "@habitsFieldNameHint": {
+    "description": "Habits"
+  },
+  "habitsFieldDescription": "Why it matters",
+  "@habitsFieldDescription": {
+    "description": "Habits"
+  },
+  "habitsFieldDescriptionHint": "A reason to come back to",
+  "@habitsFieldDescriptionHint": {
+    "description": "Habits"
+  },
+  "habitsFieldSchedule": "How often",
+  "@habitsFieldSchedule": {
+    "description": "Habits"
+  },
+  "habitsFieldTarget": "Times per day",
+  "@habitsFieldTarget": {
+    "description": "Habits"
+  },
+  "habitsFieldStart": "Start date",
+  "@habitsFieldStart": {
+    "description": "Habits"
+  },
+  "habitsFieldReminder": "Daily reminder",
+  "@habitsFieldReminder": {
+    "description": "Habits"
+  },
+  "habitsFieldColor": "Color",
+  "@habitsFieldColor": {
+    "description": "Habits"
+  },
+  "habitsFieldIcon": "Icon",
+  "@habitsFieldIcon": {
+    "description": "Habits"
+  },
+  "habitsScheduleDaily": "Daily",
+  "@habitsScheduleDaily": {
+    "description": "Habits"
+  },
+  "habitsScheduleWeekdays": "Days",
+  "@habitsScheduleWeekdays": {
+    "description": "Habits"
+  },
+  "habitsSchedulePerWeek": "Weekly",
+  "@habitsSchedulePerWeek": {
+    "description": "Habits"
+  },
+  "habitsScheduleInterval": "Custom",
+  "@habitsScheduleInterval": {
+    "description": "Habits"
+  },
+  "habitsScheduleTimesPerWeek": "Times per week",
+  "@habitsScheduleTimesPerWeek": {
+    "description": "Habits"
+  },
+  "habitsScheduleEveryDays": "Days between",
+  "@habitsScheduleEveryDays": {
+    "description": "Habits"
+  },
+  "habitsLabelDaily": "Every day",
+  "@habitsLabelDaily": {
+    "description": "Habits"
+  },
+  "habitsLabelPerWeek": "{count, plural, =1{Once a week} other{{count} times a week}}",
+  "@habitsLabelPerWeek": {
+    "description": "Habits",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsLabelInterval": "{count, plural, other{Every {count} days}}",
+  "@habitsLabelInterval": {
+    "description": "Habits: count is always 2 or more",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsLabelWeekend": "Weekends",
+  "@habitsLabelWeekend": {
+    "description": "Habits"
+  },
+  "habitsLabelWorkdays": "Weekdays",
+  "@habitsLabelWorkdays": {
+    "description": "Habits"
+  },
+  "habitsStreakDays": "{count, plural, =0{No streak yet} =1{1 day} other{{count} days}}",
+  "@habitsStreakDays": {
+    "description": "Habits",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsStreakWeeks": "{count, plural, =0{No streak yet} =1{1 week} other{{count} weeks}}",
+  "@habitsStreakWeeks": {
+    "description": "Habits",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsStatCurrent": "Current streak",
+  "@habitsStatCurrent": {
+    "description": "Habits"
+  },
+  "habitsStatBest": "Best streak",
+  "@habitsStatBest": {
+    "description": "Habits"
+  },
+  "habitsStatMonth": "Last 30 days",
+  "@habitsStatMonth": {
+    "description": "Habits"
+  },
+  "habitsStatWeek": "This week",
+  "@habitsStatWeek": {
+    "description": "Habits"
+  },
+  "habitsStatTotal": "Check-ins",
+  "@habitsStatTotal": {
+    "description": "Habits"
+  },
+  "habitsHistoryHint": "Tap a past day to change it.",
+  "@habitsHistoryHint": {
+    "description": "Habits"
+  },
+  "habitsWeeklyChart": "Success by week",
+  "@habitsWeeklyChart": {
+    "description": "Habits"
+  },
+  "habitsWeeklyChartLabel": "Success rate for each of the last weeks",
+  "@habitsWeeklyChartLabel": {
+    "description": "Habits"
+  },
+  "habitsMark": "Mark {name} as done",
+  "@habitsMark": {
+    "description": "Habits",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsMarkCount": "{name}: {done} of {total} today. Add one",
+  "@habitsMarkCount": {
+    "description": "Habits",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsUnmark": "Clear {name} for this day",
+  "@habitsUnmark": {
+    "description": "Habits",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsArchive": "Archive",
+  "@habitsArchive": {
+    "description": "Habits"
+  },
+  "habitsRestore": "Restore",
+  "@habitsRestore": {
+    "description": "Habits"
+  },
+  "habitsArchived": "Archived habits",
+  "@habitsArchived": {
+    "description": "Habits"
+  },
+  "habitsArchivedToast": "Habit archived",
+  "@habitsArchivedToast": {
+    "description": "Habits"
+  },
+  "habitsRestoredToast": "Habit restored",
+  "@habitsRestoredToast": {
+    "description": "Habits"
+  },
+  "habitsArchivedEmpty": "No archived habits",
+  "@habitsArchivedEmpty": {
+    "description": "Habits"
+  },
+  "habitsArchivedEmptyMessage": "Habits you pause will rest here with their history.",
+  "@habitsArchivedEmptyMessage": {
+    "description": "Habits"
+  },
+  "habitsDeleteTitle": "Delete this habit?",
+  "@habitsDeleteTitle": {
+    "description": "Habits"
+  },
+  "habitsDeleteMessage": "Its whole history is deleted too. Archive it instead to keep the record.",
+  "@habitsDeleteMessage": {
+    "description": "Habits"
+  },
+  "habitsDone": "Done",
+  "@habitsDone": {
+    "description": "Habits"
+  },
+  "habitsNotDone": "Not done",
+  "@habitsNotDone": {
+    "description": "Habits"
+  },
+  "habitsWeekOf": "Week of {day}",
+  "@habitsWeekOf": {
+    "description": "Habits",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsTitle": "Goals",
+  "@goalsTitle": {
+    "description": "Goals"
+  },
+  "goalsNew": "New goal",
+  "@goalsNew": {
+    "description": "Goals"
+  },
+  "goalsEdit": "Edit goal",
+  "@goalsEdit": {
+    "description": "Goals"
+  },
+  "goalsDetail": "Goal",
+  "@goalsDetail": {
+    "description": "Goals"
+  },
+  "goalsActive": "Active",
+  "@goalsActive": {
+    "description": "Goals"
+  },
+  "goalsCompleted": "Completed",
+  "@goalsCompleted": {
+    "description": "Goals"
+  },
+  "goalsShortTerm": "Short term",
+  "@goalsShortTerm": {
+    "description": "Goals"
+  },
+  "goalsLongTerm": "Long term",
+  "@goalsLongTerm": {
+    "description": "Goals"
+  },
+  "goalsEmptyTitle": "Name your next summit",
+  "@goalsEmptyTitle": {
+    "description": "Goals"
+  },
+  "goalsEmptyMessage": "Set a goal, split it into milestones and watch it move.",
+  "@goalsEmptyMessage": {
+    "description": "Goals"
+  },
+  "goalsEmptyCompletedTitle": "Your archive is waiting",
+  "@goalsEmptyCompletedTitle": {
+    "description": "Goals"
+  },
+  "goalsEmptyCompletedMessage": "Goals you complete are kept here.",
+  "@goalsEmptyCompletedMessage": {
+    "description": "Goals"
+  },
+  "goalsFieldTitle": "Title",
+  "@goalsFieldTitle": {
+    "description": "Goals"
+  },
+  "goalsFieldTitleHint": "For example Run a half marathon",
+  "@goalsFieldTitleHint": {
+    "description": "Goals"
+  },
+  "goalsFieldDescription": "Description",
+  "@goalsFieldDescription": {
+    "description": "Goals"
+  },
+  "goalsFieldDescriptionHint": "What will be different when you get there?",
+  "@goalsFieldDescriptionHint": {
+    "description": "Goals"
+  },
+  "goalsFieldHorizon": "Horizon",
+  "@goalsFieldHorizon": {
+    "description": "Goals"
+  },
+  "goalsFieldStart": "Start",
+  "@goalsFieldStart": {
+    "description": "Goals"
+  },
+  "goalsFieldEnd": "Target date",
+  "@goalsFieldEnd": {
+    "description": "Goals"
+  },
+  "goalsFieldNoEnd": "Open end",
+  "@goalsFieldNoEnd": {
+    "description": "Goals"
+  },
+  "goalsFieldTracking": "Track progress by",
+  "@goalsFieldTracking": {
+    "description": "Goals"
+  },
+  "goalsFieldTarget": "Target value",
+  "@goalsFieldTarget": {
+    "description": "Goals"
+  },
+  "goalsFieldUnit": "Unit",
+  "@goalsFieldUnit": {
+    "description": "Goals"
+  },
+  "goalsFieldUnitHint": "km, pages, …",
+  "@goalsFieldUnitHint": {
+    "description": "Goals"
+  },
+  "goalsFieldMilestones": "Milestones",
+  "@goalsFieldMilestones": {
+    "description": "Goals"
+  },
+  "goalsTrackMilestones": "Milestones",
+  "@goalsTrackMilestones": {
+    "description": "Goals"
+  },
+  "goalsTrackTasks": "Tasks",
+  "@goalsTrackTasks": {
+    "description": "Goals"
+  },
+  "goalsTrackValue": "A number",
+  "@goalsTrackValue": {
+    "description": "Goals"
+  },
+  "goalsMilestoneHint": "Add a milestone",
+  "@goalsMilestoneHint": {
+    "description": "Goals"
+  },
+  "goalsMilestoneRemove": "Remove milestone",
+  "@goalsMilestoneRemove": {
+    "description": "Goals"
+  },
+  "goalsMilestonesProgress": "{done} of {total} milestones",
+  "@goalsMilestonesProgress": {
+    "description": "Goals",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsTasksProgress": "{done} of {total} tasks",
+  "@goalsTasksProgress": {
+    "description": "Goals",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsValueProgress": "{value} of {target}",
+  "@goalsValueProgress": {
+    "description": "Goals",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsTargetInvalid": "Enter a number above zero",
+  "@goalsTargetInvalid": {
+    "description": "Goals"
+  },
+  "goalsEndBeforeStart": "The target date is before the start",
+  "@goalsEndBeforeStart": {
+    "description": "Goals"
+  },
+  "goalsDaysLeft": "{days, plural, =0{Due today} =1{1 day left} other{{days} days left}}",
+  "@goalsDaysLeft": {
+    "description": "Goals",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsDaysOver": "{days, plural, =1{1 day over} other{{days} days over}}",
+  "@goalsDaysOver": {
+    "description": "Goals",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsUpdateValue": "Update value",
+  "@goalsUpdateValue": {
+    "description": "Goals"
+  },
+  "goalsCurrentValue": "Current value",
+  "@goalsCurrentValue": {
+    "description": "Goals"
+  },
+  "goalsComplete": "Complete goal",
+  "@goalsComplete": {
+    "description": "Goals"
+  },
+  "goalsReopen": "Reopen goal",
+  "@goalsReopen": {
+    "description": "Goals"
+  },
+  "goalsCompletedOn": "Completed {day}",
+  "@goalsCompletedOn": {
+    "description": "Goals",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsReadyTitle": "You made it",
+  "@goalsReadyTitle": {
+    "description": "Goals"
+  },
+  "goalsReadyMessage": "Everything is done. Complete the goal to keep it in your archive.",
+  "@goalsReadyMessage": {
+    "description": "Goals"
+  },
+  "goalsLinkedTasks": "Linked tasks",
+  "@goalsLinkedTasks": {
+    "description": "Goals"
+  },
+  "goalsAddTask": "Add task",
+  "@goalsAddTask": {
+    "description": "Goals"
+  },
+  "goalsNoTasks": "No tasks yet. Add the next step.",
+  "@goalsNoTasks": {
+    "description": "Goals"
+  },
+  "goalsNoMilestones": "No milestones yet. Edit the goal to add some.",
+  "@goalsNoMilestones": {
+    "description": "Goals"
+  },
+  "goalsChart": "Progress over time",
+  "@goalsChart": {
+    "description": "Goals"
+  },
+  "goalsDeleteTitle": "Delete this goal?",
+  "@goalsDeleteTitle": {
+    "description": "Goals"
+  },
+  "goalsDeleteMessage": "Its milestones are deleted. Linked tasks stay.",
+  "@goalsDeleteMessage": {
+    "description": "Goals"
+  },
+  "goalsCelebrate": "Goal reached. That took character.",
+  "@goalsCelebrate": {
+    "description": "Goals"
+  },
+  "notesTitle": "Notes",
+  "@notesTitle": {
+    "description": "Notes"
+  },
+  "notesNew": "New note",
+  "@notesNew": {
+    "description": "Notes"
+  },
+  "notesNewChecklist": "New checklist",
+  "@notesNewChecklist": {
+    "description": "Notes"
+  },
+  "notesActive": "Notes",
+  "@notesActive": {
+    "description": "Notes"
+  },
+  "notesFavorites": "Favorites",
+  "@notesFavorites": {
+    "description": "Notes"
+  },
+  "notesArchived": "Archive",
+  "@notesArchived": {
+    "description": "Notes"
+  },
+  "notesSearchHint": "Search notes and tags",
+  "@notesSearchHint": {
+    "description": "Notes"
+  },
+  "notesPinned": "Pinned",
+  "@notesPinned": {
+    "description": "Notes"
+  },
+  "notesOthers": "Everything else",
+  "@notesOthers": {
+    "description": "Notes"
+  },
+  "notesEmptyTitle": "A quiet page",
+  "@notesEmptyTitle": {
+    "description": "Notes"
+  },
+  "notesEmptyMessage": "Ideas, lists and things worth keeping. Vaelo saves while you type.",
+  "@notesEmptyMessage": {
+    "description": "Notes"
+  },
+  "notesEmptyFavorites": "No favorites yet",
+  "@notesEmptyFavorites": {
+    "description": "Notes"
+  },
+  "notesEmptyFavoritesMessage": "Tap the star in a note to keep it close.",
+  "@notesEmptyFavoritesMessage": {
+    "description": "Notes"
+  },
+  "notesEmptyArchive": "The archive is empty",
+  "@notesEmptyArchive": {
+    "description": "Notes"
+  },
+  "notesEmptyArchiveMessage": "Notes you put away stay searchable here.",
+  "@notesEmptyArchiveMessage": {
+    "description": "Notes"
+  },
+  "notesTitleHint": "Title",
+  "@notesTitleHint": {
+    "description": "Notes"
+  },
+  "notesBodyHint": "Start writing…",
+  "@notesBodyHint": {
+    "description": "Notes"
+  },
+  "notesItemHint": "Add an item",
+  "@notesItemHint": {
+    "description": "Notes"
+  },
+  "notesItemRemove": "Remove item",
+  "@notesItemRemove": {
+    "description": "Notes"
+  },
+  "notesUntitled": "Untitled",
+  "@notesUntitled": {
+    "description": "Notes"
+  },
+  "notesEditedAt": "Edited {when}",
+  "@notesEditedAt": {
+    "description": "Notes",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notesSaving": "Saving…",
+  "@notesSaving": {
+    "description": "Notes"
+  },
+  "notesPin": "Pin",
+  "@notesPin": {
+    "description": "Notes"
+  },
+  "notesUnpin": "Unpin",
+  "@notesUnpin": {
+    "description": "Notes"
+  },
+  "notesFavorite": "Add to favorites",
+  "@notesFavorite": {
+    "description": "Notes"
+  },
+  "notesUnfavorite": "Remove from favorites",
+  "@notesUnfavorite": {
+    "description": "Notes"
+  },
+  "notesArchive": "Archive",
+  "@notesArchive": {
+    "description": "Notes"
+  },
+  "notesUnarchive": "Restore from archive",
+  "@notesUnarchive": {
+    "description": "Notes"
+  },
+  "notesArchivedToast": "Note archived",
+  "@notesArchivedToast": {
+    "description": "Notes"
+  },
+  "notesRestoredToast": "Note restored",
+  "@notesRestoredToast": {
+    "description": "Notes"
+  },
+  "notesDetails": "Details",
+  "@notesDetails": {
+    "description": "Notes"
+  },
+  "notesColor": "Color",
+  "@notesColor": {
+    "description": "Notes"
+  },
+  "notesNoColor": "No color",
+  "@notesNoColor": {
+    "description": "Notes"
+  },
+  "notesDeleteTitle": "Delete this note?",
+  "@notesDeleteTitle": {
+    "description": "Notes"
+  },
+  "notesDeleteMessage": "The note is removed for good.",
+  "@notesDeleteMessage": {
+    "description": "Notes"
+  },
+  "notesChecklistProgress": "{done} of {total}",
+  "@notesChecklistProgress": {
+    "description": "Notes",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "notesFormatBold": "Bold",
+  "@notesFormatBold": {
+    "description": "Notes"
+  },
+  "notesFormatItalic": "Italic",
+  "@notesFormatItalic": {
+    "description": "Notes"
+  },
+  "notesFormatUnderline": "Underline",
+  "@notesFormatUnderline": {
+    "description": "Notes"
+  },
+  "notesFormatStrike": "Strikethrough",
+  "@notesFormatStrike": {
+    "description": "Notes"
+  },
+  "notesFormatHighlight": "Highlight",
+  "@notesFormatHighlight": {
+    "description": "Notes"
+  },
+  "notesFormatHeading": "Heading",
+  "@notesFormatHeading": {
+    "description": "Notes"
+  },
+  "notesFormatBullets": "Bullet list",
+  "@notesFormatBullets": {
+    "description": "Notes"
+  },
+  "notesFormatQuote": "Quote",
+  "@notesFormatQuote": {
+    "description": "Notes"
+  },
+  "financeTitle": "Money",
+  "@financeTitle": {
+    "description": "Money"
+  },
+  "financeAdd": "New entry",
+  "@financeAdd": {
+    "description": "Money"
+  },
+  "financeEdit": "Edit entry",
+  "@financeEdit": {
+    "description": "Money"
+  },
+  "financeNet": "Left this month",
+  "@financeNet": {
+    "description": "Money"
+  },
+  "financeNetPast": "Left over",
+  "@financeNetPast": {
+    "description": "Money"
+  },
+  "financeIncome": "Income",
+  "@financeIncome": {
+    "description": "Money"
+  },
+  "financeExpense": "Expense",
+  "@financeExpense": {
+    "description": "Money"
+  },
+  "financeExpenses": "Expenses",
+  "@financeExpenses": {
+    "description": "Money"
+  },
+  "financeIncomes": "Income",
+  "@financeIncomes": {
+    "description": "Money: income in general, beside the expenses"
+  },
+  "financeOverallBudget": "Whole month",
+  "@financeOverallBudget": {
+    "description": "Money"
+  },
+  "financeBudgetSpent": "{spent} of {budget} spent",
+  "@financeBudgetSpent": {
+    "description": "Money",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "financeBudgetLeft": "{amount} left",
+  "@financeBudgetLeft": {
+    "description": "Money",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "financeBudgetOver": "{amount} over budget",
+  "@financeBudgetOver": {
+    "description": "Money",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "financeBudgetWarning": "{name} is {amount} over its monthly budget.",
+  "@financeBudgetWarning": {
+    "description": "Money",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "financeBudgetClose": "{name} is almost used up. {amount} left.",
+  "@financeBudgetClose": {
+    "description": "Money",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "financeBudgets": "Budgets",
+  "@financeBudgets": {
+    "description": "Money"
+  },
+  "financeBudgetsEdit": "Edit",
+  "@financeBudgetsEdit": {
+    "description": "Money"
+  },
+  "financeBudgetsEmpty": "Set a monthly limit and Vaelo tells you when it gets tight.",
+  "@financeBudgetsEmpty": {
+    "description": "Money"
+  },
+  "financeBudgetsSet": "Set budgets",
+  "@financeBudgetsSet": {
+    "description": "Money"
+  },
+  "financeBudgetsIntro": "Limits apply to every month. Leave a field empty for no limit.",
+  "@financeBudgetsIntro": {
+    "description": "Money"
+  },
+  "financeBudgetField": "Monthly limit for {name}",
+  "@financeBudgetField": {
+    "description": "Money",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "financeBudgetRemove": "Remove limit",
+  "@financeBudgetRemove": {
+    "description": "Money"
+  },
+  "financeNoLimit": "No limit",
+  "@financeNoLimit": {
+    "description": "Money"
+  },
+  "financeCategories": "Where it went",
+  "@financeCategories": {
+    "description": "Money"
+  },
+  "financeOther": "Other",
+  "@financeOther": {
+    "description": "Money"
+  },
+  "financeTrend": "Spending by month",
+  "@financeTrend": {
+    "description": "Money"
+  },
+  "financeRecent": "Recent entries",
+  "@financeRecent": {
+    "description": "Money"
+  },
+  "financeHistory": "History",
+  "@financeHistory": {
+    "description": "Money"
+  },
+  "financeHistorySearch": "Search descriptions",
+  "@financeHistorySearch": {
+    "description": "Money"
+  },
+  "financeEmptyTitle": "A clear start",
+  "@financeEmptyTitle": {
+    "description": "Money"
+  },
+  "financeEmptyMessage": "Add what comes in and goes out. The month adds itself up.",
+  "@financeEmptyMessage": {
+    "description": "Money"
+  },
+  "financeFieldAmount": "Amount",
+  "@financeFieldAmount": {
+    "description": "Money"
+  },
+  "financeAmountInvalid": "Enter an amount above zero",
+  "@financeAmountInvalid": {
+    "description": "Money"
+  },
+  "financeFieldDescription": "Description",
+  "@financeFieldDescription": {
+    "description": "Money"
+  },
+  "financeFieldDescriptionHint": "What was it for?",
+  "@financeFieldDescriptionHint": {
+    "description": "Money"
+  },
+  "financeFieldDay": "Date",
+  "@financeFieldDay": {
+    "description": "Money"
+  },
+  "financeFieldStarred": "Important",
+  "@financeFieldStarred": {
+    "description": "Money"
+  },
+  "financeFieldStarredDetail": "Also shown on your Life timeline",
+  "@financeFieldStarredDetail": {
+    "description": "Money"
+  },
+  "financeFromSubscription": "Booked from a subscription",
+  "@financeFromSubscription": {
+    "description": "Money"
+  },
+  "financeDeleteTitle": "Delete this entry?",
+  "@financeDeleteTitle": {
+    "description": "Money"
+  },
+  "financeDeleteMessage": "It disappears from every total.",
+  "@financeDeleteMessage": {
+    "description": "Money"
+  },
+  "financeUpcomingRenewals": "{amount} in renewals still to come this month",
+  "@financeUpcomingRenewals": {
+    "description": "Money",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subsTitle": "Subscriptions",
+  "@subsTitle": {
+    "description": "Subscriptions"
+  },
+  "subsNew": "New subscription",
+  "@subsNew": {
+    "description": "Subscriptions"
+  },
+  "subsEdit": "Edit subscription",
+  "@subsEdit": {
+    "description": "Subscriptions"
+  },
+  "subsPerMonth": "Per month",
+  "@subsPerMonth": {
+    "description": "Subscriptions"
+  },
+  "subsPerYear": "Per year",
+  "@subsPerYear": {
+    "description": "Subscriptions"
+  },
+  "subsActiveCount": "{count, plural, =0{No active subscriptions} =1{1 active subscription} other{{count} active subscriptions}}",
+  "@subsActiveCount": {
+    "description": "Subscriptions",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subsNext": "Next: {name}, {day}",
+  "@subsNext": {
+    "description": "Subscriptions",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "subsUpcoming": "Coming up",
+  "@subsUpcoming": {
+    "description": "Subscriptions"
+  },
+  "subsPaused": "Paused",
+  "@subsPaused": {
+    "description": "Subscriptions"
+  },
+  "subsEmptyTitle": "Nothing renews yet",
+  "@subsEmptyTitle": {
+    "description": "Subscriptions"
+  },
+  "subsEmptyMessage": "Add what you pay for regularly. Each renewal is booked as one expense on its due day.",
+  "@subsEmptyMessage": {
+    "description": "Subscriptions"
+  },
+  "subsFieldName": "Name",
+  "@subsFieldName": {
+    "description": "Subscriptions"
+  },
+  "subsFieldNameHint": "For example Music streaming",
+  "@subsFieldNameHint": {
+    "description": "Subscriptions"
+  },
+  "subsFieldCycle": "Billing cycle",
+  "@subsFieldCycle": {
+    "description": "Subscriptions"
+  },
+  "subsWeekly": "Weekly",
+  "@subsWeekly": {
+    "description": "Subscriptions"
+  },
+  "subsMonthly": "Monthly",
+  "@subsMonthly": {
+    "description": "Subscriptions"
+  },
+  "subsQuarterly": "Quarterly",
+  "@subsQuarterly": {
+    "description": "Subscriptions"
+  },
+  "subsYearly": "Yearly",
+  "@subsYearly": {
+    "description": "Subscriptions"
+  },
+  "subsPerWeekShort": "/ week",
+  "@subsPerWeekShort": {
+    "description": "Subscriptions"
+  },
+  "subsPerMonthShort": "/ month",
+  "@subsPerMonthShort": {
+    "description": "Subscriptions"
+  },
+  "subsPerQuarterShort": "/ quarter",
+  "@subsPerQuarterShort": {
+    "description": "Subscriptions"
+  },
+  "subsPerYearShort": "/ year",
+  "@subsPerYearShort": {
+    "description": "Subscriptions"
+  },
+  "subsFieldStart": "First payment",
+  "@subsFieldStart": {
+    "description": "Subscriptions"
+  },
+  "subsFieldStartDetail": "Renewals before today are not booked",
+  "@subsFieldStartDetail": {
+    "description": "Subscriptions"
+  },
+  "subsFieldNote": "Note",
+  "@subsFieldNote": {
+    "description": "Subscriptions"
+  },
+  "subsFieldNoteHint": "Plan, account or how to cancel",
+  "@subsFieldNoteHint": {
+    "description": "Subscriptions"
+  },
+  "subsReminderDay": "On the day",
+  "@subsReminderDay": {
+    "description": "Subscriptions"
+  },
+  "subsPause": "Pause",
+  "@subsPause": {
+    "description": "Subscriptions"
+  },
+  "subsResume": "Resume",
+  "@subsResume": {
+    "description": "Subscriptions"
+  },
+  "subsPausedToast": "Paused. No renewals until you resume it.",
+  "@subsPausedToast": {
+    "description": "Subscriptions"
+  },
+  "subsResumedToast": "Resumed",
+  "@subsResumedToast": {
+    "description": "Subscriptions"
+  },
+  "subsDeleteTitle": "Delete this subscription?",
+  "@subsDeleteTitle": {
+    "description": "Subscriptions"
+  },
+  "subsDeleteMessage": "Payments already booked stay in your history.",
+  "@subsDeleteMessage": {
+    "description": "Subscriptions"
+  },
+  "subsRenews": "Renews {day}",
+  "@subsRenews": {
+    "description": "Subscriptions",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "subsBookedOnce": "Renewals are added to your expenses automatically, exactly once.",
+  "@subsBookedOnce": {
+    "description": "Subscriptions"
+  },
+  "calendarTitle": "Calendar",
+  "@calendarTitle": {
+    "description": "Calendar"
+  },
+  "calendarMonth": "Month",
+  "@calendarMonth": {
+    "description": "Calendar"
+  },
+  "calendarWeek": "Week",
+  "@calendarWeek": {
+    "description": "Calendar"
+  },
+  "calendarNewEvent": "New event",
+  "@calendarNewEvent": {
+    "description": "Calendar"
+  },
+  "calendarEditEvent": "Edit event",
+  "@calendarEditEvent": {
+    "description": "Calendar"
+  },
+  "calendarToday": "Go to today",
+  "@calendarToday": {
+    "description": "Calendar"
+  },
+  "calendarEvents": "Events",
+  "@calendarEvents": {
+    "description": "Calendar"
+  },
+  "calendarFilterTasks": "Tasks",
+  "@calendarFilterTasks": {
+    "description": "Calendar"
+  },
+  "calendarFilterHabits": "Habits",
+  "@calendarFilterHabits": {
+    "description": "Calendar"
+  },
+  "calendarFilterGoals": "Goals",
+  "@calendarFilterGoals": {
+    "description": "Calendar"
+  },
+  "calendarFilterMoney": "Renewals",
+  "@calendarFilterMoney": {
+    "description": "Calendar"
+  },
+  "calendarNothing": "Nothing planned",
+  "@calendarNothing": {
+    "description": "Calendar"
+  },
+  "calendarNothingMessage": "A free day. Enjoy it or fill it.",
+  "@calendarNothingMessage": {
+    "description": "Calendar"
+  },
+  "calendarUpcoming": "Upcoming events",
+  "@calendarUpcoming": {
+    "description": "Calendar"
+  },
+  "calendarNoUpcoming": "No events in the next 60 days.",
+  "@calendarNoUpcoming": {
+    "description": "Calendar"
+  },
+  "calendarFieldTitle": "Title",
+  "@calendarFieldTitle": {
+    "description": "Calendar"
+  },
+  "calendarFieldTitleHint": "What is happening?",
+  "@calendarFieldTitleHint": {
+    "description": "Calendar"
+  },
+  "calendarFieldAllDay": "All day",
+  "@calendarFieldAllDay": {
+    "description": "Calendar"
+  },
+  "calendarFieldStarts": "Starts",
+  "@calendarFieldStarts": {
+    "description": "Calendar"
+  },
+  "calendarFieldEnds": "Ends",
+  "@calendarFieldEnds": {
+    "description": "Calendar"
+  },
+  "calendarFieldLocation": "Place",
+  "@calendarFieldLocation": {
+    "description": "Calendar"
+  },
+  "calendarFieldLocationHint": "Where?",
+  "@calendarFieldLocationHint": {
+    "description": "Calendar"
+  },
+  "calendarFieldNotes": "Notes",
+  "@calendarFieldNotes": {
+    "description": "Calendar"
+  },
+  "calendarFieldNotesHint": "Anything to remember",
+  "@calendarFieldNotesHint": {
+    "description": "Calendar"
+  },
+  "calendarEndInvalid": "The end is before the start",
+  "@calendarEndInvalid": {
+    "description": "Calendar"
+  },
+  "calendarDeleteTitle": "Delete this event?",
+  "@calendarDeleteTitle": {
+    "description": "Calendar"
+  },
+  "calendarDeleteMessage": "The event and its reminder are removed.",
+  "@calendarDeleteMessage": {
+    "description": "Calendar"
+  },
+  "calendarGoalDue": "Goal target date",
+  "@calendarGoalDue": {
+    "description": "Calendar"
+  },
+  "calendarMilestoneDue": "Milestone of {goal}",
+  "@calendarMilestoneDue": {
+    "description": "Calendar",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarHabitDone": "Done",
+  "@calendarHabitDone": {
+    "description": "Calendar"
+  },
+  "calendarRenewal": "Subscription renewal",
+  "@calendarRenewal": {
+    "description": "Calendar"
+  },
+  "calendarPreviousWeek": "Previous week",
+  "@calendarPreviousWeek": {
+    "description": "Calendar"
+  },
+  "calendarNextWeek": "Next week",
+  "@calendarNextWeek": {
+    "description": "Calendar"
+  },
+  "calendarItems": "{count, plural, =0{nothing planned} =1{1 item} other{{count} items}}",
+  "@calendarItems": {
+    "description": "Calendar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarUntil": "until {day}",
+  "@calendarUntil": {
+    "description": "Calendar",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "focusTitle": "Focus",
+  "@focusTitle": {
+    "description": "Focus"
+  },
+  "focusToday": "Focused today",
+  "@focusToday": {
+    "description": "Focus"
+  },
+  "focusGoalOf": "of {goal} goal",
+  "@focusGoalOf": {
+    "description": "Focus",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStart": "Start focusing",
+  "@focusStart": {
+    "description": "Focus"
+  },
+  "focusPhaseFocus": "Focus",
+  "@focusPhaseFocus": {
+    "description": "Focus"
+  },
+  "focusPhaseShortBreak": "Short break",
+  "@focusPhaseShortBreak": {
+    "description": "Focus"
+  },
+  "focusPhaseLongBreak": "Long break",
+  "@focusPhaseLongBreak": {
+    "description": "Focus"
+  },
+  "focusRoundOf": "Round {round} of {rounds}",
+  "@focusRoundOf": {
+    "description": "Focus",
+    "placeholders": {
+      "round": {
+        "type": "String"
+      },
+      "rounds": {
+        "type": "String"
+      }
+    }
+  },
+  "focusPause": "Pause",
+  "@focusPause": {
+    "description": "Focus"
+  },
+  "focusResume": "Resume",
+  "@focusResume": {
+    "description": "Focus"
+  },
+  "focusFinish": "Finish now",
+  "@focusFinish": {
+    "description": "Focus"
+  },
+  "focusSkipBreak": "Skip break",
+  "@focusSkipBreak": {
+    "description": "Focus"
+  },
+  "focusFinishTitle": "Finish this session?",
+  "@focusFinishTitle": {
+    "description": "Focus"
+  },
+  "focusFinishMessage": "The {minutes} you focused so far are kept.",
+  "@focusFinishMessage": {
+    "description": "Focus",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusFinishShortMessage": "Less than a minute has passed, so nothing is recorded.",
+  "@focusFinishShortMessage": {
+    "description": "Focus"
+  },
+  "focusPausedState": "Paused",
+  "@focusPausedState": {
+    "description": "Focus"
+  },
+  "focusReturn": "Open session",
+  "@focusReturn": {
+    "description": "Focus"
+  },
+  "focusEndsAt": "Ends at {time}",
+  "@focusEndsAt": {
+    "description": "Focus",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusPlanTitle": "Rhythm",
+  "@focusPlanTitle": {
+    "description": "Focus"
+  },
+  "focusPlanEdit": "Adjust rhythm",
+  "@focusPlanEdit": {
+    "description": "Focus"
+  },
+  "focusFieldLength": "Focus",
+  "@focusFieldLength": {
+    "description": "Focus"
+  },
+  "focusFieldShortBreak": "Short break",
+  "@focusFieldShortBreak": {
+    "description": "Focus"
+  },
+  "focusFieldLongBreak": "Long break",
+  "@focusFieldLongBreak": {
+    "description": "Focus"
+  },
+  "focusFieldRounds": "Rounds before a long break",
+  "@focusFieldRounds": {
+    "description": "Focus"
+  },
+  "focusFieldGoal": "Daily goal",
+  "@focusFieldGoal": {
+    "description": "Focus"
+  },
+  "focusTask": "Working on",
+  "@focusTask": {
+    "description": "Focus"
+  },
+  "focusTaskNone": "Nothing specific",
+  "@focusTaskNone": {
+    "description": "Focus"
+  },
+  "focusTaskPick": "What will you work on?",
+  "@focusTaskPick": {
+    "description": "Focus"
+  },
+  "focusDoneTitle": "Well done",
+  "@focusDoneTitle": {
+    "description": "Focus"
+  },
+  "focusDoneMessage": "{time} of undivided attention.",
+  "@focusDoneMessage": {
+    "description": "Focus",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusBreakDoneTitle": "Refreshed?",
+  "@focusBreakDoneTitle": {
+    "description": "Focus"
+  },
+  "focusBreakDoneMessage": "Your break is over. Ready when you are.",
+  "@focusBreakDoneMessage": {
+    "description": "Focus"
+  },
+  "focusStartShortBreak": "Start short break",
+  "@focusStartShortBreak": {
+    "description": "Button after a finished focus round"
+  },
+  "focusStartLongBreak": "Start long break",
+  "@focusStartLongBreak": {
+    "description": "Button after the last focus round, before the long break"
+  },
+  "focusStartNext": "Start next round",
+  "@focusStartNext": {
+    "description": "Focus"
+  },
+  "focusLeave": "Done for now",
+  "@focusLeave": {
+    "description": "Focus"
+  },
+  "focusXp": "+{xp} XP",
+  "@focusXp": {
+    "description": "Focus",
+    "placeholders": {
+      "xp": {
+        "type": "String"
+      }
+    }
+  },
+  "focusWeek": "This week",
+  "@focusWeek": {
+    "description": "Focus"
+  },
+  "focusGoalLine": "Goal",
+  "@focusGoalLine": {
+    "description": "Focus"
+  },
+  "focusHistory": "Session history",
+  "@focusHistory": {
+    "description": "Focus"
+  },
+  "focusSessions": "{count, plural, =0{No sessions} =1{1 session} other{{count} sessions}}",
+  "@focusSessions": {
+    "description": "Focus",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focusAverage": "Average per active day",
+  "@focusAverage": {
+    "description": "Focus"
+  },
+  "focusBestDay": "Best day",
+  "@focusBestDay": {
+    "description": "Focus"
+  },
+  "focusSessionFull": "Completed",
+  "@focusSessionFull": {
+    "description": "Focus"
+  },
+  "focusSessionPart": "Ended early",
+  "@focusSessionPart": {
+    "description": "Focus"
+  },
+  "focusDeleteTitle": "Delete this session?",
+  "@focusDeleteTitle": {
+    "description": "Focus"
+  },
+  "focusDeleteMessage": "Its time and XP are removed.",
+  "@focusDeleteMessage": {
+    "description": "Focus"
+  },
+  "focusEmptyTitle": "Room to think",
+  "@focusEmptyTitle": {
+    "description": "Focus"
+  },
+  "focusEmptyMessage": "Pick one thing, start the timer, and let the rest wait.",
+  "@focusEmptyMessage": {
+    "description": "Focus"
+  },
+  "focusExactTitle": "Let the timer ring on time",
+  "@focusExactTitle": {
+    "description": "Focus"
+  },
+  "focusExactMessage": "Android may delay the end signal unless Vaelo is allowed to set exact alarms.",
+  "@focusExactMessage": {
+    "description": "Focus"
+  },
+  "focusExactAllow": "Allow",
+  "@focusExactAllow": {
+    "description": "Focus"
+  },
+  "focusMinimize": "Minimize",
+  "@focusMinimize": {
+    "description": "Focus"
+  },
+  "journalTitle": "Journal",
+  "@journalTitle": {
+    "description": "Journal"
+  },
+  "journalToday": "How was today?",
+  "@journalToday": {
+    "description": "Journal"
+  },
+  "journalWrite": "Write today's entry",
+  "@journalWrite": {
+    "description": "Journal"
+  },
+  "journalContinue": "Continue today's entry",
+  "@journalContinue": {
+    "description": "Journal"
+  },
+  "journalSearch": "Search your entries",
+  "@journalSearch": {
+    "description": "Journal"
+  },
+  "journalMoodQuestion": "How do you feel?",
+  "@journalMoodQuestion": {
+    "description": "Journal"
+  },
+  "journalMoodRough": "Rough",
+  "@journalMoodRough": {
+    "description": "Journal"
+  },
+  "journalMoodLow": "Low",
+  "@journalMoodLow": {
+    "description": "Journal"
+  },
+  "journalMoodSteady": "Steady",
+  "@journalMoodSteady": {
+    "description": "Journal"
+  },
+  "journalMoodGood": "Good",
+  "@journalMoodGood": {
+    "description": "Journal"
+  },
+  "journalMoodRadiant": "Radiant",
+  "@journalMoodRadiant": {
+    "description": "Journal"
+  },
+  "journalHighlight": "Best moment of the day",
+  "@journalHighlight": {
+    "description": "Journal"
+  },
+  "journalHighlightHint": "Something small counts too",
+  "@journalHighlightHint": {
+    "description": "Journal"
+  },
+  "journalRating": "How did the day go overall?",
+  "@journalRating": {
+    "description": "Journal"
+  },
+  "journalRatingValue": "{rating} of 10",
+  "@journalRatingValue": {
+    "description": "Journal",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "journalQuestions": "Three questions",
+  "@journalQuestions": {
+    "description": "Journal"
+  },
+  "journalAnswerHint": "Your answer",
+  "@journalAnswerHint": {
+    "description": "Journal"
+  },
+  "journalReflection": "Anything else on your mind?",
+  "@journalReflection": {
+    "description": "Journal"
+  },
+  "journalReflectionHint": "Write freely. This stays on your device.",
+  "@journalReflectionHint": {
+    "description": "Journal"
+  },
+  "journalPromptGrateful": "What are you grateful for today?",
+  "@journalPromptGrateful": {
+    "description": "Journal"
+  },
+  "journalPromptLearned": "What did you learn today?",
+  "@journalPromptLearned": {
+    "description": "Journal"
+  },
+  "journalPromptProud": "What are you proud of today?",
+  "@journalPromptProud": {
+    "description": "Journal"
+  },
+  "journalPromptChallenge": "What was difficult, and how did you handle it?",
+  "@journalPromptChallenge": {
+    "description": "Journal"
+  },
+  "journalPromptEnergy": "What gave you energy, and what took it?",
+  "@journalPromptEnergy": {
+    "description": "Journal"
+  },
+  "journalPromptKindness": "Who was kind to you, or whom did you help?",
+  "@journalPromptKindness": {
+    "description": "Journal"
+  },
+  "journalPromptDifferently": "What would you do differently?",
+  "@journalPromptDifferently": {
+    "description": "Journal"
+  },
+  "journalPromptLookingForward": "What are you looking forward to?",
+  "@journalPromptLookingForward": {
+    "description": "Journal"
+  },
+  "journalPromptLetGo": "What can you let go of tonight?",
+  "@journalPromptLetGo": {
+    "description": "Journal"
+  },
+  "journalEmptyTitle": "Your story starts here",
+  "@journalEmptyTitle": {
+    "description": "Journal"
+  },
+  "journalEmptyMessage": "A few honest lines a day. Encrypted, and only on this device.",
+  "@journalEmptyMessage": {
+    "description": "Journal"
+  },
+  "journalEntries": "Entries",
+  "@journalEntries": {
+    "description": "Journal"
+  },
+  "journalMonthEmpty": "No entries in this month.",
+  "@journalMonthEmpty": {
+    "description": "Journal"
+  },
+  "journalStreak": "{days, plural, =1{1 day in a row} other{{days} days in a row}}",
+  "@journalStreak": {
+    "description": "Journal",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "journalDeleteTitle": "Delete this entry?",
+  "@journalDeleteTitle": {
+    "description": "Journal"
+  },
+  "journalDeleteMessage": "Your words and mood for this day are removed for good.",
+  "@journalDeleteMessage": {
+    "description": "Journal"
+  },
+  "journalNoWords": "Mood only",
+  "@journalNoWords": {
+    "description": "Journal"
+  },
+  "journalPrivate": "Private. Never leaves this device.",
+  "@journalPrivate": {
+    "description": "Journal"
+  },
+  "journalFuture": "This day has not come yet.",
+  "@journalFuture": {
+    "description": "Journal"
+  },
+  "reviewTitle": "Weekly review",
+  "@reviewTitle": {
+    "description": "Weekly review"
+  },
+  "reviewScore": "Week score",
+  "@reviewScore": {
+    "description": "Weekly review"
+  },
+  "reviewScoreUp": "{points} points up from the week before",
+  "@reviewScoreUp": {
+    "description": "Weekly review",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewScoreDown": "{points} points down from the week before",
+  "@reviewScoreDown": {
+    "description": "Weekly review",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewScoreSame": "Same as the week before",
+  "@reviewScoreSame": {
+    "description": "Weekly review"
+  },
+  "reviewScoreNone": "Not enough data yet. The score appears once you plan, track or focus.",
+  "@reviewScoreNone": {
+    "description": "Weekly review"
+  },
+  "reviewCompleted": "Completed",
+  "@reviewCompleted": {
+    "description": "Weekly review"
+  },
+  "reviewPostponed": "Postponed",
+  "@reviewPostponed": {
+    "description": "Weekly review"
+  },
+  "reviewHabitRate": "Habits kept",
+  "@reviewHabitRate": {
+    "description": "Weekly review"
+  },
+  "reviewFocusTime": "Focus time",
+  "@reviewFocusTime": {
+    "description": "Weekly review"
+  },
+  "reviewCompletedTasks": "What you got done",
+  "@reviewCompletedTasks": {
+    "description": "Weekly review"
+  },
+  "reviewPostponedTasks": "What moved on",
+  "@reviewPostponedTasks": {
+    "description": "Weekly review"
+  },
+  "reviewNoCompleted": "No tasks finished this week.",
+  "@reviewNoCompleted": {
+    "description": "Weekly review"
+  },
+  "reviewMore": "{count, plural, other{and {count} more}}",
+  "@reviewMore": {
+    "description": "Weekly review",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewHabits": "Habits",
+  "@reviewHabits": {
+    "description": "Weekly review"
+  },
+  "reviewHabitCount": "{done} of {expected}",
+  "@reviewHabitCount": {
+    "description": "Weekly review",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewGoals": "Goals in motion",
+  "@reviewGoals": {
+    "description": "Weekly review"
+  },
+  "reviewGoalChange": "{before} to {after}",
+  "@reviewGoalChange": {
+    "description": "Weekly review",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNoGoals": "No goal moved this week.",
+  "@reviewNoGoals": {
+    "description": "Weekly review"
+  },
+  "reviewMoney": "Money",
+  "@reviewMoney": {
+    "description": "Weekly review"
+  },
+  "reviewMoneyNet": "Left over",
+  "@reviewMoneyNet": {
+    "description": "Weekly review"
+  },
+  "reviewMood": "Average mood",
+  "@reviewMood": {
+    "description": "Weekly review"
+  },
+  "reviewNotes": "Your notes",
+  "@reviewNotes": {
+    "description": "Weekly review"
+  },
+  "reviewWins": "What went well?",
+  "@reviewWins": {
+    "description": "Weekly review"
+  },
+  "reviewWinsHint": "Wins, big and small",
+  "@reviewWinsHint": {
+    "description": "Weekly review"
+  },
+  "reviewLessons": "What do you take with you?",
+  "@reviewLessons": {
+    "description": "Weekly review"
+  },
+  "reviewLessonsHint": "Something to keep, change or stop",
+  "@reviewLessonsHint": {
+    "description": "Weekly review"
+  },
+  "reviewIntentions": "Intentions for this week",
+  "@reviewIntentions": {
+    "description": "Weekly review"
+  },
+  "reviewNextIntentions": "Set for next week",
+  "@reviewNextIntentions": {
+    "description": "Weekly review"
+  },
+  "reviewIntentionHint": "One thing that matters",
+  "@reviewIntentionHint": {
+    "description": "Weekly review"
+  },
+  "reviewIntentionRemove": "Remove intention",
+  "@reviewIntentionRemove": {
+    "description": "Weekly review"
+  },
+  "reviewNoIntentions": "Nothing set for this week.",
+  "@reviewNoIntentions": {
+    "description": "Weekly review"
+  },
+  "achTitle": "Achievements",
+  "@achTitle": {
+    "description": "Achievements"
+  },
+  "achLevel": "Level {level}",
+  "@achLevel": {
+    "description": "Achievements",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "achXpTotal": "{xp} XP",
+  "@achXpTotal": {
+    "description": "Achievements",
+    "placeholders": {
+      "xp": {
+        "type": "String"
+      }
+    }
+  },
+  "achToNext": "{xp} XP to level {level}",
+  "@achToNext": {
+    "description": "Achievements",
+    "placeholders": {
+      "xp": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "achBadges": "Badges",
+  "@achBadges": {
+    "description": "Achievements"
+  },
+  "achUnlockedCount": "{unlocked} of {total}",
+  "@achUnlockedCount": {
+    "description": "Achievements",
+    "placeholders": {
+      "unlocked": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "achGroupTasks": "Getting things done",
+  "@achGroupTasks": {
+    "description": "Achievements"
+  },
+  "achGroupHabits": "Habits",
+  "@achGroupHabits": {
+    "description": "Achievements"
+  },
+  "achGroupFocus": "Focus",
+  "@achGroupFocus": {
+    "description": "Achievements"
+  },
+  "achGroupGoals": "Goals",
+  "@achGroupGoals": {
+    "description": "Achievements"
+  },
+  "achGroupReflection": "Reflection",
+  "@achGroupReflection": {
+    "description": "Achievements"
+  },
+  "achGroupConsistency": "Consistency",
+  "@achGroupConsistency": {
+    "description": "Achievements"
+  },
+  "achProgress": "{value} of {target}",
+  "@achProgress": {
+    "description": "Achievements",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "achUnlockedOn": "Earned {day}",
+  "@achUnlockedOn": {
+    "description": "Achievements",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "achLocked": "Not earned yet",
+  "@achLocked": {
+    "description": "Achievements"
+  },
+  "achReward": "+{xp} XP",
+  "@achReward": {
+    "description": "Achievements",
+    "placeholders": {
+      "xp": {
+        "type": "String"
+      }
+    }
+  },
+  "achRewards": "Color worlds",
+  "@achRewards": {
+    "description": "Achievements"
+  },
+  "achRewardsMessage": "New levels unlock new colors for the whole app.",
+  "@achRewardsMessage": {
+    "description": "Achievements"
+  },
+  "achRewardLocked": "Unlocks at level {level}",
+  "@achRewardLocked": {
+    "description": "Achievements",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "achRewardApplied": "Applied",
+  "@achRewardApplied": {
+    "description": "Achievements"
+  },
+  "achHistory": "XP history",
+  "@achHistory": {
+    "description": "Achievements"
+  },
+  "achHistoryEmpty": "XP appears here as soon as you finish something.",
+  "@achHistoryEmpty": {
+    "description": "Achievements"
+  },
+  "achXpWeek": "XP in the last 7 days",
+  "@achXpWeek": {
+    "description": "Achievements"
+  },
+  "achSourceTask": "Task completed",
+  "@achSourceTask": {
+    "description": "Achievements"
+  },
+  "achSourceHabit": "Habit kept",
+  "@achSourceHabit": {
+    "description": "Achievements"
+  },
+  "achSourceFocus": "Focus session",
+  "@achSourceFocus": {
+    "description": "Achievements"
+  },
+  "achSourceGoal": "Goal reached",
+  "@achSourceGoal": {
+    "description": "Achievements"
+  },
+  "achSourceMilestone": "Milestone reached",
+  "@achSourceMilestone": {
+    "description": "Achievements"
+  },
+  "achSourceJournal": "Journal entry",
+  "@achSourceJournal": {
+    "description": "Achievements"
+  },
+  "achSourceReview": "Weekly review",
+  "@achSourceReview": {
+    "description": "Achievements"
+  },
+  "achSourceAchievement": "Badge earned",
+  "@achSourceAchievement": {
+    "description": "Achievements"
+  },
+  "achUnlockedTitle": "Badge earned",
+  "@achUnlockedTitle": {
+    "description": "Achievements"
+  },
+  "achLevelUpTitle": "Level {level}",
+  "@achLevelUpTitle": {
+    "description": "Achievements",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "achLevelUpMessage": "Your steady work is showing.",
+  "@achLevelUpMessage": {
+    "description": "Achievements"
+  },
+  "achLevelUpReward": "{name} is now available in Color worlds.",
+  "@achLevelUpReward": {
+    "description": "Achievements",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "achManyTitle": "{count, plural, other{{count} badges earned}}",
+  "@achManyTitle": {
+    "description": "Achievements",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achManyMessage": "You have been busy. Find them all under Achievements.",
+  "@achManyMessage": {
+    "description": "Achievements"
+  },
+  "achContinue": "Continue",
+  "@achContinue": {
+    "description": "Achievements"
+  },
+  "achView": "View all",
+  "@achView": {
+    "description": "Achievements"
+  },
+  "auraDawn": "Dawn",
+  "@auraDawn": {
+    "description": "Achievements"
+  },
+  "auraTide": "Tide",
+  "@auraTide": {
+    "description": "Achievements"
+  },
+  "auraPolar": "Polar",
+  "@auraPolar": {
+    "description": "Achievements"
+  },
+  "auraRosewood": "Rosewood",
+  "@auraRosewood": {
+    "description": "Achievements"
+  },
+  "auraMeadow": "Meadow",
+  "@auraMeadow": {
+    "description": "Achievements"
+  },
+  "auraTwilight": "Twilight",
+  "@auraTwilight": {
+    "description": "Achievements"
+  },
+  "auraSolar": "Solar",
+  "@auraSolar": {
+    "description": "Achievements"
+  },
+  "badgeFirstStep": "First step",
+  "@badgeFirstStep": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeFirstStepInfo": "Complete your first task",
+  "@badgeFirstStepInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeSteadyHands": "Steady hands",
+  "@badgeSteadyHands": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeSteadyHandsInfo": "Complete 25 tasks",
+  "@badgeSteadyHandsInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeCentury": "Century",
+  "@badgeCentury": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeCenturyInfo": "Complete 100 tasks",
+  "@badgeCenturyInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeUnstoppable": "Unstoppable",
+  "@badgeUnstoppable": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeUnstoppableInfo": "Complete 500 tasks",
+  "@badgeUnstoppableInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeEyeOnTheBall": "Eye on the ball",
+  "@badgeEyeOnTheBall": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeEyeOnTheBallInfo": "Complete 20 high priority tasks",
+  "@badgeEyeOnTheBallInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeThreeInARow": "Three in a row",
+  "@badgeThreeInARow": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeThreeInARowInfo": "Complete a task on 3 days in a row",
+  "@badgeThreeInARowInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeWeekOfWins": "Week of wins",
+  "@badgeWeekOfWins": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeWeekOfWinsInfo": "Complete a task on 7 days in a row",
+  "@badgeWeekOfWinsInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeMonthOfWins": "Month of wins",
+  "@badgeMonthOfWins": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeMonthOfWinsInfo": "Complete a task on 30 days in a row",
+  "@badgeMonthOfWinsInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeSeedPlanted": "Seed planted",
+  "@badgeSeedPlanted": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeSeedPlantedInfo": "Check off a habit for the first time",
+  "@badgeSeedPlantedInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeWeekStreak": "Rhythm",
+  "@badgeWeekStreak": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeWeekStreakInfo": "Reach a habit streak of 7",
+  "@badgeWeekStreakInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeTakingRoot": "Taking root",
+  "@badgeTakingRoot": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeTakingRootInfo": "Reach a habit streak of 21",
+  "@badgeTakingRootInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeSecondNature": "Second nature",
+  "@badgeSecondNature": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeSecondNatureInfo": "Reach a habit streak of 66",
+  "@badgeSecondNatureInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeHundredCheckIns": "One hundred times",
+  "@badgeHundredCheckIns": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeHundredCheckInsInfo": "Check off habits 100 times",
+  "@badgeHundredCheckInsInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeDeepBreath": "Deep breath",
+  "@badgeDeepBreath": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeDeepBreathInfo": "Finish your first focus session",
+  "@badgeDeepBreathInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeInTheZone": "In the zone",
+  "@badgeInTheZone": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeInTheZoneInfo": "Focus for 2 hours in one day",
+  "@badgeInTheZoneInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeTenHours": "Ten hours deep",
+  "@badgeTenHours": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeTenHoursInfo": "Focus for 10 hours in total",
+  "@badgeTenHoursInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeFiftyHours": "Master of quiet",
+  "@badgeFiftyHours": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeFiftyHoursInfo": "Focus for 50 hours in total",
+  "@badgeFiftyHoursInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeFirstMilestone": "On the map",
+  "@badgeFirstMilestone": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeFirstMilestoneInfo": "Reach your first milestone",
+  "@badgeFirstMilestoneInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeSummit": "Summit",
+  "@badgeSummit": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeSummitInfo": "Complete a goal",
+  "@badgeSummitInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeMountainRange": "Mountain range",
+  "@badgeMountainRange": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeMountainRangeInfo": "Complete 5 goals",
+  "@badgeMountainRangeInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeDearDiary": "Dear diary",
+  "@badgeDearDiary": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeDearDiaryInfo": "Write your first journal entry",
+  "@badgeDearDiaryInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeHonestWeek": "Honest week",
+  "@badgeHonestWeek": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeHonestWeekInfo": "Write in your journal 7 days in a row",
+  "@badgeHonestWeekInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgePenInHand": "Pen in hand",
+  "@badgePenInHand": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgePenInHandInfo": "Write 25 notes",
+  "@badgePenInHandInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeLookingBack": "Looking back",
+  "@badgeLookingBack": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeLookingBackInfo": "Write your first weekly review",
+  "@badgeLookingBackInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeFourSundays": "Four Sundays",
+  "@badgeFourSundays": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeFourSundaysInfo": "Write 4 weekly reviews",
+  "@badgeFourSundaysInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeLevelFive": "Rising",
+  "@badgeLevelFive": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeLevelFiveInfo": "Reach level 5",
+  "@badgeLevelFiveInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeLevelTen": "High noon",
+  "@badgeLevelTen": {
+    "description": "Badge names and what they ask for"
+  },
+  "badgeLevelTenInfo": "Reach level 10",
+  "@badgeLevelTenInfo": {
+    "description": "Badge names and what they ask for"
+  },
+  "timelineTitle": "Life timeline",
+  "@timelineTitle": {
+    "description": "Life timeline"
+  },
+  "timelineTasks": "Tasks",
+  "@timelineTasks": {
+    "description": "Life timeline"
+  },
+  "timelineHabits": "Habits",
+  "@timelineHabits": {
+    "description": "Life timeline"
+  },
+  "timelineGoals": "Goals",
+  "@timelineGoals": {
+    "description": "Life timeline"
+  },
+  "timelineFocus": "Focus",
+  "@timelineFocus": {
+    "description": "Life timeline"
+  },
+  "timelineJournal": "Journal",
+  "@timelineJournal": {
+    "description": "Life timeline"
+  },
+  "timelineNotes": "Notes",
+  "@timelineNotes": {
+    "description": "Life timeline"
+  },
+  "timelineMoney": "Money",
+  "@timelineMoney": {
+    "description": "Life timeline"
+  },
+  "timelineBadges": "Badges",
+  "@timelineBadges": {
+    "description": "Life timeline"
+  },
+  "timelineTaskDone": "Completed a task",
+  "@timelineTaskDone": {
+    "description": "Life timeline"
+  },
+  "timelineHabitStreak": "{days, plural, other{Reached a streak of {days}}}",
+  "@timelineHabitStreak": {
+    "description": "Life timeline",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineMilestone": "Reached a milestone",
+  "@timelineMilestone": {
+    "description": "Life timeline"
+  },
+  "timelineGoal": "Completed a goal",
+  "@timelineGoal": {
+    "description": "Life timeline"
+  },
+  "timelineFocused": "Focused for {time}",
+  "@timelineFocused": {
+    "description": "Life timeline",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineJournalWritten": "Wrote in the journal",
+  "@timelineJournalWritten": {
+    "description": "Life timeline"
+  },
+  "timelineNoteWritten": "Wrote a note",
+  "@timelineNoteWritten": {
+    "description": "Life timeline"
+  },
+  "timelineMoneyIn": "Received {amount}",
+  "@timelineMoneyIn": {
+    "description": "Life timeline",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineMoneyOut": "Spent {amount}",
+  "@timelineMoneyOut": {
+    "description": "Life timeline",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineBadge": "Earned a badge",
+  "@timelineBadge": {
+    "description": "Life timeline"
+  },
+  "timelineEmptyTitle": "Your line begins today",
+  "@timelineEmptyTitle": {
+    "description": "Life timeline"
+  },
+  "timelineEmptyMessage": "Finished tasks, streaks, notes and milestones gather here.",
+  "@timelineEmptyMessage": {
+    "description": "Life timeline"
+  },
+  "timelineAllTime": "All time",
+  "@timelineAllTime": {
+    "description": "Life timeline"
+  },
+  "statsTitle": "Statistics",
+  "@statsTitle": {
+    "description": "Statistics"
+  },
+  "statsDay": "Day",
+  "@statsDay": {
+    "description": "Statistics"
+  },
+  "statsWeek": "Week",
+  "@statsWeek": {
+    "description": "Statistics"
+  },
+  "statsMonth": "Month",
+  "@statsMonth": {
+    "description": "Statistics"
+  },
+  "statsScore": "Productivity score",
+  "@statsScore": {
+    "description": "Statistics"
+  },
+  "statsScoreInfo": "How the score works",
+  "@statsScoreInfo": {
+    "description": "Statistics"
+  },
+  "statsScoreExplain": "The score weighs completed tasks (40), kept habits (30), focus against your goal (20) and journal days (10). Areas you do not use are left out, so they never pull it down.",
+  "@statsScoreExplain": {
+    "description": "Statistics"
+  },
+  "statsNoData": "Nothing recorded in this period",
+  "@statsNoData": {
+    "description": "Statistics"
+  },
+  "statsNoDataMessage": "Plan a task, check off a habit or focus for a while.",
+  "@statsNoDataMessage": {
+    "description": "Statistics"
+  },
+  "statsGrowth": "Growth over time",
+  "@statsGrowth": {
+    "description": "Statistics"
+  },
+  "statsTasks": "Tasks",
+  "@statsTasks": {
+    "description": "Statistics"
+  },
+  "statsTaskRate": "Completion rate",
+  "@statsTaskRate": {
+    "description": "Statistics"
+  },
+  "statsTasksDone": "Completed per day",
+  "@statsTasksDone": {
+    "description": "Statistics"
+  },
+  "statsDoneOf": "{done} of {total} done",
+  "@statsDoneOf": {
+    "description": "Statistics",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHabits": "Habits",
+  "@statsHabits": {
+    "description": "Statistics"
+  },
+  "statsHabitRate": "Success rate",
+  "@statsHabitRate": {
+    "description": "Statistics"
+  },
+  "statsHabitDone": "{done} of {expected} kept",
+  "@statsHabitDone": {
+    "description": "Statistics",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFocus": "Focus",
+  "@statsFocus": {
+    "description": "Statistics"
+  },
+  "statsFocusPerDay": "Focused per day",
+  "@statsFocusPerDay": {
+    "description": "Statistics"
+  },
+  "statsGoals": "Goal progress",
+  "@statsGoals": {
+    "description": "Statistics"
+  },
+  "statsMoney": "Money",
+  "@statsMoney": {
+    "description": "Statistics"
+  },
+  "statsMoneyPerDay": "Spent per day",
+  "@statsMoneyPerDay": {
+    "description": "Statistics"
+  },
+  "statsMood": "Mood",
+  "@statsMood": {
+    "description": "Statistics"
+  },
+  "statsPrevious": "Previous period",
+  "@statsPrevious": {
+    "description": "Statistics"
+  },
+  "statsNext": "Next period",
+  "@statsNext": {
+    "description": "Statistics"
+  },
+  "statsPoints": "{points} pts",
+  "@statsPoints": {
+    "description": "Statistics",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "statsVersusUp": "+{points} compared with the period before",
+  "@statsVersusUp": {
+    "description": "Statistics",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "statsVersusDown": "−{points} compared with the period before",
+  "@statsVersusDown": {
+    "description": "Statistics",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "statsVersusSame": "No change from the period before",
+  "@statsVersusSame": {
+    "description": "Statistics"
+  },
+  "dashMorning": "Good morning",
+  "@dashMorning": {
+    "description": "Dashboard"
+  },
+  "dashAfternoon": "Good afternoon",
+  "@dashAfternoon": {
+    "description": "Dashboard"
+  },
+  "dashEvening": "Good evening",
+  "@dashEvening": {
+    "description": "Dashboard"
+  },
+  "dashNight": "Good night",
+  "@dashNight": {
+    "description": "Dashboard"
+  },
+  "dashGreetingName": "{greeting}, {name}",
+  "@dashGreetingName": {
+    "description": "Dashboard",
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashDone": "of today done",
+  "@dashDone": {
+    "description": "Dashboard"
+  },
+  "dashNothingPlanned": "Nothing planned yet",
+  "@dashNothingPlanned": {
+    "description": "Dashboard"
+  },
+  "dashClear": "All done for today",
+  "@dashClear": {
+    "description": "Dashboard"
+  },
+  "dashArcLabel": "Today's progress",
+  "@dashArcLabel": {
+    "description": "Dashboard"
+  },
+  "dashAgenda": "Up next",
+  "@dashAgenda": {
+    "description": "Dashboard"
+  },
+  "dashAgendaEmpty": "Your day is open. Add what matters most.",
+  "@dashAgendaEmpty": {
+    "description": "Dashboard"
+  },
+  "dashPriorities": "{count, plural, =1{1 priority} other{{count} priorities}}",
+  "@dashPriorities": {
+    "description": "Dashboard",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashEventsSoon": "Coming up",
+  "@dashEventsSoon": {
+    "description": "Dashboard"
+  },
+  "dashOverdue": "Overdue",
+  "@dashOverdue": {
+    "description": "Dashboard"
+  },
+  "dashOverdueMove": "Move all to today",
+  "@dashOverdueMove": {
+    "description": "Dashboard"
+  },
+  "dashOverdueMoved": "Moved to today",
+  "@dashOverdueMoved": {
+    "description": "Dashboard"
+  },
+  "dashHabits": "Habits",
+  "@dashHabits": {
+    "description": "Dashboard"
+  },
+  "dashHabitsCount": "{done} of {total}",
+  "@dashHabitsCount": {
+    "description": "Dashboard",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "dashHabitsMissed": "{count, plural, =1{1 habit was missed yesterday} other{{count} habits were missed yesterday}}",
+  "@dashHabitsMissed": {
+    "description": "Dashboard",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashHabitsEmpty": "Start with one small habit.",
+  "@dashHabitsEmpty": {
+    "description": "Dashboard"
+  },
+  "dashGoals": "Goals",
+  "@dashGoals": {
+    "description": "Dashboard"
+  },
+  "dashGoalsEmpty": "What would you like to reach?",
+  "@dashGoalsEmpty": {
+    "description": "Dashboard"
+  },
+  "dashFocus": "Focus today",
+  "@dashFocus": {
+    "description": "Dashboard"
+  },
+  "dashFocusStart": "Start",
+  "@dashFocusStart": {
+    "description": "Dashboard"
+  },
+  "dashMoney": "Money this month",
+  "@dashMoney": {
+    "description": "Dashboard"
+  },
+  "dashMoneySpent": "spent in {month}",
+  "@dashMoneySpent": {
+    "description": "Dashboard",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMoneyEmpty": "Track the first expense of {month}.",
+  "@dashMoneyEmpty": {
+    "description": "Dashboard",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMood": "How are you?",
+  "@dashMood": {
+    "description": "Dashboard"
+  },
+  "dashReviewReady": "Your weekly review is ready",
+  "@dashReviewReady": {
+    "description": "Dashboard"
+  },
+  "dashReviewReadyMessage": "See how the week went and set the next one up.",
+  "@dashReviewReadyMessage": {
+    "description": "Dashboard"
+  },
+  "dashIntentions": "This week's intentions",
+  "@dashIntentions": {
+    "description": "Dashboard"
+  },
+  "dashIntentionsEmpty": "Choose what matters this week.",
+  "@dashIntentionsEmpty": {
+    "description": "Dashboard"
+  },
+  "dashSpark": "A thought for today",
+  "@dashSpark": {
+    "description": "Dashboard"
+  },
+  "dashCustomize": "Customize Today",
+  "@dashCustomize": {
+    "description": "Dashboard"
+  },
+  "dashCustomizeMessage": "Drag to reorder. Switch off what you do not need.",
+  "@dashCustomizeMessage": {
+    "description": "Dashboard"
+  },
+  "dashQuickTask": "Task",
+  "@dashQuickTask": {
+    "description": "Dashboard"
+  },
+  "dashQuickHabit": "Habit",
+  "@dashQuickHabit": {
+    "description": "Dashboard"
+  },
+  "dashQuickGoal": "Goal",
+  "@dashQuickGoal": {
+    "description": "Dashboard"
+  },
+  "dashQuickNote": "Note",
+  "@dashQuickNote": {
+    "description": "Dashboard"
+  },
+  "dashQuickExpense": "Expense",
+  "@dashQuickExpense": {
+    "description": "Dashboard"
+  },
+  "dashQuickIncome": "Income",
+  "@dashQuickIncome": {
+    "description": "Dashboard"
+  },
+  "dashQuickEvent": "Event",
+  "@dashQuickEvent": {
+    "description": "Dashboard"
+  },
+  "dashQuickFocus": "Focus",
+  "@dashQuickFocus": {
+    "description": "Dashboard"
+  },
+  "dashQuickJournal": "Journal",
+  "@dashQuickJournal": {
+    "description": "Dashboard"
+  },
+  "dashCreateTitle": "What is on your mind?",
+  "@dashCreateTitle": {
+    "description": "Dashboard"
+  },
+  "spark1": "One finished thing beats five started ones.",
+  "@spark1": {
+    "description": "Daily thoughts"
+  },
+  "spark2": "Small steps, taken daily, turn into distance.",
+  "@spark2": {
+    "description": "Daily thoughts"
+  },
+  "spark3": "Begin before you feel ready.",
+  "@spark3": {
+    "description": "Daily thoughts"
+  },
+  "spark4": "Rest is part of the work, not a break from it.",
+  "@spark4": {
+    "description": "Daily thoughts"
+  },
+  "spark5": "Do the hard thing while the day is young.",
+  "@spark5": {
+    "description": "Daily thoughts"
+  },
+  "spark6": "What you repeat is what you become.",
+  "@spark6": {
+    "description": "Daily thoughts"
+  },
+  "spark7": "Leave some room in the day for luck.",
+  "@spark7": {
+    "description": "Daily thoughts"
+  },
+  "spark8": "Progress likes company. Pair a habit with something you already do.",
+  "@spark8": {
+    "description": "Daily thoughts"
+  },
+  "spark9": "A clear plan is a kind of calm.",
+  "@spark9": {
+    "description": "Daily thoughts"
+  },
+  "spark10": "You do not have to do it all. You have to do the next thing.",
+  "@spark10": {
+    "description": "Daily thoughts"
+  },
+  "spark11": "Attention is the rarest gift. Give it to one thing.",
+  "@spark11": {
+    "description": "Daily thoughts"
+  },
+  "spark12": "Yesterday is a lesson, not a sentence.",
+  "@spark12": {
+    "description": "Daily thoughts"
+  },
+  "spark13": "Make it easy to start and hard to skip.",
+  "@spark13": {
+    "description": "Daily thoughts"
+  },
+  "spark14": "Say no once, and you say yes to something better.",
+  "@spark14": {
+    "description": "Daily thoughts"
+  },
+  "spark15": "Slow is smooth, and smooth gets there.",
+  "@spark15": {
+    "description": "Daily thoughts"
+  },
+  "spark16": "Celebrate the ordinary days. They carry the rest.",
+  "@spark16": {
+    "description": "Daily thoughts"
+  },
+  "spark17": "If it takes two minutes, let it take two minutes now.",
+  "@spark17": {
+    "description": "Daily thoughts"
+  },
+  "spark18": "The sun rises quietly. So does good work.",
+  "@spark18": {
+    "description": "Daily thoughts"
+  },
+  "spark19": "Finish the day and be done with it.",
+  "@spark19": {
+    "description": "Daily thoughts"
+  },
+  "spark20": "Curiosity will take you further than pressure.",
+  "@spark20": {
+    "description": "Daily thoughts"
+  },
+  "spark21": "Write it down, and your mind can let it go.",
+  "@spark21": {
+    "description": "Daily thoughts"
+  },
+  "hubTitle": "Spaces",
+  "@hubTitle": {
+    "description": "Spaces"
+  },
+  "hubPlan": "Plan",
+  "@hubPlan": {
+    "description": "Spaces"
+  },
+  "hubReflect": "Reflect",
+  "@hubReflect": {
+    "description": "Spaces"
+  },
+  "hubGrow": "Grow",
+  "@hubGrow": {
+    "description": "Spaces"
+  },
+  "hubEvents": "{count, plural, =0{No events today} =1{1 event today} other{{count} events today}}",
+  "@hubEvents": {
+    "description": "Spaces",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubGoals": "{count, plural, =0{No active goals} =1{1 active goal} other{{count} active goals}}",
+  "@hubGoals": {
+    "description": "Spaces",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubNotes": "{count, plural, =0{No notes yet} =1{1 note} other{{count} notes}}",
+  "@hubNotes": {
+    "description": "Spaces",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubMoney": "{amount} spent this month",
+  "@hubMoney": {
+    "description": "Spaces",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "hubFocus": "{time} today",
+  "@hubFocus": {
+    "description": "Spaces",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hubFocusRunning": "Session running",
+  "@hubFocusRunning": {
+    "description": "Spaces"
+  },
+  "hubJournalToday": "Written today",
+  "@hubJournalToday": {
+    "description": "Spaces"
+  },
+  "hubJournalOpen": "Nothing written today",
+  "@hubJournalOpen": {
+    "description": "Spaces"
+  },
+  "hubReview": "Week of {day}",
+  "@hubReview": {
+    "description": "Spaces",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "hubAchievements": "Level {level}",
+  "@hubAchievements": {
+    "description": "Spaces",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "hubTimeline": "{count, plural, =0{Nothing yet} =1{1 moment} other{{count} moments}}",
+  "@hubTimeline": {
+    "description": "Spaces",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubStatistics": "Reports and growth",
+  "@hubStatistics": {
+    "description": "Spaces"
+  },
+  "hubSettings": "Look, reminders, backup",
+  "@hubSettings": {
+    "description": "Spaces"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings"
+  },
+  "settingsName": "Your name",
+  "@settingsName": {
+    "description": "Settings"
+  },
+  "settingsNameHint": "How Vaelo greets you",
+  "@settingsNameHint": {
+    "description": "Settings"
+  },
+  "settingsNameNone": "Not set",
+  "@settingsNameNone": {
+    "description": "Settings"
+  },
+  "settingsAppearance": "Appearance",
+  "@settingsAppearance": {
+    "description": "Settings"
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "Settings"
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Settings"
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Settings"
+  },
+  "settingsReducedEffects": "Reduce effects",
+  "@settingsReducedEffects": {
+    "description": "Settings"
+  },
+  "settingsReducedEffectsDetail": "Less blur and motion, smoother on older phones",
+  "@settingsReducedEffectsDetail": {
+    "description": "Settings"
+  },
+  "settingsRegion": "Language and region",
+  "@settingsRegion": {
+    "description": "Settings"
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings"
+  },
+  "settingsLanguageName": "English",
+  "@settingsLanguageName": {
+    "description": "The name of the language of this file, written in that language, such as English, Deutsch or Türkçe. Shown in the language picker."
+  },
+  "settingsLanguageSystem": "Same as device",
+  "@settingsLanguageSystem": {
+    "description": "Settings"
+  },
+  "settingsCurrency": "Currency",
+  "@settingsCurrency": {
+    "description": "Settings"
+  },
+  "settingsCurrencyDetail": "Changes the symbol, amounts stay as they are",
+  "@settingsCurrencyDetail": {
+    "description": "Settings"
+  },
+  "settingsOrganize": "Organize",
+  "@settingsOrganize": {
+    "description": "Settings"
+  },
+  "settingsNotifications": "Notifications",
+  "@settingsNotifications": {
+    "description": "Settings"
+  },
+  "settingsNotificationsOn": "On",
+  "@settingsNotificationsOn": {
+    "description": "Settings"
+  },
+  "settingsNotificationsOff": "Off",
+  "@settingsNotificationsOff": {
+    "description": "Settings"
+  },
+  "settingsData": "Data and backup",
+  "@settingsData": {
+    "description": "Settings"
+  },
+  "settingsAbout": "About Vaelo",
+  "@settingsAbout": {
+    "description": "Settings"
+  },
+  "settingsMore": "More",
+  "@settingsMore": {
+    "description": "Settings"
+  },
+  "notifTitle": "Notifications",
+  "@notifTitle": {
+    "description": "Notification settings"
+  },
+  "notifBlockedTitle": "Notifications are off",
+  "@notifBlockedTitle": {
+    "description": "Notification settings"
+  },
+  "notifBlockedMessage": "Android currently does not let Vaelo notify you.",
+  "@notifBlockedMessage": {
+    "description": "Notification settings"
+  },
+  "notifAllow": "Allow",
+  "@notifAllow": {
+    "description": "Notification settings"
+  },
+  "notifTopics": "Remind me about",
+  "@notifTopics": {
+    "description": "Notification settings"
+  },
+  "notifTopicTasks": "Tasks",
+  "@notifTopicTasks": {
+    "description": "Notification settings"
+  },
+  "notifTopicHabits": "Habits",
+  "@notifTopicHabits": {
+    "description": "Notification settings"
+  },
+  "notifTopicEvents": "Events",
+  "@notifTopicEvents": {
+    "description": "Notification settings"
+  },
+  "notifTopicSubscriptions": "Subscription renewals",
+  "@notifTopicSubscriptions": {
+    "description": "Notification settings"
+  },
+  "notifTopicFocus": "Focus sessions and breaks",
+  "@notifTopicFocus": {
+    "description": "Notification settings"
+  },
+  "notifTopicBudgets": "Budgets that are used up",
+  "@notifTopicBudgets": {
+    "description": "Notification settings"
+  },
+  "notifAllDay": "Time for all-day items",
+  "@notifAllDay": {
+    "description": "Notification settings"
+  },
+  "notifAllDayDetail": "Tasks and events without a time, and renewals",
+  "@notifAllDayDetail": {
+    "description": "Notification settings"
+  },
+  "notifExact": "Exact timing",
+  "@notifExact": {
+    "description": "Notification settings"
+  },
+  "notifExactOn": "Reminders ring to the minute",
+  "@notifExactOn": {
+    "description": "Notification settings"
+  },
+  "notifExactOff": "Android may delay reminders by some minutes",
+  "@notifExactOff": {
+    "description": "Notification settings"
+  },
+  "notifLocal": "Every reminder is created on this device. Nothing is sent over the internet.",
+  "@notifLocal": {
+    "description": "Notification settings"
+  },
+  "dataTitle": "Data and backup",
+  "@dataTitle": {
+    "description": "Data and backup"
+  },
+  "dataBackup": "Backup",
+  "@dataBackup": {
+    "description": "Data and backup"
+  },
+  "dataBackupCreate": "Create backup",
+  "@dataBackupCreate": {
+    "description": "Data and backup"
+  },
+  "dataBackupCreateDetail": "One JSON file with everything in it",
+  "@dataBackupCreateDetail": {
+    "description": "Data and backup"
+  },
+  "dataBackupPlain": "The backup file is not encrypted. Keep it somewhere safe.",
+  "@dataBackupPlain": {
+    "description": "Data and backup"
+  },
+  "dataBackupSaved": "Backup saved",
+  "@dataBackupSaved": {
+    "description": "Data and backup"
+  },
+  "dataRestore": "Restore backup",
+  "@dataRestore": {
+    "description": "Data and backup"
+  },
+  "dataRestoreDetail": "Replaces what is on this device",
+  "@dataRestoreDetail": {
+    "description": "Data and backup"
+  },
+  "dataRestoreTitle": "Restore this backup?",
+  "@dataRestoreTitle": {
+    "description": "Data and backup"
+  },
+  "dataRestoreMessage": "Backup from {date} with {rows}. Everything currently in Vaelo is replaced.",
+  "@dataRestoreMessage": {
+    "description": "Data and backup",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "dataRows": "{count, plural, =1{1 record} other{{count} records}}",
+  "@dataRows": {
+    "description": "Data and backup",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataRestoreConfirm": "Restore",
+  "@dataRestoreConfirm": {
+    "description": "Data and backup"
+  },
+  "dataRestored": "Backup restored",
+  "@dataRestored": {
+    "description": "Data and backup"
+  },
+  "dataExport": "Export",
+  "@dataExport": {
+    "description": "Data and backup"
+  },
+  "dataExportDetail": "CSV files for spreadsheets",
+  "@dataExportDetail": {
+    "description": "Data and backup"
+  },
+  "dataExportTasks": "Tasks",
+  "@dataExportTasks": {
+    "description": "Data and backup"
+  },
+  "dataExportHabits": "Habit records",
+  "@dataExportHabits": {
+    "description": "Data and backup"
+  },
+  "dataExportMoney": "Money entries",
+  "@dataExportMoney": {
+    "description": "Data and backup"
+  },
+  "dataExportFocus": "Focus sessions",
+  "@dataExportFocus": {
+    "description": "Data and backup"
+  },
+  "dataExportSaved": "File saved",
+  "@dataExportSaved": {
+    "description": "Data and backup"
+  },
+  "dataReset": "Start over",
+  "@dataReset": {
+    "description": "Data and backup"
+  },
+  "dataResetAction": "Delete all data",
+  "@dataResetAction": {
+    "description": "Data and backup"
+  },
+  "dataResetDetail": "Clears every task, note, entry and setting",
+  "@dataResetDetail": {
+    "description": "Data and backup"
+  },
+  "dataResetTitle": "Delete everything?",
+  "@dataResetTitle": {
+    "description": "Data and backup"
+  },
+  "dataResetMessage": "All data in Vaelo is removed from this device for good. Create a backup first if you may need it.",
+  "@dataResetMessage": {
+    "description": "Data and backup"
+  },
+  "dataResetAgainTitle": "Are you sure?",
+  "@dataResetAgainTitle": {
+    "description": "Data and backup"
+  },
+  "dataResetAgainMessage": "This is the last step. It cannot be undone.",
+  "@dataResetAgainMessage": {
+    "description": "Data and backup"
+  },
+  "dataResetConfirm": "Delete all",
+  "@dataResetConfirm": {
+    "description": "Data and backup"
+  },
+  "dataErrorNotJson": "This file is not a Vaelo backup.",
+  "@dataErrorNotJson": {
+    "description": "Data and backup"
+  },
+  "dataErrorNewer": "This backup comes from a newer version of Vaelo. Please update the app first.",
+  "@dataErrorNewer": {
+    "description": "Data and backup"
+  },
+  "dataErrorCorrupted": "This backup is damaged. Your current data was not changed.",
+  "@dataErrorCorrupted": {
+    "description": "Data and backup"
+  },
+  "dataErrorSave": "The file could not be saved.",
+  "@dataErrorSave": {
+    "description": "Data and backup"
+  },
+  "dataErrorRead": "The file could not be read.",
+  "@dataErrorRead": {
+    "description": "Data and backup"
+  },
+  "csvDate": "Date",
+  "@csvDate": {
+    "description": "Column titles in exported files"
+  },
+  "csvTitle": "Title",
+  "@csvTitle": {
+    "description": "Column titles in exported files"
+  },
+  "csvDone": "Done",
+  "@csvDone": {
+    "description": "Column titles in exported files"
+  },
+  "csvDue": "Due",
+  "@csvDue": {
+    "description": "Column titles in exported files"
+  },
+  "csvPriority": "Priority",
+  "@csvPriority": {
+    "description": "Column titles in exported files"
+  },
+  "csvCategory": "Category",
+  "@csvCategory": {
+    "description": "Column titles in exported files"
+  },
+  "csvTags": "Tags",
+  "@csvTags": {
+    "description": "Column titles in exported files"
+  },
+  "csvHabit": "Habit",
+  "@csvHabit": {
+    "description": "Column titles in exported files"
+  },
+  "csvCount": "Count",
+  "@csvCount": {
+    "description": "Column titles in exported files"
+  },
+  "csvTarget": "Target",
+  "@csvTarget": {
+    "description": "Column titles in exported files"
+  },
+  "csvType": "Type",
+  "@csvType": {
+    "description": "Column titles in exported files"
+  },
+  "csvAmount": "Amount",
+  "@csvAmount": {
+    "description": "Column titles in exported files"
+  },
+  "csvCurrency": "Currency",
+  "@csvCurrency": {
+    "description": "Column titles in exported files"
+  },
+  "csvDescription": "Description",
+  "@csvDescription": {
+    "description": "Column titles in exported files"
+  },
+  "csvStart": "Start",
+  "@csvStart": {
+    "description": "Column titles in exported files"
+  },
+  "csvEnd": "End",
+  "@csvEnd": {
+    "description": "Column titles in exported files"
+  },
+  "csvMinutes": "Minutes",
+  "@csvMinutes": {
+    "description": "Column titles in exported files"
+  },
+  "csvTask": "Task",
+  "@csvTask": {
+    "description": "Column titles in exported files"
+  },
+  "csvYes": "yes",
+  "@csvYes": {
+    "description": "Column titles in exported files"
+  },
+  "csvNo": "no",
+  "@csvNo": {
+    "description": "Column titles in exported files"
+  },
+  "aboutTitle": "About",
+  "@aboutTitle": {
+    "description": "About"
+  },
+  "aboutTagline": "Your day, in the right light.",
+  "@aboutTagline": {
+    "description": "About"
+  },
+  "aboutVersion": "Version {version} ({build})",
+  "@aboutVersion": {
+    "description": "About",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDescription": "Vaelo brings tasks, habits, goals, notes, money and focus together in one calm place. It works without an account and without the internet.",
+  "@aboutDescription": {
+    "description": "About"
+  },
+  "aboutPrivacy": "Privacy",
+  "@aboutPrivacy": {
+    "description": "About"
+  },
+  "aboutLicenses": "Open source licenses",
+  "@aboutLicenses": {
+    "description": "About"
+  },
+  "aboutLicensesCount": "{count, plural, =1{1 license} other{{count} licenses}}",
+  "@aboutLicensesCount": {
+    "description": "About",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutSource": "Free and open source under the MIT License",
+  "@aboutSource": {
+    "description": "About"
+  },
+  "creditsTitle": "Credits",
+  "@creditsTitle": {
+    "description": "Credits"
+  },
+  "creditsRole": "Developer",
+  "@creditsRole": {
+    "description": "Credits"
+  },
+  "creditsText": "Vaelo was designed and developed by {name}.",
+  "@creditsText": {
+    "description": "Credits",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "creditsOpen": "Open GitHub profile",
+  "@creditsOpen": {
+    "description": "Credits"
+  },
+  "creditsFailed": "No app could open the link.",
+  "@creditsFailed": {
+    "description": "Credits"
+  },
+  "privacyTitle": "Privacy",
+  "@privacyTitle": {
+    "description": "Privacy"
+  },
+  "privacyIntro": "Vaelo is built so that your life stays yours.",
+  "@privacyIntro": {
+    "description": "Privacy"
+  },
+  "privacyLocalTitle": "Everything stays here",
+  "@privacyLocalTitle": {
+    "description": "Privacy"
+  },
+  "privacyLocal": "Your data is stored only on this device. There is no account, no server and no cloud.",
+  "@privacyLocal": {
+    "description": "Privacy"
+  },
+  "privacyEncryptedTitle": "Encrypted at rest",
+  "@privacyEncryptedTitle": {
+    "description": "Privacy"
+  },
+  "privacyEncrypted": "The database is encrypted with a random key that the Android Keystore protects.",
+  "@privacyEncrypted": {
+    "description": "Privacy"
+  },
+  "privacyOfflineTitle": "No internet permission",
+  "@privacyOfflineTitle": {
+    "description": "Privacy"
+  },
+  "privacyOffline": "Vaelo cannot go online. No analytics, no ads, no tracking.",
+  "@privacyOffline": {
+    "description": "Privacy"
+  },
+  "privacyRemindersTitle": "Local reminders",
+  "@privacyRemindersTitle": {
+    "description": "Privacy"
+  },
+  "privacyReminders": "Notifications are created on your device and hide their content on the lock screen if you set Android to do so.",
+  "@privacyReminders": {
+    "description": "Privacy"
+  },
+  "privacyBackupTitle": "You decide about copies",
+  "@privacyBackupTitle": {
+    "description": "Privacy"
+  },
+  "privacyBackup": "Data leaves Vaelo only when you create a backup or export yourself. Android's automatic cloud backup is switched off for this app.",
+  "@privacyBackup": {
+    "description": "Privacy"
+  },
+  "welcomeTitle": "Welcome to Vaelo",
+  "@welcomeTitle": {
+    "description": "First start"
+  },
+  "welcomeMessage": "Tasks, habits, goals, notes, money and focus. One calm place, entirely on your phone.",
+  "@welcomeMessage": {
+    "description": "First start"
+  },
+  "welcomeStart": "Get started",
+  "@welcomeStart": {
+    "description": "First start"
+  },
+  "welcomePointOffline": "Works without internet or account",
+  "@welcomePointOffline": {
+    "description": "First start"
+  },
+  "welcomePointPrivate": "Encrypted and only on this device",
+  "@welcomePointPrivate": {
+    "description": "First start"
+  },
+  "welcomePointTogether": "Everything connected in one view",
+  "@welcomePointTogether": {
+    "description": "First start"
+  },
+  "setupTitle": "Make it yours",
+  "@setupTitle": {
+    "description": "First start"
+  },
+  "setupName": "What should Vaelo call you?",
+  "@setupName": {
+    "description": "First start"
+  },
+  "setupNameHint": "Your name (optional)",
+  "@setupNameHint": {
+    "description": "First start"
+  },
+  "setupTheme": "Which light do you prefer?",
+  "@setupTheme": {
+    "description": "First start"
+  },
+  "setupCurrency": "Your currency",
+  "@setupCurrency": {
+    "description": "First start"
+  },
+  "setupContinue": "Continue",
+  "@setupContinue": {
+    "description": "First start"
+  },
+  "readyTitle": "Ready when you are",
+  "@readyTitle": {
+    "description": "First start"
+  },
+  "readyMessage": "Begin with a clean page, or look around with sample data first.",
+  "@readyMessage": {
+    "description": "First start"
+  },
+  "readyFresh": "Start fresh",
+  "@readyFresh": {
+    "description": "First start"
+  },
+  "readySample": "Explore with sample data",
+  "@readySample": {
+    "description": "First start"
+  },
+  "readySampleNote": "You can delete the sample data any time under Settings, Data and backup.",
+  "@readySampleNote": {
+    "description": "First start"
+  },
+  "readyLoading": "Preparing your day…",
+  "@readyLoading": {
+    "description": "First start"
+  },
+  "sampleHabitWalk": "Morning walk",
+  "@sampleHabitWalk": {
+    "description": "Sample data: habits"
+  },
+  "sampleHabitRead": "Read 20 pages",
+  "@sampleHabitRead": {
+    "description": "Sample data: habits"
+  },
+  "sampleHabitWater": "Drink water",
+  "@sampleHabitWater": {
+    "description": "Sample data: habits"
+  },
+  "sampleHabitStrength": "Strength training",
+  "@sampleHabitStrength": {
+    "description": "Sample data: habits"
+  },
+  "sampleHabitMeditate": "Meditate",
+  "@sampleHabitMeditate": {
+    "description": "Sample data: habits"
+  },
+  "sampleHabitPlan": "Plan tomorrow",
+  "@sampleHabitPlan": {
+    "description": "Sample data: habits"
+  },
+  "sampleGoalRun": "Run 10 kilometers",
+  "@sampleGoalRun": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalRunInfo": "Build up slowly, two easy runs and one long run a week.",
+  "@sampleGoalRunInfo": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalRunUnit": "km",
+  "@sampleGoalRunUnit": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPortfolio": "Launch my portfolio",
+  "@sampleGoalPortfolio": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPortfolioInfo": "A small site with five projects I am proud of.",
+  "@sampleGoalPortfolioInfo": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPortfolioStep1": "Choose five projects",
+  "@sampleGoalPortfolioStep1": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPortfolioStep2": "Write the case studies",
+  "@sampleGoalPortfolioStep2": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPortfolioStep3": "Design the home page",
+  "@sampleGoalPortfolioStep3": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPortfolioStep4": "Build and test on mobile",
+  "@sampleGoalPortfolioStep4": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPortfolioStep5": "Publish and share",
+  "@sampleGoalPortfolioStep5": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalTrip": "Save for Japan",
+  "@sampleGoalTrip": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalTripInfo": "Two weeks in spring: Tokyo, Kyoto and the coast.",
+  "@sampleGoalTripInfo": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPhoto": "Finish the photography course",
+  "@sampleGoalPhoto": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPhotoStep1": "Light and composition",
+  "@sampleGoalPhotoStep1": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPhotoStep2": "Street photography",
+  "@sampleGoalPhotoStep2": {
+    "description": "Sample data: goals"
+  },
+  "sampleGoalPhotoStep3": "Final project",
+  "@sampleGoalPhotoStep3": {
+    "description": "Sample data: goals"
+  },
+  "sampleTaskSlides": "Finish the quarterly presentation",
+  "@sampleTaskSlides": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskSlidesInfo": "Keep it to ten slides. Lead with the customer story.",
+  "@sampleTaskSlidesInfo": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskSlidesStep1": "Update the numbers",
+  "@sampleTaskSlidesStep1": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskSlidesStep2": "Simplify the charts",
+  "@sampleTaskSlidesStep2": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskSlidesStep3": "Rehearse once out loud",
+  "@sampleTaskSlidesStep3": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskInbox": "Answer three important emails",
+  "@sampleTaskInbox": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskStandup": "Team check-in",
+  "@sampleTaskStandup": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskCase": "Write the second case study",
+  "@sampleTaskCase": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskGroceries": "Buy groceries for the week",
+  "@sampleTaskGroceries": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskPlants": "Water the plants",
+  "@sampleTaskPlants": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskCall": "Call grandma",
+  "@sampleTaskCall": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskDentist": "Book the car inspection",
+  "@sampleTaskDentist": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskBill": "Send the invoice",
+  "@sampleTaskBill": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskHero": "Sketch the portfolio home page",
+  "@sampleTaskHero": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskShoes": "Get new running shoes",
+  "@sampleTaskShoes": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskHotel": "Compare hotels in Kyoto",
+  "@sampleTaskHotel": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskReport": "Review the team report",
+  "@sampleTaskReport": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "sampleTaskPassport": "Renew my passport",
+  "@sampleTaskPassport": {
+    "description": "Sample data: tasks for today and the days around it"
+  },
+  "samplePast1": "Prepare the meeting agenda",
+  "@samplePast1": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast2": "Clean up the desktop",
+  "@samplePast2": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast3": "Pay the electricity bill",
+  "@samplePast3": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast4": "Outline the blog post",
+  "@samplePast4": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast5": "Fix the kitchen lamp",
+  "@samplePast5": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast6": "Back up the photos",
+  "@samplePast6": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast7": "Send feedback to the design team",
+  "@samplePast7": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast8": "Pick up the parcel",
+  "@samplePast8": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast9": "Plan the weekend trip",
+  "@samplePast9": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast10": "Update the project timeline",
+  "@samplePast10": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast11": "Tidy the workspace",
+  "@samplePast11": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast12": "Learn ten new words",
+  "@samplePast12": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast13": "Prepare lunch for tomorrow",
+  "@samplePast13": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast14": "Write the release notes",
+  "@samplePast14": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast15": "Return the library books",
+  "@samplePast15": {
+    "description": "Sample data: finished tasks"
+  },
+  "samplePast16": "Stretch for ten minutes",
+  "@samplePast16": {
+    "description": "Sample data: finished tasks"
+  },
+  "sampleTagDeep": "deep work",
+  "@sampleTagDeep": {
+    "description": "Sample data: finished tasks"
+  },
+  "sampleTagQuick": "quick",
+  "@sampleTagQuick": {
+    "description": "Sample data: finished tasks"
+  },
+  "sampleTagTravel": "travel",
+  "@sampleTagTravel": {
+    "description": "Sample data: finished tasks"
+  },
+  "sampleTagKitchen": "kitchen",
+  "@sampleTagKitchen": {
+    "description": "Sample data: finished tasks"
+  },
+  "sampleNoteKyotoTitle": "Kyoto in four days",
+  "@sampleNoteKyotoTitle": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteKyoto": "Start early\n• Fushimi Inari before eight\n• Tea in Uji on day two\n• Leave one afternoon without a plan\nThe quiet streets behind the temples are the best part.",
+  "@sampleNoteKyoto": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteIdeasTitle": "Portfolio ideas",
+  "@sampleNoteIdeasTitle": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteIdeas": "Show the process, not only the result.\nOne page per project, one sentence that explains why it mattered.",
+  "@sampleNoteIdeas": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteMarketTitle": "Weekend market",
+  "@sampleNoteMarketTitle": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteMarket1": "Tomatoes",
+  "@sampleNoteMarket1": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteMarket2": "Fresh basil",
+  "@sampleNoteMarket2": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteMarket3": "Sourdough bread",
+  "@sampleNoteMarket3": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteMarket4": "Olives",
+  "@sampleNoteMarket4": {
+    "description": "Sample data: notes"
+  },
+  "sampleNotePastaTitle": "Lemon pasta",
+  "@sampleNotePastaTitle": {
+    "description": "Sample data: notes"
+  },
+  "sampleNotePasta": "Zest first, juice last. Save a cup of the pasta water and finish everything in the pan.",
+  "@sampleNotePasta": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteBooksTitle": "Books to read",
+  "@sampleNoteBooksTitle": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteBooks1": "A novel set by the sea",
+  "@sampleNoteBooks1": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteBooks2": "Something about architecture",
+  "@sampleNoteBooks2": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteBooks3": "Essays for the train",
+  "@sampleNoteBooks3": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteMeetingTitle": "Team workshop",
+  "@sampleNoteMeetingTitle": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteMeeting": "Decisions\n• Ship the new onboarding first\n• Test with five people before the end of the month",
+  "@sampleNoteMeeting": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteQuoteTitle": "Worth remembering",
+  "@sampleNoteQuoteTitle": {
+    "description": "Sample data: notes"
+  },
+  "sampleNoteQuote": "Clarity comes from doing, not from thinking about doing.",
+  "@sampleNoteQuote": {
+    "description": "Sample data: notes"
+  },
+  "sampleMoneySalary": "Salary",
+  "@sampleMoneySalary": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyFreelance": "Logo design",
+  "@sampleMoneyFreelance": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyRent": "Rent",
+  "@sampleMoneyRent": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyMarket": "Farmers market",
+  "@sampleMoneyMarket": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneySupermarket": "Supermarket",
+  "@sampleMoneySupermarket": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyTrain": "Train ticket",
+  "@sampleMoneyTrain": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyFuel": "Fuel",
+  "@sampleMoneyFuel": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyCoffee": "Coffee with a friend",
+  "@sampleMoneyCoffee": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyDinner": "Dinner out",
+  "@sampleMoneyDinner": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyLunch": "Lunch at the corner place",
+  "@sampleMoneyLunch": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyCinema": "Cinema",
+  "@sampleMoneyCinema": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyBooks": "Bookshop",
+  "@sampleMoneyBooks": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyPharmacy": "Pharmacy",
+  "@sampleMoneyPharmacy": {
+    "description": "Sample data: money"
+  },
+  "sampleMoneyShoes": "Winter jacket",
+  "@sampleMoneyShoes": {
+    "description": "Sample data: money"
+  },
+  "sampleSubMusic": "Music streaming",
+  "@sampleSubMusic": {
+    "description": "Sample data: money"
+  },
+  "sampleSubCloud": "Cloud storage",
+  "@sampleSubCloud": {
+    "description": "Sample data: money"
+  },
+  "sampleSubGym": "Climbing gym",
+  "@sampleSubGym": {
+    "description": "Sample data: money"
+  },
+  "sampleSubMagazine": "Design magazine",
+  "@sampleSubMagazine": {
+    "description": "Sample data: money"
+  },
+  "sampleEventDinner": "Dinner with Maya",
+  "@sampleEventDinner": {
+    "description": "Sample data: events"
+  },
+  "sampleEventDinnerPlace": "Little Garden",
+  "@sampleEventDinnerPlace": {
+    "description": "Sample data: events"
+  },
+  "sampleEventWorkshop": "Team workshop",
+  "@sampleEventWorkshop": {
+    "description": "Sample data: events"
+  },
+  "sampleEventWorkshopPlace": "Room 4",
+  "@sampleEventWorkshopPlace": {
+    "description": "Sample data: events"
+  },
+  "sampleEventDentist": "Dentist",
+  "@sampleEventDentist": {
+    "description": "Sample data: events"
+  },
+  "sampleEventTrip": "Weekend in the mountains",
+  "@sampleEventTrip": {
+    "description": "Sample data: events"
+  },
+  "sampleEventConcert": "Open air concert",
+  "@sampleEventConcert": {
+    "description": "Sample data: events"
+  },
+  "sampleDay1": "Coffee in the sun before anyone else was awake.",
+  "@sampleDay1": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay2": "The presentation went better than expected.",
+  "@sampleDay2": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay3": "A long call with an old friend.",
+  "@sampleDay3": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay4": "Found the bug that had bothered us for a week.",
+  "@sampleDay4": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay5": "Cooked something new, and it worked.",
+  "@sampleDay5": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay6": "Ran further than ever before.",
+  "@sampleDay6": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay7": "An evening without any screens.",
+  "@sampleDay7": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay8": "Someone thanked me for a small thing I had forgotten.",
+  "@sampleDay8": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay9": "The first page of a very good book.",
+  "@sampleDay9": {
+    "description": "Sample data: journal"
+  },
+  "sampleDay10": "Rain on the window and nowhere to be.",
+  "@sampleDay10": {
+    "description": "Sample data: journal"
+  },
+  "sampleReflection1": "Calm day. I noticed that I work better when the phone is in another room.",
+  "@sampleReflection1": {
+    "description": "Sample data: journal"
+  },
+  "sampleReflection2": "Too many meetings, but the walk home put things back in place.",
+  "@sampleReflection2": {
+    "description": "Sample data: journal"
+  },
+  "sampleReflection3": "I want to keep the mornings slow. They decide how the rest goes.",
+  "@sampleReflection3": {
+    "description": "Sample data: journal"
+  },
+  "sampleAnswer1": "That there was enough time today.",
+  "@sampleAnswer1": {
+    "description": "Sample data: journal"
+  },
+  "sampleAnswer2": "Starting is most of the work.",
+  "@sampleAnswer2": {
+    "description": "Sample data: journal"
+  },
+  "sampleWin1": "Kept the walking streak and finished the presentation.",
+  "@sampleWin1": {
+    "description": "Sample data: weekly review"
+  },
+  "sampleWin2": "Three evenings of real focus on the portfolio.",
+  "@sampleWin2": {
+    "description": "Sample data: weekly review"
+  },
+  "sampleLesson1": "Plan fewer things on Mondays.",
+  "@sampleLesson1": {
+    "description": "Sample data: weekly review"
+  },
+  "sampleLesson2": "Focus in the morning, meetings in the afternoon.",
+  "@sampleLesson2": {
+    "description": "Sample data: weekly review"
+  },
+  "sampleIntention1": "Finish the second case study",
+  "@sampleIntention1": {
+    "description": "Sample data: weekly review"
+  },
+  "sampleIntention2": "Two runs and one long walk",
+  "@sampleIntention2": {
+    "description": "Sample data: weekly review"
+  },
+  "sampleIntention3": "One evening offline",
+  "@sampleIntention3": {
+    "description": "Sample data: weekly review"
+  }
+}
