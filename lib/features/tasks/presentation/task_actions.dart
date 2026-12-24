@@ -5,6 +5,7 @@ import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/overlays.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/task.dart';
 
 /// Completes or reopens a task and offers to undo it.
@@ -19,7 +20,7 @@ Future<void> toggleTask(BuildContext context, WidgetRef ref, Task task) async {
   final recurrence = task.recurrence;
   final next = recurrence == null || task.dueDay == null
       ? null
-      : recurrence.nextAfterCompletion(due: task.dueDay!, today: today);
+      : recurrence.nextAfterCompletion(due: task.dueDay!, today: today, series: task.seriesDay);
   Toasts.show(
     context,
     next == null
@@ -34,26 +35,20 @@ Future<void> postponeTask(BuildContext context, WidgetRef ref, Task task) async 
   final repository = ref.read(taskRepositoryProvider);
   final l10n = context.l10n;
   final tomorrow = ref.read(todayProvider).addDays(1);
-  final before = task.dueDay;
-  await repository.reschedule(task.id, tomorrow);
-  if (!context.mounted) return;
+  final moves = await repository.reschedule([task.id], tomorrow);
+  if (!context.mounted || moves.isEmpty) return;
   Toasts.show(
     context,
     l10n.tasksPostponedToast,
     icon: VIcon.calendar,
-    actionLabel: before == null ? null : l10n.commonUndo,
-    onAction: before == null ? null : () => repository.reschedule(task.id, before),
+    actionLabel: l10n.commonUndo,
+    onAction: () => repository.undoReschedule(moves),
   );
 }
 
-Future<bool> deleteTask(BuildContext context, WidgetRef ref, Task task) async {
-  final l10n = context.l10n;
-  final ok = await confirmAction(
-    context,
-    title: l10n.tasksDeleteTitle,
-    message: l10n.tasksDeleteMessage,
-    confirmLabel: l10n.commonDelete,
-  );
-  if (ok) await ref.read(taskRepositoryProvider).delete(task.id);
-  return ok;
-}
+Future<bool> deleteTask(BuildContext context, WidgetRef ref, Task task) => deleteToTrash(
+  context,
+  ref,
+  title: context.l10n.tasksDeleteTitle,
+  delete: () => ref.read(taskRepositoryProvider).delete(task.id),
+);

@@ -44,16 +44,20 @@ class AgendaTile extends ConsumerWidget {
     final colors = context.colors;
     final entry = item;
     return switch (entry) {
-      EventAgenda(:final event) => _Line(
+      EventAgenda(:final date, :final event) => _Line(
         color: agendaColor(colors, entry),
         title: event.title,
         detail: [
           eventTime(fmt, event),
           if (event.location.isNotEmpty) event.location,
-          if (event.endDay != event.startDay) l10n.calendarUntil(fmt.shortDate(event.endDay)),
+          if (date.endDay != date.startDay) l10n.calendarUntil(fmt.shortDate(date.endDay)),
         ].join('  ·  '),
-        leading: VIconView(VIcon.calendar, size: 21, color: colors.hue(event.hue)),
-        onTap: () => showEventEditor(context, event: event),
+        leading: VIconView(
+          event.repeats ? VIcon.repeat : VIcon.calendar,
+          size: 21,
+          color: colors.hue(event.hue),
+        ),
+        onTap: () => showEventEditor(context, date: date),
       ),
       TaskAgenda(item: final task) => _Line(
         color: agendaColor(colors, entry),
@@ -91,7 +95,9 @@ class AgendaTile extends ConsumerWidget {
       RenewalAgenda(:final subscription) => _Line(
         color: agendaColor(colors, entry),
         title: subscription.name,
-        detail: '${l10n.calendarRenewal}  ·  ${fmt.money(subscription.amount)}',
+        detail:
+            '${subscription.isIncome ? l10n.subsIncome : l10n.calendarRenewal}'
+            '  ·  ${fmt.money(subscription.amount)}',
         leading: VIconView(VIcon.repeat, size: 21, color: colors.hue(subscription.hue)),
         onTap: () => context.push('/finance/subscriptions'),
       ),
@@ -146,7 +152,7 @@ class _Line extends StatelessWidget {
                 ),
                 Text(
                   detail,
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: context.text.caption,
                 ),
@@ -161,19 +167,20 @@ class _Line extends StatelessWidget {
 
 /// An event with its date, for lists that span several days.
 class EventTile extends StatelessWidget {
-  const EventTile({super.key, required this.event, required this.today});
+  const EventTile({super.key, required this.date, required this.today});
 
-  final CalendarEvent event;
+  final EventDate date;
   final Day today;
 
   @override
   Widget build(BuildContext context) {
     final fmt = context.fmt;
-    final day = Day.max(event.startDay, today);
+    final event = date.event;
+    final day = Day.max(date.startDay, today);
     return GlassPanel(
       radius: 20,
       padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 16, 10),
-      onTap: () => showEventEditor(context, event: event),
+      onTap: () => showEventEditor(context, date: date),
       child: Row(
         children: [
           DateTab(day: day, hue: event.hue),
@@ -189,7 +196,7 @@ class EventTile extends StatelessWidget {
                     eventTime(fmt, event),
                     if (event.location.isNotEmpty) event.location,
                   ].join('  ·  '),
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: context.text.caption,
                 ),

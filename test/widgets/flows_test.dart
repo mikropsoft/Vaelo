@@ -17,14 +17,6 @@ void main() {
   Finder label(String text) => find.bySemanticsLabel(text);
   Finder field(int index) => find.byType(EditableText).hitTestable().at(index);
 
-  /// Badges earned along the way open on top; close them like a user would.
-  Future<void> dismissCelebrations(AppHarness app) async {
-    await app.settle();
-    while (app.container.read(celebrationProvider).isNotEmpty) {
-      await app.tap(find.text('Continue').last);
-    }
-  }
-
   testWidgets('first start leads through setup to an empty day', (tester) async {
     final app = await AppHarness.start(tester, now: _now, settings: const AppSettings());
     await app.tap(find.text('Get started'));
@@ -73,7 +65,7 @@ void main() {
     expect(find.text('0%'), findsOneWidget);
     await app.scrollTo(find.text('Write the plan'));
     await app.tap(find.byType(VCheck));
-    await dismissCelebrations(app);
+    await app.dismissCelebrations();
     await tester.fling(find.byType(CustomScrollView).hitTestable(), const Offset(0, 900), 3000);
     await app.settle();
     expect(find.text('100%'), findsOneWidget);
@@ -93,13 +85,13 @@ void main() {
     await app.go('/notes/new');
     await tester.enterText(field(1), 'Pasted in one go');
     await tester.binding.handlePopRoute();
-    await dismissCelebrations(app);
+    await app.dismissCelebrations();
     expect(snapshot.read().value!.notes.single.note.plainText, 'Pasted in one go');
 
     await app.go('/journal/2026-07-22');
     await tester.enterText(field(0), 'A walk in the sun');
     await tester.binding.handlePopRoute();
-    await dismissCelebrations(app);
+    await app.dismissCelebrations();
     expect(snapshot.read().value!.journal.single.entry.highlight, 'A walk in the sun');
 
     await app.go('/review');
@@ -155,7 +147,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await dismissCelebrations(app);
+    await app.dismissCelebrations();
     final session = app.container.read(sessionsProvider).value!.single;
     expect(session.elapsedSeconds, 1500);
     expect(session.completed, isTrue);
@@ -187,7 +179,7 @@ void main() {
       await app.tap(label('New entry').first);
       await tester.enterText(field(0), amount);
       await app.tap(find.text('Save'));
-      await dismissCelebrations(app);
+      await app.dismissCelebrations();
     }
     expect(find.text(r'$75.50'), findsWidgets);
     expect(app.gateway.shown.length, 1);

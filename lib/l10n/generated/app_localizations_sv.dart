@@ -110,6 +110,21 @@ class AppLocalizationsSv extends AppLocalizations {
   String get vaultRetry => 'Försök igen';
 
   @override
+  String get saveFailed => 'Det gick inte att spara. Försök igen.';
+
+  @override
+  String get saveRetrying => 'Inte sparat än. Vaelo fortsätter att försöka.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'De data som inte går att öppna raderas och ersätts av kopian från $date ($rows).';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'De data som inte går att öppna raderas för gott och Vaelo börjar tomt.';
+
+  @override
   String get dayToday => 'I dag';
 
   @override
@@ -532,6 +547,49 @@ class AppLocalizationsSv extends AppLocalizations {
   String get channelBudgets => 'Budgetvarningar';
 
   @override
+  String get channelJournal => 'Påminnelse om dagboken';
+
+  @override
+  String get channelReview => 'Påminnelse om veckans tillbakablick';
+
+  @override
+  String get channelBackup => 'Påminnelse om säkerhetskopia';
+
+  @override
+  String get notifyActionDone => 'Klar';
+
+  @override
+  String get notifyActionSnooze => 'Om 1 timme';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name kommer snart';
+  }
+
+  @override
+  String get notifyJournalTitle => 'Hur var din dag?';
+
+  @override
+  String get notifyJournalBody => 'Några få ord i dagboken räcker.';
+
+  @override
+  String get notifyReviewTitle => 'Dags att blicka tillbaka';
+
+  @override
+  String get notifyReviewBody => 'Din vecka är redo för sin tillbakablick.';
+
+  @override
+  String get notifyBackupTitle => 'Dags för en säkerhetskopia';
+
+  @override
+  String get notifyBackupNever => 'Du har ingen säkerhetskopia än.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'Din senaste säkerhetskopia är från $date.';
+  }
+
+  @override
   String get tasksTitle => 'Uppgifter';
 
   @override
@@ -718,9 +776,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'Radera den här uppgiften?';
-
-  @override
-  String get tasksDeleteMessage => 'Uppgiften och dess steg tas bort för gott.';
 
   @override
   String get tasksEmptyTodayTitle => 'Inget kvar för i dag';
@@ -971,7 +1026,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get habitsArchivedEmpty => 'Inga arkiverade vanor';
 
   @override
-  String get habitsArchivedEmptyMessage => 'Vanor du pausar vilar här med sin historik.';
+  String get habitsArchivedEmptyMessage => 'Vanor du arkiverar vilar här med sin historik.';
 
   @override
   String get habitsDeleteTitle => 'Radera den här vanan?';
@@ -990,6 +1045,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String habitsWeekOf(String day) {
     return 'Veckan från $day';
   }
+
+  @override
+  String get habitsReorder => 'Ändra ordning';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return 'Pausad till och med $day';
+  }
+
+  @override
+  String get habitsPauseTitle => 'Hur länge vill du pausa?';
+
+  @override
+  String get habitsPauseOpen => 'Tills jag återupptar den';
+
+  @override
+  String get habitsPauseDetail => 'Din svit förblir som den är';
 
   @override
   String get goalsTitle => 'Mål';
@@ -1173,6 +1245,35 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalsCelebrate => 'Målet är nått. Det krävde karaktär.';
 
   @override
+  String get goalsLinkedHabits => 'Kopplade vanor';
+
+  @override
+  String get goalsNoHabits =>
+      'Koppla vanor när du redigerar dem, så räknas varje klar dag här.';
+
+  @override
+  String get goalsTargetSame => 'Start och mål kan inte vara samma';
+
+  @override
+  String get goalsFieldTimes => 'Klara dagar att nå';
+
+  @override
+  String get goalsHabitsHint => 'Varje dag du klarar en kopplad vana räknas som en.';
+
+  @override
+  String get goalsFieldStartValue => 'Startvärde';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done av $total dagar';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, ner till $target';
+  }
+
+  @override
   String get notesTitle => 'Anteckningar';
 
   @override
@@ -1277,9 +1378,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'Radera den här anteckningen?';
-
-  @override
-  String get notesDeleteMessage => 'Anteckningen tas bort för gott.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1574,6 +1672,23 @@ class AppLocalizationsSv extends AppLocalizations {
       'Förnyelser läggs till bland dina utgifter automatiskt, exakt en gång.';
 
   @override
+  String get subsIncome => 'Fast inkomst';
+
+  @override
+  String get subsIncomeNew => 'Ny fast inkomst';
+
+  @override
+  String get subsIncomeEdit => 'Redigera fast inkomst';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'Nästa betalning: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'Radera den här fasta inkomsten?';
+
+  @override
   String get calendarTitle => 'Kalender';
 
   @override
@@ -1690,6 +1805,20 @@ class AppLocalizationsSv extends AppLocalizations {
   String calendarUntil(String day) {
     return 'till $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'Bara $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'Alla datum';
+
+  @override
+  String get calendarFieldUntil => 'Upprepa till och med';
+
+  @override
+  String get calendarRepeatDetail => 'Ändringar gäller alla datum';
 
   @override
   String get focusTitle => 'Fokus';
@@ -1985,10 +2114,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'Radera den här dagen ur dagboken?';
-
-  @override
-  String get journalDeleteMessage =>
-      'Dina ord och ditt humör för den här dagen tas bort för gott.';
 
   @override
   String get journalNoWords => 'Bara humör';
@@ -3003,6 +3128,29 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsMore => 'Mer';
 
   @override
+  String get settingsFirstWeekday => 'Veckan börjar på';
+
+  @override
+  String get settingsLock => 'Applås';
+
+  @override
+  String get settingsLockDetail =>
+      'Öppnas med ditt fingeravtryck, ditt ansikte eller telefonens PIN-kod';
+
+  @override
+  String get settingsLockMissing => 'Ställ först in ett skärmlås på din telefon.';
+
+  @override
+  String get settingsHide => 'Dölj bland senaste appar';
+
+  @override
+  String get settingsHideDetail =>
+      'Visar ett tomt kort där. På Android 12 och äldre blockeras även skärmbilder.';
+
+  @override
+  String get settingsPromise => 'Så skyddas dina data';
+
+  @override
   String get notifTitle => 'Aviseringar';
 
   @override
@@ -3055,6 +3203,15 @@ class AppLocalizationsSv extends AppLocalizations {
       'Varje påminnelse skapas på den här enheten. Inget skickas över internet.';
 
   @override
+  String get notifJournalDetail => 'Varje dag, om du inte redan har skrivit';
+
+  @override
+  String get notifReviewDetail => 'På veckans sista dag';
+
+  @override
+  String get notifBackupDetail => '30 dagar efter den senaste';
+
+  @override
   String get dataTitle => 'Data och säkerhetskopia';
 
   @override
@@ -3064,10 +3221,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dataBackupCreate => 'Skapa säkerhetskopia';
 
   @override
-  String get dataBackupCreateDetail => 'En JSON-fil med allt i';
-
-  @override
-  String get dataBackupPlain => 'Filen är inte krypterad. Förvara den på ett säkert ställe.';
+  String get dataBackupPlain => 'Utan lösenord kan alla som har filen läsa den.';
 
   @override
   String get dataBackupSaved => 'Säkerhetskopian sparad';
@@ -3164,6 +3318,164 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'Filen kunde inte läsas.';
+
+  @override
+  String get dataErrorPassword => 'Det lösenordet öppnar inte den här kopian.';
+
+  @override
+  String get passwordField => 'Lösenord';
+
+  @override
+  String get passwordRepeat => 'Upprepa lösenordet';
+
+  @override
+  String get passwordShow => 'Visa lösenord';
+
+  @override
+  String get passwordHide => 'Dölj lösenord';
+
+  @override
+  String passwordShort(int count) {
+    return 'Använd minst $count tecken';
+  }
+
+  @override
+  String get passwordDiffers => 'De två lösenorden är olika';
+
+  @override
+  String get dataBackupWithPassword => 'Spara med lösenord';
+
+  @override
+  String get dataBackupWithout => 'Spara utan lösenord';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'Kopian öppnas bara med det här lösenordet. Ingen kan återskapa det, så förvara det säkert.';
+
+  @override
+  String get dataBackupNone => 'Ingen säkerhetskopia än';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'Senaste säkerhetskopian: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'Den här kopian har ett lösenord';
+
+  @override
+  String get dataPasswordOpen => 'Öppna';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'Du kan ångra det här i $days dagar.';
+  }
+
+  @override
+  String get dataUndoRestore => 'Ångra den senaste återställningen';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'Återställd: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'Det som fanns i Vaelo före återställningen kommer tillbaka och ersätter det som finns där nu.';
+
+  @override
+  String get dataSamples => 'Radera exemplen';
+
+  @override
+  String get dataSamplesDetail => 'Det du själv har lagt till eller ändrat blir kvar';
+
+  @override
+  String get dataSamplesTitle => 'Radera exemplen?';
+
+  @override
+  String get dataSamplesMessage =>
+      'Alla exempel du inte har ändrat raderas för gott, med de XP och märken de gav. Dina egna saker blir kvar.';
+
+  @override
+  String get dataSamplesDone => 'Exemplen raderade';
+
+  @override
+  String get searchHint => 'Sök överallt';
+
+  @override
+  String get searchIdleTitle => 'Vad letar du efter?';
+
+  @override
+  String get searchIdleMessage =>
+      'Uppgifter, vanor, mål, anteckningar, händelser, pengar och dagbok på ett ställe.';
+
+  @override
+  String get searchNothingMessage => 'Prova ett annat eller kortare ord.';
+
+  @override
+  String get widgetAllDone => 'Allt klart för i dag';
+
+  @override
+  String get widgetFree => 'Inget planerat';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saker att göra',
+      one: '1 sak att göra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Öppna Vaelo för att se din dag';
+
+  @override
+  String get lockTitle => 'Vaelo är låst';
+
+  @override
+  String get lockOpen => 'Lås upp';
+
+  @override
+  String get lockReason => 'Lås upp Vaelo';
+
+  @override
+  String get lockGone => 'Applåset är av eftersom telefonen inte längre har något skärmlås.';
+
+  @override
+  String get trashToast => 'Raderat';
+
+  @override
+  String get trashRestored => 'Tillbakahämtat';
+
+  @override
+  String get trashTitle => 'Nyligen raderat';
+
+  @override
+  String trashNote(int days) {
+    return 'Du kan hämta tillbaka det i $days dagar under Data och säkerhetskopia.';
+  }
+
+  @override
+  String get trashDayTaken => 'Det finns redan en sida för den här dagen. Radera den först.';
+
+  @override
+  String get trashEmptyAction => 'Töm';
+
+  @override
+  String get trashEmptyTitle => 'Här finns inget';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'Det du raderar finns kvar här i $days dagar innan det är borta för gott.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'Raderat: $day';
+  }
 
   @override
   String get csvDate => 'Datum';

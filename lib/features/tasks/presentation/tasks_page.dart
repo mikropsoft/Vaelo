@@ -367,7 +367,7 @@ class _FilterSheet extends ConsumerWidget {
     final tags = ref.watch(tagsProvider).value ?? const [];
     void set(TaskFilter next) => ref.read(taskFilterProvider.notifier).set(next);
 
-    Widget wrap(List<Widget> chips) => Wrap(spacing: 8, runSpacing: 8, children: chips);
+    Widget wrap(List<Widget> chips) => Wrap(spacing: 8, children: chips);
 
     return VSheet(
       title: l10n.tasksFilterTitle,

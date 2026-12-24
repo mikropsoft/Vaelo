@@ -3,16 +3,21 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/tag_store.dart';
+import '../../../core/database/trash_store.dart';
+import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../tasks/domain/task.dart' show Tag;
 import '../domain/note.dart';
 
 class DriftNoteRepository implements NoteRepository {
-  DriftNoteRepository(this._db, this._clock) : _tags = TagStore(_db);
+  DriftNoteRepository(this._db, this._clock)
+    : _tags = TagStore(_db),
+      _trash = TrashStore(_db, _clock);
 
   final AppDatabase _db;
   final Clock _clock;
   final TagStore _tags;
+  final TrashStore _trash;
 
   @override
   Stream<List<NoteItem>> watchAll() => _db.observe(
@@ -73,6 +78,7 @@ class DriftNoteRepository implements NoteRepository {
           );
     } else {
       id = draft.id!;
+      await _db.claim('notes', id);
       await (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(fields);
     }
 
@@ -120,8 +126,14 @@ class DriftNoteRepository implements NoteRepository {
       (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(fields);
 
   @override
-  Future<void> delete(int id) => _db.transaction(() async {
-    await (_db.delete(_db.notes)..where((n) => n.id.equals(id))).go();
-    await _tags.prune();
-  });
+  Future<int?> delete(int id) async {
+    final note = (await watchAll().first).firstWhereOrNull((n) => n.id == id);
+    if (note == null) return null;
+    if (!note.isBlank) return _trash.discard(TrashKind.note, id, title: note.label);
+    await _db.transaction(() async {
+      await (_db.delete(_db.notes)..where((n) => n.id.equals(id))).go();
+      await _tags.prune();
+    });
+    return null;
+  }
 }

@@ -1,8 +1,10 @@
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/database/app_database.dart';
 import 'package:vaelo/core/database/backup_service.dart';
+import 'package:vaelo/core/database/trash_store.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/features/achievements/data/drift_experience_repository.dart';
@@ -25,11 +27,13 @@ final english = lookupAppLocalizations(const Locale('en'));
 
 /// A real database in memory, all repositories, and a clock to move by hand.
 class TestVault {
-  TestVault([DateTime? start]) : now = start ?? DateTime(2026, 3, 11, 9, 30) {
+  TestVault([DateTime? start, QueryExecutor? file])
+    : now = start ?? DateTime(2026, 3, 11, 9, 30),
+      db = AppDatabase(file ?? NativeDatabase.memory()) {
     addTearDown(db.close);
   }
 
-  final db = AppDatabase(NativeDatabase.memory());
+  final AppDatabase db;
   DateTime now;
 
   DateTime _clock() => now;
@@ -48,6 +52,7 @@ class TestVault {
   late final categories = DriftCategoryRepository(db);
   late final settings = DriftSettingsRepository(db);
   late final backup = BackupService(db, _clock);
+  late final trash = TrashStore(db, _clock);
 
   Future<int> category(CategoryModule module, String preset) async =>
       (await categories.watchAll().first)
@@ -66,6 +71,8 @@ class TestVault {
     postponements: await tasks.watchPostponements().first,
     habits: await habits.watchHabits().first,
     habitLogs: await habits.watchLogs().first,
+    habitChanges: await habits.watchChanges().first,
+    habitPauses: await habits.watchPauses().first,
     goals: await goals.watchAll().first,
     notes: await notes.watchAll().first,
     entries: await finance.watchEntries().first,

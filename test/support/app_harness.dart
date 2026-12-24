@@ -16,21 +16,29 @@ import 'package:vaelo/core/database/app_database.dart';
 import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/theme/typography.dart';
+import 'package:vaelo/core/widgets/controls.dart';
+import 'package:vaelo/features/achievements/presentation/unlock_watcher.dart';
 import 'package:vaelo/features/onboarding/data/sample_data.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
+import 'package:vaelo/features/settings/presentation/backup_flow.dart';
 
 import 'fake_gateway.dart';
+import 'fake_system.dart';
 
 /// The whole app on an in-memory database with a clock the test controls.
 class AppHarness {
-  AppHarness._(this.tester, this.db, this.gateway, this._now)
-    : container = _wire(db, gateway, _now);
+  AppHarness._(this.tester, this.db, this._now, this.folder);
 
   final WidgetTester tester;
   final AppDatabase db;
-  final FakeNotificationGateway gateway;
+  final gateway = FakeNotificationGateway();
+  final system = FakeSystemBridge();
+  final files = FakeFileStore();
+
+  /// Where the app keeps its files.
+  final Directory folder;
   final List<DateTime> _now;
-  ProviderContainer container;
+  late ProviderContainer container = _wire();
   final _frame = GlobalKey();
 
   DateTime get now => _now.single;
@@ -50,8 +58,8 @@ class AppHarness {
     PackageInfo.setMockInitialValues(
       appName: 'Vaelo',
       packageName: 'com.vaelo.app',
-      version: '1.0.0',
-      buildNumber: '1',
+      version: '1.1.0',
+      buildNumber: '2',
       buildSignature: '',
     );
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -62,10 +70,10 @@ class AppHarness {
       ..viewPadding = _viewPadding(padding, ratio);
     addTearDown(tester.view.reset);
 
-    final clock = [now];
-    final gateway = FakeNotificationGateway();
+    final folder = Directory.systemTemp.createTempSync('vaelo_app');
+    addTearDown(() => folder.deleteSync(recursive: true));
     final db = AppDatabase(NativeDatabase.memory());
-    final harness = AppHarness._(tester, db, gateway, clock);
+    final harness = AppHarness._(tester, db, [now], folder);
     await tester.runAsync(() async {
       await db.customSelect('SELECT 1').get();
       if (samples) {
@@ -78,16 +86,16 @@ class AppHarness {
     return harness;
   }
 
-  static ProviderContainer _wire(
-    AppDatabase db,
-    FakeNotificationGateway gateway,
-    List<DateTime> now,
-  ) => ProviderContainer(
+  ProviderContainer _wire() => ProviderContainer(
     retry: (_, _) => null,
     overrides: [
       databaseProvider.overrideWithValue(db),
-      clockProvider.overrideWithValue(() => now.single),
+      clockProvider.overrideWithValue(() => now),
       notificationGatewayProvider.overrideWithValue(gateway),
+      systemBridgeProvider.overrideWithValue(system),
+      fileStoreProvider.overrideWithValue(files),
+      appFolderProvider.overrideWithValue(() async => folder),
+      scratchFolderProvider.overrideWithValue(() async => folder),
     ],
   );
 
@@ -97,7 +105,7 @@ class AppHarness {
     container.dispose();
     await settle(2);
     now = now.add(after);
-    container = _wire(db, gateway, _now);
+    container = _wire();
     await _show();
   }
 
@@ -168,6 +176,32 @@ class AppHarness {
     await settle();
   }
 
+  /// Badges earned along the way open on top; closes them like a user would.
+  Future<void> dismissCelebrations() async {
+    await settle();
+    while (container.read(celebrationProvider).isNotEmpty) {
+      await tap(find.text('Continue').last);
+    }
+  }
+
+  /// Tries every choice of every switch inside [area] and calls [look] each time.
+  Future<void> tryChoices(Finder area, {void Function()? look}) async {
+    final switches = find.descendant(
+      of: area,
+      matching: find.byWidgetPredicate((widget) => widget is SegmentedGlass<Object?>),
+    );
+    for (var i = 0; i < switches.evaluate().length; i++) {
+      final labels = [
+        for (final segment in tester.widget<SegmentedGlass<Object?>>(switches.at(i)).segments)
+          segment.label,
+      ];
+      for (final label in [...labels.reversed, ...labels]) {
+        await tap(find.descendant(of: switches.at(i), matching: find.text(label)));
+        look?.call();
+      }
+    }
+  }
+
   Future<void> capture(String path) async {
     final boundary = _frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     await tester.runAsync(() async {
@@ -185,7 +219,8 @@ class AppHarness {
     await tester.pumpWidget(const SizedBox());
     container.dispose();
     await tester.runAsync(db.close);
-    await tester.pump(const Duration(seconds: 1));
+    // Long enough for the last message to have gone.
+    await tester.pump(const Duration(seconds: 6));
   }
 }
 

@@ -96,7 +96,7 @@ class _IntentionsCardState extends ConsumerState<IntentionsCard> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _add(),
             suffix: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 6),
+              padding: const EdgeInsetsDirectional.only(end: 1),
               child: IconOrb(icon: VIcon.plus, label: l10n.commonAdd, size: 38, onTap: _add),
             ),
           ),

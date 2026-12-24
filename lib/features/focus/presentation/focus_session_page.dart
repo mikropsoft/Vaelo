@@ -11,6 +11,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/entrance.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/progress.dart';
 import '../../achievements/domain/experience.dart';
@@ -202,11 +203,14 @@ class _Running extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      endsAt == null
-                          ? l10n.focusPausedState
-                          : l10n.focusEndsAt(fmt.timeOf(endsAt)),
-                      style: context.text.caption,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: math.max(size, 190) * 0.72),
+                      child: FitText(
+                        endsAt == null
+                            ? l10n.focusPausedState
+                            : l10n.focusEndsAt(fmt.timeOf(endsAt)),
+                        style: context.text.caption,
+                      ),
                     ),
                   ],
                 ),

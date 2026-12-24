@@ -74,7 +74,7 @@ class CsvExport {
     final rows = [
       for (final habit in data.habitProgress)
         for (final MapEntry(key: day, value: count) in habit.counts.entries)
-          (day, habit.habit.name, count, habit.habit.targetCount),
+          (day, habit.habit.name, count, habit.targetOn(day)),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     for (final (day, name, count, target) in rows) {
       yield [day.iso, name, count, target];

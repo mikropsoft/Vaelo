@@ -1,0 +1,104 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/core/database/app_database.dart';
+import 'package:vaelo/core/database/migrations.dart';
+import 'package:vaelo/core/domain/day.dart';
+import 'package:vaelo/features/finance/domain/finance.dart';
+import 'package:vaelo/features/goals/domain/goal.dart';
+import 'package:vaelo/features/statistics/domain/data_snapshot.dart';
+
+import '../support/test_vault.dart';
+
+/// The files in test/fixtures were written by Vaelo 1.0.0.
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final backup = File('test/fixtures/backup_v1.json').readAsStringSync();
+
+  Map<String, int> rowsOf(String json) => {
+    for (final MapEntry(:key, :value)
+        in ((jsonDecode(json) as Map<String, dynamic>)['tables'] as Map<String, dynamic>)
+            .entries)
+      key: (value as List<dynamic>).length,
+  };
+
+  void expectOldData(DataSnapshot data) {
+    expect(data.tasks.length, greaterThan(50));
+    expect(data.subscriptions, isNotEmpty);
+    expect(data.subscriptions.every((s) => s.kind == EntryKind.expense), isTrue);
+    final weight = data.goals.singleWhere((g) => g.goal.title == 'Weigh 80 kg');
+    expect(weight.goal.tracking, GoalTracking.value);
+    expect(weight.values.last.value, 95);
+  }
+
+  test('every schema change also reaches old backups', () {
+    expect(backupSteps.keys, migrationSteps.keys);
+    expect(migrationSteps.keys.last, AppDatabase.currentSchema);
+  });
+
+  test('a backup of version 1.0.0 is restored completely', () async {
+    final v = TestVault();
+    await v.backup.restore(backup);
+    final restored = rowsOf(await v.backup.export());
+    for (final MapEntry(key: table, value: rows) in rowsOf(backup).entries) {
+      expect(restored[table], rows, reason: table);
+    }
+    expect((await v.settings.load()).displayName, 'Ada');
+    expectOldData(await v.snapshot());
+  });
+
+  test('a database of version 1.0.0 is brought up to date', () async {
+    final folder = Directory.systemTemp.createTempSync('vaelo_upgrade');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('test/fixtures/vaelo_v1.bin').copySync('${folder.path}/vaelo.db');
+    final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
+    final counts = rowsOf(await v.backup.export());
+    for (final MapEntry(key: table, value: rows) in rowsOf(backup).entries) {
+      expect(counts[table], rows, reason: table);
+    }
+    expectOldData(await v.snapshot());
+    // A fresh database and an upgraded one accept the same new things.
+    final goal = (await v.snapshot()).goals.first.goal;
+    await v.db.customStatement('UPDATE habits SET goal_id = ${goal.id}');
+    expect((await v.habits.watchHabits().first).every((h) => h.goalId == goal.id), isTrue);
+    await v.db.close();
+  });
+
+  test('numbers of deleted things are not given out again after a restore', () async {
+    final v = TestVault();
+    await v.backup.restore(backup);
+    final last = (await v.snapshot()).tasks.map((t) => t.id).reduce((a, b) => a > b ? a : b);
+    await v.tasks.delete(last);
+    final copy = await v.backup.export();
+    final other = TestVault();
+    await other.backup.restore(copy);
+    final fresh = await other.db
+        .customSelect("SELECT seq FROM sqlite_sequence WHERE name = 'tasks'")
+        .getSingle();
+    expect(fresh.read<int>('seq'), greaterThanOrEqualTo(last));
+  });
+
+  test('a restore can be undone until its safety copy is dropped', () async {
+    final v = TestVault();
+    await v.settings.save((await v.settings.load()).copyWith(displayName: 'Before'));
+    expect(await v.backup.watchSafetyCopy().first, isNull);
+    await v.backup.restore(backup);
+    expect(Day.of((await v.backup.watchSafetyCopy().first)!.toLocal()), v.today);
+
+    await v.backup.undoRestore();
+    expect((await v.settings.load()).displayName, 'Before');
+    expect((await v.snapshot()).tasks, isEmpty);
+    await v.backup.undoRestore();
+    expect((await v.settings.load()).displayName, 'Ada', reason: 'the undo can be undone');
+
+    v.now = v.now.add(const Duration(days: 29));
+    await v.backup.dropOldSafetyCopy();
+    expect(await v.backup.watchSafetyCopy().first, isNotNull);
+    v.now = v.now.add(const Duration(days: 2));
+    await v.backup.dropOldSafetyCopy();
+    expect(await v.backup.watchSafetyCopy().first, isNull);
+  });
+}

@@ -137,6 +137,7 @@ class _TaskLine extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 7),
               child: SplitRow(
+                minHeight: touchSize - 14,
                 lineGap: 1,
                 start: FitText.words(
                   task.title,
@@ -216,29 +217,29 @@ class AgendaTileCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(l10n.dashEventsSoon, style: context.text.labelSoft),
             const SizedBox(height: 8),
-            for (final event in events)
+            for (final date in events)
               Pressable(
-                onTap: () => context.push('/calendar?day=${event.startDay.iso}'),
+                onTap: () => context.push('/calendar?day=${date.startDay.iso}'),
                 scale: 0.985,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
                   child: Row(
                     children: [
-                      DateTab(day: Day.max(event.startDay, view.today), hue: event.hue),
+                      DateTab(day: Day.max(date.startDay, view.today), hue: date.event.hue),
                       const SizedBox(width: 13),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             FitText.words(
-                              event.title,
+                              date.event.title,
                               maxLines: 2,
                               style: context.text.bodyStrong,
                             ),
                             Text(
-                              '${context.fmt.relative(Day.max(event.startDay, view.today), view.today)}'
-                              '  ·  ${eventTime(context.fmt, event)}',
-                              maxLines: 2,
+                              '${context.fmt.relative(Day.max(date.startDay, view.today), view.today)}'
+                              '  ·  ${eventTime(context.fmt, date.event)}',
+                              maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: context.text.caption,
                             ),
@@ -271,11 +272,18 @@ class OverdueCard extends ConsumerWidget {
         label: l10n.dashOverdueMove,
         onTap: () async {
           final repository = ref.read(taskRepositoryProvider);
-          for (final item in view.overdue) {
-            await repository.reschedule(item.id, view.today);
-          }
+          final moves = await repository.reschedule(
+            view.overdue.map((item) => item.id),
+            view.today,
+          );
           if (context.mounted) {
-            Toasts.show(context, l10n.dashOverdueMoved, icon: VIcon.calendar);
+            Toasts.show(
+              context,
+              l10n.dashOverdueMoved,
+              icon: VIcon.calendar,
+              actionLabel: l10n.commonUndo,
+              onAction: () => repository.undoReschedule(moves),
+            );
           }
         },
       ),
@@ -410,7 +418,7 @@ class GoalsCard extends StatelessWidget {
                               goalProgressLabel(context.fmt, item),
                               ?goalDeadline(context.fmt, item.goal, view.today)?.text,
                             ].join('  ·  '),
-                            maxLines: 2,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: context.text.caption,
                           ),
@@ -658,7 +666,7 @@ class IntentionsTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    void open() => context.push('/review?week=${view.today.startOfWeek().iso}');
+    void open() => context.push('/review?week=${view.week.start.iso}');
     return _Tile(
       title: l10n.dashIntentions,
       child: Column(

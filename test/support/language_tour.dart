@@ -4,23 +4,30 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/app/vault_rescue.dart';
+import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/core/icons/v_icons.dart';
 import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/core/providers/providers.dart';
+import 'package:vaelo/core/system/system_bridge.dart';
 import 'package:vaelo/core/widgets/buttons.dart';
 import 'package:vaelo/core/widgets/overlays.dart';
 import 'package:vaelo/core/widgets/pickers.dart';
+import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/calendar/presentation/event_editor.dart';
 import 'package:vaelo/features/categories/domain/category.dart';
 import 'package:vaelo/features/categories/presentation/category_field.dart';
 import 'package:vaelo/features/dashboard/presentation/create_sheet.dart';
 import 'package:vaelo/features/dashboard/presentation/customize_sheet.dart';
+import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/finance/presentation/entry_editor.dart';
 import 'package:vaelo/features/finance/presentation/subscription_editor.dart';
 import 'package:vaelo/features/focus/presentation/focus_plan_sheet.dart';
 import 'package:vaelo/features/goals/presentation/goal_editor.dart';
 import 'package:vaelo/features/habits/presentation/habit_editor.dart';
+import 'package:vaelo/features/habits/presentation/habit_order_sheet.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
+import 'package:vaelo/features/settings/presentation/password_sheet.dart';
 import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/presentation/recurrence_sheet.dart';
 import 'package:vaelo/features/tasks/presentation/task_editor.dart';
@@ -48,6 +55,8 @@ void tourLanguages(int part, {int parts = 10}) {
         await tour.start(samples: true);
         await tour.pages(allRoutes);
         await tour.sheets();
+        await tour.answers();
+        await tour.locked();
         await tour.app.stop();
         await tour.start();
         await tour.pages(_canBeEmpty);
@@ -57,14 +66,21 @@ void tourLanguages(int part, {int parts = 10}) {
         await tour.app.stop();
       });
     });
-    testWidgets('$code fits a common phone', (tester) async {
-      final tour = _Tour(tester, code, size: const Size(360, 740), textScale: 1);
-      await tour.run(() async {
-        await tour.start(samples: true);
-        await tour.pages(allRoutes);
-        await tour.app.stop();
+    for (final (name, scale) in [('', 1.0), (' with the largest text', 2.0)]) {
+      testWidgets('$code fits a common phone$name', (tester) async {
+        final tour = _Tour(tester, code, size: const Size(360, 740), textScale: scale);
+        await tour.run(() async {
+          await tour.start(samples: true);
+          await tour.pages(allRoutes);
+          if (scale > 1) {
+            await tour.sheets();
+            await tour.answers();
+            await tour.locked();
+          }
+          await tour.app.stop();
+        });
       });
-    });
+    }
   }
 }
 
@@ -93,6 +109,7 @@ class _Tour {
   ].where((text) => text.length > 1).toList();
 
   final _problems = <String>{};
+  final _told = <(LayoutFlaw, String)>{};
   String _place = '';
 
   Future<void> run(Future<void> Function() visit) async {
@@ -106,7 +123,7 @@ class _Tour {
     } finally {
       FlutterError.onError = onError;
     }
-    expect(_problems, isEmpty);
+    expect(_problems.join('\n'), isEmpty);
   }
 
   Future<void> start({bool samples = false, bool onboarded = true}) async {
@@ -150,8 +167,16 @@ class _Tour {
       for (final goal in data.goals.take(3))
         'goal ${goal.id}': (context) => showGoalEditor(context, item: goal),
       'entry': showEntryEditor,
+      'income': (context) => showEntryEditor(context, kind: EntryKind.income),
       'subscription': showSubscriptionEditor,
       'event': (context) => showEventEditor(context, day: day),
+      'habit order': showHabitOrder,
+      'new password': choosePassword,
+      'password': askPassword,
+      'rescue': (context) => Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push(PageRouteBuilder<Object>(pageBuilder: (_, _, _) => const VaultRescue())),
       'category': (context) => showCategoryEditor(context, module: CategoryModule.expense),
       'focus plan': showFocusPlan,
       'day': (context) => pickDay(context, today: day, initial: day),
@@ -177,6 +202,7 @@ class _Tour {
           matching: find.byType(SingleChildScrollView).hitTestable(),
         ),
       );
+      if (_hasChoices(name)) await app.tryChoices(find.byType(VSheet), look: _look);
       navigator().popUntil((route) => route.settings is Page);
       await app.settle(4);
     }
@@ -191,6 +217,74 @@ class _Tour {
         matching: find.byType(SingleChildScrollView).hitTestable(),
       ),
     );
+  }
+
+  /// The editors that show other fields for other choices.
+  bool _hasChoices(String sheet) =>
+      const {'new habit', 'new goal', 'repeat', 'subscription', 'income'}.contains(sheet);
+
+  /// Questions with several answers, and what the search finds.
+  Future<void> answers() async {
+    final l10n = lookupAppLocalizations(parseLocale(code));
+    final habit = app.container.read(snapshotProvider).value!.habits.first;
+    _place = 'pause';
+    await app.go('/habits/${habit.id}');
+    await app.scrollTo(find.text(l10n.subsPause));
+    await app.tap(find.text(l10n.subsPause));
+    _look();
+    await app.tap(find.text(l10n.habitsPauseOpen));
+    await app.go('/habits');
+    _look();
+
+    _place = 'repeating event';
+    final events = app.container.read(eventRepositoryProvider);
+    final today = app.container.read(todayProvider);
+    await tester.runAsync(
+      () => events.save(
+        EventDraft(
+          title: _typed.first,
+          startDay: today,
+          endDay: today,
+          hue: Hue.sky,
+          recurrence: const Recurrence(unit: RecurrenceUnit.daily),
+        ),
+      ),
+    );
+    await app.settle();
+    await app.go('/');
+    final event = app.container
+        .read(eventsProvider)
+        .value!
+        .firstWhere((event) => event.recurrence != null);
+    unawaited(
+      showEventEditor(
+        tester.element(find.byType(CustomScrollView).first),
+        date: EventDate(event, today),
+      ),
+    );
+    await app.settle(6);
+    _look();
+    await app.tap(find.bySemanticsLabel(l10n.commonDelete));
+    _look();
+
+    _place = 'search';
+    await app.go('/search');
+    await tester.enterText(find.byType(EditableText).hitTestable().first, _typed.first);
+    await app.settle();
+    await _read(find.byType(CustomScrollView).hitTestable());
+  }
+
+  Future<void> locked() async {
+    _place = 'locked';
+    final settings = app.container.read(settingsProvider);
+    await tester.runAsync(
+      () =>
+          app.container.read(settingsRepositoryProvider).save(settings.copyWith(appLock: true)),
+    );
+    app.system.answer = UnlockResult.cancelled;
+    await app.restart();
+    expect(find.text(lookupAppLocalizations(parseLocale(code)).lockTitle), findsOneWidget);
+    _look();
   }
 
   Future<void> welcome() async {
@@ -224,6 +318,8 @@ class _Tour {
     for (final (:flaw, :text, :detail) in auditTexts(tester)) {
       // What people type may be cut in a list; its own page shows all of it.
       if (_typed.any(text.contains)) continue;
+      // Pages below the front one are still there and would be told again.
+      if (!_told.add((flaw, text))) continue;
       _problems.add('$_place: ${flaw.name} "$text" ($detail)');
     }
   }

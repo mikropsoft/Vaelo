@@ -106,18 +106,24 @@ class _TabStackState extends State<_TabStack> with SingleTickerProviderStateMixi
       for (final (i, child) in widget.children.indexed)
         Offstage(
           offstage: i != widget.index,
-          child: TickerMode(
-            enabled: i == widget.index,
-            child: AnimatedBuilder(
-              animation: _progress,
-              child: child,
-              builder: (context, child) {
-                final t = i == widget.index ? _progress.value : 1.0;
-                return Opacity(
-                  opacity: t,
-                  child: Transform.translate(offset: Offset(_from * (1 - t), 0), child: child),
-                );
-              },
+          child: ExcludeFocus(
+            excluding: i != widget.index,
+            child: TickerMode(
+              enabled: i == widget.index,
+              child: AnimatedBuilder(
+                animation: _progress,
+                child: child,
+                builder: (context, child) {
+                  final t = i == widget.index ? _progress.value : 1.0;
+                  return Opacity(
+                    opacity: t,
+                    child: Transform.translate(
+                      offset: Offset(_from * (1 - t), 0),
+                      child: child,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

@@ -6,6 +6,7 @@ import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/states.dart';
@@ -77,19 +78,12 @@ class FocusHistoryPage extends ConsumerWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 4, 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                fmt.relative(day, today),
-                                style: context.text.labelSoft,
-                              ),
-                            ),
-                            Text(
-                              '${l10n.focusSessions(list.length)}  ·  ${fmt.duration(totals[day]!)}',
-                              style: context.text.caption,
-                            ),
-                          ],
+                        child: SplitRow(
+                          start: Text(fmt.relative(day, today), style: context.text.labelSoft),
+                          end: Text(
+                            '${l10n.focusSessions(list.length)}  ·  ${fmt.duration(totals[day]!)}',
+                            style: context.text.caption,
+                          ),
                         ),
                       ),
                       for (final session in list)

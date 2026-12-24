@@ -72,6 +72,34 @@ String suggestedCurrency(List<Locale> device) {
   return 'USD';
 }
 
+/// The day a new user's calendar most likely begins on.
+int suggestedFirstWeekday(List<Locale> device) {
+  final country = device.map((locale) => locale.countryCode).nonNulls.firstOrNull;
+  if (_sundayFirst.contains(country)) return DateTime.sunday;
+  return _saturdayFirst.contains(country) ? DateTime.saturday : DateTime.monday;
+}
+
+const _sundayFirst = {
+  'US', 'CA', 'MX', 'BR', 'AR', 'CO', 'CL', 'PE', 'VE', 'GT', 'JP', 'KR', 'TW', //
+  'HK', 'MO', 'IL', 'IN', 'PK', 'BD', 'NP', 'TH', 'PH', 'ID', 'SG', 'KE', 'ZA',
+  'SA', 'YE',
+};
+const _saturdayFirst = {
+  'EG',
+  'DZ',
+  'JO',
+  'KW',
+  'BH',
+  'OM',
+  'QA',
+  'IQ',
+  'SY',
+  'SD',
+  'LY',
+  'IR',
+  'AF',
+};
+
 const _currencyOfCountry = {
   'US': 'USD', 'GB': 'GBP', 'TR': 'TRY', 'JP': 'JPY', 'CN': 'CNY', 'IN': 'INR', //
   'CA': 'CAD', 'AU': 'AUD', 'CH': 'CHF', 'LI': 'CHF', 'SE': 'SEK', 'NO': 'NOK',

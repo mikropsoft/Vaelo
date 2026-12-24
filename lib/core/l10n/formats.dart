@@ -13,8 +13,12 @@ final Future<void> _symbols = initializeDateFormatting();
 
 /// Turns dates, times, money and numbers into text for one language.
 class Formats {
-  Formats({required this.l10n, required this.currency, required this.use24Hour})
-    : locale = intlLocaleOf(l10n.localeName) {
+  Formats({
+    required this.l10n,
+    required this.currency,
+    required this.use24Hour,
+    this.firstWeekday = DateTime.monday,
+  }) : locale = intlLocaleOf(l10n.localeName) {
     unawaited(_symbols);
   }
 
@@ -24,6 +28,14 @@ class Formats {
   final String locale;
   final String currency;
   final bool use24Hour;
+
+  /// The day weeks begin on, 1 for Monday.
+  final int firstWeekday;
+
+  DayRange week(Day day) => DayRange.week(day, firstWeekday);
+
+  /// 1 to 7 in the order they are shown.
+  List<int> get weekdays => [for (var i = 0; i < 7; i++) (firstWeekday - 1 + i) % 7 + 1];
 
   static const currencies = [
     'USD', 'EUR', 'GBP', 'TRY', 'JPY', 'CNY', 'INR', 'CAD', 'AUD', 'CHF', //
@@ -86,6 +98,10 @@ class Formats {
   /// The same for numbers that are not money.
   String numberInput(double value) =>
       _plain(value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value');
+
+  /// Reads what [numberInput] wrote or someone typed in its place.
+  double? readNumber(String raw) =>
+      parseDecimal(raw, decimalMark: asciiDigits(_decimal.symbols.DECIMAL_SEP));
 
   String _plain(String text) => text.replaceFirst('.', _decimal.symbols.DECIMAL_SEP);
   String percent(double ratio) => _percent.format(ratio);
@@ -187,10 +203,11 @@ class Formats {
       other is Formats &&
       other.locale == locale &&
       other.currency == currency &&
-      other.use24Hour == use24Hour;
+      other.use24Hour == use24Hour &&
+      other.firstWeekday == firstWeekday;
 
   @override
-  int get hashCode => Object.hash(locale, currency, use24Hour);
+  int get hashCode => Object.hash(locale, currency, use24Hour, firstWeekday);
 }
 
 /// "USD ($)", or just the code when there is no separate symbol.

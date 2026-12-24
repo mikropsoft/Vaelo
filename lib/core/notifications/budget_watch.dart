@@ -16,6 +16,9 @@ final budgetWatchProvider = Provider<void>((ref) {
     if (identical(previous!.value!.entries, data.entries)) return;
     if (ref.read(settingsProvider).mutedTopics.contains(ReminderTopic.budgets)) return;
 
+    final gateway = ref.read(notificationGatewayProvider);
+    if (!await gateway.isAllowed()) return;
+
     final month = DayRange.month(data.today);
     final summary = FinanceSummary(range: month, entries: data.entries);
     final db = ref.read(databaseProvider);
@@ -31,22 +34,20 @@ final budgetWatchProvider = Provider<void>((ref) {
           .insertOnConflictUpdate(SettingRowsCompanion.insert(key: key, value: '1'));
       final formats = ref.read(formatsProvider);
       final category = ref.read(categoryByIdProvider)[status.budget.categoryId];
-      await ref
-          .read(notificationGatewayProvider)
-          .show(
-            id: 910000000 + (status.budget.categoryId ?? 0),
-            topic: ReminderTopic.budgets,
-            channelName: channelName(formats.l10n, ReminderTopic.budgets),
-            title: formats.l10n.notifyBudgetTitle,
-            body: formats.l10n.notifyBudgetBody(
-              category == null
-                  ? formats.l10n.financeOverallBudget
-                  : categoryLabel(formats.l10n, category),
-              formats.money(status.spent),
-              formats.money(status.budget.amount),
-            ),
-            route: '/finance',
-          );
+      await gateway.show(
+        id: 910000000 + (status.budget.categoryId ?? 0),
+        topic: ReminderTopic.budgets,
+        channelName: channelName(formats.l10n, ReminderTopic.budgets),
+        title: formats.l10n.notifyBudgetTitle,
+        body: formats.l10n.notifyBudgetBody(
+          category == null
+              ? formats.l10n.financeOverallBudget
+              : categoryLabel(formats.l10n, category),
+          formats.money(status.spent),
+          formats.money(status.budget.amount),
+        ),
+        route: '/finance',
+      );
     }
   });
 });

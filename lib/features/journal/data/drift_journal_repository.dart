@@ -2,18 +2,23 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../achievements/data/xp_ledger.dart';
 import '../../achievements/domain/experience.dart';
 import '../domain/journal.dart';
 
 class DriftJournalRepository implements JournalRepository {
-  DriftJournalRepository(this._db, this._clock) : _xp = XpLedger(_db, _clock);
+  DriftJournalRepository(this._db, this._clock)
+    : _xp = XpLedger(_db, _clock),
+      _trash = TrashStore(_db, _clock);
 
   final AppDatabase _db;
   final Clock _clock;
   final XpLedger _xp;
+  final TrashStore _trash;
 
   @override
   Stream<List<JournalItem>> watchAll() => _db.observe(
@@ -50,6 +55,7 @@ class DriftJournalRepository implements JournalRepository {
       id = await _db.into(_db.journalEntries).insert(fields.copyWith(createdAt: Value(now)));
     } else {
       id = existing.id;
+      await _db.claim('journal_entries', id);
       await (_db.update(_db.journalEntries)..where((e) => e.id.equals(id))).write(fields);
     }
 
@@ -90,6 +96,7 @@ class DriftJournalRepository implements JournalRepository {
             ),
           );
     } else {
+      await _db.claim('journal_entries', existing.id);
       await (_db.update(_db.journalEntries)..where((e) => e.id.equals(existing.id))).write(
         JournalEntriesCompanion(mood: Value(mood), updatedAt: Value(now)),
       );
@@ -97,8 +104,12 @@ class DriftJournalRepository implements JournalRepository {
   });
 
   @override
-  Future<void> delete(int id) =>
-      (_db.delete(_db.journalEntries)..where((e) => e.id.equals(id))).go();
+  Future<int?> delete(int id) async {
+    final entry = await (_db.select(
+      _db.journalEntries,
+    )..where((e) => e.id.equals(id))).getSingleOrNull();
+    return entry == null ? null : _trash.discard(TrashKind.journal, id, title: entry.day.iso);
+  }
 
   Future<JournalEntry?> _entryOn(Day day) =>
       (_db.select(_db.journalEntries)..where((e) => e.day.equalsValue(day))).getSingleOrNull();

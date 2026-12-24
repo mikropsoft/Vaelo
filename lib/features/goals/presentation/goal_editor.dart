@@ -14,6 +14,7 @@ import '../../../core/widgets/form.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
@@ -41,7 +42,7 @@ class _MilestoneField {
   final TextEditingController controller;
 }
 
-class _GoalEditorState extends ConsumerState<GoalEditor> {
+class _GoalEditorState extends ConsumerState<GoalEditor> with SaveOnce {
   late final Goal? _goal = widget.item?.goal;
   late final _title = TextEditingController(text: _goal?.title ?? '');
   late final _description = TextEditingController(text: _goal?.description ?? '');
@@ -49,6 +50,11 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
     text: _goal?.targetValue == null
         ? ''
         : ref.read(formatsProvider).numberInput(_goal!.targetValue!),
+  );
+  late final _startValue = TextEditingController(
+    text: _goal?.tracking == GoalTracking.value
+        ? ref.read(formatsProvider).numberInput(widget.item!.startValue)
+        : '0',
   );
   late final _unit = TextEditingController(text: _goal?.unit ?? '');
   final _newMilestone = TextEditingController();
@@ -64,13 +70,12 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
       _MilestoneField(m.title, id: m.id, dueDay: m.dueDay),
   ];
   bool _submitted = false;
-  bool _saving = false;
   bool _changed = false;
 
   @override
   void initState() {
     super.initState();
-    for (final controller in [_title, _description, _target, _unit]) {
+    for (final controller in [_title, _description, _target, _startValue, _unit]) {
       controller.addListener(() {
         _changed = true;
         if (_submitted) setState(() {});
@@ -80,7 +85,14 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
 
   @override
   void dispose() {
-    for (final controller in [_title, _description, _target, _unit, _newMilestone]) {
+    for (final controller in [
+      _title,
+      _description,
+      _target,
+      _startValue,
+      _unit,
+      _newMilestone,
+    ]) {
       controller.dispose();
     }
     _newMilestoneFocus.dispose();
@@ -95,10 +107,23 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
     change();
   });
 
-  double? get _targetValue => parseDecimal(_target.text);
+  double? get _targetValue => ref.read(formatsProvider).readNumber(_target.text);
+  double? get _firstValue => ref.read(formatsProvider).readNumber(_startValue.text);
 
-  bool get _targetInvalid =>
-      _tracking == GoalTracking.value && (_targetValue == null || _targetValue! <= 0);
+  /// Null if the target is fine. A number may also fall, for example a weight.
+  String? _targetError(AppLocalizations l10n) {
+    final target = _targetValue;
+    switch (_tracking) {
+      case GoalTracking.milestones || GoalTracking.tasks:
+        return null;
+      case GoalTracking.habits:
+        return target == null || target <= 0 ? l10n.goalsTargetInvalid : null;
+      case GoalTracking.value:
+        if (target == null) return l10n.goalsTargetInvalid;
+        return target == (_firstValue ?? 0) ? l10n.goalsTargetSame : null;
+    }
+  }
+
   bool get _datesInvalid => _end != null && _end!.isBefore(_start);
 
   void _addMilestone() {
@@ -111,8 +136,12 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    if (_title.text.trim().isEmpty || _targetInvalid || _datesInvalid || _saving) return;
-    _saving = true;
+    final invalid = _targetError(context.l10n) != null;
+    if (_title.text.trim().isEmpty || invalid || _datesInvalid) return;
+    await saveOnce(_store);
+  }
+
+  Future<void> _store() async {
     final pending = _newMilestone.text.trim();
     final id = await ref
         .read(goalRepositoryProvider)
@@ -128,6 +157,7 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
             startDay: _start,
             endDay: _end,
             targetValue: _targetValue,
+            startValue: _tracking == GoalTracking.value ? _firstValue ?? 0 : null,
             unit: _unit.text,
             milestones: [
               for (final m in _milestones)
@@ -144,6 +174,7 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final today = ref.watch(todayProvider);
+    final targetError = _submitted ? _targetError(l10n) : null;
 
     return UnsavedGuard(
       dirty: () => _changed,
@@ -228,36 +259,34 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
                 segments: [
                   Segment(GoalTracking.milestones, l10n.goalsTrackMilestones),
                   Segment(GoalTracking.tasks, l10n.goalsTrackTasks),
+                  Segment(GoalTracking.habits, l10n.navHabits),
                   Segment(GoalTracking.value, l10n.goalsTrackValue),
                 ],
               ),
             ),
+            if (_tracking == GoalTracking.habits) ...[
+              const SizedBox(height: 14),
+              _number(_target, l10n.goalsFieldTimes, error: targetError),
+              const SizedBox(height: 8),
+              Text(l10n.goalsHabitsHint, style: context.text.caption),
+            ],
             if (_tracking == GoalTracking.value) ...[
               const SizedBox(height: 14),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: VTextField(
-                      controller: _target,
-                      label: l10n.goalsFieldTarget,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: const [DecimalFormatter()],
-                      maxLength: 12,
-                      error: _submitted && _targetInvalid ? l10n.goalsTargetInvalid : null,
-                    ),
-                  ),
+                  Expanded(child: _number(_startValue, l10n.goalsFieldStartValue)),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: VTextField(
-                      controller: _unit,
-                      label: l10n.goalsFieldUnit,
-                      hint: l10n.goalsFieldUnitHint,
-                      textCapitalization: TextCapitalization.none,
-                      maxLength: 12,
-                    ),
-                  ),
+                  Expanded(child: _number(_target, l10n.goalsFieldTarget, error: targetError)),
                 ],
+              ),
+              const SizedBox(height: 14),
+              VTextField(
+                controller: _unit,
+                label: l10n.goalsFieldUnit,
+                hint: l10n.goalsFieldUnitHint,
+                textCapitalization: TextCapitalization.none,
+                maxLength: 12,
               ),
             ],
             const SizedBox(height: 18),
@@ -279,6 +308,15 @@ class _GoalEditorState extends ConsumerState<GoalEditor> {
       ),
     );
   }
+
+  Widget _number(TextEditingController controller, String label, {String? error}) => VTextField(
+    controller: controller,
+    label: label,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: const [DecimalFormatter()],
+    maxLength: 12,
+    error: error,
+  );
 
   Widget _milestoneEditor(BuildContext context, Day today) {
     final l10n = context.l10n;

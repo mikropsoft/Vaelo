@@ -1,3 +1,4 @@
+import com.android.build.api.variant.FilterConfiguration
 import java.util.Properties
 
 plugins {
@@ -64,13 +65,18 @@ android {
 }
 
 // Release APKs carry the name and version of the app, for example
-// build/app/outputs/apk/release/Vaelo-v1.0.0.apk. One that is not signed with
-// the release key says so in its name, so that it is never published by mistake.
+// build/app/outputs/apk/release/Vaelo-v1.1.0.apk, and with --split-per-abi the
+// kind of phone they are for. One that is not signed with the release key says
+// so in its name, so that it is never published by mistake.
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         val suffix = if (hasReleaseKey) "" else "-debug-key"
         variant.outputs.forEach { output ->
-            output.outputFileName = output.versionName.map { "Vaelo-v$it$suffix.apk" }
+            val abi = output.filters
+                .find { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.let { "-${it.identifier}" }
+                .orEmpty()
+            output.outputFileName = output.versionName.map { "Vaelo-v$it$abi$suffix.apk" }
         }
     }
 }

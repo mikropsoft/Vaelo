@@ -59,7 +59,12 @@ class SubscriptionsPage extends ConsumerWidget {
                   onAction: () => showSubscriptionEditor(context),
                 );
               }
-              final active = [...totals.active]..sort((a, b) => a.nextDue.compareTo(b.nextDue));
+              List<Subscription> due(EntryKind kind) => [
+                for (final sub in all)
+                  if (!sub.paused && sub.kind == kind) sub,
+              ]..sort((a, b) => a.nextDue.compareTo(b.nextDue));
+              final active = due(EntryKind.expense);
+              final incomes = due(EntryKind.income);
               final paused = all.where((s) => s.paused).toList();
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,6 +92,15 @@ class SubscriptionsPage extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Entrance(
                         index: i,
+                        child: _SubscriptionTile(sub: sub),
+                      ),
+                    ),
+                  if (incomes.isNotEmpty) SectionHeader(title: l10n.subsIncome),
+                  for (final (i, sub) in incomes.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Entrance(
+                        index: active.length + i,
                         child: _SubscriptionTile(sub: sub),
                       ),
                     ),
@@ -130,9 +144,12 @@ class _SubscriptionTile extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16),
               color: colors.hue(sub.hue).withValues(alpha: sub.paused ? 0.12 : 0.26),
             ),
-            child: Text(
-              sub.name.characters.take(1).toUpperCase().string,
-              style: context.text.heading,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                sub.name.characters.take(1).toUpperCase().string,
+                style: context.text.heading,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -153,6 +170,8 @@ class _SubscriptionTile extends ConsumerWidget {
                   Text(
                     sub.paused
                         ? l10n.subsPaused
+                        : sub.isIncome
+                        ? l10n.subsIncomeNext(context.fmt.relative(sub.nextDue, today))
                         : l10n.subsRenews(context.fmt.relative(sub.nextDue, today)),
                     style: context.text.caption.copyWith(
                       color: !sub.paused && soon ? colors.accent : null,

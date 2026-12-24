@@ -16,8 +16,9 @@ sealed class AgendaItem {
 }
 
 class EventAgenda extends AgendaItem {
-  const EventAgenda(this.event, super.minutes);
-  final CalendarEvent event;
+  const EventAgenda(this.date, super.minutes);
+  final EventDate date;
+  CalendarEvent get event => date.event;
   @override
   AgendaKind get kind => AgendaKind.event;
 }
@@ -61,8 +62,8 @@ List<AgendaItem> agendaFor(
   final items = <AgendaItem>[
     if (kinds.contains(AgendaKind.event))
       for (final event in data.events)
-        if (event.occursOn(day))
-          EventAgenda(event, day == event.startDay ? event.startMinutes : null),
+        if (event.on(day) case final date?)
+          EventAgenda(date, day == date.startDay ? event.startMinutes : null),
     if (kinds.contains(AgendaKind.goal))
       for (final goal in data.goals) ...[
         if (goal.goal.endDay == day) GoalAgenda(goal),
@@ -94,18 +95,26 @@ List<AgendaItem> agendaFor(
   return items;
 }
 
-/// Events that are not over yet, soonest first.
-List<CalendarEvent> upcomingEvents(
+/// Events that are not over yet, soonest first. A repeating event appears once,
+/// with its next occurrence.
+List<EventDate> upcomingEvents(
   List<CalendarEvent> events,
   DateTime now, {
   int withinDays = 60,
 }) {
-  final limit = Day.of(now).addDays(withinDays);
+  final today = Day.of(now);
+  final limit = today.addDays(withinDays);
   return [
     for (final event in events)
-      if (!event.isOver(now) && !event.startDay.isAfter(limit)) event,
+      // From the earliest start of an occurrence that could still be going on.
+      ?event
+          .within(DayRange(today.addDays(event.startDay.difference(event.endDay)), limit))
+          .where((date) => !date.isOver(now))
+          .firstOrNull,
   ]..sort((a, b) {
     final byDay = a.startDay.compareTo(b.startDay);
-    return byDay != 0 ? byDay : (a.startMinutes ?? -1).compareTo(b.startMinutes ?? -1);
+    return byDay != 0
+        ? byDay
+        : (a.event.startMinutes ?? -1).compareTo(b.event.startMinutes ?? -1);
   });
 }

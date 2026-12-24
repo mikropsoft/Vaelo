@@ -110,6 +110,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get vaultRetry => 'फिर से कोशिश करें';
 
   @override
+  String get saveFailed => 'सेव नहीं हो पाया। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get saveRetrying => 'अभी सेव नहीं हुआ। Vaelo कोशिश जारी रखे हुए है।';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'जो डेटा नहीं खुल रहा, वह मिट जाएगा और उसकी जगह $date का बैकअप ($rows) आएगा।';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'जो डेटा नहीं खुल रहा, वह हमेशा के लिए मिट जाएगा और Vaelo खाली शुरू होगा।';
+
+  @override
   String get dayToday => 'आज';
 
   @override
@@ -531,6 +546,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String get channelBudgets => 'बजट की चेतावनी';
 
   @override
+  String get channelJournal => 'डायरी का रिमाइंडर';
+
+  @override
+  String get channelReview => 'हफ़्ते की समीक्षा का रिमाइंडर';
+
+  @override
+  String get channelBackup => 'बैकअप का रिमाइंडर';
+
+  @override
+  String get notifyActionDone => 'हो गया';
+
+  @override
+  String get notifyActionSnooze => '1 घंटे बाद';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name जल्द आने वाला है';
+  }
+
+  @override
+  String get notifyJournalTitle => 'आज का दिन कैसा रहा?';
+
+  @override
+  String get notifyJournalBody => 'डायरी में कुछ शब्द ही काफ़ी हैं।';
+
+  @override
+  String get notifyReviewTitle => 'पीछे मुड़कर देखने का समय';
+
+  @override
+  String get notifyReviewBody => 'आपका हफ़्ता समीक्षा के लिए तैयार है।';
+
+  @override
+  String get notifyBackupTitle => 'बैकअप लेने का समय';
+
+  @override
+  String get notifyBackupNever => 'आपके पास अभी कोई बैकअप नहीं है।';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'आपका पिछला बैकअप $date का है।';
+  }
+
+  @override
   String get tasksTitle => 'काम';
 
   @override
@@ -729,9 +787,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'यह काम मिटाएँ?';
-
-  @override
-  String get tasksDeleteMessage => 'काम और उसके चरण हमेशा के लिए हट जाएँगे।';
 
   @override
   String get tasksEmptyTodayTitle => 'आज के लिए कुछ बाकी नहीं';
@@ -986,7 +1041,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get habitsArchivedEmptyMessage =>
-      'रोकी गई आदतें अपने इतिहास के साथ यहाँ आराम करती हैं।';
+      'संग्रह में रखी आदतें अपने इतिहास के साथ यहाँ आराम करती हैं।';
 
   @override
   String get habitsDeleteTitle => 'यह आदत मिटाएँ?';
@@ -1005,6 +1060,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String habitsWeekOf(String day) {
     return '$day का हफ़्ता';
   }
+
+  @override
+  String get habitsReorder => 'क्रम बदलें';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return '$day तक रुकी हुई';
+  }
+
+  @override
+  String get habitsPauseTitle => 'कितने समय के लिए रोकना है?';
+
+  @override
+  String get habitsPauseOpen => 'जब तक मैं फिर शुरू न करूँ';
+
+  @override
+  String get habitsPauseDetail => 'आपका सिलसिला जैसा है वैसा रहेगा';
 
   @override
   String get goalsTitle => 'लक्ष्य';
@@ -1185,6 +1257,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get goalsCelebrate => 'लक्ष्य हासिल। इसके लिए हिम्मत चाहिए थी।';
 
   @override
+  String get goalsLinkedHabits => 'जुड़ी हुई आदतें';
+
+  @override
+  String get goalsNoHabits => 'आदतें बदलते समय उन्हें जोड़ें, फिर हर पूरा दिन यहाँ गिना जाएगा।';
+
+  @override
+  String get goalsTargetSame => 'शुरुआत और लक्ष्य एक जैसे नहीं हो सकते';
+
+  @override
+  String get goalsFieldTimes => 'कितने पूरे दिन चाहिए';
+
+  @override
+  String get goalsHabitsHint => 'जिस दिन जुड़ी हुई आदत पूरी होती है, वह एक गिना जाता है।';
+
+  @override
+  String get goalsFieldStartValue => 'शुरुआती मान';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$total में से $done दिन';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, घटाकर $target तक';
+  }
+
+  @override
   String get notesTitle => 'नोट्स';
 
   @override
@@ -1288,9 +1388,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'यह नोट मिटाएँ?';
-
-  @override
-  String get notesDeleteMessage => 'नोट हमेशा के लिए हट जाएगा।';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1583,6 +1680,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String get subsBookedOnce => 'रिन्यू अपने आप खर्च में जुड़ते हैं, ठीक एक बार।';
 
   @override
+  String get subsIncome => 'नियमित आय';
+
+  @override
+  String get subsIncomeNew => 'नई नियमित आय';
+
+  @override
+  String get subsIncomeEdit => 'नियमित आय बदलें';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'अगला भुगतान: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'यह नियमित आय मिटाएँ?';
+
+  @override
   String get calendarTitle => 'कैलेंडर';
 
   @override
@@ -1699,6 +1813,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String calendarUntil(String day) {
     return '$day तक';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'केवल $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'सभी तारीखें';
+
+  @override
+  String get calendarFieldUntil => 'कब तक दोहराएँ';
+
+  @override
+  String get calendarRepeatDetail => 'बदलाव सभी तारीखों पर लागू होंगे';
 
   @override
   String get focusTitle => 'फ़ोकस';
@@ -1988,9 +2116,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'यह पन्ना मिटाएँ?';
-
-  @override
-  String get journalDeleteMessage => 'इस दिन के आपके शब्द और मूड हमेशा के लिए हट जाएँगे।';
 
   @override
   String get journalNoWords => 'सिर्फ़ मूड';
@@ -3000,6 +3125,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsMore => 'और';
 
   @override
+  String get settingsFirstWeekday => 'हफ़्ते का पहला दिन';
+
+  @override
+  String get settingsLock => 'ऐप लॉक';
+
+  @override
+  String get settingsLockDetail => 'आपकी उंगली के निशान, चेहरे या फ़ोन के PIN से खुलता है';
+
+  @override
+  String get settingsLockMissing => 'पहले अपने फ़ोन में स्क्रीन लॉक लगाएँ।';
+
+  @override
+  String get settingsHide => 'हाल के ऐप्स में छिपाएँ';
+
+  @override
+  String get settingsHideDetail =>
+      'वहाँ खाली कार्ड दिखता है। Android 12 और उससे पुराने में स्क्रीनशॉट भी नहीं लिए जा सकते।';
+
+  @override
+  String get settingsPromise => 'आपका डेटा कैसे सुरक्षित है';
+
+  @override
   String get notifTitle => 'सूचनाएँ';
 
   @override
@@ -3051,6 +3198,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifLocal => 'हर रिमाइंडर इसी डिवाइस पर बनता है। इंटरनेट पर कुछ नहीं भेजा जाता।';
 
   @override
+  String get notifJournalDetail => 'हर दिन, अगर आपने पहले से न लिखा हो';
+
+  @override
+  String get notifReviewDetail => 'हफ़्ते के आखिरी दिन';
+
+  @override
+  String get notifBackupDetail => 'पिछले बैकअप के 30 दिन बाद';
+
+  @override
   String get dataTitle => 'डेटा और बैकअप';
 
   @override
@@ -3060,10 +3216,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dataBackupCreate => 'बैकअप बनाएँ';
 
   @override
-  String get dataBackupCreateDetail => 'एक JSON फ़ाइल जिसमें सब कुछ है';
-
-  @override
-  String get dataBackupPlain => 'बैकअप फ़ाइल एन्क्रिप्टेड नहीं है। इसे सुरक्षित जगह रखें।';
+  String get dataBackupPlain => 'पासवर्ड के बिना, जिसके पास फ़ाइल है वह उसे पढ़ सकता है।';
 
   @override
   String get dataBackupSaved => 'बैकअप सेव हुआ';
@@ -3154,6 +3307,159 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'फ़ाइल पढ़ी नहीं जा सकी।';
+
+  @override
+  String get dataErrorPassword => 'इस पासवर्ड से यह बैकअप नहीं खुलता।';
+
+  @override
+  String get passwordField => 'पासवर्ड';
+
+  @override
+  String get passwordRepeat => 'पासवर्ड दोहराएँ';
+
+  @override
+  String get passwordShow => 'पासवर्ड दिखाएँ';
+
+  @override
+  String get passwordHide => 'पासवर्ड छिपाएँ';
+
+  @override
+  String passwordShort(int count) {
+    return 'कम से कम $count अक्षर डालें';
+  }
+
+  @override
+  String get passwordDiffers => 'दोनों पासवर्ड अलग हैं';
+
+  @override
+  String get dataBackupWithPassword => 'पासवर्ड के साथ सेव करें';
+
+  @override
+  String get dataBackupWithout => 'पासवर्ड के बिना सेव करें';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'बैकअप केवल इसी पासवर्ड से खुलेगा। इसे कोई वापस नहीं ला सकता, इसलिए इसे सुरक्षित जगह रखें।';
+
+  @override
+  String get dataBackupNone => 'अभी कोई बैकअप नहीं';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'पिछला बैकअप: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'इस बैकअप में पासवर्ड है';
+
+  @override
+  String get dataPasswordOpen => 'खोलें';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'आप इसे $days दिन तक पहले जैसा कर सकते हैं।';
+  }
+
+  @override
+  String get dataUndoRestore => 'पिछली वापसी को पहले जैसा करें';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'वापस लाया गया: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'बैकअप वापस लाने से पहले Vaelo में जो था, वह लौट आएगा और अभी की चीज़ों की जगह लेगा।';
+
+  @override
+  String get dataSamples => 'नमूना डेटा मिटाएँ';
+
+  @override
+  String get dataSamplesDetail => 'जो आपने खुद जोड़ा या बदला है, वह रहेगा';
+
+  @override
+  String get dataSamplesTitle => 'नमूना डेटा मिटाएँ?';
+
+  @override
+  String get dataSamplesMessage =>
+      'जो नमूने आपने नहीं बदले, वे अपने XP और बैज के साथ हमेशा के लिए मिट जाएँगे। आपकी अपनी चीज़ें रहेंगी।';
+
+  @override
+  String get dataSamplesDone => 'नमूना डेटा मिट गया';
+
+  @override
+  String get searchHint => 'सब कुछ खोजें';
+
+  @override
+  String get searchIdleTitle => 'आप क्या खोज रहे हैं?';
+
+  @override
+  String get searchIdleMessage =>
+      'काम, आदतें, लक्ष्य, नोट्स, कार्यक्रम, पैसा और डायरी, सब एक जगह।';
+
+  @override
+  String get searchNothingMessage => 'कोई दूसरा या छोटा शब्द आज़माएँ।';
+
+  @override
+  String get widgetAllDone => 'आज का सब कुछ हो गया';
+
+  @override
+  String get widgetFree => 'कुछ तय नहीं';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count काम बाकी');
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'अपना दिन देखने के लिए Vaelo खोलें';
+
+  @override
+  String get lockTitle => 'Vaelo लॉक है';
+
+  @override
+  String get lockOpen => 'लॉक खोलें';
+
+  @override
+  String get lockReason => 'Vaelo का लॉक खोलें';
+
+  @override
+  String get lockGone => 'ऐप लॉक बंद हो गया, क्योंकि इस फ़ोन में अब स्क्रीन लॉक नहीं है।';
+
+  @override
+  String get trashToast => 'मिटाया गया';
+
+  @override
+  String get trashRestored => 'वापस आ गया';
+
+  @override
+  String get trashTitle => 'हाल में मिटाए गए';
+
+  @override
+  String trashNote(int days) {
+    return 'आप इसे $days दिन तक डेटा और बैकअप से वापस ला सकते हैं।';
+  }
+
+  @override
+  String get trashDayTaken => 'इस दिन की एंट्री पहले से है। पहले उसे मिटाएँ।';
+
+  @override
+  String get trashEmptyAction => 'खाली करें';
+
+  @override
+  String get trashEmptyTitle => 'यहाँ कुछ नहीं है';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'जो आप मिटाते हैं, वह हमेशा के लिए जाने से पहले $days दिन यहाँ रहता है।';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'मिटाया गया: $day';
+  }
 
   @override
   String get csvDate => 'तारीख';

@@ -110,6 +110,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vaultRetry => 'Thử lại';
 
   @override
+  String get saveFailed => 'Không lưu được. Vui lòng thử lại.';
+
+  @override
+  String get saveRetrying => 'Chưa lưu được. Vaelo vẫn đang thử lại.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'Dữ liệu không mở được sẽ bị xóa và thay bằng bản sao lưu ngày $date với $rows.';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'Dữ liệu không mở được sẽ bị xóa vĩnh viễn và Vaelo bắt đầu lại từ đầu.';
+
+  @override
   String get dayToday => 'Hôm nay';
 
   @override
@@ -520,6 +535,49 @@ class AppLocalizationsVi extends AppLocalizations {
   String get channelBudgets => 'Cảnh báo ngân sách';
 
   @override
+  String get channelJournal => 'Nhắc viết nhật ký';
+
+  @override
+  String get channelReview => 'Nhắc nhìn lại tuần';
+
+  @override
+  String get channelBackup => 'Nhắc sao lưu';
+
+  @override
+  String get notifyActionDone => 'Xong';
+
+  @override
+  String get notifyActionSnooze => 'Sau 1 giờ';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name sắp đến';
+  }
+
+  @override
+  String get notifyJournalTitle => 'Hôm nay của bạn thế nào?';
+
+  @override
+  String get notifyJournalBody => 'Chỉ cần vài chữ trong nhật ký.';
+
+  @override
+  String get notifyReviewTitle => 'Đến lúc nhìn lại';
+
+  @override
+  String get notifyReviewBody => 'Tuần của bạn đã sẵn sàng để nhìn lại.';
+
+  @override
+  String get notifyBackupTitle => 'Đến lúc sao lưu';
+
+  @override
+  String get notifyBackupNever => 'Bạn chưa có bản sao lưu nào.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'Bản sao lưu gần nhất của bạn là ngày $date.';
+  }
+
+  @override
   String get tasksTitle => 'Việc';
 
   @override
@@ -698,9 +756,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'Xóa việc này?';
-
-  @override
-  String get tasksDeleteMessage => 'Việc này và các bước của nó sẽ bị xóa vĩnh viễn.';
 
   @override
   String get tasksEmptyTodayTitle => 'Hôm nay không còn gì';
@@ -949,7 +1004,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get habitsArchivedEmptyMessage =>
-      'Những thói quen bạn tạm dừng sẽ nghỉ ở đây cùng lịch sử của chúng.';
+      'Những thói quen bạn lưu trữ sẽ nghỉ ở đây cùng lịch sử của chúng.';
 
   @override
   String get habitsDeleteTitle => 'Xóa thói quen này?';
@@ -968,6 +1023,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String habitsWeekOf(String day) {
     return 'Tuần $day';
   }
+
+  @override
+  String get habitsReorder => 'Đổi thứ tự';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return 'Tạm dừng đến $day';
+  }
+
+  @override
+  String get habitsPauseTitle => 'Bạn muốn tạm dừng bao lâu?';
+
+  @override
+  String get habitsPauseOpen => 'Đến khi tôi tiếp tục';
+
+  @override
+  String get habitsPauseDetail => 'Chuỗi của bạn vẫn giữ nguyên';
 
   @override
   String get goalsTitle => 'Mục tiêu';
@@ -1146,6 +1218,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get goalsCelebrate => 'Đã đạt mục tiêu. Bạn thật bền bỉ.';
 
   @override
+  String get goalsLinkedHabits => 'Thói quen liên kết';
+
+  @override
+  String get goalsNoHabits =>
+      'Hãy liên kết thói quen khi sửa chúng, mỗi ngày hoàn thành sẽ được tính ở đây.';
+
+  @override
+  String get goalsTargetSame => 'Giá trị đầu và mục tiêu không được giống nhau';
+
+  @override
+  String get goalsFieldTimes => 'Số ngày hoàn thành cần đạt';
+
+  @override
+  String get goalsHabitsHint =>
+      'Mỗi ngày bạn hoàn thành một thói quen liên kết được tính là một.';
+
+  @override
+  String get goalsFieldStartValue => 'Giá trị ban đầu';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done trên $total ngày';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, giảm xuống $target';
+  }
+
+  @override
   String get notesTitle => 'Ghi chú';
 
   @override
@@ -1249,9 +1351,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'Xóa ghi chú này?';
-
-  @override
-  String get notesDeleteMessage => 'Ghi chú sẽ bị xóa vĩnh viễn.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1542,6 +1641,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get subsBookedOnce => 'Gia hạn tự được thêm vào khoản chi, đúng một lần.';
 
   @override
+  String get subsIncome => 'Khoản thu đều đặn';
+
+  @override
+  String get subsIncomeNew => 'Khoản thu đều đặn mới';
+
+  @override
+  String get subsIncomeEdit => 'Sửa khoản thu đều đặn';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'Lần nhận tiếp theo: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'Xóa khoản thu đều đặn này?';
+
+  @override
   String get calendarTitle => 'Lịch';
 
   @override
@@ -1657,6 +1773,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String calendarUntil(String day) {
     return 'đến $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'Chỉ $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'Mọi ngày';
+
+  @override
+  String get calendarFieldUntil => 'Lặp lại đến';
+
+  @override
+  String get calendarRepeatDetail => 'Thay đổi áp dụng cho mọi ngày';
 
   @override
   String get focusTitle => 'Tập trung';
@@ -1949,9 +2079,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'Xóa trang này?';
-
-  @override
-  String get journalDeleteMessage => 'Lời viết và tâm trạng của ngày này sẽ bị xóa vĩnh viễn.';
 
   @override
   String get journalNoWords => 'Chỉ có tâm trạng';
@@ -2958,6 +3085,28 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsMore => 'Thêm';
 
   @override
+  String get settingsFirstWeekday => 'Tuần bắt đầu vào';
+
+  @override
+  String get settingsLock => 'Khóa ứng dụng';
+
+  @override
+  String get settingsLockDetail => 'Mở bằng vân tay, khuôn mặt hoặc mã PIN của điện thoại';
+
+  @override
+  String get settingsLockMissing => 'Trước hết hãy đặt khóa màn hình cho điện thoại.';
+
+  @override
+  String get settingsHide => 'Ẩn trong ứng dụng gần đây';
+
+  @override
+  String get settingsHideDetail =>
+      'Ở đó sẽ hiện một thẻ trống. Trên Android 12 trở xuống, việc chụp màn hình cũng bị chặn.';
+
+  @override
+  String get settingsPromise => 'Dữ liệu của bạn được bảo vệ thế nào';
+
+  @override
   String get notifTitle => 'Thông báo';
 
   @override
@@ -3010,6 +3159,15 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mọi lời nhắc đều được tạo trên thiết bị này. Không có gì được gửi qua internet.';
 
   @override
+  String get notifJournalDetail => 'Mỗi ngày, trừ khi bạn đã viết rồi';
+
+  @override
+  String get notifReviewDetail => 'Vào ngày cuối tuần';
+
+  @override
+  String get notifBackupDetail => '30 ngày sau lần gần nhất';
+
+  @override
   String get dataTitle => 'Dữ liệu và sao lưu';
 
   @override
@@ -3019,10 +3177,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dataBackupCreate => 'Tạo bản sao lưu';
 
   @override
-  String get dataBackupCreateDetail => 'Một tệp JSON chứa tất cả';
-
-  @override
-  String get dataBackupPlain => 'Tệp sao lưu không được mã hóa. Hãy giữ ở nơi an toàn.';
+  String get dataBackupPlain => 'Nếu không có mật khẩu, ai có tệp cũng đọc được.';
 
   @override
   String get dataBackupSaved => 'Đã lưu bản sao lưu';
@@ -3115,6 +3270,163 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'Không đọc được tệp.';
+
+  @override
+  String get dataErrorPassword => 'Mật khẩu đó không mở được bản sao lưu này.';
+
+  @override
+  String get passwordField => 'Mật khẩu';
+
+  @override
+  String get passwordRepeat => 'Nhập lại mật khẩu';
+
+  @override
+  String get passwordShow => 'Hiện mật khẩu';
+
+  @override
+  String get passwordHide => 'Ẩn mật khẩu';
+
+  @override
+  String passwordShort(int count) {
+    return 'Dùng ít nhất $count ký tự';
+  }
+
+  @override
+  String get passwordDiffers => 'Hai mật khẩu khác nhau';
+
+  @override
+  String get dataBackupWithPassword => 'Lưu có mật khẩu';
+
+  @override
+  String get dataBackupWithout => 'Lưu không có mật khẩu';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'Bản sao lưu chỉ mở được bằng mật khẩu này. Không ai khôi phục được nó, vì vậy hãy cất giữ ở nơi an toàn.';
+
+  @override
+  String get dataBackupNone => 'Chưa có bản sao lưu';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'Bản sao lưu gần nhất: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'Bản sao lưu này có mật khẩu';
+
+  @override
+  String get dataPasswordOpen => 'Mở';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'Bạn có thể hoàn tác trong $days ngày.';
+  }
+
+  @override
+  String get dataUndoRestore => 'Hoàn tác lần khôi phục gần nhất';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'Đã khôi phục: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'Những gì có trong Vaelo trước khi khôi phục sẽ trở lại và thay thế những gì đang có.';
+
+  @override
+  String get dataSamples => 'Xóa dữ liệu mẫu';
+
+  @override
+  String get dataSamplesDetail => 'Những gì bạn tự thêm hoặc sửa vẫn được giữ';
+
+  @override
+  String get dataSamplesTitle => 'Xóa dữ liệu mẫu?';
+
+  @override
+  String get dataSamplesMessage =>
+      'Mọi mục mẫu bạn chưa sửa sẽ bị xóa vĩnh viễn, cùng với XP và huy hiệu chúng mang lại. Những gì của bạn vẫn được giữ.';
+
+  @override
+  String get dataSamplesDone => 'Đã xóa dữ liệu mẫu';
+
+  @override
+  String get searchHint => 'Tìm mọi thứ';
+
+  @override
+  String get searchIdleTitle => 'Bạn đang tìm gì?';
+
+  @override
+  String get searchIdleMessage =>
+      'Việc, thói quen, mục tiêu, ghi chú, sự kiện, tiền và nhật ký ở cùng một nơi.';
+
+  @override
+  String get searchNothingMessage => 'Hãy thử một từ khác hoặc ngắn hơn.';
+
+  @override
+  String get widgetAllDone => 'Hôm nay đã xong hết';
+
+  @override
+  String get widgetFree => 'Chưa có gì trong kế hoạch';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count việc cần làm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Mở Vaelo để xem ngày của bạn';
+
+  @override
+  String get lockTitle => 'Vaelo đang khóa';
+
+  @override
+  String get lockOpen => 'Mở khóa';
+
+  @override
+  String get lockReason => 'Mở khóa Vaelo';
+
+  @override
+  String get lockGone => 'Khóa ứng dụng đã tắt vì điện thoại này không còn khóa màn hình.';
+
+  @override
+  String get trashToast => 'Đã xóa';
+
+  @override
+  String get trashRestored => 'Đã lấy lại';
+
+  @override
+  String get trashTitle => 'Đã xóa gần đây';
+
+  @override
+  String trashNote(int days) {
+    return 'Bạn có thể lấy lại trong $days ngày tại Dữ liệu và sao lưu.';
+  }
+
+  @override
+  String get trashDayTaken => 'Ngày này đã có một mục. Hãy xóa mục đó trước.';
+
+  @override
+  String get trashEmptyAction => 'Dọn sạch';
+
+  @override
+  String get trashEmptyTitle => 'Không có gì ở đây';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'Những gì bạn xóa sẽ ở lại đây $days ngày trước khi mất hẳn.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'Đã xóa: $day';
+  }
 
   @override
   String get csvDate => 'Ngày';

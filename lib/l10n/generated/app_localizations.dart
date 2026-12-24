@@ -350,6 +350,30 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get vaultRetry;
 
+  /// Shared words and actions
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Please try again.'**
+  String get saveFailed;
+
+  /// Shared words and actions
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet. Vaelo keeps trying.'**
+  String get saveRetrying;
+
+  /// Shared words and actions
+  ///
+  /// In en, this message translates to:
+  /// **'The data that cannot be opened is deleted and replaced by the backup from {date} with {rows}.'**
+  String vaultRestoreMessage(String date, String rows);
+
+  /// Shared words and actions
+  ///
+  /// In en, this message translates to:
+  /// **'The data that cannot be opened is deleted for good, and Vaelo starts empty.'**
+  String get vaultResetMessage;
+
   /// Dates and times
   ///
   /// In en, this message translates to:
@@ -1070,6 +1094,84 @@ abstract class AppLocalizations {
   /// **'Budget alerts'**
   String get channelBudgets;
 
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'Journal reminder'**
+  String get channelJournal;
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review reminder'**
+  String get channelReview;
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'Backup reminder'**
+  String get channelBackup;
+
+  /// Notification texts: button that ticks off a task or habit
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get notifyActionDone;
+
+  /// Notification texts: button that shows the reminder again in one hour
+  ///
+  /// In en, this message translates to:
+  /// **'In 1 hour'**
+  String get notifyActionSnooze;
+
+  /// Notification texts: regular income
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is due soon'**
+  String notifyIncomeTitle(String name);
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'How was your day?'**
+  String get notifyJournalTitle;
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'A few words in your journal are enough.'**
+  String get notifyJournalBody;
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'Time to look back'**
+  String get notifyReviewTitle;
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'Your week is ready for its review.'**
+  String get notifyReviewBody;
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a backup'**
+  String get notifyBackupTitle;
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have a backup yet.'**
+  String get notifyBackupNever;
+
+  /// Notification texts
+  ///
+  /// In en, this message translates to:
+  /// **'Your last backup is from {date}.'**
+  String notifyBackupLast(String date);
+
   /// Tasks
   ///
   /// In en, this message translates to:
@@ -1393,12 +1495,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this task?'**
   String get tasksDeleteTitle;
-
-  /// Tasks
-  ///
-  /// In en, this message translates to:
-  /// **'The task and its steps are removed for good.'**
-  String get tasksDeleteMessage;
 
   /// Tasks
   ///
@@ -1811,7 +1907,7 @@ abstract class AppLocalizations {
   /// Habits
   ///
   /// In en, this message translates to:
-  /// **'Habits you pause will rest here with their history.'**
+  /// **'Habits you archive rest here with their history.'**
   String get habitsArchivedEmptyMessage;
 
   /// Habits
@@ -1843,6 +1939,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Week of {day}'**
   String habitsWeekOf(String day);
+
+  /// Habits
+  ///
+  /// In en, this message translates to:
+  /// **'Change order'**
+  String get habitsReorder;
+
+  /// Habits
+  ///
+  /// In en, this message translates to:
+  /// **'Paused until {day}'**
+  String habitsPausedUntil(String day);
+
+  /// Habits
+  ///
+  /// In en, this message translates to:
+  /// **'How long do you want to pause?'**
+  String get habitsPauseTitle;
+
+  /// Habits
+  ///
+  /// In en, this message translates to:
+  /// **'Until I resume it'**
+  String get habitsPauseOpen;
+
+  /// Habits
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak stays as it is'**
+  String get habitsPauseDetail;
 
   /// Goals
   ///
@@ -2156,6 +2282,54 @@ abstract class AppLocalizations {
   /// **'Goal reached. That took character.'**
   String get goalsCelebrate;
 
+  /// Goals
+  ///
+  /// In en, this message translates to:
+  /// **'Linked habits'**
+  String get goalsLinkedHabits;
+
+  /// Goals
+  ///
+  /// In en, this message translates to:
+  /// **'Link habits from their edit screen and every completed day counts here.'**
+  String get goalsNoHabits;
+
+  /// Goals
+  ///
+  /// In en, this message translates to:
+  /// **'Start and target cannot be the same'**
+  String get goalsTargetSame;
+
+  /// Goals
+  ///
+  /// In en, this message translates to:
+  /// **'Completed days to reach'**
+  String get goalsFieldTimes;
+
+  /// Goals
+  ///
+  /// In en, this message translates to:
+  /// **'Every day you complete a linked habit counts as one.'**
+  String get goalsHabitsHint;
+
+  /// Goals
+  ///
+  /// In en, this message translates to:
+  /// **'Starting value'**
+  String get goalsFieldStartValue;
+
+  /// Goals
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} days'**
+  String goalsHabitsProgress(String done, String total);
+
+  /// Goals: a value that should fall, for example 95, down to 80
+  ///
+  /// In en, this message translates to:
+  /// **'{value}, down to {target}'**
+  String goalsValueFalling(String value, String target);
+
   /// Notes
   ///
   /// In en, this message translates to:
@@ -2359,12 +2533,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this note?'**
   String get notesDeleteTitle;
-
-  /// Notes
-  ///
-  /// In en, this message translates to:
-  /// **'The note is removed for good.'**
-  String get notesDeleteMessage;
 
   /// Notes
   ///
@@ -2882,6 +3050,36 @@ abstract class AppLocalizations {
   /// **'Renewals are added to your expenses automatically, exactly once.'**
   String get subsBookedOnce;
 
+  /// Subscriptions
+  ///
+  /// In en, this message translates to:
+  /// **'Regular income'**
+  String get subsIncome;
+
+  /// Subscriptions
+  ///
+  /// In en, this message translates to:
+  /// **'New regular income'**
+  String get subsIncomeNew;
+
+  /// Subscriptions
+  ///
+  /// In en, this message translates to:
+  /// **'Edit regular income'**
+  String get subsIncomeEdit;
+
+  /// Subscriptions
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment {day}'**
+  String subsIncomeNext(String day);
+
+  /// Subscriptions
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this regular income?'**
+  String get subsIncomeDeleteTitle;
+
   /// Calendar
   ///
   /// In en, this message translates to:
@@ -3091,6 +3289,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'until {day}'**
   String calendarUntil(String day);
+
+  /// Calendar: removes one date of a repeating event
+  ///
+  /// In en, this message translates to:
+  /// **'Only {day}'**
+  String calendarDeleteOne(String day);
+
+  /// Calendar: removes all dates of a repeating event
+  ///
+  /// In en, this message translates to:
+  /// **'Every date'**
+  String get calendarDeleteAll;
+
+  /// Calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat until'**
+  String get calendarFieldUntil;
+
+  /// Calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply to every date'**
+  String get calendarRepeatDetail;
 
   /// Focus
   ///
@@ -3613,12 +3835,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this entry?'**
   String get journalDeleteTitle;
-
-  /// Journal
-  ///
-  /// In en, this message translates to:
-  /// **'Your words and mood for this day are removed for good.'**
-  String get journalDeleteMessage;
 
   /// Journal
   ///
@@ -5372,6 +5588,48 @@ abstract class AppLocalizations {
   /// **'More'**
   String get settingsMore;
 
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks begin on'**
+  String get settingsFirstWeekday;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get settingsLock;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Opens with your fingerprint, face or phone PIN'**
+  String get settingsLockDetail;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a screen lock for your phone first.'**
+  String get settingsLockMissing;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Hide in recent apps'**
+  String get settingsHide;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Shows an empty card there. On Android 12 and older this also blocks screenshots.'**
+  String get settingsHideDetail;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'How your data is protected'**
+  String get settingsPromise;
+
   /// Notification settings
   ///
   /// In en, this message translates to:
@@ -5474,6 +5732,24 @@ abstract class AppLocalizations {
   /// **'Every reminder is created on this device. Nothing is sent over the internet.'**
   String get notifLocal;
 
+  /// Notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'Every day, unless you have already written'**
+  String get notifJournalDetail;
+
+  /// Notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'On the last day of the week'**
+  String get notifReviewDetail;
+
+  /// Notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'30 days after the last one'**
+  String get notifBackupDetail;
+
   /// Data and backup
   ///
   /// In en, this message translates to:
@@ -5495,13 +5771,7 @@ abstract class AppLocalizations {
   /// Data and backup
   ///
   /// In en, this message translates to:
-  /// **'One JSON file with everything in it'**
-  String get dataBackupCreateDetail;
-
-  /// Data and backup
-  ///
-  /// In en, this message translates to:
-  /// **'The backup file is not encrypted. Keep it somewhere safe.'**
+  /// **'Without a password, anyone who has the file can read it.'**
   String get dataBackupPlain;
 
   /// Data and backup
@@ -5671,6 +5941,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file could not be read.'**
   String get dataErrorRead;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'That password does not open this backup.'**
+  String get dataErrorPassword;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordField;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get passwordRepeat;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordShow;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordHide;
+
+  /// Data and backup: count is always 8
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters'**
+  String passwordShort(int count);
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords are different'**
+  String get passwordDiffers;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Save with password'**
+  String get dataBackupWithPassword;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Save without password'**
+  String get dataBackupWithout;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'The backup only opens with this password. Nobody can recover it, so keep it somewhere safe.'**
+  String get dataBackupPasswordNote;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get dataBackupNone;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
+  String dataBackupLast(String date);
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'This backup has a password'**
+  String get dataPasswordTitle;
+
+  /// Data and backup: button
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get dataPasswordOpen;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'You can undo this for {days} days.'**
+  String dataRestoreUndoNote(int days);
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last restore'**
+  String get dataUndoRestore;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Restored: {day}'**
+  String dataUndoRestoreDetail(String day);
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'What was in Vaelo before the restore comes back and replaces what is there now.'**
+  String get dataUndoRestoreMessage;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sample data'**
+  String get dataSamples;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'What you added or edited yourself stays'**
+  String get dataSamplesDetail;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the sample data?'**
+  String get dataSamplesTitle;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Every sample you have not edited is deleted for good, with the XP and badges it earned. Your own things stay.'**
+  String get dataSamplesMessage;
+
+  /// Data and backup
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data deleted'**
+  String get dataSamplesDone;
+
+  /// Search
+  ///
+  /// In en, this message translates to:
+  /// **'Search everything'**
+  String get searchHint;
+
+  /// Search
+  ///
+  /// In en, this message translates to:
+  /// **'What are you looking for?'**
+  String get searchIdleTitle;
+
+  /// Search
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks, habits, goals, notes, events, money and journal in one place.'**
+  String get searchIdleMessage;
+
+  /// Search
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different or shorter word.'**
+  String get searchNothingMessage;
+
+  /// Widget on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Everything done for today'**
+  String get widgetAllDone;
+
+  /// Widget on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get widgetFree;
+
+  /// Widget on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing to do} other{{count} things to do}}'**
+  String widgetOpenCount(int count);
+
+  /// Widget on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open Vaelo to see your day'**
+  String get widgetStale;
+
+  /// App lock
+  ///
+  /// In en, this message translates to:
+  /// **'Vaelo is locked'**
+  String get lockTitle;
+
+  /// App lock
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get lockOpen;
+
+  /// App lock: title of the fingerprint window
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Vaelo'**
+  String get lockReason;
+
+  /// App lock
+  ///
+  /// In en, this message translates to:
+  /// **'The app lock is off because this phone has no screen lock any more.'**
+  String get lockGone;
+
+  /// Recently deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get trashToast;
+
+  /// Recently deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Restored'**
+  String get trashRestored;
+
+  /// Recently deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get trashTitle;
+
+  /// Recently deleted
+  ///
+  /// In en, this message translates to:
+  /// **'You can bring it back for {days} days under Data and backup.'**
+  String trashNote(int days);
+
+  /// Recently deleted
+  ///
+  /// In en, this message translates to:
+  /// **'There is already an entry for this day. Delete that one first.'**
+  String get trashDayTaken;
+
+  /// Recently deleted: button that deletes everything in it for good
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get trashEmptyAction;
+
+  /// Recently deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get trashEmptyTitle;
+
+  /// Recently deleted
+  ///
+  /// In en, this message translates to:
+  /// **'What you delete stays here for {days} days before it is gone for good.'**
+  String trashEmptyMessage(int days);
+
+  /// Recently deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {day}'**
+  String trashDeletedOn(String day);
 
   /// Column titles in exported files
   ///

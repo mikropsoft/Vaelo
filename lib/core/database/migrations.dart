@@ -1,15 +1,53 @@
 import 'package:drift/drift.dart';
 
 import 'app_database.dart';
+import 'app_database.steps.dart';
+import 'raw_rows.dart';
 
 typedef MigrationStep = Future<void> Function(AppDatabase db, Migrator m);
+typedef BackupStep = void Function(TableRows tables);
 
 /// Steps keyed by the schema version they lead to.
 ///
-/// To change the schema: raise [AppDatabase.currentSchema], add the step here,
-/// then run `dart run drift_dev make-migrations` to snapshot the new schema and
-/// refresh the migration tests.
-const Map<int, MigrationStep> migrationSteps = {};
+/// To change the schema: raise [AppDatabase.currentSchema], add the step here
+/// and in [backupSteps], then run `dart run drift_dev make-migrations` to
+/// snapshot the new schema and refresh the migration tests.
+const Map<int, MigrationStep> migrationSteps = {2: _databaseTo2};
+
+/// The same changes for rows that were written by an older version, in a
+/// backup or in the trash. New tables and columns that may be empty need
+/// nothing; everything else has to be filled in here.
+const Map<int, BackupStep> backupSteps = {2: _rowsTo2};
+
+Future<void> _databaseTo2(AppDatabase db, Migrator m) async {
+  final schema = Schema2(database: db);
+  await m.addColumn(schema.goals, schema.goals.startValue);
+  await m.addColumn(schema.tasks, schema.tasks.seriesDay);
+  await m.addColumn(schema.habits, schema.habits.goalId);
+  await m.addColumn(schema.subscriptions, schema.subscriptions.kind);
+  await m.addColumn(schema.calendarEvents, schema.calendarEvents.recurrence);
+  await m.addColumn(schema.calendarEvents, schema.calendarEvents.untilDay);
+  await m.addColumn(schema.calendarEvents, schema.calendarEvents.skippedDays);
+  await m.createTable(schema.habitChanges);
+  await m.createTable(schema.habitPauses);
+  await m.createIndex(schema.habitPausesHabit);
+  await m.createTable(schema.trashItems);
+  await m.createTable(schema.safetyCopies);
+  await m.createTable(schema.sampleMarks);
+}
+
+void _rowsTo2(TableRows tables) {
+  for (final subscription in tables['subscriptions'] ?? const <TableRow>[]) {
+    subscription['kind'] ??= 'expense';
+  }
+}
+
+/// Brings rows of an older schema up to date.
+void upgradeRows(TableRows tables, {required int from}) {
+  for (var version = from + 1; version <= AppDatabase.currentSchema; version++) {
+    backupSteps[version]!(tables);
+  }
+}
 
 /// Runs every step between two versions in order, then verifies that no
 /// foreign key was left dangling. Everything happens in one transaction, so a

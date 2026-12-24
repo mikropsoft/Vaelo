@@ -46,6 +46,7 @@ class FocusController {
   final Ref _ref;
   Timer? _endTimer;
   bool _settling = false;
+  bool _starting = false;
 
   static const endNoticeId = 900000001;
   static const liveNoticeId = 900000002;
@@ -66,6 +67,17 @@ class FocusController {
   }
 
   Future<void> start({FocusPhase phase = FocusPhase.focus, int round = 1, int? taskId}) async {
+    // Two quick taps would replace the notification the first one is creating.
+    if (_starting) return;
+    _starting = true;
+    try {
+      await _start(phase, round, taskId);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _start(FocusPhase phase, int round, int? taskId) async {
     final minutes = _ref.read(settingsProvider).focusPlan.minutesFor(phase);
     final active = ActiveFocus(
       phase: phase,

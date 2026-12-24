@@ -11,7 +11,12 @@ class VaultLockedFailure extends VaeloFailure {
   String toString() => 'VaultLockedFailure: $cause';
 }
 
-enum BackupProblem { notJson, notVaelo, newerVersion, corrupted }
+enum BackupProblem { notJson, notVaelo, newerVersion, corrupted, wrongPassword }
+
+/// What should come back from the trash has been replaced by something new.
+class RestoreConflict extends VaeloFailure {
+  const RestoreConflict();
+}
 
 class BackupFailure extends VaeloFailure {
   const BackupFailure(this.problem, [this.detail]);

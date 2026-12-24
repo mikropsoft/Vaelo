@@ -1,22 +1,34 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/database/sealed_backup.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/failures.dart';
-import '../../../core/files/file_store.dart';
+import '../../../core/domain/trash.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/notifications/reminder_sync.dart';
 import '../../../core/providers/category_lookup.dart';
 import '../../../core/providers/providers.dart';
-import '../../../core/theme/theme.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
 import '../../achievements/presentation/unlock_watcher.dart';
+import '../../onboarding/data/sample_store.dart';
 import '../domain/csv_export.dart';
+import 'backup_flow.dart';
+import 'password_sheet.dart';
 
-final fileStoreProvider = Provider<FileStore>((ref) => const SystemFileStore());
+final _samplesProvider = Provider((ref) => SampleStore(ref.watch(databaseProvider)));
+final _hasSamplesProvider = StreamProvider.autoDispose<bool>(
+  (ref) => ref.watch(_samplesProvider).watchAny(),
+);
+final _safetyCopyProvider = StreamProvider.autoDispose<DateTime?>(
+  (ref) => ref.watch(backupServiceProvider).watchSafetyCopy(),
+);
 
 class DataPage extends ConsumerStatefulWidget {
   const DataPage({super.key});
@@ -37,11 +49,7 @@ class _DataPageState extends ConsumerState<DataPage> {
       await action();
     } on BackupFailure catch (failure) {
       if (!mounted) return;
-      Toasts.show(context, switch (failure.problem) {
-        BackupProblem.notJson || BackupProblem.notVaelo => l10n.dataErrorNotJson,
-        BackupProblem.newerVersion => l10n.dataErrorNewer,
-        BackupProblem.corrupted => l10n.dataErrorCorrupted,
-      }, icon: VIcon.alert);
+      Toasts.show(context, backupProblemText(l10n, failure.problem), icon: VIcon.alert);
     } on Object {
       if (mounted) Toasts.show(context, fallback, icon: VIcon.alert);
     } finally {
@@ -49,37 +57,84 @@ class _DataPageState extends ConsumerState<DataPage> {
     }
   }
 
-  String get _stamp => ref.read(todayProvider).iso;
-
   Future<void> _backup() => _guard(context.l10n.dataErrorSave, () async {
     final l10n = context.l10n;
-    final json = await ref.read(backupServiceProvider).export();
-    final saved = await ref
-        .read(fileStoreProvider)
-        .save('vaelo-backup-$_stamp.json', json, mimeType: 'application/json');
-    if (saved && mounted) Toasts.show(context, l10n.dataBackupSaved, icon: VIcon.shield);
+    final today = ref.read(todayProvider);
+    final update = ref.read(updateSettingsProvider);
+    final folder = ref.read(scratchFolderProvider);
+    final files = ref.read(fileStoreProvider);
+    final service = ref.read(backupServiceProvider);
+    final password = await choosePassword(context);
+    if (password == null) return;
+    final json = await service.export();
+    final saved = password.isEmpty
+        ? await files.save(
+            'vaelo-backup-${today.iso}.json',
+            utf8.encode(json),
+            mimeType: 'application/json',
+          )
+        : await files.save(
+            'vaelo-backup-${today.iso}.${SealedBackup.extension}',
+            await SealedBackup.seal(json, password, await folder()),
+            mimeType: 'application/octet-stream',
+          );
+    if (!saved) return;
+    await update((s) => s.copyWith(lastBackup: () => today));
+    if (mounted) Toasts.show(context, l10n.dataBackupSaved, icon: VIcon.shield);
   });
 
   Future<void> _restore() => _guard(context.l10n.dataErrorRead, () async {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final service = ref.read(backupServiceProvider);
-    final raw = await ref.read(fileStoreProvider).open();
-    if (raw == null || !mounted) return;
-    final summary = service.inspect(raw);
+    final update = ref.read(updateSettingsProvider);
+    final backup = await openBackup(context, ref);
+    if (backup == null || !mounted) return;
+    final day = backup.summary.day;
     final ok = await confirmAction(
       context,
       title: l10n.dataRestoreTitle,
-      message: l10n.dataRestoreMessage(
-        fmt.date(Day.of(summary.createdAt.toLocal())),
-        l10n.dataRows(summary.rows),
-      ),
+      message:
+          '${l10n.dataRestoreMessage(fmt.date(day), l10n.dataRows(backup.summary.rows))}'
+          '\n\n${l10n.dataRestoreUndoNote(TrashItem.keepDays)}',
       confirmLabel: l10n.dataRestoreConfirm,
       icon: VIcon.download,
     );
     if (!ok) return;
-    await _replacing(() => service.restore(raw));
+    await _replacing(() async {
+      await service.restore(backup.json);
+      await update((s) => s.copyWith(lastBackup: () => day));
+    });
     if (mounted) Toasts.show(context, l10n.dataRestored, icon: VIcon.shield);
+  });
+
+  Future<void> _undoRestore() => _guard(context.l10n.errorMessage, () async {
+    final l10n = context.l10n;
+    final service = ref.read(backupServiceProvider);
+    final ok = await confirmAction(
+      context,
+      title: l10n.dataUndoRestore,
+      message: l10n.dataUndoRestoreMessage,
+      confirmLabel: l10n.dataRestoreConfirm,
+      icon: VIcon.repeat,
+    );
+    if (!ok) return;
+    await _replacing(service.undoRestore);
+    if (mounted) Toasts.show(context, l10n.dataRestored, icon: VIcon.shield);
+  });
+
+  Future<void> _deleteSamples() => _guard(context.l10n.errorMessage, () async {
+    final l10n = context.l10n;
+    final samples = ref.read(_samplesProvider);
+    final ok = await confirmAction(
+      context,
+      title: l10n.dataSamplesTitle,
+      message: l10n.dataSamplesMessage,
+      confirmLabel: l10n.commonDelete,
+    );
+    if (!ok) return;
+    await _replacing(samples.remove);
+    if (mounted) Toasts.show(context, l10n.dataSamplesDone, icon: VIcon.trash);
   });
 
   /// Swaps all data. This page may be gone afterwards, as an erased app starts
@@ -104,7 +159,11 @@ class _DataPageState extends ConsumerState<DataPage> {
     ).build(kind);
     final saved = await ref
         .read(fileStoreProvider)
-        .save('vaelo-${kind.name}-$_stamp.csv', csv, mimeType: 'text/csv');
+        .save(
+          'vaelo-${kind.name}-${ref.read(todayProvider).iso}.csv',
+          utf8.encode(csv),
+          mimeType: 'text/csv',
+        );
     if (saved && mounted) Toasts.show(context, l10n.dataExportSaved);
   });
 
@@ -133,6 +192,9 @@ class _DataPageState extends ConsumerState<DataPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final fmt = context.fmt;
+    final lastBackup = ref.watch(settingsProvider.select((s) => s.lastBackup));
+    final safetyCopy = ref.watch(_safetyCopyProvider).value;
     return VPage(
       title: l10n.dataTitle,
       slivers: [
@@ -144,7 +206,9 @@ class _DataPageState extends ConsumerState<DataPage> {
               FormRow(
                 icon: VIcon.upload,
                 label: l10n.dataBackupCreate,
-                detail: l10n.dataBackupCreateDetail,
+                detail: lastBackup == null
+                    ? l10n.dataBackupNone
+                    : l10n.dataBackupLast(fmt.date(lastBackup)),
                 onTap: _busy ? null : _backup,
               ),
               FormRow(
@@ -153,14 +217,39 @@ class _DataPageState extends ConsumerState<DataPage> {
                 detail: l10n.dataRestoreDetail,
                 onTap: _busy ? null : _restore,
               ),
+              if (safetyCopy != null)
+                FormRow(
+                  icon: VIcon.repeat,
+                  label: l10n.dataUndoRestore,
+                  detail: l10n.dataUndoRestoreDetail(
+                    fmt.relative(Day.of(safetyCopy.toLocal()), ref.watch(todayProvider)),
+                  ),
+                  onTap: _busy ? null : _undoRestore,
+                ),
             ],
           ),
         ),
         PageBox(
-          top: 10,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(l10n.dataBackupPlain, style: context.text.captionFaint),
+          top: 18,
+          child: FormGroup(
+            children: [
+              FormRow(
+                icon: VIcon.trash,
+                label: l10n.trashTitle,
+                value: switch (ref.watch(trashProvider).value?.length ?? 0) {
+                  0 => null,
+                  final count => fmt.number(count),
+                },
+                onTap: () => context.push('/settings/trash'),
+              ),
+              if (ref.watch(_hasSamplesProvider).value ?? false)
+                FormRow(
+                  icon: VIcon.eyeOff,
+                  label: l10n.dataSamples,
+                  detail: l10n.dataSamplesDetail,
+                  onTap: _busy ? null : _deleteSamples,
+                ),
+            ],
           ),
         ),
         PageBox(

@@ -109,7 +109,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 7),
           sliver: SliverToBoxAdapter(
             child: ChipRail(
               padding: pageGutter(context),
@@ -319,13 +319,12 @@ class NoteCard extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 9),
-          Text(
+          FitText(
             [
               context.fmt.relative(Day.of(note.updatedAt), ref.watch(todayProvider)),
               for (final tag in item.tags.take(2)) '#${tag.name}',
             ].join('  '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            smallest: 10,
             style: context.text.micro.copyWith(fontWeight: FontWeight.w500),
           ),
         ],

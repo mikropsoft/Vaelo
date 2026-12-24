@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,7 +32,7 @@ class AuraPicker extends ConsumerWidget {
     final selected = ref.watch(settingsProvider.select((s) => s.aura));
     final gutter = pageGutter(context);
     return SizedBox(
-      height: 138,
+      height: 138 + math.max(0, MediaQuery.textScalerOf(context).scale(34) - 44),
       child: OverflowBox(
         maxWidth: MediaQuery.sizeOf(context).width,
         child: ListView.separated(

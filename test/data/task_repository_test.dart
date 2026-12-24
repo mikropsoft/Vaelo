@@ -99,8 +99,8 @@ void main() {
   test('only moving a task to a later day counts as postponed', () async {
     final v = TestVault();
     final id = await v.tasks.save(TaskDraft(title: 'Call', dueDay: v.today));
-    await v.tasks.reschedule(id, v.today.addDays(2));
-    await v.tasks.reschedule(id, v.today.addDays(1));
+    await v.tasks.reschedule([id], v.today.addDays(2));
+    await v.tasks.reschedule([id], v.today.addDays(1));
     expect((await v.tasks.watchPostponements().first).length, 1);
   });
 

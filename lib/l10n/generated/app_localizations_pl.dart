@@ -110,6 +110,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get vaultRetry => 'Spróbuj ponownie';
 
   @override
+  String get saveFailed => 'Nie udało się zapisać. Spróbuj ponownie.';
+
+  @override
+  String get saveRetrying => 'Jeszcze nie zapisano. Vaelo próbuje dalej.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'Dane, których nie można otworzyć, zostaną usunięte i zastąpione kopią z $date ($rows).';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'Dane, których nie można otworzyć, zostaną trwale usunięte, a Vaelo zacznie od zera.';
+
+  @override
   String get dayToday => 'Dzisiaj';
 
   @override
@@ -537,6 +552,49 @@ class AppLocalizationsPl extends AppLocalizations {
   String get channelBudgets => 'Alerty budżetu';
 
   @override
+  String get channelJournal => 'Przypomnienie o dzienniku';
+
+  @override
+  String get channelReview => 'Przypomnienie o podsumowaniu tygodnia';
+
+  @override
+  String get channelBackup => 'Przypomnienie o kopii zapasowej';
+
+  @override
+  String get notifyActionDone => 'Gotowe';
+
+  @override
+  String get notifyActionSnooze => 'Za godzinę';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name: wkrótce wpływ';
+  }
+
+  @override
+  String get notifyJournalTitle => 'Jak minął dzień?';
+
+  @override
+  String get notifyJournalBody => 'Wystarczy kilka słów w dzienniku.';
+
+  @override
+  String get notifyReviewTitle => 'Czas spojrzeć wstecz';
+
+  @override
+  String get notifyReviewBody => 'Twój tydzień czeka na podsumowanie.';
+
+  @override
+  String get notifyBackupTitle => 'Czas na kopię zapasową';
+
+  @override
+  String get notifyBackupNever => 'Nie masz jeszcze kopii zapasowej.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'Twoja ostatnia kopia jest z $date.';
+  }
+
+  @override
   String get tasksTitle => 'Zadania';
 
   @override
@@ -739,9 +797,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'Usunąć to zadanie?';
-
-  @override
-  String get tasksDeleteMessage => 'Zadanie i jego kroki zostaną trwale usunięte.';
 
   @override
   String get tasksEmptyTodayTitle => 'Na dzisiaj to już wszystko';
@@ -1006,7 +1061,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get habitsArchivedEmptyMessage =>
-      'Wstrzymane nawyki odpoczywają tu razem ze swoją historią.';
+      'Zarchiwizowane nawyki odpoczywają tu razem ze swoją historią.';
 
   @override
   String get habitsDeleteTitle => 'Usunąć ten nawyk?';
@@ -1025,6 +1080,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String habitsWeekOf(String day) {
     return 'Tydzień od $day';
   }
+
+  @override
+  String get habitsReorder => 'Zmień kolejność';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return 'Wstrzymane do $day';
+  }
+
+  @override
+  String get habitsPauseTitle => 'Na jak długo chcesz wstrzymać?';
+
+  @override
+  String get habitsPauseOpen => 'Do czasu, aż wznowię';
+
+  @override
+  String get habitsPauseDetail => 'Twoja seria zostaje bez zmian';
 
   @override
   String get goalsTitle => 'Cele';
@@ -1214,6 +1286,36 @@ class AppLocalizationsPl extends AppLocalizations {
   String get goalsCelebrate => 'Cel osiągnięty. To wymagało charakteru.';
 
   @override
+  String get goalsLinkedHabits => 'Powiązane nawyki';
+
+  @override
+  String get goalsNoHabits =>
+      'Powiąż nawyki na ekranie ich edycji, a każdy ukończony dzień policzy się tutaj.';
+
+  @override
+  String get goalsTargetSame => 'Początek i cel nie mogą być takie same';
+
+  @override
+  String get goalsFieldTimes => 'Ukończone dni do osiągnięcia';
+
+  @override
+  String get goalsHabitsHint =>
+      'Każdy dzień, w którym ukończysz powiązany nawyk, liczy się jako jeden.';
+
+  @override
+  String get goalsFieldStartValue => 'Wartość początkowa';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done z $total dni';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, zejść do $target';
+  }
+
+  @override
   String get notesTitle => 'Notatki';
 
   @override
@@ -1317,9 +1419,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'Usunąć tę notatkę?';
-
-  @override
-  String get notesDeleteMessage => 'Notatka zostanie trwale usunięta.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1615,6 +1714,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String get subsBookedOnce => 'Odnowienia same trafiają do wydatków, dokładnie raz.';
 
   @override
+  String get subsIncome => 'Stały przychód';
+
+  @override
+  String get subsIncomeNew => 'Nowy stały przychód';
+
+  @override
+  String get subsIncomeEdit => 'Edytuj stały przychód';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'Następna wpłata: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'Usunąć ten stały przychód?';
+
+  @override
   String get calendarTitle => 'Kalendarz';
 
   @override
@@ -1733,6 +1849,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String calendarUntil(String day) {
     return 'do $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'Tylko $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'Wszystkie terminy';
+
+  @override
+  String get calendarFieldUntil => 'Powtarzaj do';
+
+  @override
+  String get calendarRepeatDetail => 'Zmiany dotyczą wszystkich terminów';
 
   @override
   String get focusTitle => 'Skupienie';
@@ -2033,10 +2163,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'Usunąć ten wpis?';
-
-  @override
-  String get journalDeleteMessage =>
-      'Twoje słowa i nastrój z tego dnia zostaną trwale usunięte.';
 
   @override
   String get journalNoWords => 'Tylko nastrój';
@@ -3063,6 +3189,28 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsMore => 'Więcej';
 
   @override
+  String get settingsFirstWeekday => 'Tydzień zaczyna się w';
+
+  @override
+  String get settingsLock => 'Blokada aplikacji';
+
+  @override
+  String get settingsLockDetail => 'Otwiera się odciskiem palca, twarzą lub PIN-em telefonu';
+
+  @override
+  String get settingsLockMissing => 'Najpierw ustaw blokadę ekranu w telefonie.';
+
+  @override
+  String get settingsHide => 'Ukryj w ostatnich aplikacjach';
+
+  @override
+  String get settingsHideDetail =>
+      'Pokazuje tam pustą kartę. W Androidzie 12 i starszych blokuje też zrzuty ekranu.';
+
+  @override
+  String get settingsPromise => 'Jak chronione są Twoje dane';
+
+  @override
   String get notifTitle => 'Powiadomienia';
 
   @override
@@ -3115,6 +3263,15 @@ class AppLocalizationsPl extends AppLocalizations {
       'Każde przypomnienie powstaje na tym urządzeniu. Nic nie jest wysyłane przez internet.';
 
   @override
+  String get notifJournalDetail => 'Codziennie, chyba że masz już wpis';
+
+  @override
+  String get notifReviewDetail => 'W ostatnim dniu tygodnia';
+
+  @override
+  String get notifBackupDetail => '30 dni po ostatniej';
+
+  @override
   String get dataTitle => 'Dane i kopia zapasowa';
 
   @override
@@ -3124,11 +3281,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dataBackupCreate => 'Utwórz kopię';
 
   @override
-  String get dataBackupCreateDetail => 'Jeden plik JSON ze wszystkim w środku';
-
-  @override
-  String get dataBackupPlain =>
-      'Plik kopii nie jest zaszyfrowany. Trzymaj go w bezpiecznym miejscu.';
+  String get dataBackupPlain => 'Bez hasła każdy, kto ma plik, może go odczytać.';
 
   @override
   String get dataBackupSaved => 'Kopia zapisana';
@@ -3228,6 +3381,167 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'Nie udało się odczytać pliku.';
+
+  @override
+  String get dataErrorPassword => 'To hasło nie otwiera tej kopii.';
+
+  @override
+  String get passwordField => 'Hasło';
+
+  @override
+  String get passwordRepeat => 'Powtórz hasło';
+
+  @override
+  String get passwordShow => 'Pokaż hasło';
+
+  @override
+  String get passwordHide => 'Ukryj hasło';
+
+  @override
+  String passwordShort(int count) {
+    return 'Użyj co najmniej $count znaków';
+  }
+
+  @override
+  String get passwordDiffers => 'Te dwa hasła są różne';
+
+  @override
+  String get dataBackupWithPassword => 'Zapisz z hasłem';
+
+  @override
+  String get dataBackupWithout => 'Zapisz bez hasła';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'Kopia otwiera się tylko tym hasłem. Nikt nie może go odzyskać, więc przechowuj je w bezpiecznym miejscu.';
+
+  @override
+  String get dataBackupNone => 'Brak kopii';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'Ostatnia kopia: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'Ta kopia ma hasło';
+
+  @override
+  String get dataPasswordOpen => 'Otwórz';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'Możesz to cofnąć przez $days dni.';
+  }
+
+  @override
+  String get dataUndoRestore => 'Cofnij ostatnie przywrócenie';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'Przywrócono: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'To, co było w Vaelo przed przywróceniem, wróci i zastąpi to, co jest teraz.';
+
+  @override
+  String get dataSamples => 'Usuń przykłady';
+
+  @override
+  String get dataSamplesDetail => 'To, co dodasz lub zmienisz, zostaje';
+
+  @override
+  String get dataSamplesTitle => 'Usunąć przykłady?';
+
+  @override
+  String get dataSamplesMessage =>
+      'Wszystkie przykłady, których nie zmieniono, zostaną trwale usunięte wraz z punktami XP i odznakami, które dały. Twoje rzeczy zostają.';
+
+  @override
+  String get dataSamplesDone => 'Przykłady usunięte';
+
+  @override
+  String get searchHint => 'Szukaj wszędzie';
+
+  @override
+  String get searchIdleTitle => 'Czego szukasz?';
+
+  @override
+  String get searchIdleMessage =>
+      'Zadania, nawyki, cele, notatki, wydarzenia, pieniądze i dziennik w jednym miejscu.';
+
+  @override
+  String get searchNothingMessage => 'Spróbuj innego lub krótszego słowa.';
+
+  @override
+  String get widgetAllDone => 'Na dziś wszystko zrobione';
+
+  @override
+  String get widgetFree => 'Nic nie zaplanowano';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rzeczy do zrobienia',
+      many: '$count rzeczy do zrobienia',
+      few: '$count rzeczy do zrobienia',
+      one: '1 rzecz do zrobienia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Otwórz Vaelo, aby zobaczyć swój dzień';
+
+  @override
+  String get lockTitle => 'Vaelo jest zablokowane';
+
+  @override
+  String get lockOpen => 'Odblokuj';
+
+  @override
+  String get lockReason => 'Odblokuj Vaelo';
+
+  @override
+  String get lockGone =>
+      'Blokada aplikacji jest wyłączona, bo ten telefon nie ma już blokady ekranu.';
+
+  @override
+  String get trashToast => 'Usunięto';
+
+  @override
+  String get trashRestored => 'Przywrócono';
+
+  @override
+  String get trashTitle => 'Ostatnio usunięte';
+
+  @override
+  String trashNote(int days) {
+    return 'Możesz to przywrócić przez $days dni w sekcji Dane i kopia zapasowa.';
+  }
+
+  @override
+  String get trashDayTaken => 'Dla tego dnia jest już wpis. Najpierw usuń tamten.';
+
+  @override
+  String get trashEmptyAction => 'Opróżnij';
+
+  @override
+  String get trashEmptyTitle => 'Nic tu nie ma';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'To, co usuniesz, zostaje tu przez $days dni, zanim zniknie na zawsze.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'Usunięto: $day';
+  }
 
   @override
   String get csvDate => 'Data';

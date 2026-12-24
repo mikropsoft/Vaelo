@@ -119,6 +119,10 @@ class DayRange {
 
   bool contains(Day day) => !day.isBefore(start) && !day.isAfter(end);
 
+  /// The Monday that stands for this week in storage, whatever day weeks begin
+  /// on. That way a changed setting never loses a review.
+  Day get weekKey => start.addDays(3).startOfWeek();
+
   Iterable<Day> get days sync* {
     for (var i = 0; i < length; i++) {
       yield start.addDays(i);

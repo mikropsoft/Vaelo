@@ -31,6 +31,7 @@ class VTextField extends StatefulWidget {
     this.onSubmitted,
     this.focusNode,
     this.style,
+    this.obscured = false,
   });
 
   final TextEditingController controller;
@@ -51,6 +52,9 @@ class VTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final FocusNode? focusNode;
   final TextStyle? style;
+
+  /// Shows dots, and keeps keyboards from learning what is typed.
+  final bool obscured;
 
   @override
   State<VTextField> createState() => _VTextFieldState();
@@ -98,7 +102,9 @@ class _VTextFieldState extends State<VTextField> {
         if (widget.label != null)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
-            child: ExcludeSemantics(child: Text(widget.label!, style: text.labelSoft)),
+            child: ExcludeSemantics(
+              child: FitText(widget.label!, maxLines: null, style: text.labelSoft),
+            ),
           ),
         AnimatedContainer(
           duration: Motion.base,
@@ -139,6 +145,7 @@ class _VTextFieldState extends State<VTextField> {
                   minLines: widget.minLines,
                   maxLines: widget.maxLines,
                   autofocus: widget.autofocus,
+                  obscured: widget.obscured,
                   keyboardType: widget.keyboardType,
                   textInputAction: widget.textInputAction,
                   textCapitalization: widget.textCapitalization,
@@ -203,6 +210,7 @@ class VEditable extends StatefulWidget {
     this.onSubmitted,
     this.padding = EdgeInsets.zero,
     this.textAlign = TextAlign.start,
+    this.obscured = false,
   });
 
   final TextEditingController controller;
@@ -221,6 +229,7 @@ class VEditable extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final EdgeInsetsGeometry padding;
   final TextAlign textAlign;
+  final bool obscured;
 
   @override
   State<VEditable> createState() => _VEditableState();
@@ -311,6 +320,9 @@ class _VEditableState extends State<VEditable>
                 minLines: multiline ? widget.minLines : null,
                 maxLines: widget.maxLines,
                 autofocus: widget.autofocus,
+                obscureText: widget.obscured,
+                autocorrect: !widget.obscured,
+                enableSuggestions: !widget.obscured,
                 textAlign: widget.textAlign,
                 keyboardType:
                     widget.keyboardType ??

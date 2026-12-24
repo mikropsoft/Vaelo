@@ -13,46 +13,61 @@ import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/reminder_field.dart';
+import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_field.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/finance.dart';
 import 'amount_field.dart';
 
-Future<void> showSubscriptionEditor(BuildContext context, {Subscription? subscription}) =>
-    showVSheet<void>(
-      context,
-      builder: (context) => SubscriptionEditor(subscription: subscription),
-    );
+/// Edits [subscription], or creates one that starts out like [template].
+Future<void> showSubscriptionEditor(
+  BuildContext context, {
+  Subscription? subscription,
+  LedgerDraft? template,
+}) => showVSheet<void>(
+  context,
+  builder: (context) => SubscriptionEditor(subscription: subscription, template: template),
+);
 
 class SubscriptionEditor extends ConsumerStatefulWidget {
-  const SubscriptionEditor({super.key, this.subscription});
+  const SubscriptionEditor({super.key, this.subscription, this.template});
 
   final Subscription? subscription;
+  final LedgerDraft? template;
 
   @override
   ConsumerState<SubscriptionEditor> createState() => _SubscriptionEditorState();
 }
 
-class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
+class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with SaveOnce {
   late final _sub = widget.subscription;
-  late final _name = TextEditingController(text: _sub?.name ?? '');
+  late final _template = widget.template;
+  late final _name = TextEditingController(text: _sub?.name ?? _template?.description ?? '');
   late final _amount = TextEditingController(
-    text: _sub == null ? '' : ref.read(formatsProvider).amountInput(_sub.amount),
+    text: switch (_sub?.amount ?? _template?.amount ?? 0) {
+      0 => '',
+      final amount => ref.read(formatsProvider).amountInput(amount),
+    },
   );
+  late EntryKind _kind = _sub?.kind ?? _template?.kind ?? EntryKind.expense;
   late final _note = TextEditingController(text: _sub?.note ?? '');
   late BillingCycle _cycle = _sub?.cycle ?? BillingCycle.monthly;
-  late int? _categoryId = _sub == null ? _defaultCategory() : _sub.categoryId;
+  late int? _categoryId = _sub == null
+      ? _template?.categoryId ?? _defaultCategory()
+      : _sub.categoryId;
   late Hue _hue = _sub?.hue ?? Hue.iris;
-  late Day _start = _sub?.startDay ?? ref.read(todayProvider);
+  late Day _start = _sub?.startDay ?? _template?.day ?? ref.read(todayProvider);
   late int? _reminderDays = _sub?.reminderDays;
   bool _submitted = false;
-  bool _saving = false;
   bool _changed = false;
 
+  bool get _income => _kind == EntryKind.income;
+
   int? _defaultCategory() => (ref.read(categoriesProvider).value ?? const <Category>[])
-      .where((c) => c.presetKey == 'subscriptions')
+      .where((c) => c.presetKey == (_income ? 'salary' : 'subscriptions'))
       .firstOrNull
       ?.id;
 
@@ -83,8 +98,11 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
   Future<void> _save() async {
     setState(() => _submitted = true);
     final amount = parseAmount(_amount.text);
-    if (_name.text.trim().isEmpty || amount == null || amount <= 0 || _saving) return;
-    _saving = true;
+    if (_name.text.trim().isEmpty || amount == null || amount <= 0) return;
+    await saveOnce(() => _store(amount));
+  }
+
+  Future<void> _store(int amount) async {
     await ref
         .read(financeRepositoryProvider)
         .saveSubscription(
@@ -92,6 +110,7 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
             id: _sub?.id,
             name: _name.text,
             amount: amount,
+            kind: _kind,
             cycle: _cycle,
             categoryId: _categoryId,
             hue: _hue,
@@ -118,15 +137,14 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
 
   Future<void> _delete() async {
     final l10n = context.l10n;
-    final ok = await confirmAction(
+    final deleted = await deleteToTrash(
       context,
-      title: l10n.subsDeleteTitle,
+      ref,
+      title: _income ? l10n.subsIncomeDeleteTitle : l10n.subsDeleteTitle,
       message: l10n.subsDeleteMessage,
-      confirmLabel: l10n.commonDelete,
+      delete: () => ref.read(financeRepositoryProvider).deleteSubscription(_sub!.id),
     );
-    if (!ok) return;
-    await ref.read(financeRepositoryProvider).deleteSubscription(_sub!.id);
-    if (mounted) Navigator.of(context).pop();
+    if (deleted && mounted) Navigator.of(context).pop();
   }
 
   String _reminderText(AppLocalizations l10n, int? days) => switch (days) {
@@ -159,7 +177,12 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
     return UnsavedGuard(
       dirty: () => _changed,
       child: VSheet(
-        title: _sub == null ? l10n.subsNew : l10n.subsEdit,
+        title: switch ((_sub == null, _income)) {
+          (true, false) => l10n.subsNew,
+          (false, false) => l10n.subsEdit,
+          (true, true) => l10n.subsIncomeNew,
+          (false, true) => l10n.subsIncomeEdit,
+        },
         trailing: _sub == null
             ? null
             : IconOrb(icon: VIcon.trash, label: l10n.commonDelete, size: 42, onTap: _delete),
@@ -185,10 +208,24 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_sub == null) ...[
+              SegmentedGlass(
+                value: _kind,
+                onChanged: (kind) => _set(() {
+                  _kind = kind;
+                  _categoryId = _defaultCategory();
+                }),
+                segments: [
+                  Segment(EntryKind.expense, l10n.financeExpense),
+                  Segment(EntryKind.income, l10n.financeIncome),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             VTextField(
               controller: _name,
               label: l10n.subsFieldName,
-              hint: l10n.subsFieldNameHint,
+              hint: _income ? null : l10n.subsFieldNameHint,
               maxLength: 60,
               autofocus: _sub == null,
               textInputAction: TextInputAction.next,
@@ -230,7 +267,7 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
                   },
                 ),
                 CategoryField(
-                  module: CategoryModule.expense,
+                  module: _income ? CategoryModule.income : CategoryModule.expense,
                   categoryId: _categoryId,
                   onChanged: (id) => _set(() => _categoryId = id),
                 ),

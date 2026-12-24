@@ -1,5 +1,5 @@
 import '../../features/settings/domain/app_settings.dart';
-import 'reminder_planner.dart';
+import 'planned_reminder.dart';
 
 /// The only door to Android notifications, so everything else can be tested
 /// without a device.
@@ -19,7 +19,9 @@ abstract interface class NotificationGateway {
   /// Re-reads the device time zone. Returns true if it changed.
   Future<bool> refreshTimeZone();
 
-  Future<Set<int>> pendingIds();
+  /// Every reminder that has not appeared yet, by its number. One that an
+  /// older version of the app set is null.
+  Future<Map<int, PlannedReminder?>> pending();
   Future<void> schedule(PlannedReminder reminder, {required String channelName});
   Future<void> show({
     required int id,

@@ -110,6 +110,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get vaultRetry => 'Yeniden dene';
 
   @override
+  String get saveFailed => 'Kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get saveRetrying => 'Henüz kaydedilmedi. Vaelo denemeye devam ediyor.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'Açılamayan veriler silinir, yerine $date tarihli yedek ($rows) gelir.';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'Açılamayan veriler kalıcı olarak silinir ve Vaelo boş olarak başlar.';
+
+  @override
   String get dayToday => 'Bugün';
 
   @override
@@ -519,6 +534,49 @@ class AppLocalizationsTr extends AppLocalizations {
   String get channelBudgets => 'Bütçe uyarıları';
 
   @override
+  String get channelJournal => 'Günlük hatırlatıcısı';
+
+  @override
+  String get channelReview => 'Haftalık değerlendirme hatırlatıcısı';
+
+  @override
+  String get channelBackup => 'Yedek hatırlatıcısı';
+
+  @override
+  String get notifyActionDone => 'Tamamlandı';
+
+  @override
+  String get notifyActionSnooze => '1 saat sonra';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name yakında geliyor';
+  }
+
+  @override
+  String get notifyJournalTitle => 'Günün nasıl geçti?';
+
+  @override
+  String get notifyJournalBody => 'Günlüğüne birkaç kelime yazman yeter.';
+
+  @override
+  String get notifyReviewTitle => 'Geriye bakma zamanı';
+
+  @override
+  String get notifyReviewBody => 'Haftan değerlendirilmeye hazır.';
+
+  @override
+  String get notifyBackupTitle => 'Yedek alma zamanı';
+
+  @override
+  String get notifyBackupNever => 'Henüz bir yedeğin yok.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'Son yedeğin: $date.';
+  }
+
+  @override
   String get tasksTitle => 'Görevler';
 
   @override
@@ -701,9 +759,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'Bu görev silinsin mi?';
-
-  @override
-  String get tasksDeleteMessage => 'Görev ve adımları kalıcı olarak silinir.';
 
   @override
   String get tasksEmptyTodayTitle => 'Bugün için bir şey kalmadı';
@@ -955,7 +1010,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get habitsArchivedEmptyMessage =>
-      'Ara verdiğin alışkanlıklar geçmişleriyle burada dinlenir.';
+      'Arşivlediğin alışkanlıklar geçmişleriyle burada dinlenir.';
 
   @override
   String get habitsDeleteTitle => 'Bu alışkanlık silinsin mi?';
@@ -974,6 +1029,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String habitsWeekOf(String day) {
     return '$day haftası';
   }
+
+  @override
+  String get habitsReorder => 'Sırayı değiştir';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return '$day gününe kadar duraklatıldı';
+  }
+
+  @override
+  String get habitsPauseTitle => 'Ne kadar ara vermek istiyorsun?';
+
+  @override
+  String get habitsPauseOpen => 'Ben devam ettirene kadar';
+
+  @override
+  String get habitsPauseDetail => 'Serin olduğu gibi kalır';
 
   @override
   String get goalsTitle => 'Hedefler';
@@ -1152,6 +1224,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get goalsCelebrate => 'Hedefe ulaştın. Bu azim isterdi.';
 
   @override
+  String get goalsLinkedHabits => 'Bağlı alışkanlıklar';
+
+  @override
+  String get goalsNoHabits =>
+      'Alışkanlıkları düzenleme ekranından bağla; tamamladığın her gün burada sayılır.';
+
+  @override
+  String get goalsTargetSame => 'Başlangıç ve hedef aynı olamaz';
+
+  @override
+  String get goalsFieldTimes => 'Tamamlanacak gün sayısı';
+
+  @override
+  String get goalsHabitsHint => 'Bağlı bir alışkanlığı tamamladığın her gün bir sayılır.';
+
+  @override
+  String get goalsFieldStartValue => 'Başlangıç değeri';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done / $total gün';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, hedef en az $target';
+  }
+
+  @override
   String get notesTitle => 'Notlar';
 
   @override
@@ -1256,9 +1357,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'Bu not silinsin mi?';
-
-  @override
-  String get notesDeleteMessage => 'Not kalıcı olarak silinir.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1551,6 +1649,23 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yenilemeler giderlerine kendiliğinden ve yalnızca bir kez eklenir.';
 
   @override
+  String get subsIncome => 'Düzenli gelir';
+
+  @override
+  String get subsIncomeNew => 'Yeni düzenli gelir';
+
+  @override
+  String get subsIncomeEdit => 'Düzenli geliri düzenle';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'Sonraki ödeme: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'Bu düzenli gelir silinsin mi?';
+
+  @override
   String get calendarTitle => 'Takvim';
 
   @override
@@ -1667,6 +1782,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String calendarUntil(String day) {
     return 'bitiş: $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'Yalnızca $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'Bütün günler';
+
+  @override
+  String get calendarFieldUntil => 'Son tekrar günü';
+
+  @override
+  String get calendarRepeatDetail => 'Değişiklikler bütün günler için geçerlidir';
 
   @override
   String get focusTitle => 'Odak';
@@ -1960,9 +2089,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'Bu yazı silinsin mi?';
-
-  @override
-  String get journalDeleteMessage => 'Bu güne ait yazın ve ruh hâlin kalıcı olarak silinir.';
 
   @override
   String get journalNoWords => 'Yalnızca ruh hâli';
@@ -2973,6 +3099,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMore => 'Diğer';
 
   @override
+  String get settingsFirstWeekday => 'Haftanın ilk günü';
+
+  @override
+  String get settingsLock => 'Uygulama kilidi';
+
+  @override
+  String get settingsLockDetail => 'Parmak izi, yüz veya telefonunun PIN koduyla açılır';
+
+  @override
+  String get settingsLockMissing => 'Önce telefonunda bir ekran kilidi ayarla.';
+
+  @override
+  String get settingsHide => 'Son uygulamalarda gizle';
+
+  @override
+  String get settingsHideDetail =>
+      'Orada boş bir kart görünür. Android 12 ve öncesinde ekran görüntüsü almayı da engeller.';
+
+  @override
+  String get settingsPromise => 'Verilerin nasıl korunuyor';
+
+  @override
   String get notifTitle => 'Bildirimler';
 
   @override
@@ -3026,6 +3174,15 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bütün hatırlatıcılar bu cihazda oluşturulur. İnternete hiçbir şey gönderilmez.';
 
   @override
+  String get notifJournalDetail => 'Zaten yazmadıysan her gün';
+
+  @override
+  String get notifReviewDetail => 'Haftanın son gününde';
+
+  @override
+  String get notifBackupDetail => 'Son yedekten 30 gün sonra';
+
+  @override
   String get dataTitle => 'Veri ve yedek';
 
   @override
@@ -3035,10 +3192,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataBackupCreate => 'Yedek oluştur';
 
   @override
-  String get dataBackupCreateDetail => 'İçinde her şeyin olduğu tek bir JSON dosyası';
-
-  @override
-  String get dataBackupPlain => 'Yedek dosyası şifreli değildir. Güvenli bir yerde sakla.';
+  String get dataBackupPlain => 'Parola yoksa dosyayı ele geçiren herkes okuyabilir.';
 
   @override
   String get dataBackupSaved => 'Yedek kaydedildi';
@@ -3130,6 +3284,164 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'Dosya okunamadı.';
+
+  @override
+  String get dataErrorPassword => 'Bu parola yedeği açmıyor.';
+
+  @override
+  String get passwordField => 'Parola';
+
+  @override
+  String get passwordRepeat => 'Parolayı tekrarla';
+
+  @override
+  String get passwordShow => 'Parolayı göster';
+
+  @override
+  String get passwordHide => 'Parolayı gizle';
+
+  @override
+  String passwordShort(int count) {
+    return 'En az $count karakter kullan';
+  }
+
+  @override
+  String get passwordDiffers => 'İki parola birbirinden farklı';
+
+  @override
+  String get dataBackupWithPassword => 'Parolayla kaydet';
+
+  @override
+  String get dataBackupWithout => 'Parolasız kaydet';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'Yedek yalnızca bu parolayla açılır. Parolayı kimse kurtaramaz; güvenli bir yerde sakla.';
+
+  @override
+  String get dataBackupNone => 'Henüz yedek yok';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'Son yedek: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'Bu yedeğin parolası var';
+
+  @override
+  String get dataPasswordOpen => 'Aç';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'Bunu $days gün boyunca geri alabilirsin.';
+  }
+
+  @override
+  String get dataUndoRestore => 'Son geri yüklemeyi geri al';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'Geri yüklendi: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'Geri yüklemeden önce Vaelo\'da ne varsa geri gelir ve şimdikinin yerine geçer.';
+
+  @override
+  String get dataSamples => 'Örnek verileri sil';
+
+  @override
+  String get dataSamplesDetail => 'Kendi eklediklerin ve düzenlediklerin kalır';
+
+  @override
+  String get dataSamplesTitle => 'Örnek veriler silinsin mi?';
+
+  @override
+  String get dataSamplesMessage =>
+      'Düzenlemediğin bütün örnekler, kazandırdıkları XP ve rozetlerle birlikte kalıcı olarak silinir. Kendi kayıtların kalır.';
+
+  @override
+  String get dataSamplesDone => 'Örnek veriler silindi';
+
+  @override
+  String get searchHint => 'Her yerde ara';
+
+  @override
+  String get searchIdleTitle => 'Ne arıyorsun?';
+
+  @override
+  String get searchIdleMessage =>
+      'Görevler, alışkanlıklar, hedefler, notlar, etkinlikler, finans ve günlük tek yerde.';
+
+  @override
+  String get searchNothingMessage => 'Başka ya da daha kısa bir kelime dene.';
+
+  @override
+  String get widgetAllDone => 'Bugünlük her şey tamam';
+
+  @override
+  String get widgetFree => 'Plan yok';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Yapılacak $count şey',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Gününü görmek için Vaelo\'yu aç';
+
+  @override
+  String get lockTitle => 'Vaelo kilitli';
+
+  @override
+  String get lockOpen => 'Kilidi aç';
+
+  @override
+  String get lockReason => 'Vaelo\'nun kilidini aç';
+
+  @override
+  String get lockGone =>
+      'Bu telefonda artık ekran kilidi olmadığı için uygulama kilidi kapatıldı.';
+
+  @override
+  String get trashToast => 'Silindi';
+
+  @override
+  String get trashRestored => 'Geri getirildi';
+
+  @override
+  String get trashTitle => 'Son silinenler';
+
+  @override
+  String trashNote(int days) {
+    return '$days gün içinde Veri ve yedek bölümünden geri getirebilirsin.';
+  }
+
+  @override
+  String get trashDayTaken => 'Bu gün için zaten bir kayıt var. Önce onu sil.';
+
+  @override
+  String get trashEmptyAction => 'Boşalt';
+
+  @override
+  String get trashEmptyTitle => 'Burada bir şey yok';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'Sildiklerin kalıcı olarak gitmeden önce $days gün burada kalır.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'Silindi: $day';
+  }
 
   @override
   String get csvDate => 'Tarih';

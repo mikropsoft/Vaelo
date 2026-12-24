@@ -28,9 +28,9 @@ enum StatsSpan {
   week,
   month;
 
-  DayRange around(Day day) => switch (this) {
+  DayRange around(Day day, Formats fmt) => switch (this) {
     StatsSpan.day => DayRange.single(day),
-    StatsSpan.week => DayRange.week(day),
+    StatsSpan.week => fmt.week(day),
     StatsSpan.month => DayRange.month(day),
   };
 
@@ -61,10 +61,11 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final fmt = context.fmt;
     final today = ref.watch(todayProvider);
     final snapshot = ref.watch(snapshotProvider);
-    final range = _span.around(_anchor);
-    final canAdvance = !_span.around(_span.step(_anchor, 1)).start.isAfter(today);
+    final range = _span.around(_anchor, fmt);
+    final canAdvance = !_span.around(_span.step(_anchor, 1), fmt).start.isAfter(today);
     return VPage(
       title: l10n.statsTitle,
       slivers: [
@@ -95,7 +96,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
               ),
               Expanded(
                 child: Text(
-                  _title(context.fmt, range, today),
+                  _title(fmt, range, today),
                   textAlign: TextAlign.center,
                   style: context.text.heading,
                 ),
@@ -128,7 +129,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
   List<Widget> _content(BuildContext context, DataSnapshot data, DayRange range) {
     final l10n = context.l10n;
     final report = PeriodReport(data, range);
-    final before = PeriodReport(data, _span.around(_span.step(_anchor, -1)));
+    final before = PeriodReport(data, _span.around(_span.step(_anchor, -1), context.fmt));
     final cards = <Widget>[
       _ScoreCard(report: report, before: before),
       _Growth(data: data, span: _span, anchor: _anchor),
@@ -266,7 +267,7 @@ class _Growth extends StatelessWidget {
     final count = span == StatsSpan.month ? 6 : 8;
     final reports = [
       for (var i = count - 1; i >= 0; i--)
-        PeriodReport(data, span.around(span.step(anchor, -i))),
+        PeriodReport(data, span.around(span.step(anchor, -i), fmt)),
     ];
     // Periods before the first use have no score and are not drawn as zero.
     final scored = reports.skipWhile((r) => r.score == null).toList();
@@ -384,7 +385,7 @@ class _HabitsCard extends StatelessWidget {
                   ),
                   SizedBox(
                     width: 48,
-                    child: Text(
+                    child: FitText(
                       fmt.percent(tally.rate!),
                       textAlign: TextAlign.end,
                       style: context.text.caption,
@@ -565,7 +566,7 @@ class _MoodCard extends StatelessWidget {
                   children: [
                     MoodFace(mood: mood, size: 38, faded: count == 0),
                     const SizedBox(height: 8),
-                    Text(context.fmt.percent(count / total), style: context.text.caption),
+                    FitText(context.fmt.percent(count / total), style: context.text.caption),
                   ],
                 ),
               ),

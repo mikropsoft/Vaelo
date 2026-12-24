@@ -43,6 +43,11 @@ class TodayPage extends ConsumerWidget {
       isTab: true,
       actions: [
         IconOrb(
+          icon: VIcon.search,
+          label: l10n.commonSearch,
+          onTap: () => context.push('/search'),
+        ),
+        IconOrb(
           icon: VIcon.settings,
           label: l10n.settingsTitle,
           onTap: () => context.push('/settings'),
@@ -194,7 +199,7 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SliverPadding(
-    padding: const EdgeInsets.only(top: 14),
+    padding: const EdgeInsets.only(top: 9),
     sliver: SliverToBoxAdapter(
       child: ChipRail(
         padding: pageGutter(context),

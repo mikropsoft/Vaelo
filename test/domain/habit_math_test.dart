@@ -18,6 +18,7 @@ HabitProgress _progress(
     name: 'Walk',
     description: '',
     categoryId: null,
+    goalId: null,
     hue: Hue.leaf,
     icon: 'leaf',
     schedule: schedule,

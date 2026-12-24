@@ -15,28 +15,34 @@ import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/reminder_field.dart';
+import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
+import '../../tasks/domain/recurrence.dart';
+import '../../tasks/presentation/recurrence_sheet.dart';
+import '../../tasks/presentation/task_labels.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/calendar_event.dart';
 
-Future<void> showEventEditor(BuildContext context, {CalendarEvent? event, Day? day}) =>
+/// Creates an event on [day], or edits the event of [date].
+Future<void> showEventEditor(BuildContext context, {EventDate? date, Day? day}) =>
     showVSheet<void>(
       context,
-      builder: (context) => EventEditor(event: event, day: day),
+      builder: (context) => EventEditor(date: date, day: day),
     );
 
 class EventEditor extends ConsumerStatefulWidget {
-  const EventEditor({super.key, this.event, this.day});
+  const EventEditor({super.key, this.date, this.day});
 
-  final CalendarEvent? event;
+  final EventDate? date;
   final Day? day;
 
   @override
   ConsumerState<EventEditor> createState() => _EventEditorState();
 }
 
-class _EventEditorState extends ConsumerState<EventEditor> {
-  late final _event = widget.event;
+class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
+  late final _event = widget.date?.event;
   late final _title = TextEditingController(text: _event?.title ?? '');
   late final _location = TextEditingController(text: _event?.location ?? '');
   late final _notes = TextEditingController(text: _event?.description ?? '');
@@ -47,8 +53,9 @@ class _EventEditorState extends ConsumerState<EventEditor> {
   late int _end = _event?.endMinutes ?? (_start + 60).clamp(0, 1439);
   late Hue _hue = _event?.hue ?? Hue.sky;
   late int? _reminder = _event?.reminderOffset;
+  late Recurrence? _recurrence = _event?.recurrence;
+  late Day? _until = _event?.untilDay;
   bool _submitted = false;
-  bool _saving = false;
   bool _changed = false;
 
   int _nextHour() => ((ref.read(nowProvider).hour + 1) * 60).clamp(0, 23 * 60);
@@ -82,8 +89,11 @@ class _EventEditorState extends ConsumerState<EventEditor> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    if (_title.text.trim().isEmpty || _endInvalid || _saving) return;
-    _saving = true;
+    if (_title.text.trim().isEmpty || _endInvalid) return;
+    await saveOnce(_store);
+  }
+
+  Future<void> _store() async {
     await ref
         .read(eventRepositoryProvider)
         .save(
@@ -98,6 +108,8 @@ class _EventEditorState extends ConsumerState<EventEditor> {
             endMinutes: _allDay ? null : _end,
             hue: _hue,
             reminderOffset: _reminder,
+            recurrence: _recurrence,
+            untilDay: _until,
           ),
         );
     if (mounted) Navigator.of(context).pop();
@@ -105,15 +117,67 @@ class _EventEditorState extends ConsumerState<EventEditor> {
 
   Future<void> _delete() async {
     final l10n = context.l10n;
-    final ok = await confirmAction(
+    final date = widget.date!;
+    if (date.event.repeats) {
+      final picked = await pickOption<bool>(
+        context,
+        title: l10n.calendarDeleteTitle,
+        options: [
+          PickOption(
+            true,
+            l10n.calendarDeleteOne(context.fmt.shortDate(date.startDay)),
+            icon: VIcon.calendar,
+          ),
+          PickOption(false, l10n.calendarDeleteAll, icon: VIcon.repeat),
+        ],
+      );
+      if (picked == null || !mounted) return;
+      if (picked.value!) return _deleteOne(date);
+    }
+    final repository = ref.read(eventRepositoryProvider);
+    final deleted = await deleteToTrash(
       context,
+      ref,
       title: l10n.calendarDeleteTitle,
       message: l10n.calendarDeleteMessage,
-      confirmLabel: l10n.commonDelete,
+      delete: () => repository.delete(date.event.id),
     );
-    if (!ok) return;
-    await ref.read(eventRepositoryProvider).delete(_event!.id);
-    if (mounted) Navigator.of(context).pop();
+    if (deleted && mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _deleteOne(EventDate date) async {
+    final repository = ref.read(eventRepositoryProvider);
+    await repository.skip(date.event.id, date.startDay);
+    if (!mounted) return;
+    Toasts.show(
+      context,
+      context.l10n.trashToast,
+      icon: VIcon.trash,
+      actionLabel: context.l10n.commonUndo,
+      onAction: () => repository.undoSkip(date.event.id, date.startDay),
+    );
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _pickRepeat() async {
+    final picked = await pickRecurrence(context, initial: _recurrence, day: _startDay);
+    if (picked == null) return;
+    _set(() {
+      _recurrence = picked.value;
+      if (_recurrence == null) _until = null;
+    });
+  }
+
+  Future<void> _pickUntil() async {
+    final picked = await pickDay(
+      context,
+      today: ref.read(todayProvider),
+      initial: _until,
+      first: _startDay,
+      title: context.l10n.calendarFieldUntil,
+      clearable: true,
+    );
+    if (picked != null) _set(() => _until = picked.value);
   }
 
   Future<void> _pickStartDay() async {
@@ -171,7 +235,7 @@ class _EventEditorState extends ConsumerState<EventEditor> {
       required int minutes,
       required bool start,
     }) => Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 10, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(18, 3, 10, 3),
       child: Row(
         children: [
           Expanded(flex: 2, child: FitText(label, style: context.text.body)),
@@ -181,7 +245,6 @@ class _EventEditorState extends ConsumerState<EventEditor> {
             child: Wrap(
               alignment: WrapAlignment.end,
               spacing: 8,
-              runSpacing: 8,
               children: [
                 VChip(
                   label: fmt.relative(day, today),
@@ -243,6 +306,20 @@ class _EventEditorState extends ConsumerState<EventEditor> {
                   start: false,
                 ),
                 if (endError) FormRow(label: l10n.calendarEndInvalid, danger: true),
+                FormRow(
+                  icon: VIcon.repeat,
+                  label: l10n.tasksFieldRepeat,
+                  detail: _event?.repeats ?? false ? l10n.calendarRepeatDetail : null,
+                  value: recurrenceLabel(fmt, _recurrence),
+                  onTap: _pickRepeat,
+                ),
+                if (_recurrence != null)
+                  FormRow(
+                    icon: VIcon.flag,
+                    label: l10n.calendarFieldUntil,
+                    value: _until == null ? l10n.goalsFieldNoEnd : fmt.date(_until!),
+                    onTap: _pickUntil,
+                  ),
                 ReminderField(offset: _reminder, onChanged: (v) => _set(() => _reminder = v)),
               ],
             ),

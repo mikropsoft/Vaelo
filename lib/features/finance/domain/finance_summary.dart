@@ -46,7 +46,7 @@ class FinanceSummary {
       }
     }
     for (final sub in subscriptions) {
-      if (sub.paused || sub.nextDue.isAfter(range.end)) continue;
+      if (sub.isIncome || sub.paused || sub.nextDue.isAfter(range.end)) continue;
       final calendar = RenewalCalendar(startDay: sub.startDay, cycle: sub.cycle);
       final from = Day.max(sub.nextDue, range.start);
       upcomingRenewals += sub.amount * calendar.within(DayRange(from, range.end)).length;
@@ -81,14 +81,15 @@ class FinanceSummary {
   ];
 }
 
+/// What everything that repeats adds up to, for one [kind] of money.
 class SubscriptionTotals {
-  SubscriptionTotals(Iterable<Subscription> subscriptions)
+  SubscriptionTotals(Iterable<Subscription> subscriptions, {EntryKind kind = EntryKind.expense})
     : active = [
         for (final s in subscriptions)
-          if (!s.paused) s,
+          if (!s.paused && s.kind == kind) s,
       ];
 
   final List<Subscription> active;
-  int get monthly => active.fold(0, (sum, s) => sum + s.monthlyCost);
-  int get yearly => active.fold(0, (sum, s) => sum + s.yearlyCost);
+  int get monthly => active.fold(0, (sum, s) => sum + s.perMonth);
+  int get yearly => active.fold(0, (sum, s) => sum + s.perYear);
 }

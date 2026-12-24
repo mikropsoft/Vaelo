@@ -109,6 +109,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultRetry => '다시 시도';
 
   @override
+  String get saveFailed => '저장하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get saveRetrying => '아직 저장되지 않았어요. Vaelo가 계속 시도하고 있어요.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return '열 수 없는 데이터는 삭제되고 $date에 만든 백업($rows)으로 바뀌어요.';
+  }
+
+  @override
+  String get vaultResetMessage => '열 수 없는 데이터는 완전히 삭제되고 Vaelo가 빈 상태로 시작돼요.';
+
+  @override
   String get dayToday => '오늘';
 
   @override
@@ -512,6 +526,49 @@ class AppLocalizationsKo extends AppLocalizations {
   String get channelBudgets => '예산 알림';
 
   @override
+  String get channelJournal => '일기 알림';
+
+  @override
+  String get channelReview => '주간 돌아보기 알림';
+
+  @override
+  String get channelBackup => '백업 알림';
+
+  @override
+  String get notifyActionDone => '완료';
+
+  @override
+  String get notifyActionSnooze => '1시간 뒤';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name 입금이 다가와요';
+  }
+
+  @override
+  String get notifyJournalTitle => '오늘 하루 어땠나요?';
+
+  @override
+  String get notifyJournalBody => '일기에 몇 마디만 적어도 충분해요.';
+
+  @override
+  String get notifyReviewTitle => '돌아볼 시간이에요';
+
+  @override
+  String get notifyReviewBody => '한 주를 돌아볼 준비가 됐어요.';
+
+  @override
+  String get notifyBackupTitle => '백업할 시간이에요';
+
+  @override
+  String get notifyBackupNever => '아직 백업이 없어요.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return '마지막 백업은 $date에 만들었어요.';
+  }
+
+  @override
   String get tasksTitle => '할 일';
 
   @override
@@ -690,9 +747,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => '이 할 일을 삭제할까요?';
-
-  @override
-  String get tasksDeleteMessage => '할 일과 단계가 완전히 삭제돼요.';
 
   @override
   String get tasksEmptyTodayTitle => '오늘 할 일을 다 했어요';
@@ -935,7 +989,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get habitsArchivedEmpty => '보관한 습관이 없어요';
 
   @override
-  String get habitsArchivedEmptyMessage => '잠시 멈춘 습관은 기록과 함께 여기에 머물러요.';
+  String get habitsArchivedEmptyMessage => '보관한 습관은 기록과 함께 여기에 머물러요.';
 
   @override
   String get habitsDeleteTitle => '이 습관을 삭제할까요?';
@@ -953,6 +1007,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String habitsWeekOf(String day) {
     return '$day 주간';
   }
+
+  @override
+  String get habitsReorder => '순서 바꾸기';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return '$day까지 일시 중지';
+  }
+
+  @override
+  String get habitsPauseTitle => '얼마 동안 쉬고 싶나요?';
+
+  @override
+  String get habitsPauseOpen => '다시 시작할 때까지';
+
+  @override
+  String get habitsPauseDetail => '연속 기록은 그대로 유지돼요';
 
   @override
   String get goalsTitle => '목표';
@@ -1130,6 +1201,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get goalsCelebrate => '목표 달성. 끈기가 빛났어요.';
 
   @override
+  String get goalsLinkedHabits => '연결된 습관';
+
+  @override
+  String get goalsNoHabits => '습관 편집 화면에서 연결하면 완료한 날이 여기에 더해져요.';
+
+  @override
+  String get goalsTargetSame => '시작과 목표는 같을 수 없어요';
+
+  @override
+  String get goalsFieldTimes => '달성할 완료 일수';
+
+  @override
+  String get goalsHabitsHint => '연결된 습관을 완료한 날마다 하나로 세요.';
+
+  @override
+  String get goalsFieldStartValue => '시작값';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$total일 중 $done일';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, $target까지 줄이기';
+  }
+
+  @override
   String get notesTitle => '메모';
 
   @override
@@ -1232,9 +1331,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => '이 메모를 삭제할까요?';
-
-  @override
-  String get notesDeleteMessage => '메모가 완전히 삭제돼요.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1523,6 +1619,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subsBookedOnce => '갱신은 지출에 자동으로, 정확히 한 번만 추가돼요.';
 
   @override
+  String get subsIncome => '정기 수입';
+
+  @override
+  String get subsIncomeNew => '새 정기 수입';
+
+  @override
+  String get subsIncomeEdit => '정기 수입 편집';
+
+  @override
+  String subsIncomeNext(String day) {
+    return '다음 입금: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => '이 정기 수입을 삭제할까요?';
+
+  @override
   String get calendarTitle => '캘린더';
 
   @override
@@ -1638,6 +1751,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String calendarUntil(String day) {
     return '$day까지';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return '$day만';
+  }
+
+  @override
+  String get calendarDeleteAll => '모든 날짜';
+
+  @override
+  String get calendarFieldUntil => '반복 종료일';
+
+  @override
+  String get calendarRepeatDetail => '변경 내용은 모든 날짜에 적용돼요';
 
   @override
   String get focusTitle => '집중';
@@ -1924,9 +2051,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => '이 일기를 삭제할까요?';
-
-  @override
-  String get journalDeleteMessage => '이날의 글과 기분이 완전히 삭제돼요.';
 
   @override
   String get journalNoWords => '기분만 기록';
@@ -2913,6 +3037,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMore => '더보기';
 
   @override
+  String get settingsFirstWeekday => '한 주의 시작';
+
+  @override
+  String get settingsLock => '앱 잠금';
+
+  @override
+  String get settingsLockDetail => '지문, 얼굴 또는 휴대폰 PIN으로 열어요';
+
+  @override
+  String get settingsLockMissing => '먼저 휴대폰에 화면 잠금을 설정해 주세요.';
+
+  @override
+  String get settingsHide => '최근 앱에서 숨기기';
+
+  @override
+  String get settingsHideDetail => '그곳에 빈 카드가 보여요. Android 12 이하에서는 화면 캡처도 막혀요.';
+
+  @override
+  String get settingsPromise => '데이터를 보호하는 방법';
+
+  @override
   String get notifTitle => '알림';
 
   @override
@@ -2964,6 +3109,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notifLocal => '모든 알림은 이 기기에서 만들어져요. 인터넷으로는 아무것도 보내지 않아요.';
 
   @override
+  String get notifJournalDetail => '아직 쓰지 않았다면 매일';
+
+  @override
+  String get notifReviewDetail => '한 주의 마지막 날';
+
+  @override
+  String get notifBackupDetail => '마지막 백업 30일 뒤';
+
+  @override
   String get dataTitle => '데이터 및 백업';
 
   @override
@@ -2973,10 +3127,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataBackupCreate => '백업 만들기';
 
   @override
-  String get dataBackupCreateDetail => '모든 내용이 담긴 JSON 파일 하나';
-
-  @override
-  String get dataBackupPlain => '백업 파일은 암호화되지 않아요. 안전한 곳에 보관하세요.';
+  String get dataBackupPlain => '비밀번호가 없으면 파일을 가진 누구나 읽을 수 있어요.';
 
   @override
   String get dataBackupSaved => '백업을 저장했어요';
@@ -3066,6 +3217,155 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dataErrorRead => '파일을 읽지 못했어요.';
+
+  @override
+  String get dataErrorPassword => '이 비밀번호로는 백업이 열리지 않아요.';
+
+  @override
+  String get passwordField => '비밀번호';
+
+  @override
+  String get passwordRepeat => '비밀번호 다시 입력';
+
+  @override
+  String get passwordShow => '비밀번호 보기';
+
+  @override
+  String get passwordHide => '비밀번호 숨기기';
+
+  @override
+  String passwordShort(int count) {
+    return '$count자 이상 입력해 주세요';
+  }
+
+  @override
+  String get passwordDiffers => '두 비밀번호가 서로 달라요';
+
+  @override
+  String get dataBackupWithPassword => '비밀번호로 저장';
+
+  @override
+  String get dataBackupWithout => '비밀번호 없이 저장';
+
+  @override
+  String get dataBackupPasswordNote => '백업은 이 비밀번호로만 열려요. 누구도 되찾아 줄 수 없으니 안전한 곳에 보관하세요.';
+
+  @override
+  String get dataBackupNone => '아직 백업이 없어요';
+
+  @override
+  String dataBackupLast(String date) {
+    return '마지막 백업: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => '비밀번호가 있는 백업이에요';
+
+  @override
+  String get dataPasswordOpen => '열기';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return '$days일 동안 되돌릴 수 있어요.';
+  }
+
+  @override
+  String get dataUndoRestore => '마지막 복원 되돌리기';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return '복원한 날: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage => '복원하기 전 Vaelo에 있던 내용이 돌아와 지금 내용을 대신해요.';
+
+  @override
+  String get dataSamples => '샘플 데이터 삭제';
+
+  @override
+  String get dataSamplesDetail => '직접 추가하거나 편집한 것은 남아요';
+
+  @override
+  String get dataSamplesTitle => '샘플 데이터를 삭제할까요?';
+
+  @override
+  String get dataSamplesMessage => '편집하지 않은 샘플은 그것으로 얻은 XP와 배지까지 모두 완전히 삭제돼요. 직접 만든 것은 남아요.';
+
+  @override
+  String get dataSamplesDone => '샘플 데이터를 삭제했어요';
+
+  @override
+  String get searchHint => '모두 검색';
+
+  @override
+  String get searchIdleTitle => '무엇을 찾고 있나요?';
+
+  @override
+  String get searchIdleMessage => '할 일, 습관, 목표, 메모, 일정, 돈, 일기를 한곳에서 찾아요.';
+
+  @override
+  String get searchNothingMessage => '다른 단어나 더 짧은 단어로 찾아보세요.';
+
+  @override
+  String get widgetAllDone => '오늘 할 일을 모두 마쳤어요';
+
+  @override
+  String get widgetFree => '계획 없음';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '할 일 $count개');
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Vaelo를 열어 하루를 확인하세요';
+
+  @override
+  String get lockTitle => 'Vaelo가 잠겨 있어요';
+
+  @override
+  String get lockOpen => '잠금 해제';
+
+  @override
+  String get lockReason => 'Vaelo 잠금 해제';
+
+  @override
+  String get lockGone => '이 휴대폰에 화면 잠금이 없어서 앱 잠금을 껐어요.';
+
+  @override
+  String get trashToast => '삭제했어요';
+
+  @override
+  String get trashRestored => '되돌렸어요';
+
+  @override
+  String get trashTitle => '최근 삭제한 항목';
+
+  @override
+  String trashNote(int days) {
+    return '데이터 및 백업에서 $days일 동안 되돌릴 수 있어요.';
+  }
+
+  @override
+  String get trashDayTaken => '이 날짜에는 이미 기록이 있어요. 먼저 그 기록을 삭제하세요.';
+
+  @override
+  String get trashEmptyAction => '비우기';
+
+  @override
+  String get trashEmptyTitle => '아무것도 없어요';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return '삭제한 것은 완전히 사라지기 전까지 $days일 동안 여기에 있어요.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return '삭제한 날: $day';
+  }
 
   @override
   String get csvDate => '날짜';

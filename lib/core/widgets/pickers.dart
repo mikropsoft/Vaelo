@@ -74,7 +74,7 @@ class _DaySheetState extends State<_DaySheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final nextWeek = widget.today.startOfWeek().addDays(7);
+    final nextWeek = context.fmt.week(widget.today).end.addDays(1);
     final shortcuts = [
       (l10n.dayToday, widget.today),
       (l10n.dayTomorrow, widget.today.addDays(1)),
@@ -235,7 +235,7 @@ class _TimeSheetState extends State<_TimeSheet> {
         onTap: () => Navigator.of(context).pop(Picked(_minutes)),
       ),
       child: SizedBox(
-        height: 190,
+        height: context.roomy(190),
         child: Row(
           // A time reads from hour to minute in every language.
           textDirection: TextDirection.ltr,
@@ -317,7 +317,7 @@ class _WheelState extends State<Wheel> {
             style: i == _selected
                 ? context.text.figure
                 : context.text.figure.copyWith(fontSize: 19, color: colors.inkFaint),
-            child: Text(widget.format(i)),
+            child: FitText(widget.format(i)),
           ),
         ),
     ];
@@ -332,12 +332,12 @@ class _WheelState extends State<Wheel> {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          const GlassPanel(
+          GlassPanel(
             radius: 16,
             shadow: false,
             strong: true,
             padding: EdgeInsets.zero,
-            child: SizedBox(height: 46, width: double.infinity),
+            child: SizedBox(height: context.roomy(46), width: double.infinity),
           ),
           ShaderMask(
             blendMode: BlendMode.dstIn,
@@ -354,7 +354,7 @@ class _WheelState extends State<Wheel> {
             ).createShader(rect),
             child: ListWheelScrollView.useDelegate(
               controller: _controller,
-              itemExtent: 44,
+              itemExtent: context.roomy(44),
               diameterRatio: 1.8,
               physics: const FixedExtentScrollPhysics(),
               onSelectedItemChanged: (i) {
@@ -469,21 +469,23 @@ class HuePicker extends StatelessWidget {
               semanticLabel: hueLabel(context.l10n, hue),
               excludeChildSemantics: true,
               scale: 0.86,
-              child: AnimatedContainer(
-                duration: Motion.quick,
-                width: 38,
-                height: 42,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: hue == value ? colors.ink : const Color(0x00000000),
-                    width: 2,
+              child: SizedBox(
+                height: touchSize,
+                child: AnimatedContainer(
+                  duration: Motion.quick,
+                  width: 38,
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: hue == value ? colors.ink : const Color(0x00000000),
+                      width: 2,
+                    ),
                   ),
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: colors.hue(hue), shape: BoxShape.circle),
-                  child: const SizedBox.expand(),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: colors.hue(hue), shape: BoxShape.circle),
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
             ),
@@ -533,7 +535,7 @@ class IconPicker extends StatelessWidget {
             shadow: false,
             strong: icon == value,
             tint: icon == value ? color : null,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all((touchSize - 21) / 2),
             child: VIconView(
               icon,
               size: 21,

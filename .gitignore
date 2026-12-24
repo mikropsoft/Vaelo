@@ -19,6 +19,7 @@ app.*.map.json
 
 # Personal data from the app
 vaelo-backup-*.json
+vaelo-backup-*.vaelo
 *.sqlite
 *.db
 

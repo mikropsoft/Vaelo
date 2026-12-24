@@ -3,6 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+/// Grows the height of a control with one line of text. It has room to spare for
+/// large text, but not for the largest.
+extension TextRoom on BuildContext {
+  double roomy(double height) =>
+      height * math.max(1, MediaQuery.textScalerOf(this).scale(16) / 16 / 1.3);
+}
+
 /// Text that shrinks a little on narrow screens instead of losing its end or
 /// breaking inside a word. Languages differ a lot in length, so every short
 /// label in a tight place is one of these.

@@ -98,7 +98,7 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
         ),
         if (_kind != null)
           SliverPadding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: 7),
             sliver: SliverToBoxAdapter(
               child: ChipRail(
                 padding: pageGutter(context),

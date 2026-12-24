@@ -110,6 +110,21 @@ class AppLocalizationsEl extends AppLocalizations {
   String get vaultRetry => 'Δοκίμασε ξανά';
 
   @override
+  String get saveFailed => 'Δεν ήταν δυνατή η αποθήκευση. Δοκίμασε ξανά.';
+
+  @override
+  String get saveRetrying => 'Δεν αποθηκεύτηκε ακόμα. Το Vaelo συνεχίζει να προσπαθεί.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'Τα δεδομένα που δεν ανοίγουν διαγράφονται και αντικαθίστανται από το αντίγραφο της $date ($rows).';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'Τα δεδομένα που δεν ανοίγουν διαγράφονται οριστικά και το Vaelo ξεκινά άδειο.';
+
+  @override
   String get dayToday => 'Σήμερα';
 
   @override
@@ -536,6 +551,49 @@ class AppLocalizationsEl extends AppLocalizations {
   String get channelBudgets => 'Ειδοποιήσεις προϋπολογισμού';
 
   @override
+  String get channelJournal => 'Υπενθύμιση για τις σελίδες σου';
+
+  @override
+  String get channelReview => 'Υπενθύμιση ανασκόπησης εβδομάδας';
+
+  @override
+  String get channelBackup => 'Υπενθύμιση αντιγράφου';
+
+  @override
+  String get notifyActionDone => 'Έγινε';
+
+  @override
+  String get notifyActionSnooze => 'Σε 1 ώρα';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name: έρχεται σύντομα';
+  }
+
+  @override
+  String get notifyJournalTitle => 'Πώς ήταν η μέρα σου;';
+
+  @override
+  String get notifyJournalBody => 'Λίγα λόγια στις σελίδες σου αρκούν.';
+
+  @override
+  String get notifyReviewTitle => 'Ώρα να κοιτάξεις πίσω';
+
+  @override
+  String get notifyReviewBody => 'Η εβδομάδα σου είναι έτοιμη για ανασκόπηση.';
+
+  @override
+  String get notifyBackupTitle => 'Ώρα για αντίγραφο';
+
+  @override
+  String get notifyBackupNever => 'Δεν έχεις ακόμα αντίγραφο.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'Το τελευταίο σου αντίγραφο είναι από $date.';
+  }
+
+  @override
   String get tasksTitle => 'Εργασίες';
 
   @override
@@ -730,9 +788,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'Διαγραφή αυτής της εργασίας;';
-
-  @override
-  String get tasksDeleteMessage => 'Η εργασία και τα βήματά της αφαιρούνται οριστικά.';
 
   @override
   String get tasksEmptyTodayTitle => 'Δεν έμεινε τίποτα για σήμερα';
@@ -991,7 +1046,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get habitsArchivedEmptyMessage =>
-      'Οι συνήθειες σε παύση ξεκουράζονται εδώ μαζί με το ιστορικό τους.';
+      'Οι συνήθειες που αρχειοθετείς ξεκουράζονται εδώ μαζί με το ιστορικό τους.';
 
   @override
   String get habitsDeleteTitle => 'Διαγραφή αυτής της συνήθειας;';
@@ -1010,6 +1065,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String habitsWeekOf(String day) {
     return 'Εβδομάδα από $day';
   }
+
+  @override
+  String get habitsReorder => 'Αλλαγή σειράς';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return 'Σε παύση έως $day';
+  }
+
+  @override
+  String get habitsPauseTitle => 'Για πόσο θέλεις παύση;';
+
+  @override
+  String get habitsPauseOpen => 'Μέχρι να τη συνεχίσω';
+
+  @override
+  String get habitsPauseDetail => 'Το σερί σου μένει όπως είναι';
 
   @override
   String get goalsTitle => 'Στόχοι';
@@ -1197,6 +1269,36 @@ class AppLocalizationsEl extends AppLocalizations {
   String get goalsCelebrate => 'Ο στόχος επιτεύχθηκε. Ήθελε χαρακτήρα.';
 
   @override
+  String get goalsLinkedHabits => 'Συνδεδεμένες συνήθειες';
+
+  @override
+  String get goalsNoHabits =>
+      'Σύνδεσε συνήθειες όταν τις επεξεργάζεσαι και κάθε ολοκληρωμένη μέρα μετράει εδώ.';
+
+  @override
+  String get goalsTargetSame => 'Η αρχή και ο στόχος δεν μπορεί να είναι ίδια';
+
+  @override
+  String get goalsFieldTimes => 'Ολοκληρωμένες μέρες ως τον στόχο';
+
+  @override
+  String get goalsHabitsHint =>
+      'Κάθε μέρα που ολοκληρώνεις μια συνδεδεμένη συνήθεια μετράει ως μία.';
+
+  @override
+  String get goalsFieldStartValue => 'Αρχική τιμή';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done από $total μέρες';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, μείωση σε $target';
+  }
+
+  @override
   String get notesTitle => 'Σημειώσεις';
 
   @override
@@ -1302,9 +1404,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'Διαγραφή αυτής της σημείωσης;';
-
-  @override
-  String get notesDeleteMessage => 'Η σημείωση αφαιρείται οριστικά.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1598,6 +1697,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String get subsBookedOnce => 'Οι ανανεώσεις μπαίνουν μόνες τους στα έξοδα, ακριβώς μία φορά.';
 
   @override
+  String get subsIncome => 'Τακτικό έσοδο';
+
+  @override
+  String get subsIncomeNew => 'Νέο τακτικό έσοδο';
+
+  @override
+  String get subsIncomeEdit => 'Επεξεργασία τακτικού εσόδου';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'Επόμενη πληρωμή: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'Διαγραφή αυτού του τακτικού εσόδου;';
+
+  @override
   String get calendarTitle => 'Ημερολόγιο';
 
   @override
@@ -1714,6 +1830,20 @@ class AppLocalizationsEl extends AppLocalizations {
   String calendarUntil(String day) {
     return 'έως $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'Μόνο $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'Όλες οι ημερομηνίες';
+
+  @override
+  String get calendarFieldUntil => 'Επανάληψη έως';
+
+  @override
+  String get calendarRepeatDetail => 'Οι αλλαγές ισχύουν για όλες τις ημερομηνίες';
 
   @override
   String get focusTitle => 'Εστίαση';
@@ -2010,10 +2140,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'Διαγραφή αυτής της σελίδας;';
-
-  @override
-  String get journalDeleteMessage =>
-      'Τα λόγια και η διάθεσή σου για αυτή τη μέρα αφαιρούνται οριστικά.';
 
   @override
   String get journalNoWords => 'Μόνο διάθεση';
@@ -3023,6 +3149,29 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsMore => 'Περισσότερα';
 
   @override
+  String get settingsFirstWeekday => 'Η εβδομάδα αρχίζει';
+
+  @override
+  String get settingsLock => 'Κλείδωμα εφαρμογής';
+
+  @override
+  String get settingsLockDetail =>
+      'Ανοίγει με το δακτυλικό σου αποτύπωμα, το πρόσωπό σου ή το PIN του κινητού';
+
+  @override
+  String get settingsLockMissing => 'Όρισε πρώτα κλείδωμα οθόνης στο κινητό σου.';
+
+  @override
+  String get settingsHide => 'Απόκρυψη στις πρόσφατες';
+
+  @override
+  String get settingsHideDetail =>
+      'Εκεί εμφανίζεται μια κενή κάρτα. Σε Android 12 και παλαιότερα εμποδίζει και τα στιγμιότυπα οθόνης.';
+
+  @override
+  String get settingsPromise => 'Πώς προστατεύονται τα δεδομένα σου';
+
+  @override
   String get notifTitle => 'Ειδοποιήσεις';
 
   @override
@@ -3075,6 +3224,15 @@ class AppLocalizationsEl extends AppLocalizations {
       'Κάθε υπενθύμιση δημιουργείται σε αυτή τη συσκευή. Τίποτα δεν στέλνεται στο διαδίκτυο.';
 
   @override
+  String get notifJournalDetail => 'Κάθε μέρα, εκτός αν έχεις ήδη γράψει';
+
+  @override
+  String get notifReviewDetail => 'Την τελευταία μέρα της εβδομάδας';
+
+  @override
+  String get notifBackupDetail => '30 μέρες μετά το τελευταίο';
+
+  @override
   String get dataTitle => 'Δεδομένα και αντίγραφο';
 
   @override
@@ -3084,11 +3242,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get dataBackupCreate => 'Δημιουργία αντιγράφου';
 
   @override
-  String get dataBackupCreateDetail => 'Ένα αρχείο JSON με τα πάντα μέσα';
-
-  @override
-  String get dataBackupPlain =>
-      'Το αρχείο του αντιγράφου δεν είναι κρυπτογραφημένο. Φύλαξέ το σε ασφαλές μέρος.';
+  String get dataBackupPlain => 'Χωρίς κωδικό, όποιος έχει το αρχείο μπορεί να το διαβάσει.';
 
   @override
   String get dataBackupSaved => 'Το αντίγραφο αποθηκεύτηκε';
@@ -3186,6 +3340,165 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'Δεν ήταν δυνατή η ανάγνωση του αρχείου.';
+
+  @override
+  String get dataErrorPassword => 'Αυτός ο κωδικός δεν ανοίγει το αντίγραφο.';
+
+  @override
+  String get passwordField => 'Κωδικός';
+
+  @override
+  String get passwordRepeat => 'Επανάληψη κωδικού';
+
+  @override
+  String get passwordShow => 'Εμφάνιση κωδικού';
+
+  @override
+  String get passwordHide => 'Απόκρυψη κωδικού';
+
+  @override
+  String passwordShort(int count) {
+    return 'Βάλε τουλάχιστον $count χαρακτήρες';
+  }
+
+  @override
+  String get passwordDiffers => 'Οι δύο κωδικοί διαφέρουν';
+
+  @override
+  String get dataBackupWithPassword => 'Αποθήκευση με κωδικό';
+
+  @override
+  String get dataBackupWithout => 'Αποθήκευση χωρίς κωδικό';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'Το αντίγραφο ανοίγει μόνο με αυτόν τον κωδικό. Κανείς δεν μπορεί να τον ανακτήσει, γι\' αυτό φύλαξέ τον καλά.';
+
+  @override
+  String get dataBackupNone => 'Κανένα αντίγραφο ακόμα';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'Τελευταίο αντίγραφο: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'Αυτό το αντίγραφο έχει κωδικό';
+
+  @override
+  String get dataPasswordOpen => 'Άνοιγμα';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'Μπορείς να το αναιρέσεις για $days μέρες.';
+  }
+
+  @override
+  String get dataUndoRestore => 'Αναίρεση της τελευταίας επαναφοράς';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'Επαναφορά: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'Ό,τι υπήρχε στο Vaelo πριν από την επαναφορά επιστρέφει και αντικαθιστά ό,τι υπάρχει τώρα.';
+
+  @override
+  String get dataSamples => 'Διαγραφή δειγμάτων';
+
+  @override
+  String get dataSamplesDetail => 'Ό,τι πρόσθεσες ή άλλαξες μένει';
+
+  @override
+  String get dataSamplesTitle => 'Διαγραφή των δειγμάτων;';
+
+  @override
+  String get dataSamplesMessage =>
+      'Όλα τα δείγματα που δεν άλλαξες διαγράφονται οριστικά, μαζί με τα XP και τα διακριτικά που έδωσαν. Τα δικά σου μένουν.';
+
+  @override
+  String get dataSamplesDone => 'Τα δείγματα διαγράφηκαν';
+
+  @override
+  String get searchHint => 'Αναζήτηση παντού';
+
+  @override
+  String get searchIdleTitle => 'Τι ψάχνεις;';
+
+  @override
+  String get searchIdleMessage =>
+      'Εργασίες, συνήθειες, στόχοι, σημειώσεις, συμβάντα, χρήματα και σελίδες σε ένα μέρος.';
+
+  @override
+  String get searchNothingMessage => 'Δοκίμασε άλλη ή πιο σύντομη λέξη.';
+
+  @override
+  String get widgetAllDone => 'Όλα έτοιμα για σήμερα';
+
+  @override
+  String get widgetFree => 'Τίποτα προγραμματισμένο';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count πράγματα να γίνουν',
+      one: '1 πράγμα να γίνει',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Άνοιξε το Vaelo για να δεις τη μέρα σου';
+
+  @override
+  String get lockTitle => 'Το Vaelo είναι κλειδωμένο';
+
+  @override
+  String get lockOpen => 'Ξεκλείδωμα';
+
+  @override
+  String get lockReason => 'Ξεκλείδωμα του Vaelo';
+
+  @override
+  String get lockGone =>
+      'Το κλείδωμα εφαρμογής έκλεισε, επειδή αυτό το κινητό δεν έχει πια κλείδωμα οθόνης.';
+
+  @override
+  String get trashToast => 'Διαγράφηκε';
+
+  @override
+  String get trashRestored => 'Επανήλθε';
+
+  @override
+  String get trashTitle => 'Πρόσφατα διαγραμμένα';
+
+  @override
+  String trashNote(int days) {
+    return 'Μπορείς να το επαναφέρεις για $days μέρες από τα Δεδομένα και αντίγραφο.';
+  }
+
+  @override
+  String get trashDayTaken => 'Υπάρχει ήδη καταχώριση για αυτή τη μέρα. Διάγραψε πρώτα εκείνη.';
+
+  @override
+  String get trashEmptyAction => 'Άδειασμα';
+
+  @override
+  String get trashEmptyTitle => 'Δεν υπάρχει τίποτα εδώ';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'Ό,τι διαγράφεις μένει εδώ $days μέρες πριν χαθεί οριστικά.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'Διαγράφηκε: $day';
+  }
 
   @override
   String get csvDate => 'Ημερομηνία';

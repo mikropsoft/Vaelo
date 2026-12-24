@@ -110,6 +110,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get vaultRetry => 'Próbáld újra';
 
   @override
+  String get saveFailed => 'Nem sikerült menteni. Próbáld újra.';
+
+  @override
+  String get saveRetrying => 'Még nincs mentve. A Vaelo tovább próbálkozik.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'A meg nem nyitható adatok törlődnek, és ez a mentés kerül a helyükre: $date ($rows).';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'A meg nem nyitható adatok véglegesen törlődnek, és a Vaelo üresen indul.';
+
+  @override
   String get dayToday => 'Ma';
 
   @override
@@ -528,6 +543,49 @@ class AppLocalizationsHu extends AppLocalizations {
   String get channelBudgets => 'Keretfigyelmeztetések';
 
   @override
+  String get channelJournal => 'Napló emlékeztetője';
+
+  @override
+  String get channelReview => 'Heti áttekintés emlékeztetője';
+
+  @override
+  String get channelBackup => 'Mentés emlékeztetője';
+
+  @override
+  String get notifyActionDone => 'Kész';
+
+  @override
+  String get notifyActionSnooze => '1 óra múlva';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name hamarosan érkezik';
+  }
+
+  @override
+  String get notifyJournalTitle => 'Milyen napod volt?';
+
+  @override
+  String get notifyJournalBody => 'Néhány szó is elég a naplóba.';
+
+  @override
+  String get notifyReviewTitle => 'Ideje visszatekinteni';
+
+  @override
+  String get notifyReviewBody => 'A heted készen áll az áttekintésre.';
+
+  @override
+  String get notifyBackupTitle => 'Ideje menteni';
+
+  @override
+  String get notifyBackupNever => 'Még nincs mentésed.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'Az utolsó mentésed dátuma: $date.';
+  }
+
+  @override
   String get tasksTitle => 'Feladatok';
 
   @override
@@ -706,9 +764,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'Törlöd ezt a feladatot?';
-
-  @override
-  String get tasksDeleteMessage => 'A feladat és a lépései véglegesen törlődnek.';
 
   @override
   String get tasksEmptyTodayTitle => 'Mára nem maradt semmi';
@@ -959,7 +1014,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get habitsArchivedEmptyMessage =>
-      'A szüneteltetett szokások itt pihennek az előzményeikkel együtt.';
+      'Az archivált szokások itt pihennek az előzményeikkel együtt.';
 
   @override
   String get habitsDeleteTitle => 'Törlöd ezt a szokást?';
@@ -978,6 +1033,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String habitsWeekOf(String day) {
     return 'Hét kezdete: $day';
   }
+
+  @override
+  String get habitsReorder => 'Sorrend módosítása';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return 'Szünetel eddig: $day';
+  }
+
+  @override
+  String get habitsPauseTitle => 'Mennyi ideig szeretnéd szüneteltetni?';
+
+  @override
+  String get habitsPauseOpen => 'Amíg nem folytatom';
+
+  @override
+  String get habitsPauseDetail => 'A sorozatod megmarad';
 
   @override
   String get goalsTitle => 'Célok';
@@ -1162,6 +1234,36 @@ class AppLocalizationsHu extends AppLocalizations {
   String get goalsCelebrate => 'Cél elérve. Ehhez tartás kellett.';
 
   @override
+  String get goalsLinkedHabits => 'Kapcsolt szokások';
+
+  @override
+  String get goalsNoHabits =>
+      'Kapcsolj ide szokásokat a szerkesztésüknél, és minden teljesített nap itt számít.';
+
+  @override
+  String get goalsTargetSame => 'A kezdet és a cél nem lehet azonos';
+
+  @override
+  String get goalsFieldTimes => 'Elérendő teljesített napok';
+
+  @override
+  String get goalsHabitsHint =>
+      'Minden nap, amikor teljesítesz egy kapcsolt szokást, egynek számít.';
+
+  @override
+  String get goalsFieldStartValue => 'Kezdőérték';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done / $total nap';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, legfeljebb $target a cél';
+  }
+
+  @override
   String get notesTitle => 'Jegyzetek';
 
   @override
@@ -1266,9 +1368,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'Törlöd ezt a jegyzetet?';
-
-  @override
-  String get notesDeleteMessage => 'A jegyzet véglegesen törlődik.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1563,6 +1662,23 @@ class AppLocalizationsHu extends AppLocalizations {
       'A megújulások maguktól bekerülnek a kiadások közé, pontosan egyszer.';
 
   @override
+  String get subsIncome => 'Rendszeres bevétel';
+
+  @override
+  String get subsIncomeNew => 'Új rendszeres bevétel';
+
+  @override
+  String get subsIncomeEdit => 'Rendszeres bevétel szerkesztése';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'Következő fizetés: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'Törlöd ezt a rendszeres bevételt?';
+
+  @override
   String get calendarTitle => 'Naptár';
 
   @override
@@ -1679,6 +1795,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String calendarUntil(String day) {
     return 'eddig: $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'Csak ez: $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'Minden időpont';
+
+  @override
+  String get calendarFieldUntil => 'Ismétlés eddig';
+
+  @override
+  String get calendarRepeatDetail => 'A módosítás minden időpontra érvényes';
 
   @override
   String get focusTitle => 'Fókusz';
@@ -1973,9 +2103,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'Törlöd ezt a bejegyzést?';
-
-  @override
-  String get journalDeleteMessage => 'Az e napi szavaid és hangulatod véglegesen törlődnek.';
 
   @override
   String get journalNoWords => 'Csak a hangulat';
@@ -2990,6 +3117,28 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsMore => 'Továbbiak';
 
   @override
+  String get settingsFirstWeekday => 'A hét kezdőnapja';
+
+  @override
+  String get settingsLock => 'Alkalmazászár';
+
+  @override
+  String get settingsLockDetail => 'Ujjlenyomattal, arccal vagy a telefon PIN-kódjával nyílik';
+
+  @override
+  String get settingsLockMissing => 'Előbb állíts be képernyőzárat a telefonodon.';
+
+  @override
+  String get settingsHide => 'Elrejtés a legutóbbiak közt';
+
+  @override
+  String get settingsHideDetail =>
+      'Ott üres kártya látszik. Android 12-n és régebbin a képernyőképeket is letiltja.';
+
+  @override
+  String get settingsPromise => 'Így védjük az adataidat';
+
+  @override
   String get notifTitle => 'Értesítések';
 
   @override
@@ -3043,6 +3192,15 @@ class AppLocalizationsHu extends AppLocalizations {
       'Minden emlékeztető ezen az eszközön jön létre. Semmi sem megy ki az internetre.';
 
   @override
+  String get notifJournalDetail => 'Minden nap, ha még nem írtál';
+
+  @override
+  String get notifReviewDetail => 'A hét utolsó napján';
+
+  @override
+  String get notifBackupDetail => '30 nappal az utolsó után';
+
+  @override
   String get dataTitle => 'Adatok és mentés';
 
   @override
@@ -3052,10 +3210,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dataBackupCreate => 'Mentés készítése';
 
   @override
-  String get dataBackupCreateDetail => 'Egyetlen JSON-fájl, benne mindennel';
-
-  @override
-  String get dataBackupPlain => 'A mentés fájlja nincs titkosítva. Tartsd biztonságos helyen.';
+  String get dataBackupPlain => 'Jelszó nélkül bárki elolvashatja, akinél ott a fájl.';
 
   @override
   String get dataBackupSaved => 'Mentés elkészült';
@@ -3147,6 +3302,160 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'A fájlt nem sikerült beolvasni.';
+
+  @override
+  String get dataErrorPassword => 'Ez a jelszó nem nyitja a mentést.';
+
+  @override
+  String get passwordField => 'Jelszó';
+
+  @override
+  String get passwordRepeat => 'Jelszó ismét';
+
+  @override
+  String get passwordShow => 'Jelszó megjelenítése';
+
+  @override
+  String get passwordHide => 'Jelszó elrejtése';
+
+  @override
+  String passwordShort(int count) {
+    return 'Legalább $count karakter kell';
+  }
+
+  @override
+  String get passwordDiffers => 'A két jelszó különbözik';
+
+  @override
+  String get dataBackupWithPassword => 'Mentés jelszóval';
+
+  @override
+  String get dataBackupWithout => 'Mentés jelszó nélkül';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'A mentés csak ezzel a jelszóval nyílik. Senki sem tudja visszaállítani, ezért őrizd biztos helyen.';
+
+  @override
+  String get dataBackupNone => 'Még nincs mentés';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'Utolsó mentés: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'Ennek a mentésnek jelszava van';
+
+  @override
+  String get dataPasswordOpen => 'Megnyitás';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'Ezt $days napig visszavonhatod.';
+  }
+
+  @override
+  String get dataUndoRestore => 'Utolsó visszaállítás visszavonása';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'Visszaállítva: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'Visszajön, ami a visszaállítás előtt volt a Vaelóban, és a mostani helyére kerül.';
+
+  @override
+  String get dataSamples => 'Mintaadatok törlése';
+
+  @override
+  String get dataSamplesDetail => 'Amit te adtál hozzá vagy szerkesztettél, megmarad';
+
+  @override
+  String get dataSamplesTitle => 'Törlöd a mintaadatokat?';
+
+  @override
+  String get dataSamplesMessage =>
+      'Minden minta, amit nem szerkesztettél, véglegesen törlődik a velük szerzett XP-vel és jelvényekkel együtt. A saját dolgaid megmaradnak.';
+
+  @override
+  String get dataSamplesDone => 'Mintaadatok törölve';
+
+  @override
+  String get searchHint => 'Keresés mindenhol';
+
+  @override
+  String get searchIdleTitle => 'Mit keresel?';
+
+  @override
+  String get searchIdleMessage =>
+      'Feladatok, szokások, célok, jegyzetek, események, pénz és napló egy helyen.';
+
+  @override
+  String get searchNothingMessage => 'Próbálj másik vagy rövidebb szót.';
+
+  @override
+  String get widgetAllDone => 'Mára minden kész';
+
+  @override
+  String get widgetFree => 'Nincs semmi tervben';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tennivaló');
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Nyisd meg a Vaelót, és nézd meg a napodat';
+
+  @override
+  String get lockTitle => 'A Vaelo zárolva van';
+
+  @override
+  String get lockOpen => 'Feloldás';
+
+  @override
+  String get lockReason => 'Vaelo feloldása';
+
+  @override
+  String get lockGone =>
+      'Az alkalmazászár kikapcsolt, mert ezen a telefonon már nincs képernyőzár.';
+
+  @override
+  String get trashToast => 'Törölve';
+
+  @override
+  String get trashRestored => 'Visszahozva';
+
+  @override
+  String get trashTitle => 'Nemrég törölt';
+
+  @override
+  String trashNote(int days) {
+    return '$days napig visszahozhatod itt: Adatok és mentés.';
+  }
+
+  @override
+  String get trashDayTaken => 'Ehhez a naphoz már van bejegyzés. Előbb azt töröld.';
+
+  @override
+  String get trashEmptyAction => 'Ürítés';
+
+  @override
+  String get trashEmptyTitle => 'Nincs itt semmi';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'Amit törölsz, $days napig itt marad, mielőtt végleg eltűnik.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'Törölve: $day';
+  }
 
   @override
   String get csvDate => 'Dátum';

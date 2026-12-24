@@ -70,6 +70,13 @@ class NoteItem {
       note.plainText.trim().isEmpty &&
       checks.every((c) => c.content.trim().isEmpty);
 
+  /// The title, or the first line for notes without one.
+  String get label => note.title.isNotEmpty
+      ? note.title
+      : note.plainText.isNotEmpty
+      ? note.plainText.split('\n').first
+      : checks.firstOrNull?.content ?? '';
+
   bool matches(String query) {
     final search = TextSearch(query);
     return search.isEmpty ||
@@ -115,6 +122,23 @@ class NoteDraft {
   final Hue? hue;
   final List<NoteCheckDraft> checks;
   final List<String> tags;
+
+  bool get isBlank =>
+      title.trim().isEmpty &&
+      plainText.isEmpty &&
+      checks.every((c) => c.content.trim().isEmpty);
+
+  NoteDraft withId(int? id) => NoteDraft(
+    id: id,
+    kind: kind,
+    title: title,
+    body: body,
+    plainText: plainText,
+    categoryId: categoryId,
+    hue: hue,
+    checks: checks,
+    tags: tags,
+  );
 }
 
 abstract interface class NoteRepository {
@@ -125,5 +149,8 @@ abstract interface class NoteRepository {
   Future<void> setPinned(int id, {required bool pinned});
   Future<void> setFavorite(int id, {required bool favorite});
   Future<void> setArchived(int id, {required bool archived});
-  Future<void> delete(int id);
+
+  /// Moves the note to the trash and returns its place there. A blank note
+  /// leaves no trace.
+  Future<int?> delete(int id);
 }

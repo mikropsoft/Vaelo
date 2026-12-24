@@ -19,6 +19,8 @@ import '../domain/habit_math.dart';
 import 'habit_check.dart';
 import 'habit_editor.dart';
 import 'habit_labels.dart';
+import 'habit_order_sheet.dart';
+import 'habit_pause.dart';
 
 class HabitsPage extends ConsumerStatefulWidget {
   const HabitsPage({super.key});
@@ -51,6 +53,12 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
       title: l10n.habitsTitle,
       isTab: true,
       actions: [
+        if (habits.length > 1)
+          IconOrb(
+            icon: VIcon.grip,
+            label: l10n.habitsReorder,
+            onTap: () => showHabitOrder(context),
+          ),
         IconOrb(
           icon: VIcon.archive,
           label: l10n.habitsArchived,
@@ -266,6 +274,8 @@ class HabitTile extends StatelessWidget {
     final habit = progress.habit;
     final streak = progress.currentStreak(day);
     final count = progress.countOn(day);
+    final target = progress.targetOn(day);
+    final pause = progress.pauseOn(day);
 
     return GlassPanel(
       radius: 24,
@@ -284,10 +294,11 @@ class HabitTile extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   [
-                    scheduleLabel(context.fmt, habit.schedule),
-                    if (habit.targetCount > 1) '$count/${habit.targetCount}',
+                    scheduleLabel(context.fmt, progress.scheduleOn(day)),
+                    if (target > 1) '$count/$target',
+                    if (pause != null) pauseLabel(context.fmt, pause),
                   ].join(' · '),
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: context.text.caption,
                 ),

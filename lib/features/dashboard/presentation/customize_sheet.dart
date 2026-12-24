@@ -7,6 +7,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../settings/domain/app_settings.dart';
@@ -100,8 +101,9 @@ class _CustomizeSheetState extends ConsumerState<_CustomizeSheet> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: FitText(
                             info.label,
+                            maxLines: null,
                             style: context.text.label.copyWith(
                               color: visible ? null : context.colors.inkFaint,
                             ),

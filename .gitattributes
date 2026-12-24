@@ -5,3 +5,5 @@
 *.jar binary
 lib/l10n/generated/** linguist-generated
 *.g.dart linguist-generated
+*.bin binary
+test/fixtures/** linguist-generated

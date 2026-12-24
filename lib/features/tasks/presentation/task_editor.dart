@@ -5,18 +5,19 @@ import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
-import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/reminder_field.dart';
+import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/tag_field.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_field.dart';
+import '../../goals/presentation/goal_field.dart';
 import '../domain/recurrence.dart';
 import '../domain/task.dart';
 import 'recurrence_sheet.dart';
@@ -55,7 +56,7 @@ class _StepField {
   final TextEditingController controller;
 }
 
-class _TaskEditorState extends ConsumerState<TaskEditor> {
+class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
   late final Task? _task = widget.item?.task;
   late final _title = TextEditingController(text: _task?.title ?? widget.title);
   late final _description = TextEditingController(text: _task?.description ?? '');
@@ -74,7 +75,6 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
       _StepField(s.title, id: s.id, done: s.done),
   ];
   bool _submitted = false;
-  bool _saving = false;
   bool _changed = false;
 
   @override
@@ -116,8 +116,11 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    if (_title.text.trim().isEmpty || _saving) return;
-    _saving = true;
+    if (_title.text.trim().isEmpty) return;
+    await saveOnce(_store);
+  }
+
+  Future<void> _store() async {
     final pendingStep = _newStep.text.trim();
     final id = await ref
         .read(taskRepositoryProvider)
@@ -178,35 +181,11 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     });
   }
 
-  Future<void> _pickGoal() async {
-    final goals = (ref.read(goalsProvider).value ?? const []).where(
-      (g) => !g.goal.isCompleted || g.id == _goalId,
-    );
-    final picked = await pickOption<int>(
-      context,
-      title: context.l10n.tasksFieldGoal,
-      selected: _goalId ?? -1,
-      options: [
-        PickOption(-1, context.l10n.tasksNoGoal, icon: VIcon.close),
-        for (final g in goals)
-          PickOption(
-            g.id,
-            g.goal.title,
-            icon: VIcon.goals,
-            color: context.colors.hueInk(g.goal.hue),
-          ),
-      ],
-    );
-    if (picked != null) _set(() => _goalId = picked.value == -1 ? null : picked.value);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final today = ref.watch(todayProvider);
-    final goals = ref.watch(goalsProvider).value ?? const [];
-    final goal = goals.where((g) => g.id == _goalId).firstOrNull;
 
     return UnsavedGuard(
       dirty: () => _changed,
@@ -270,13 +249,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
                   categoryId: _categoryId,
                   onChanged: (id) => _set(() => _categoryId = id),
                 ),
-                FormRow(
-                  icon: VIcon.goals,
-                  iconColor: goal == null ? null : context.colors.hueInk(goal.goal.hue),
-                  label: l10n.tasksFieldGoal,
-                  value: goal?.goal.title ?? l10n.commonNone,
-                  onTap: _pickGoal,
-                ),
+                GoalField(goalId: _goalId, onChanged: (id) => _set(() => _goalId = id)),
               ],
             ),
             const SizedBox(height: 18),

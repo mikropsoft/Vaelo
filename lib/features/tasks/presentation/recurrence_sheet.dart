@@ -139,8 +139,8 @@ class WeekdayPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      for (var weekday = 1; weekday <= 7; weekday++) ...[
-        if (weekday > 1) const SizedBox(width: 6),
+      for (final (index, weekday) in context.fmt.weekdays.indexed) ...[
+        if (index > 0) const SizedBox(width: 6),
         Expanded(
           child: Center(
             child: _WeekdayDot(

@@ -110,6 +110,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get vaultRetry => 'Повторити';
 
   @override
+  String get saveFailed => 'Не вдалося зберегти. Спробуйте ще раз.';
+
+  @override
+  String get saveRetrying => 'Ще не збережено. Vaelo продовжує спроби.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'Дані, які не відкриваються, буде видалено й замінено копією від $date ($rows).';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'Дані, які не відкриваються, буде видалено назавжди, і Vaelo почне з чистого аркуша.';
+
+  @override
   String get dayToday => 'Сьогодні';
 
   @override
@@ -540,6 +555,49 @@ class AppLocalizationsUk extends AppLocalizations {
   String get channelBudgets => 'Попередження про бюджет';
 
   @override
+  String get channelJournal => 'Нагадування про щоденник';
+
+  @override
+  String get channelReview => 'Нагадування про підсумки тижня';
+
+  @override
+  String get channelBackup => 'Нагадування про копію';
+
+  @override
+  String get notifyActionDone => 'Готово';
+
+  @override
+  String get notifyActionSnooze => 'Через 1 годину';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name: скоро надходження';
+  }
+
+  @override
+  String get notifyJournalTitle => 'Як минув день?';
+
+  @override
+  String get notifyJournalBody => 'Досить кількох слів у щоденнику.';
+
+  @override
+  String get notifyReviewTitle => 'Час озирнутися назад';
+
+  @override
+  String get notifyReviewBody => 'Тиждень готовий до підсумків.';
+
+  @override
+  String get notifyBackupTitle => 'Час зробити копію';
+
+  @override
+  String get notifyBackupNever => 'У вас ще немає копії.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'Остання копія від $date.';
+  }
+
+  @override
   String get tasksTitle => 'Завдання';
 
   @override
@@ -746,9 +804,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'Видалити це завдання?';
-
-  @override
-  String get tasksDeleteMessage => 'Завдання та його кроки буде видалено назавжди.';
 
   @override
   String get tasksEmptyTodayTitle => 'На сьогодні все';
@@ -1015,7 +1070,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get habitsArchivedEmptyMessage =>
-      'Тут відпочивають звички на паузі разом зі своєю історією.';
+      'Тут відпочивають звички з архіву разом зі своєю історією.';
 
   @override
   String get habitsDeleteTitle => 'Видалити цю звичку?';
@@ -1034,6 +1089,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String habitsWeekOf(String day) {
     return 'Тиждень з $day';
   }
+
+  @override
+  String get habitsReorder => 'Змінити порядок';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return 'На паузі до $day';
+  }
+
+  @override
+  String get habitsPauseTitle => 'На скільки поставити на паузу?';
+
+  @override
+  String get habitsPauseOpen => 'Поки не відновлю';
+
+  @override
+  String get habitsPauseDetail => 'Серія залишиться, як є';
 
   @override
   String get goalsTitle => 'Цілі';
@@ -1222,6 +1294,36 @@ class AppLocalizationsUk extends AppLocalizations {
   String get goalsCelebrate => 'Ціль досягнуто. Для цього потрібен характер.';
 
   @override
+  String get goalsLinkedHabits => 'Пов\'язані звички';
+
+  @override
+  String get goalsNoHabits =>
+      'Пов\'яжіть звички на екрані їх зміни, і кожен виконаний день зарахується тут.';
+
+  @override
+  String get goalsTargetSame => 'Початок і ціль не можуть збігатися';
+
+  @override
+  String get goalsFieldTimes => 'Скільки днів виконати';
+
+  @override
+  String get goalsHabitsHint =>
+      'Кожен день, коли виконано пов\'язану звичку, зараховується як один.';
+
+  @override
+  String get goalsFieldStartValue => 'Початкове значення';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done з $total днів';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, знизити до $target';
+  }
+
+  @override
   String get notesTitle => 'Нотатки';
 
   @override
@@ -1326,9 +1428,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'Видалити цю нотатку?';
-
-  @override
-  String get notesDeleteMessage => 'Нотатку буде видалено назавжди.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1623,6 +1722,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String get subsBookedOnce => 'Продовження додаються до витрат самі, рівно один раз.';
 
   @override
+  String get subsIncome => 'Постійний дохід';
+
+  @override
+  String get subsIncomeNew => 'Новий постійний дохід';
+
+  @override
+  String get subsIncomeEdit => 'Змінити постійний дохід';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'Наступне надходження: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'Видалити цей постійний дохід?';
+
+  @override
   String get calendarTitle => 'Календар';
 
   @override
@@ -1741,6 +1857,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String calendarUntil(String day) {
     return 'до $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'Лише $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'Усі дати';
+
+  @override
+  String get calendarFieldUntil => 'Повторювати до';
+
+  @override
+  String get calendarRepeatDetail => 'Зміни стосуються всіх дат';
 
   @override
   String get focusTitle => 'Фокус';
@@ -2040,9 +2170,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'Видалити цей запис?';
-
-  @override
-  String get journalDeleteMessage => 'Ваші слова й настрій за цей день буде видалено назавжди.';
 
   @override
   String get journalNoWords => 'Лише настрій';
@@ -3074,6 +3201,29 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsMore => 'Ще';
 
   @override
+  String get settingsFirstWeekday => 'Початок тижня';
+
+  @override
+  String get settingsLock => 'Блокування застосунку';
+
+  @override
+  String get settingsLockDetail =>
+      'Відкривається відбитком пальця, обличчям або PIN-кодом телефону';
+
+  @override
+  String get settingsLockMissing => 'Спершу налаштуйте блокування екрана на телефоні.';
+
+  @override
+  String get settingsHide => 'Ховати в недавніх';
+
+  @override
+  String get settingsHideDetail =>
+      'Там показується порожня картка. В Android 12 і старіших це забороняє й знімки екрана.';
+
+  @override
+  String get settingsPromise => 'Як захищено ваші дані';
+
+  @override
   String get notifTitle => 'Сповіщення';
 
   @override
@@ -3126,6 +3276,15 @@ class AppLocalizationsUk extends AppLocalizations {
       'Кожне нагадування створюється на цьому пристрої. Нічого не надсилається через інтернет.';
 
   @override
+  String get notifJournalDetail => 'Щодня, якщо запису ще немає';
+
+  @override
+  String get notifReviewDetail => 'В останній день тижня';
+
+  @override
+  String get notifBackupDetail => 'Через 30 днів після останньої';
+
+  @override
   String get dataTitle => 'Дані й копія';
 
   @override
@@ -3135,10 +3294,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dataBackupCreate => 'Створити копію';
 
   @override
-  String get dataBackupCreateDetail => 'Один файл JSON, у якому є все';
-
-  @override
-  String get dataBackupPlain => 'Файл копії не зашифровано. Зберігайте його в надійному місці.';
+  String get dataBackupPlain => 'Без пароля файл може прочитати кожен, хто його має.';
 
   @override
   String get dataBackupSaved => 'Копію збережено';
@@ -3236,6 +3392,167 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'Не вдалося прочитати файл.';
+
+  @override
+  String get dataErrorPassword => 'Цей пароль не відкриває копію.';
+
+  @override
+  String get passwordField => 'Пароль';
+
+  @override
+  String get passwordRepeat => 'Повторіть пароль';
+
+  @override
+  String get passwordShow => 'Показати пароль';
+
+  @override
+  String get passwordHide => 'Сховати пароль';
+
+  @override
+  String passwordShort(int count) {
+    return 'Щонайменше $count символів';
+  }
+
+  @override
+  String get passwordDiffers => 'Паролі не збігаються';
+
+  @override
+  String get dataBackupWithPassword => 'Зберегти з паролем';
+
+  @override
+  String get dataBackupWithout => 'Зберегти без пароля';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'Копія відкривається лише цим паролем. Ніхто не зможе його відновити, тож зберігайте його в надійному місці.';
+
+  @override
+  String get dataBackupNone => 'Копій ще немає';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'Остання копія: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'Ця копія має пароль';
+
+  @override
+  String get dataPasswordOpen => 'Відкрити';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'Це можна скасувати протягом $days днів.';
+  }
+
+  @override
+  String get dataUndoRestore => 'Скасувати останнє відновлення';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'Відновлено: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'Те, що було у Vaelo до відновлення, повернеться й замінить те, що є зараз.';
+
+  @override
+  String get dataSamples => 'Видалити приклади';
+
+  @override
+  String get dataSamplesDetail => 'Додане або змінене вами залишиться';
+
+  @override
+  String get dataSamplesTitle => 'Видалити приклади?';
+
+  @override
+  String get dataSamplesMessage =>
+      'Усі приклади, яких ви не змінювали, буде видалено назавжди разом з XP і відзнаками за них. Усе ваше залишиться.';
+
+  @override
+  String get dataSamplesDone => 'Приклади видалено';
+
+  @override
+  String get searchHint => 'Шукати всюди';
+
+  @override
+  String get searchIdleTitle => 'Що ви шукаєте?';
+
+  @override
+  String get searchIdleMessage =>
+      'Завдання, звички, цілі, нотатки, події, гроші й щоденник в одному місці.';
+
+  @override
+  String get searchNothingMessage => 'Спробуйте інше або коротше слово.';
+
+  @override
+  String get widgetAllDone => 'На сьогодні все готово';
+
+  @override
+  String get widgetFree => 'Нічого не заплановано';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count справи',
+      many: '$count справ',
+      few: '$count справи',
+      one: '1 справа',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Відкрийте Vaelo, щоб побачити свій день';
+
+  @override
+  String get lockTitle => 'Vaelo заблоковано';
+
+  @override
+  String get lockOpen => 'Розблокувати';
+
+  @override
+  String get lockReason => 'Розблокувати Vaelo';
+
+  @override
+  String get lockGone =>
+      'Блокування застосунку вимкнено, бо на телефоні більше немає блокування екрана.';
+
+  @override
+  String get trashToast => 'Видалено';
+
+  @override
+  String get trashRestored => 'Повернуто';
+
+  @override
+  String get trashTitle => 'Нещодавно видалені';
+
+  @override
+  String trashNote(int days) {
+    return 'Це можна повернути протягом $days днів у розділі «Дані й копія».';
+  }
+
+  @override
+  String get trashDayTaken => 'За цей день уже є запис. Спершу видаліть його.';
+
+  @override
+  String get trashEmptyAction => 'Очистити';
+
+  @override
+  String get trashEmptyTitle => 'Тут порожньо';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'Видалене зберігається тут $days днів, а потім зникає назавжди.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'Видалено: $day';
+  }
 
   @override
   String get csvDate => 'Дата';

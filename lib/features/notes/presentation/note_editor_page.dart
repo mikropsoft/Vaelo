@@ -11,6 +11,7 @@ import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/utils/auto_save.dart';
 import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
@@ -23,9 +24,11 @@ import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/tag_field.dart';
 import '../../../core/widgets/text_field.dart';
+import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_field.dart';
 import '../../tasks/domain/task.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/note.dart';
 import '../domain/rich_document.dart';
 import 'rich_text_controller.dart';
@@ -100,17 +103,16 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
   late Hue? _hue = widget.item?.note.hue;
   late List<String> _tags = [for (final t in widget.item?.tags ?? const <Tag>[]) t.name];
 
-  Timer? _debounce;
-  Future<void> _queue = Future.value();
-  late String _savedFingerprint;
-  bool _pendingSave = false;
+  late final _saver = AutoSave(capture: _capture, onChanged: _onSaveState);
+  late String _lastFingerprint;
+  bool _toldFailure = false;
   bool _deleted = false;
 
   @override
   void initState() {
     super.initState();
     _repository = ref.read(noteRepositoryProvider);
-    _savedFingerprint = _fingerprint;
+    _lastFingerprint = _fingerprint;
     WidgetsBinding.instance.addObserver(this);
     _title.addListener(_onEdited);
     _body.addListener(_onEdited);
@@ -121,20 +123,21 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _flush();
+    if (state != AppLifecycleState.resumed) unawaited(_saver.flush());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _debounce?.cancel();
     if (!_deleted) {
-      final wasBlank = _isBlank;
-      _flush();
+      final wasBlank = _draft.isBlank;
+      final stored = _saver.close();
       if (wasBlank) {
-        _queue = _queue.then((_) async {
-          if (_id != null) await _repository.delete(_id!);
-        });
+        unawaited(
+          stored.then((_) async {
+            if (_id != null) await _repository.delete(_id!);
+          }),
+        );
       }
     }
     _title.dispose();
@@ -171,44 +174,32 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
     ].join('\u0000');
   }
 
-  bool get _isBlank =>
-      _title.text.trim().isEmpty &&
-      _body.text.trim().isEmpty &&
-      _checks.every((c) => c.controller.text.trim().isEmpty);
-
   void _onEdited() {
-    if (_fingerprint == _savedFingerprint) return;
-    if (!_pendingSave) setState(() => _pendingSave = true);
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 600), _flush);
+    // Moving the cursor reaches this as well.
+    final fingerprint = _fingerprint;
+    if (fingerprint == _lastFingerprint) return;
+    _lastFingerprint = fingerprint;
+    final wasPending = _saver.pending;
+    _saver.touch();
+    if (!wasPending) setState(() {});
   }
 
-  /// Saves the current content if it changed. Saves run one after another, so
-  /// a new note can never be created twice.
-  void _flush() {
-    _debounce?.cancel();
-    final fingerprint = _fingerprint;
-    if (fingerprint == _savedFingerprint || _deleted) return;
-    if (_id == null && _isBlank) return;
-    _savedFingerprint = fingerprint;
+  /// The first save of a new note brings its id, which the next one uses.
+  Future<void> Function() _capture() {
     final draft = _draft;
-    _queue = _queue.then((_) async {
-      if (_deleted) return;
-      _id = await _repository.save(
-        NoteDraft(
-          id: _id,
-          kind: draft.kind,
-          title: draft.title,
-          body: draft.body,
-          plainText: draft.plainText,
-          categoryId: draft.categoryId,
-          hue: draft.hue,
-          checks: draft.checks,
-          tags: draft.tags,
-        ),
-      );
-      if (mounted) setState(() => _pendingSave = _fingerprint != _savedFingerprint);
-    });
+    return () async {
+      if (_id == null && draft.isBlank) return;
+      _id = await _repository.save(draft.withId(_id));
+    };
+  }
+
+  void _onSaveState() {
+    if (!mounted) return;
+    setState(() {});
+    if (_saver.failed && !_toldFailure) {
+      Toasts.show(context, context.l10n.saveRetrying, icon: VIcon.alert);
+    }
+    _toldFailure = _saver.failed;
   }
 
   void _change(VoidCallback change) {
@@ -217,8 +208,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
   }
 
   Future<int?> _ensureSaved() async {
-    _flush();
-    await _queue;
+    await _saver.flush();
     return _id;
   }
 
@@ -286,18 +276,18 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
   }
 
   Future<void> _delete() async {
-    final l10n = context.l10n;
-    final ok = await confirmAction(
+    final deleted = await deleteToTrash(
       context,
-      title: l10n.notesDeleteTitle,
-      message: l10n.notesDeleteMessage,
-      confirmLabel: l10n.commonDelete,
+      ref,
+      title: context.l10n.notesDeleteTitle,
+      delete: () async {
+        await _saver.flush();
+        await _saver.stop();
+        _deleted = true;
+        return _id == null ? null : await _repository.delete(_id!);
+      },
     );
-    if (!ok) return;
-    await _queue;
-    _deleted = true;
-    if (_id != null) await _repository.delete(_id!);
-    if (mounted) Navigator.of(context).pop();
+    if (deleted && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _toggleArchive(bool archived) async {
@@ -324,7 +314,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
     final archived = live?.isArchived ?? false;
     final gutter = pageGutter(context);
 
-    return Stack(
+    final page = Stack(
       children: [
         const Positioned.fill(child: AuroraBackground()),
         Padding(
@@ -342,7 +332,11 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: _SaveState(saving: _pendingSave, updatedAt: live?.updatedAt),
+                      child: _SaveState(
+                        saving: _saver.pending,
+                        failed: _saver.failed,
+                        updatedAt: live?.updatedAt,
+                      ),
                     ),
                     IconOrb(
                       icon: VIcon.pin,
@@ -423,6 +417,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
         ),
       ],
     );
+    return UnsavedGuard(canLeave: !_saver.failed, dirty: () => _saver.failed, child: page);
   }
 
   Future<void> _showMenu(bool archived) async {
@@ -510,9 +505,10 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
 }
 
 class _SaveState extends ConsumerWidget {
-  const _SaveState({required this.saving, required this.updatedAt});
+  const _SaveState({required this.saving, required this.failed, required this.updatedAt});
 
   final bool saving;
+  final bool failed;
   final DateTime? updatedAt;
 
   @override
@@ -520,7 +516,9 @@ class _SaveState extends ConsumerWidget {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final at = updatedAt;
-    final text = saving
+    final text = failed
+        ? l10n.saveRetrying
+        : saving
         ? l10n.notesSaving
         : at == null
         ? ''
@@ -534,7 +532,11 @@ class _SaveState extends ConsumerWidget {
       child: Align(
         key: ValueKey(text),
         alignment: AlignmentDirectional.centerStart,
-        child: FitText(text, maxLines: 2, style: context.text.caption),
+        child: FitText(
+          text,
+          maxLines: 2,
+          style: context.text.caption.copyWith(color: failed ? context.colors.danger : null),
+        ),
       ),
     );
   }

@@ -39,6 +39,10 @@ class DriftReviewRepository implements ReviewRepository {
     required String lessons,
   }) => _db.transaction(() async {
     final now = _clock().toUtc();
+    final existing = await (_db.select(
+      _db.weeklyReviews,
+    )..where((r) => r.weekStart.equalsValue(weekStart))).getSingleOrNull();
+    if (existing != null) await _db.claim('weekly_reviews', existing.id);
     await _db
         .into(_db.weeklyReviews)
         .insert(

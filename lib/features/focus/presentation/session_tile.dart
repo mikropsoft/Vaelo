@@ -8,8 +8,8 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
-import '../../../core/widgets/overlays.dart';
 import '../../tasks/domain/task.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/focus.dart';
 
 class SessionTile extends ConsumerWidget {
@@ -47,11 +47,12 @@ class SessionTile extends ConsumerWidget {
                   maxLines: 2,
                   style: context.text.bodyStrong,
                 ),
-                Text(
+                FitText(
                   [
                     if (showDay) fmt.relative(session.day, ref.watch(todayProvider)),
                     '${fmt.timeOf(session.startedAt)} – ${fmt.timeOf(session.endedAt)}',
                   ].join('  ·  '),
+                  maxLines: null,
                   style: context.text.caption,
                 ),
               ],
@@ -64,15 +65,13 @@ class SessionTile extends ConsumerWidget {
             label: l10n.commonDelete,
             size: 40,
             quiet: true,
-            onTap: () async {
-              final ok = await confirmAction(
-                context,
-                title: l10n.focusDeleteTitle,
-                message: l10n.focusDeleteMessage,
-                confirmLabel: l10n.commonDelete,
-              );
-              if (ok) await ref.read(focusRepositoryProvider).deleteSession(session.id);
-            },
+            onTap: () => deleteToTrash(
+              context,
+              ref,
+              title: l10n.focusDeleteTitle,
+              message: l10n.focusDeleteMessage,
+              delete: () => ref.read(focusRepositoryProvider).deleteSession(session.id),
+            ),
           ),
         ],
       ),

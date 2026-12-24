@@ -48,7 +48,7 @@ class _GoalsPageState extends ConsumerState<GoalsPage> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: 7),
           sliver: SliverToBoxAdapter(
             child: ChipRail(
               padding: pageGutter(context),

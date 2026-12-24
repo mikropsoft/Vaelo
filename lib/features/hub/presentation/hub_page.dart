@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
@@ -51,7 +50,7 @@ class HubPage extends ConsumerWidget {
             VIcon.calendar,
             Hue.sky,
             l10n.moduleCalendar,
-            l10n.hubEvents(events.where((e) => e.occursOn(today)).length),
+            l10n.hubEvents(events.where((e) => e.on(today) != null).length),
             '/calendar',
           ),
           (
@@ -102,7 +101,7 @@ class HubPage extends ConsumerWidget {
             VIcon.review,
             Hue.sky,
             l10n.moduleReview,
-            l10n.hubReview(fmt.shortDate(DayRange.week(today).start)),
+            l10n.hubReview(fmt.shortDate(fmt.week(today).start)),
             '/review',
           ),
         ],

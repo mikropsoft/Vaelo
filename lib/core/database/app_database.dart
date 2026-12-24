@@ -16,6 +16,7 @@ import '../../features/tasks/domain/recurrence.dart';
 import '../../features/tasks/domain/task.dart';
 import '../domain/day.dart';
 import '../domain/hue.dart';
+import '../domain/trash.dart';
 import 'converters.dart';
 import 'default_categories.dart';
 import 'migrations.dart';
@@ -36,6 +37,8 @@ part 'app_database.g.dart';
     TaskTags,
     Habits,
     HabitLogs,
+    HabitChanges,
+    HabitPauses,
     Notes,
     NoteChecks,
     NoteTags,
@@ -51,13 +54,16 @@ part 'app_database.g.dart';
     WeeklyIntentions,
     XpEvents,
     AchievementUnlocks,
+    TrashItems,
+    SafetyCopies,
+    SampleMarks,
     SettingRows,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  static const currentSchema = 1;
+  static const currentSchema = 2;
 
   @override
   int get schemaVersion => currentSchema;
@@ -77,6 +83,10 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertDefaultCategories() => batch((b) {
     b.insertAll(categories, defaultCategories);
   });
+
+  /// What the user has edited is theirs and no longer sample data.
+  Future<void> claim(String table, int id) =>
+      (delete(sampleMarks)..where((m) => m.source.equals(table) & m.rowId.equals(id))).go();
 
   /// Emits [load]'s result now and again after every committed change to
   /// [tables]. Changes that arrive while loading trigger one more load.

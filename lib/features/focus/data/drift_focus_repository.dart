@@ -1,17 +1,22 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../achievements/data/xp_ledger.dart';
 import '../../achievements/domain/experience.dart';
 import '../domain/focus.dart';
 
 class DriftFocusRepository implements FocusRepository {
-  DriftFocusRepository(this._db, Clock clock) : _xp = XpLedger(_db, clock);
+  DriftFocusRepository(this._db, Clock clock)
+    : _xp = XpLedger(_db, clock),
+      _trash = TrashStore(_db, clock);
 
   final AppDatabase _db;
   final XpLedger _xp;
+  final TrashStore _trash;
 
   @override
   Stream<List<FocusSession>> watchSessions() => _db.observe(
@@ -89,8 +94,12 @@ class DriftFocusRepository implements FocusRepository {
   });
 
   @override
-  Future<void> deleteSession(int id) => _db.transaction(() async {
-    await (_db.delete(_db.focusSessions)..where((s) => s.id.equals(id))).go();
-    await _xp.revoke('focus:$id');
-  });
+  Future<int?> deleteSession(int id) async {
+    final session = await (_db.select(
+      _db.focusSessions,
+    )..where((s) => s.id.equals(id))).getSingleOrNull();
+    return session == null
+        ? null
+        : _trash.discard(TrashKind.focus, id, title: session.day.iso, xpKey: 'focus:$id');
+  }
 }

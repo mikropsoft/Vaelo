@@ -93,7 +93,7 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
                 ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.only(top: 12, bottom: 8),
+          padding: const EdgeInsets.only(top: 7, bottom: 3),
           sliver: SliverToBoxAdapter(
             child: ChipRail(
               padding: pageGutter(context),

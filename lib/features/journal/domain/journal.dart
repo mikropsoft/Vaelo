@@ -105,5 +105,7 @@ abstract interface class JournalRepository {
   /// One entry per day: saving a day again updates it.
   Future<void> save(JournalDraft draft);
   Future<void> setMood(Day day, Mood mood);
-  Future<void> delete(int id);
+
+  /// Moves the entry to the trash and returns its place there.
+  Future<int?> delete(int id);
 }

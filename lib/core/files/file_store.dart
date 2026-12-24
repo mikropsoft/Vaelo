@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 
@@ -6,31 +6,31 @@ import 'package:file_picker/file_picker.dart';
 /// interface so flows around it can be tested.
 abstract interface class FileStore {
   /// Returns false if the user backed out.
-  Future<bool> save(String name, String content, {required String mimeType});
+  Future<bool> save(String name, Uint8List content, {required String mimeType});
 
   /// Returns null if the user backed out.
-  Future<String?> open();
+  Future<Uint8List?> open();
 }
 
 class SystemFileStore implements FileStore {
   const SystemFileStore();
 
   @override
-  Future<bool> save(String name, String content, {required String mimeType}) async {
+  Future<bool> save(String name, Uint8List content, {required String mimeType}) async {
     final target = await FilePicker.saveFile(
       fileName: name,
-      bytes: utf8.encode(content),
+      bytes: content,
       mimeType: mimeType,
     );
     return target != null;
   }
 
   @override
-  Future<String?> open() async {
+  Future<Uint8List?> open() async {
     final file = await FilePicker.pickFile();
     if (file == null) return null;
     try {
-      return utf8.decode(await file.readAsBytes());
+      return await file.readAsBytes();
     } finally {
       // The picker may keep a readable copy, which must not stay behind.
       await FilePicker.clearTemporaryFiles();

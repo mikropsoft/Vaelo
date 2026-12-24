@@ -32,12 +32,13 @@ class ReviewPage extends ConsumerStatefulWidget {
 }
 
 class _ReviewPageState extends ConsumerState<ReviewPage> {
-  late Day _start = (widget.week ?? _defaultWeek()).startOfWeek();
+  late Day _day = widget.week ?? _defaultWeek();
 
-  /// Early in the week people look back; from Wednesday on, at the week itself.
+  /// In its first two days people look back; later, at the week itself.
   Day _defaultWeek() {
     final today = ref.read(todayProvider);
-    return today.weekday <= DateTime.tuesday ? today.addDays(-7) : today;
+    final week = ref.read(formatsProvider).week(today);
+    return today.difference(week.start) <= 1 ? today.addDays(-7) : today;
   }
 
   @override
@@ -46,8 +47,8 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
     final fmt = context.fmt;
     final today = ref.watch(todayProvider);
     final snapshot = ref.watch(snapshotProvider);
-    final week = DayRange.week(_start);
-    final canAdvance = !_start.addDays(7).isAfter(today);
+    final week = fmt.week(_day);
+    final canAdvance = today.isAfter(week.end);
     return VPage(
       title: l10n.reviewTitle,
       slivers: [
@@ -59,7 +60,7 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
                 icon: VIcon.back,
                 label: l10n.calendarPreviousWeek,
                 size: 42,
-                onTap: () => setState(() => _start = _start.addDays(-7)),
+                onTap: () => setState(() => _day = _day.addDays(-7)),
               ),
               Expanded(
                 child: Text(
@@ -74,7 +75,7 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
                   icon: VIcon.forward,
                   label: l10n.calendarNextWeek,
                   size: 42,
-                  onTap: canAdvance ? () => setState(() => _start = _start.addDays(7)) : null,
+                  onTap: canAdvance ? () => setState(() => _day = _day.addDays(7)) : null,
                 ),
               ),
             ],
@@ -249,13 +250,13 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
           ),
         ),
       PageBox(child: SectionHeader(title: l10n.reviewIntentions)),
-      PageBox(child: IntentionsCard(week: week.start)),
+      PageBox(child: IntentionsCard(week: week.weekKey)),
       PageBox(child: SectionHeader(title: l10n.reviewNotes)),
       PageBox(
-        child: ReviewNotes(key: ValueKey(week.start), week: week.start),
+        child: ReviewNotes(key: ValueKey(week.weekKey), week: week.weekKey),
       ),
       PageBox(child: SectionHeader(title: l10n.reviewNextIntentions)),
-      PageBox(child: IntentionsCard(week: week.start.addDays(7))),
+      PageBox(child: IntentionsCard(week: week.weekKey.addDays(7))),
     ];
   }
 }
@@ -339,7 +340,7 @@ class _TaskListState extends State<_TaskList> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.title, style: context.text.heading),
+            FitText(widget.title, maxLines: null, style: context.text.heading),
             const SizedBox(height: 8),
             if (widget.tasks.isEmpty) Text(widget.empty, style: context.text.bodySoft),
             for (final item in _open ? widget.tasks : widget.tasks.take(_short))

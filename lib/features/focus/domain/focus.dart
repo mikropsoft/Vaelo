@@ -156,5 +156,7 @@ abstract interface class FocusRepository {
   /// Stores a finished or ended focus phase and clears the active timer in one
   /// step, so reopening the app can never record it twice.
   Future<FocusSession?> finishActive(DateTime now);
-  Future<void> deleteSession(int id);
+
+  /// Moves the session and its XP to the trash and returns its place there.
+  Future<int?> deleteSession(int id);
 }

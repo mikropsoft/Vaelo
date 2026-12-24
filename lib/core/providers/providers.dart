@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../features/achievements/data/drift_experience_repository.dart';
 import '../../features/achievements/domain/experience.dart';
@@ -31,10 +33,13 @@ import '../../features/tasks/domain/task.dart';
 import '../database/app_database.dart';
 import '../database/backup_service.dart';
 import '../database/open_database.dart';
+import '../database/trash_store.dart';
 import '../domain/day.dart';
+import '../domain/trash.dart';
 import '../l10n/l10n.dart';
 import '../notifications/local_notification_gateway.dart';
 import '../notifications/notification_gateway.dart';
+import '../system/system_bridge.dart';
 import '../utils/clock.dart';
 
 final clockProvider = Provider<Clock>((ref) => DateTime.now);
@@ -74,12 +79,26 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
+/// Where Android lets the app keep files that nobody else can read.
+final appFolderProvider = Provider<Future<Directory> Function()>(
+  (ref) => getApplicationSupportDirectory,
+);
+
+final systemBridgeProvider = Provider<SystemBridge>((ref) => AndroidSystemBridge());
+
 final notificationGatewayProvider = Provider<NotificationGateway>(
   (ref) => LocalNotificationGateway(),
 );
 
 final backupServiceProvider = Provider(
   (ref) => BackupService(ref.watch(databaseProvider), ref.watch(clockProvider)),
+);
+
+final trashRepositoryProvider = Provider<TrashRepository>(
+  (ref) => TrashStore(ref.watch(databaseProvider), ref.watch(clockProvider)),
+);
+final trashProvider = StreamProvider<List<TrashItem>>(
+  (ref) => ref.watch(trashRepositoryProvider).watchAll(),
 );
 
 final categoryRepositoryProvider = Provider<CategoryRepository>(
@@ -126,16 +145,21 @@ final settingsProvider = Provider<AppSettings>(
   (ref) => ref.watch(settingsStreamProvider).value ?? const AppSettings(),
 );
 
+final use24HourProvider = Provider(
+  (ref) => WidgetsBinding.instance.platformDispatcher.alwaysUse24HourFormat,
+);
+
 /// Texts and formats in the chosen language, also outside the widget tree.
 final formatsProvider = Provider<Formats>((ref) {
-  final (localeCode, currency) = ref.watch(
-    settingsProvider.select((s) => (s.localeCode, s.currency)),
+  final (localeCode, currency, firstWeekday) = ref.watch(
+    settingsProvider.select((s) => (s.localeCode, s.currency, s.firstWeekday)),
   );
-  final dispatcher = WidgetsBinding.instance.platformDispatcher;
+  final device = WidgetsBinding.instance.platformDispatcher.locales;
   return Formats(
-    l10n: lookupAppLocalizations(resolveLocale(localeCode, dispatcher.locales)),
+    l10n: lookupAppLocalizations(resolveLocale(localeCode, device)),
     currency: currency,
-    use24Hour: dispatcher.alwaysUse24HourFormat,
+    use24Hour: ref.watch(use24HourProvider),
+    firstWeekday: firstWeekday,
   );
 });
 
@@ -169,6 +193,12 @@ final habitsProvider = StreamProvider<List<Habit>>(
 );
 final habitLogsProvider = StreamProvider<List<HabitLog>>(
   (ref) => ref.watch(habitRepositoryProvider).watchLogs(),
+);
+final habitChangesProvider = StreamProvider<List<HabitChange>>(
+  (ref) => ref.watch(habitRepositoryProvider).watchChanges(),
+);
+final habitPausesProvider = StreamProvider<List<HabitPause>>(
+  (ref) => ref.watch(habitRepositoryProvider).watchPauses(),
 );
 final goalsProvider = StreamProvider<List<GoalItem>>(
   (ref) => ref.watch(goalRepositoryProvider).watchAll(),
@@ -222,6 +252,8 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
   final postponements = read(ref.watch(postponementsProvider));
   final habits = read(ref.watch(habitsProvider));
   final logs = read(ref.watch(habitLogsProvider));
+  final habitChanges = read(ref.watch(habitChangesProvider));
+  final habitPauses = read(ref.watch(habitPausesProvider));
   final goals = read(ref.watch(goalsProvider));
   final notes = read(ref.watch(notesProvider));
   final entries = read(ref.watch(entriesProvider));
@@ -235,7 +267,9 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
   final xp = read(ref.watch(xpProvider));
   final unlocks = read(ref.watch(unlocksProvider));
   final today = ref.watch(todayProvider);
-  final plan = ref.watch(settingsProvider.select((s) => s.focusPlan));
+  final (plan, firstWeekday) = ref.watch(
+    settingsProvider.select((s) => (s.focusPlan, s.firstWeekday)),
+  );
 
   for (final source in sources) {
     if (source.hasError && !source.hasValue) {
@@ -250,6 +284,8 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
       postponements: postponements!,
       habits: habits!,
       habitLogs: logs!,
+      habitChanges: habitChanges!,
+      habitPauses: habitPauses!,
       goals: goals!,
       notes: notes!,
       entries: entries!,
@@ -263,6 +299,7 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
       xp: xp!,
       unlocks: unlocks!,
       focusPlan: plan,
+      firstWeekday: firstWeekday,
     ),
   );
 });

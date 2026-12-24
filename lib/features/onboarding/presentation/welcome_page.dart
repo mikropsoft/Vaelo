@@ -37,16 +37,24 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   void initState() {
     super.initState();
     _name = TextEditingController(text: ref.read(settingsProvider).displayName);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _suggestCurrency());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _suggestRegion());
   }
 
-  /// Starts with the money of the phone's region; the next step can change it.
-  Future<void> _suggestCurrency() async {
+  /// Starts with the money and the weeks of the phone's region. Both can be
+  /// changed later.
+  Future<void> _suggestRegion() async {
     if (!mounted) return;
-    final usual = const AppSettings().currency;
-    final suggested = suggestedCurrency(View.of(context).platformDispatcher.locales);
-    if (suggested == usual || ref.read(settingsProvider).currency != usual) return;
-    await ref.read(updateSettingsProvider)((s) => s.copyWith(currency: suggested));
+    const usual = AppSettings();
+    final device = View.of(context).platformDispatcher.locales;
+    final currency = suggestedCurrency(device);
+    final firstWeekday = suggestedFirstWeekday(device);
+    if (currency == usual.currency && firstWeekday == usual.firstWeekday) return;
+    await ref.read(updateSettingsProvider)(
+      (s) => s.copyWith(
+        currency: s.currency == usual.currency ? currency : null,
+        firstWeekday: s.firstWeekday == usual.firstWeekday ? firstWeekday : null,
+      ),
+    );
   }
 
   @override

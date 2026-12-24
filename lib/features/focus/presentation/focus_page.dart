@@ -10,6 +10,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/charts.dart';
 import '../../../core/widgets/entrance.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
@@ -106,21 +107,31 @@ class _FocusPageState extends ConsumerState<FocusPage> {
                   size: 224,
                   stroke: 15,
                   semanticLabel: l10n.focusToday,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.focusToday, style: context.text.caption),
-                      const SizedBox(height: 3),
-                      Text(
-                        fmt.duration(minutesToday),
-                        style: context.text.display.copyWith(fontSize: 34),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        l10n.focusGoalOf(fmt.duration(plan.dailyGoalMinutes)),
-                        style: context.text.caption,
-                      ),
-                    ],
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 180),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FitText(
+                          l10n.focusToday,
+                          maxLines: null,
+                          textAlign: TextAlign.center,
+                          style: context.text.caption,
+                        ),
+                        const SizedBox(height: 3),
+                        FitText(
+                          fmt.duration(minutesToday),
+                          style: context.text.display.copyWith(fontSize: 34),
+                        ),
+                        const SizedBox(height: 3),
+                        FitText(
+                          l10n.focusGoalOf(fmt.duration(plan.dailyGoalMinutes)),
+                          maxLines: null,
+                          textAlign: TextAlign.center,
+                          style: context.text.caption,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -371,18 +382,16 @@ class FocusWeekChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final fmt = context.fmt;
-    final week = DayRange.week(day);
+    final week = fmt.week(day);
     final minutes = {for (final d in week.days) d: focusMinutesOn(sessions, d)};
     final total = minutes.values.fold(0, (a, b) => a + b);
     return GlassPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(l10n.focusWeek, style: context.text.heading)),
-              Text(fmt.duration(total), style: context.text.labelSoft),
-            ],
+          SplitRow(
+            start: FitText(l10n.focusWeek, maxLines: null, style: context.text.heading),
+            end: Text(fmt.duration(total), style: context.text.labelSoft),
           ),
           const SizedBox(height: 20),
           BarChart(

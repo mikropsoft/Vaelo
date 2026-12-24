@@ -19,9 +19,13 @@ import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
+import '../../habits/domain/habit_math.dart';
+import '../../habits/presentation/habit_editor.dart';
+import '../../habits/presentation/habits_page.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/presentation/task_editor.dart';
 import '../../tasks/presentation/task_tile.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/goal.dart';
 import 'goal_editor.dart';
 import 'goal_widgets.dart';
@@ -74,15 +78,14 @@ class GoalDetailPage extends ConsumerWidget {
           icon: VIcon.trash,
           label: l10n.commonDelete,
           onTap: () async {
-            final ok = await confirmAction(
+            final deleted = await deleteToTrash(
               context,
+              ref,
               title: l10n.goalsDeleteTitle,
               message: l10n.goalsDeleteMessage,
-              confirmLabel: l10n.commonDelete,
+              delete: () => ref.read(goalRepositoryProvider).delete(goal.id),
             );
-            if (!ok) return;
-            await ref.read(goalRepositoryProvider).delete(goal.id);
-            if (context.mounted) context.pop();
+            if (deleted && context.mounted) context.pop();
           },
         ),
       ],
@@ -142,6 +145,16 @@ class GoalDetailPage extends ConsumerWidget {
           ),
         ),
         PageBox(child: _LinkedTasks(goalId: goal.id)),
+        PageBox(
+          child: SectionHeader(
+            title: l10n.goalsLinkedHabits,
+            trailing: LinkAction(
+              label: l10n.habitsNew,
+              onTap: () => showHabitEditor(context, goalId: goal.id),
+            ),
+          ),
+        ),
+        PageBox(child: _LinkedHabits(goalId: goal.id)),
       ],
     );
   }
@@ -249,7 +262,7 @@ class _ValueEditorState extends ConsumerState<_ValueEditor> {
   }
 
   Future<void> _save() async {
-    final value = parseDecimal(_value.text);
+    final value = context.fmt.readNumber(_value.text);
     setState(() => _invalid = value == null);
     if (_invalid) return;
     FocusScope.of(context).unfocus();
@@ -259,23 +272,41 @@ class _ValueEditorState extends ConsumerState<_ValueEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Large text leaves no room for the button inside the field.
+    final below = AmountRow.isBelow(context);
     return GlassPanel(
-      child: VTextField(
-        controller: _value,
-        label: [
-          l10n.goalsCurrentValue,
-          if (widget.item.goal.unit.isNotEmpty) '(${widget.item.goal.unit})',
-        ].join(' '),
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: const [DecimalFormatter()],
-        textInputAction: TextInputAction.done,
-        maxLength: 12,
-        error: _invalid ? l10n.goalsTargetInvalid : null,
-        onSubmitted: (_) => _save(),
-        suffix: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 7),
-          child: VButton(label: l10n.goalsUpdateValue, compact: true, onTap: _save),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          VTextField(
+            controller: _value,
+            label: [
+              l10n.goalsCurrentValue,
+              if (widget.item.goal.unit.isNotEmpty) '(${widget.item.goal.unit})',
+            ].join(' '),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [DecimalFormatter()],
+            textInputAction: TextInputAction.done,
+            maxLength: 12,
+            error: _invalid ? l10n.goalsTargetInvalid : null,
+            onSubmitted: (_) => _save(),
+            suffix: below
+                ? null
+                : Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 7),
+                    child: VButton(label: l10n.goalsUpdateValue, compact: true, onTap: _save),
+                  ),
+          ),
+          if (below) ...[
+            const SizedBox(height: 10),
+            VButton(
+              label: l10n.goalsUpdateValue,
+              kind: ButtonKind.glass,
+              expand: true,
+              onTap: _save,
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -391,6 +422,34 @@ class _ProgressChart extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _LinkedHabits extends ConsumerWidget {
+  const _LinkedHabits({required this.goalId});
+
+  final int goalId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final habits = [
+      for (final habit
+          in ref.watch(snapshotProvider).value?.habitProgress ?? const <HabitProgress>[])
+        if (habit.habit.goalId == goalId) habit,
+    ];
+    if (habits.isEmpty) {
+      return GlassPanel(child: Text(context.l10n.goalsNoHabits, style: context.text.bodySoft));
+    }
+    final today = ref.watch(todayProvider);
+    return Column(
+      children: [
+        for (final habit in habits)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: HabitTile(progress: habit, day: today),
+          ),
+      ],
     );
   }
 }

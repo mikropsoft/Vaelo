@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'buttons.dart';
 import 'entrance.dart';
+import 'fit_text.dart';
 import 'glass.dart';
 
 /// An invitation to start, drawn over the app's sun arc.
@@ -45,7 +46,12 @@ class EmptyState extends StatelessWidget {
             ),
           ),
           SizedBox(height: compact ? 10 : 20),
-          Text(title, textAlign: TextAlign.center, style: context.text.heading),
+          FitText(
+            title,
+            maxLines: null,
+            textAlign: TextAlign.center,
+            style: context.text.heading,
+          ),
           const SizedBox(height: 6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 320),

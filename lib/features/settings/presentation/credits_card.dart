@@ -49,9 +49,12 @@ class CreditsCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: colors.accentGradient,
                 ),
-                child: Text(
-                  developer[0],
-                  style: context.text.title.copyWith(color: colors.onAccent),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    developer[0],
+                    style: context.text.title.copyWith(color: colors.onAccent),
+                  ),
                 ),
               ),
               const SizedBox(width: 16),

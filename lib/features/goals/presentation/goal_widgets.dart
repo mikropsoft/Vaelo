@@ -16,16 +16,20 @@ String goalProgressLabel(Formats fmt, GoalItem item) {
         '${item.milestones.length}',
       );
     case GoalTracking.tasks:
-      return l10n.goalsTasksProgress(
-        '${item.tasks.where((t) => t.isDone).length}',
-        '${item.tasks.length}',
+      return l10n.goalsTasksProgress('${item.tasksDone}', '${item.tasksTotal}');
+    case GoalTracking.habits:
+      return l10n.goalsHabitsProgress(
+        fmt.number(item.habitDays()),
+        fmt.number(item.goal.targetValue ?? 0),
       );
     case GoalTracking.value:
       final unit = item.goal.unit;
-      return l10n.goalsValueProgress(
-        fmt.number(item.currentValue),
-        '${fmt.number(item.goal.targetValue ?? 0)}${unit.isEmpty ? '' : ' $unit'}',
-      );
+      final target = item.goal.targetValue ?? 0;
+      final goal = '${fmt.number(target)}${unit.isEmpty ? '' : ' $unit'}';
+      final now = fmt.number(item.currentValue);
+      return item.startValue > target
+          ? l10n.goalsValueFalling(now, goal)
+          : l10n.goalsValueProgress(now, goal);
   }
 }
 

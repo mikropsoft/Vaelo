@@ -1,5 +1,6 @@
 import '../../../core/domain/day.dart';
 
+/// The week is named by its [DayRange.weekKey].
 class WeeklyReview {
   const WeeklyReview({
     required this.id,
@@ -14,6 +15,8 @@ class WeeklyReview {
   final String wins;
   final String lessons;
   final DateTime updatedAt;
+
+  bool get isWritten => wins.isNotEmpty || lessons.isNotEmpty;
 }
 
 /// Something the user wants to get done during [weekStart]'s week.

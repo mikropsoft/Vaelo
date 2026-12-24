@@ -1,15 +1,22 @@
 import 'dart:convert';
+import 'dart:io' show gzip;
 
 import 'package:drift/drift.dart';
 
+import '../domain/day.dart';
 import '../domain/failures.dart';
+import '../domain/trash.dart';
 import '../utils/clock.dart';
 import 'app_database.dart';
+import 'migrations.dart';
+import 'raw_rows.dart';
 
 class BackupSummary {
   const BackupSummary({required this.createdAt, required this.rows});
   final DateTime createdAt;
   final int rows;
+
+  Day get day => Day.of(createdAt.toLocal());
 }
 
 /// Writes the whole database to JSON and restores it again.
@@ -18,8 +25,9 @@ class BackupService {
 
   static const formatVersion = 1;
 
-  /// Data of the current moment only; a restored timer would make no sense.
-  static const _skipped = {'active_focus_rows'};
+  /// Things of this moment and this device: a restored timer would make no
+  /// sense, and a copy must not contain older copies.
+  static const _skipped = {'active_focus_rows', 'safety_copies'};
 
   final AppDatabase _db;
   final Clock _clock;
@@ -30,22 +38,23 @@ class BackupService {
   ];
 
   Future<String> export() => _db.transaction(() async {
-    final tables = <String, List<Map<String, Object?>>>{};
-    for (final table in _tables) {
-      final rows = await _db.customSelect('SELECT * FROM "${table.actualTableName}"').get();
-      tables[table.actualTableName] = [for (final row in rows) row.data];
-    }
+    final tables = {
+      for (final table in _tables)
+        table.actualTableName: await _db.rowsOf(table.actualTableName),
+    };
+    final sequences = await _db.rowsOf('sqlite_sequence');
     return const JsonEncoder.withIndent('  ').convert({
       'app': 'vaelo',
       'format': formatVersion,
       'schema': _db.schemaVersion,
       'createdAt': _clock().toUtc().toIso8601String(),
+      'sequences': {for (final row in sequences) row['name']! as String: row['seq']},
       'tables': tables,
     });
   });
 
   /// Checks that [raw] is a backup this version can read.
-  BackupSummary inspect(String raw) {
+  static BackupSummary inspect(String raw) {
     final backup = _parse(raw);
     return BackupSummary(
       createdAt: backup.createdAt,
@@ -53,10 +62,13 @@ class BackupService {
     );
   }
 
-  /// Replaces everything with the content of [raw]. If anything is wrong the
-  /// current data stays exactly as it was.
+  /// Replaces everything with the content of [raw] and keeps a safety copy of
+  /// what was there. If anything is wrong the current data stays exactly as it
+  /// was.
   Future<void> restore(String raw) async {
     final backup = _parse(raw);
+    final before = await _db.select(_db.settingRows).get();
+    final copy = before.isEmpty ? null : await export();
     try {
       await _db.transaction(() async {
         await _db.customStatement('PRAGMA defer_foreign_keys = ON');
@@ -64,11 +76,15 @@ class BackupService {
         for (final table in _tables) {
           await _insertRows(table, backup.tables[table.actualTableName] ?? const []);
         }
+        for (final MapEntry(key: table, value: last) in backup.sequences.entries) {
+          await _raiseSequence(table, last);
+        }
         final broken = await _db.customSelect('PRAGMA foreign_key_check').get();
         if (broken.isNotEmpty) {
           throw const BackupFailure(BackupProblem.corrupted, 'broken references');
         }
         await _verifyReadable();
+        if (copy != null) await _keepCopy(copy);
       });
     } on BackupFailure {
       rethrow;
@@ -78,10 +94,60 @@ class BackupService {
     _db.markTablesUpdated(_db.allTables);
   }
 
+  /// When the data was replaced by a backup, as long as that can be undone.
+  Stream<DateTime?> watchSafetyCopy() => _db.observe([_db.safetyCopies], () async {
+    final row = await _db
+        .customSelect('SELECT created_at FROM safety_copies', readsFrom: {_db.safetyCopies})
+        .getSingleOrNull();
+    return row?.read<DateTime>('created_at');
+  });
+
+  /// Takes back the last restore. What it brought becomes the new safety copy.
+  Future<void> undoRestore() async {
+    final copy = await _db.select(_db.safetyCopies).getSingleOrNull();
+    if (copy == null) return;
+    await restore(utf8.decode(gzip.decode(copy.content)));
+  }
+
+  /// The safety copy is kept as long as things in the trash.
+  Future<void> dropOldSafetyCopy() {
+    final limit = _clock().toUtc().subtract(const Duration(days: TrashItem.keepDays));
+    return (_db.delete(
+      _db.safetyCopies,
+    )..where((c) => c.createdAt.isSmallerThanValue(limit))).go();
+  }
+
+  Future<void> _keepCopy(String json) async {
+    await _db.delete(_db.safetyCopies).go();
+    await _db
+        .into(_db.safetyCopies)
+        .insert(
+          SafetyCopiesCompanion.insert(
+            createdAt: _clock().toUtc(),
+            content: Uint8List.fromList(gzip.encode(utf8.encode(json))),
+          ),
+        );
+  }
+
+  /// Numbers of deleted rows are never given out again, also after a restore.
+  /// The trash and the XP history rely on that.
+  Future<void> _raiseSequence(String table, int last) async {
+    await _db.customStatement(
+      'INSERT INTO sqlite_sequence (name, seq) SELECT ?1, 0 '
+      'WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = ?1)',
+      [table],
+    );
+    await _db.customStatement('UPDATE sqlite_sequence SET seq = max(seq, ?2) WHERE name = ?1', [
+      table,
+      last,
+    ]);
+  }
+
   /// Deletes everything, including settings, and starts over.
   Future<void> eraseAll() async {
     await _db.transaction(() async {
       await _db.customStatement('PRAGMA defer_foreign_keys = ON');
+      await _db.delete(_db.safetyCopies).go();
       await _clear();
       await _db.insertDefaultCategories();
     });
@@ -90,14 +156,12 @@ class BackupService {
 
   Future<void> _clear() async {
     for (final table in _db.allTables.toList().reversed) {
+      if (table == _db.safetyCopies) continue;
       await _db.customStatement('DELETE FROM "${table.actualTableName}"');
     }
   }
 
-  Future<void> _insertRows(
-    TableInfo<Table, dynamic> table,
-    List<Map<String, Object?>> rows,
-  ) async {
+  Future<void> _insertRows(TableInfo<Table, dynamic> table, List<TableRow> rows) async {
     final columns = {for (final c in table.$columns) c.$name};
     for (final row in rows) {
       final unknown = row.keys.where((k) => !columns.contains(k));
@@ -107,13 +171,7 @@ class BackupService {
           '${table.actualTableName}.${unknown.first}',
         );
       }
-      final names = row.keys.toList();
-      await _db.customStatement(
-        'INSERT INTO "${table.actualTableName}" '
-        '(${names.map((n) => '"$n"').join(', ')}) '
-        'VALUES (${List.filled(names.length, '?').join(', ')})',
-        [for (final name in names) row[name]],
-      );
+      await _db.insertRow(table.actualTableName, row);
     }
   }
 
@@ -129,7 +187,9 @@ class BackupService {
     }
   }
 
-  ({DateTime createdAt, Map<String, List<Map<String, Object?>>> tables}) _parse(String raw) {
+  static ({DateTime createdAt, Map<String, int> sequences, TableRows tables}) _parse(
+    String raw,
+  ) {
     final Object? json;
     try {
       json = jsonDecode(raw);
@@ -142,24 +202,29 @@ class BackupService {
     final format = json['format'];
     final schema = json['schema'];
     final tables = json['tables'];
+    final sequences = json['sequences'] ?? const <String, dynamic>{};
     final createdAt = DateTime.tryParse('${json['createdAt']}');
-    if (format is! int || schema is! int || tables is! Map || createdAt == null) {
+    if (format is! int ||
+        schema is! int ||
+        schema < 1 ||
+        tables is! Map ||
+        sequences is! Map ||
+        createdAt == null) {
       throw const BackupFailure(BackupProblem.corrupted);
     }
-    if (format > formatVersion || schema > _db.schemaVersion) {
+    if (format > formatVersion || schema > AppDatabase.currentSchema) {
       throw const BackupFailure(BackupProblem.newerVersion);
     }
     try {
-      return (
-        createdAt: createdAt,
-        tables: {
-          for (final MapEntry(:key, :value) in tables.entries)
-            key as String: [
-              for (final row in value as List<dynamic>)
-                Map<String, Object?>.from(row as Map<dynamic, dynamic>),
-            ],
-        },
-      );
+      final rows = {
+        for (final MapEntry(:key, :value) in tables.entries)
+          key as String: [
+            for (final row in value as List<dynamic>)
+              TableRow.from(row as Map<dynamic, dynamic>),
+          ],
+      };
+      upgradeRows(rows, from: schema);
+      return (createdAt: createdAt, sequences: Map<String, int>.from(sequences), tables: rows);
     } on TypeError {
       throw const BackupFailure(BackupProblem.corrupted);
     }

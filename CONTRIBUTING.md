@@ -38,8 +38,9 @@ flutter run
 1. Change the tables in `lib/core/database/tables.dart`.
 2. Increase `currentSchema` in `lib/core/database/app_database.dart`.
 3. Run `dart run drift_dev make-migrations` and write the step in `migrations.dart`.
-4. Run `dart run build_runner build`.
-5. Add a test that opens the old version with data and reads it with the new one.
+4. Write the same step for older backup files into `backupSteps` in that file.
+5. Run `dart run build_runner build`.
+6. Add tests that open the old version with data and restore an old backup, and read both with the new version.
 
 Never change a schema version that has been released.
 
@@ -67,7 +68,7 @@ The new language appears in the settings by itself.
 
 ### Changing the look
 
-Check your screen in light and dark, on a small phone, with a large font and in Arabic. `flutter test tool/capture_screens_test.dart` renders the real app into `assets/screenshots/raw`.
+Check your screen in light and dark, on a small phone, with the largest text and in Arabic. Everything that can be tapped needs an area of 48 by 48. `flutter test tool/capture_screens_test.dart` renders the real app into `assets/screenshots/raw`.
 
 ## Before you open a pull request
 

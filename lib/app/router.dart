@@ -31,6 +31,7 @@ import '../features/notes/presentation/note_editor_page.dart';
 import '../features/notes/presentation/notes_page.dart';
 import '../features/onboarding/presentation/welcome_page.dart';
 import '../features/review/presentation/review_page.dart';
+import '../features/search/presentation/search_page.dart';
 import '../features/settings/presentation/about_page.dart';
 import '../features/settings/presentation/data_page.dart';
 import '../features/settings/presentation/licenses_page.dart';
@@ -41,6 +42,7 @@ import '../features/statistics/presentation/statistics_page.dart';
 import '../features/tasks/presentation/task_detail_page.dart';
 import '../features/tasks/presentation/tasks_page.dart';
 import '../features/timeline/presentation/timeline_page.dart';
+import '../features/trash/presentation/trash_page.dart';
 import 'shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -110,9 +112,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/timeline', (_) => const TimelinePage()),
       _page('/statistics', (_) => const StatisticsPage()),
       _page('/categories', (_) => const CategoriesPage()),
+      _page('/search', (_) => const SearchPage()),
       _page('/settings', (_) => const SettingsPage()),
       _page('/settings/notifications', (_) => const NotificationSettingsPage()),
       _page('/settings/data', (_) => const DataPage()),
+      _page('/settings/trash', (_) => const TrashPage()),
       _page('/settings/privacy', (_) => const PrivacyPage()),
       _page('/settings/about', (_) => const AboutPage()),
       _page('/settings/licenses', (_) => const LicensesPage()),

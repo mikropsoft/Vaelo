@@ -14,43 +14,50 @@ import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/reminder_field.dart';
+import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_field.dart';
+import '../../goals/presentation/goal_field.dart';
 import '../../tasks/presentation/recurrence_sheet.dart' show WeekdayPicker;
 import '../domain/habit.dart';
 
-Future<int?> showHabitEditor(BuildContext context, {Habit? habit}) =>
-    showVSheet(context, builder: (context) => HabitEditor(habit: habit));
+Future<int?> showHabitEditor(BuildContext context, {Habit? habit, int? goalId}) => showVSheet(
+  context,
+  builder: (context) => HabitEditor(habit: habit, goalId: goalId),
+);
 
 class HabitEditor extends ConsumerStatefulWidget {
-  const HabitEditor({super.key, this.habit});
+  const HabitEditor({super.key, this.habit, this.goalId});
 
   final Habit? habit;
+
+  /// The goal a new habit is meant for.
+  final int? goalId;
 
   @override
   ConsumerState<HabitEditor> createState() => _HabitEditorState();
 }
 
-class _HabitEditorState extends ConsumerState<HabitEditor> {
+class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
   late final Habit? _habit = widget.habit;
   late final _name = TextEditingController(text: _habit?.name ?? '');
   late final _description = TextEditingController(text: _habit?.description ?? '');
   late Hue _hue = _habit?.hue ?? Hue.tide;
   late VIcon _icon = _habit == null ? VIcon.spark : VIcon.parse(_habit.icon);
   late int? _categoryId = _habit?.categoryId;
+  late int? _goalId = _habit == null ? widget.goalId : _habit.goalId;
   late HabitCadence _cadence = _habit?.schedule.cadence ?? HabitCadence.daily;
   late Set<int> _weekdays = _habit?.schedule.weekdays.isNotEmpty ?? false
       ? _habit!.schedule.weekdays
       : {1, 3, 5};
-  late int _perWeek = _cadence == HabitCadence.perWeek ? _habit!.schedule.amount : 3;
-  late int _interval = _cadence == HabitCadence.interval ? _habit!.schedule.amount : 2;
+  late int _perWeek = _savedAmount(HabitCadence.perWeek) ?? 3;
+  late int _interval = _savedAmount(HabitCadence.interval) ?? 2;
   late int _target = _habit?.targetCount ?? 1;
   late int? _reminder = _habit?.reminderMinutes;
   late Day _start = _habit?.startDay ?? ref.read(todayProvider);
   bool _submitted = false;
-  bool _saving = false;
   bool _changed = false;
 
   @override
@@ -71,6 +78,11 @@ class _HabitEditorState extends ConsumerState<HabitEditor> {
     super.dispose();
   }
 
+  int? _savedAmount(HabitCadence cadence) => switch (_habit?.schedule) {
+    final schedule? when schedule.cadence == cadence => schedule.amount,
+    _ => null,
+  };
+
   void _set(VoidCallback change) => setState(() {
     _changed = true;
     change();
@@ -85,8 +97,11 @@ class _HabitEditorState extends ConsumerState<HabitEditor> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    if (_name.text.trim().isEmpty || _saving) return;
-    _saving = true;
+    if (_name.text.trim().isEmpty) return;
+    await saveOnce(_store);
+  }
+
+  Future<void> _store() async {
     final id = await ref
         .read(habitRepositoryProvider)
         .save(
@@ -99,6 +114,7 @@ class _HabitEditorState extends ConsumerState<HabitEditor> {
             icon: _icon.name,
             schedule: _schedule,
             targetCount: _target,
+            goalId: _goalId,
             startDay: _start,
             reminderMinutes: _reminder,
           ),
@@ -217,6 +233,7 @@ class _HabitEditorState extends ConsumerState<HabitEditor> {
                   categoryId: _categoryId,
                   onChanged: (id) => _set(() => _categoryId = id),
                 ),
+                GoalField(goalId: _goalId, onChanged: (id) => _set(() => _goalId = id)),
               ],
             ),
             const SizedBox(height: 18),

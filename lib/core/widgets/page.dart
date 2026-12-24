@@ -271,7 +271,12 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsetsDirectional.only(top: top, bottom: 10, start: 2),
+    padding: EdgeInsetsDirectional.only(
+      // A link brings room of its own.
+      top: trailing is LinkAction ? top - 4 : top,
+      bottom: trailing is LinkAction ? 6 : 10,
+      start: 2,
+    ),
     child: SplitRow(
       minHeight: 28,
       start: Semantics(

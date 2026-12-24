@@ -42,7 +42,7 @@ class BudgetBar extends StatelessWidget {
                 VIconView(icon!, size: 17, color: colors.inkSoft),
                 const SizedBox(width: 8),
               ],
-              Flexible(child: FitText.words(name, maxLines: 1, style: context.text.label)),
+              Flexible(child: FitText.words(name, maxLines: 2, style: context.text.label)),
             ],
           ),
           end: Row(

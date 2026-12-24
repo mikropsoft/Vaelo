@@ -110,6 +110,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get vaultRetry => 'Coba lagi';
 
   @override
+  String get saveFailed => 'Tidak dapat disimpan. Silakan coba lagi.';
+
+  @override
+  String get saveRetrying => 'Belum tersimpan. Vaelo terus mencoba.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'Data yang tidak bisa dibuka akan dihapus dan diganti dengan cadangan dari $date dengan $rows.';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'Data yang tidak bisa dibuka akan dihapus selamanya, dan Vaelo mulai dari kosong.';
+
+  @override
   String get dayToday => 'Hari ini';
 
   @override
@@ -528,6 +543,49 @@ class AppLocalizationsId extends AppLocalizations {
   String get channelBudgets => 'Peringatan anggaran';
 
   @override
+  String get channelJournal => 'Pengingat jurnal';
+
+  @override
+  String get channelReview => 'Pengingat ulasan mingguan';
+
+  @override
+  String get channelBackup => 'Pengingat cadangan';
+
+  @override
+  String get notifyActionDone => 'Selesai';
+
+  @override
+  String get notifyActionSnooze => '1 jam lagi';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name segera masuk';
+  }
+
+  @override
+  String get notifyJournalTitle => 'Bagaimana harimu?';
+
+  @override
+  String get notifyJournalBody => 'Beberapa kata di jurnal sudah cukup.';
+
+  @override
+  String get notifyReviewTitle => 'Saatnya melihat kembali';
+
+  @override
+  String get notifyReviewBody => 'Minggumu siap diulas.';
+
+  @override
+  String get notifyBackupTitle => 'Saatnya membuat cadangan';
+
+  @override
+  String get notifyBackupNever => 'Kamu belum punya cadangan.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'Cadangan terakhirmu dari $date.';
+  }
+
+  @override
   String get tasksTitle => 'Tugas';
 
   @override
@@ -722,9 +780,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'Hapus tugas ini?';
-
-  @override
-  String get tasksDeleteMessage => 'Tugas dan langkahnya dihapus selamanya.';
 
   @override
   String get tasksEmptyTodayTitle => 'Tidak ada sisa untuk hari ini';
@@ -977,7 +1032,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get habitsArchivedEmptyMessage =>
-      'Kebiasaan yang kamu jeda beristirahat di sini bersama riwayatnya.';
+      'Kebiasaan yang kamu arsipkan beristirahat di sini bersama riwayatnya.';
 
   @override
   String get habitsDeleteTitle => 'Hapus kebiasaan ini?';
@@ -996,6 +1051,23 @@ class AppLocalizationsId extends AppLocalizations {
   String habitsWeekOf(String day) {
     return 'Minggu $day';
   }
+
+  @override
+  String get habitsReorder => 'Ubah urutan';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return 'Dijeda sampai $day';
+  }
+
+  @override
+  String get habitsPauseTitle => 'Berapa lama kamu ingin menjeda?';
+
+  @override
+  String get habitsPauseOpen => 'Sampai kulanjutkan';
+
+  @override
+  String get habitsPauseDetail => 'Rentetanmu tetap seperti sekarang';
 
   @override
   String get goalsTitle => 'Tujuan';
@@ -1175,6 +1247,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get goalsCelebrate => 'Tujuan tercapai. Itu butuh keteguhan.';
 
   @override
+  String get goalsLinkedHabits => 'Kebiasaan terhubung';
+
+  @override
+  String get goalsNoHabits =>
+      'Hubungkan kebiasaan saat mengeditnya, lalu setiap hari yang selesai dihitung di sini.';
+
+  @override
+  String get goalsTargetSame => 'Nilai awal dan target tidak boleh sama';
+
+  @override
+  String get goalsFieldTimes => 'Jumlah hari selesai yang dituju';
+
+  @override
+  String get goalsHabitsHint =>
+      'Setiap hari kamu menyelesaikan kebiasaan terhubung dihitung satu.';
+
+  @override
+  String get goalsFieldStartValue => 'Nilai awal';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done dari $total hari';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value, turun ke $target';
+  }
+
+  @override
   String get notesTitle => 'Catatan';
 
   @override
@@ -1278,9 +1380,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'Hapus catatan ini?';
-
-  @override
-  String get notesDeleteMessage => 'Catatan dihapus selamanya.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1574,6 +1673,23 @@ class AppLocalizationsId extends AppLocalizations {
       'Perpanjangan masuk ke pengeluaran secara otomatis, tepat satu kali.';
 
   @override
+  String get subsIncome => 'Pemasukan rutin';
+
+  @override
+  String get subsIncomeNew => 'Pemasukan rutin baru';
+
+  @override
+  String get subsIncomeEdit => 'Edit pemasukan rutin';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'Pembayaran berikutnya: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'Hapus pemasukan rutin ini?';
+
+  @override
   String get calendarTitle => 'Kalender';
 
   @override
@@ -1689,6 +1805,20 @@ class AppLocalizationsId extends AppLocalizations {
   String calendarUntil(String day) {
     return 'sampai $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return 'Hanya $day';
+  }
+
+  @override
+  String get calendarDeleteAll => 'Semua tanggal';
+
+  @override
+  String get calendarFieldUntil => 'Ulangi sampai';
+
+  @override
+  String get calendarRepeatDetail => 'Perubahan berlaku untuk semua tanggal';
 
   @override
   String get focusTitle => 'Fokus';
@@ -1982,10 +2112,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'Hapus tulisan ini?';
-
-  @override
-  String get journalDeleteMessage =>
-      'Kata-kata dan suasana hatimu untuk hari ini dihapus selamanya.';
 
   @override
   String get journalNoWords => 'Hanya suasana hati';
@@ -2990,6 +3116,28 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMore => 'Lainnya';
 
   @override
+  String get settingsFirstWeekday => 'Minggu dimulai pada';
+
+  @override
+  String get settingsLock => 'Kunci aplikasi';
+
+  @override
+  String get settingsLockDetail => 'Terbuka dengan sidik jari, wajah, atau PIN ponselmu';
+
+  @override
+  String get settingsLockMissing => 'Atur kunci layar di ponselmu dulu.';
+
+  @override
+  String get settingsHide => 'Sembunyikan di aplikasi terbaru';
+
+  @override
+  String get settingsHideDetail =>
+      'Menampilkan kartu kosong di sana. Di Android 12 dan yang lebih lama, tangkapan layar juga diblokir.';
+
+  @override
+  String get settingsPromise => 'Cara datamu dilindungi';
+
+  @override
   String get notifTitle => 'Notifikasi';
 
   @override
@@ -3042,6 +3190,15 @@ class AppLocalizationsId extends AppLocalizations {
       'Setiap pengingat dibuat di perangkat ini. Tidak ada yang dikirim lewat internet.';
 
   @override
+  String get notifJournalDetail => 'Setiap hari, kecuali kamu sudah menulis';
+
+  @override
+  String get notifReviewDetail => 'Pada hari terakhir minggu itu';
+
+  @override
+  String get notifBackupDetail => '30 hari setelah yang terakhir';
+
+  @override
   String get dataTitle => 'Data dan cadangan';
 
   @override
@@ -3051,10 +3208,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get dataBackupCreate => 'Buat cadangan';
 
   @override
-  String get dataBackupCreateDetail => 'Satu file JSON berisi semuanya';
-
-  @override
-  String get dataBackupPlain => 'File cadangan tidak terenkripsi. Simpan di tempat yang aman.';
+  String get dataBackupPlain =>
+      'Tanpa kata sandi, siapa pun yang memiliki filenya bisa membacanya.';
 
   @override
   String get dataBackupSaved => 'Cadangan disimpan';
@@ -3146,6 +3301,164 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'File tidak bisa dibaca.';
+
+  @override
+  String get dataErrorPassword => 'Kata sandi itu tidak membuka cadangan ini.';
+
+  @override
+  String get passwordField => 'Kata sandi';
+
+  @override
+  String get passwordRepeat => 'Ulangi kata sandi';
+
+  @override
+  String get passwordShow => 'Tampilkan kata sandi';
+
+  @override
+  String get passwordHide => 'Sembunyikan kata sandi';
+
+  @override
+  String passwordShort(int count) {
+    return 'Gunakan minimal $count karakter';
+  }
+
+  @override
+  String get passwordDiffers => 'Kedua kata sandi berbeda';
+
+  @override
+  String get dataBackupWithPassword => 'Simpan dengan kata sandi';
+
+  @override
+  String get dataBackupWithout => 'Simpan tanpa kata sandi';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'Cadangan hanya terbuka dengan kata sandi ini. Tidak ada yang bisa memulihkannya, jadi simpan di tempat aman.';
+
+  @override
+  String get dataBackupNone => 'Belum ada cadangan';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'Cadangan terakhir: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'Cadangan ini punya kata sandi';
+
+  @override
+  String get dataPasswordOpen => 'Buka';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'Kamu bisa mengurungkannya selama $days hari.';
+  }
+
+  @override
+  String get dataUndoRestore => 'Urungkan pemulihan terakhir';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'Dipulihkan: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'Isi Vaelo sebelum pemulihan akan kembali dan menggantikan isi yang sekarang.';
+
+  @override
+  String get dataSamples => 'Hapus data contoh';
+
+  @override
+  String get dataSamplesDetail => 'Yang kamu tambahkan atau edit sendiri tetap ada';
+
+  @override
+  String get dataSamplesTitle => 'Hapus data contoh?';
+
+  @override
+  String get dataSamplesMessage =>
+      'Semua contoh yang belum kamu edit dihapus selamanya, beserta XP dan lencana yang didapat darinya. Milikmu sendiri tetap ada.';
+
+  @override
+  String get dataSamplesDone => 'Data contoh dihapus';
+
+  @override
+  String get searchHint => 'Cari di mana saja';
+
+  @override
+  String get searchIdleTitle => 'Apa yang kamu cari?';
+
+  @override
+  String get searchIdleMessage =>
+      'Tugas, kebiasaan, tujuan, catatan, acara, uang, dan jurnal di satu tempat.';
+
+  @override
+  String get searchNothingMessage => 'Coba kata lain atau yang lebih pendek.';
+
+  @override
+  String get widgetAllDone => 'Semua selesai untuk hari ini';
+
+  @override
+  String get widgetFree => 'Tidak ada rencana';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hal untuk dilakukan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'Buka Vaelo untuk melihat harimu';
+
+  @override
+  String get lockTitle => 'Vaelo terkunci';
+
+  @override
+  String get lockOpen => 'Buka kunci';
+
+  @override
+  String get lockReason => 'Buka kunci Vaelo';
+
+  @override
+  String get lockGone =>
+      'Kunci aplikasi dimatikan karena ponsel ini tidak lagi punya kunci layar.';
+
+  @override
+  String get trashToast => 'Dihapus';
+
+  @override
+  String get trashRestored => 'Dikembalikan';
+
+  @override
+  String get trashTitle => 'Baru saja dihapus';
+
+  @override
+  String trashNote(int days) {
+    return 'Kamu bisa mengembalikannya selama $days hari di Data dan cadangan.';
+  }
+
+  @override
+  String get trashDayTaken => 'Sudah ada catatan untuk hari ini. Hapus yang itu dulu.';
+
+  @override
+  String get trashEmptyAction => 'Kosongkan';
+
+  @override
+  String get trashEmptyTitle => 'Tidak ada apa-apa di sini';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'Yang kamu hapus tetap di sini selama $days hari sebelum hilang selamanya.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'Dihapus: $day';
+  }
 
   @override
   String get csvDate => 'Tanggal';

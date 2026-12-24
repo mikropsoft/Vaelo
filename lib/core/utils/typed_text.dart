@@ -18,14 +18,16 @@ String asciiDigits(String text) {
 }
 
 /// Reads a number typed with either a dot or a comma as decimal mark. A mark
-/// that repeats or has three digits after it only groups thousands.
-double? parseDecimal(String raw) {
+/// that repeats or has three digits after it only groups thousands, unless it
+/// is the [decimalMark] of the user's language.
+double? parseDecimal(String raw, {String? decimalMark}) {
   final text = asciiDigits(raw).replaceAll(RegExp('[^0-9.,]'), '');
   final mark = text.lastIndexOf(RegExp('[.,]'));
   if (mark < 0) return double.tryParse(text);
   final whole = text.substring(0, mark).replaceAll(RegExp('[.,]'), '');
   final rest = text.substring(mark + 1);
-  final decimal = rest.length <= 2 && text.indexOf(text[mark]) == mark;
+  final decimal =
+      text.indexOf(text[mark]) == mark && (rest.length <= 2 || text[mark] == decimalMark);
   return double.tryParse(decimal ? '$whole.$rest' : '$whole$rest');
 }
 

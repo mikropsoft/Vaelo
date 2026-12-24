@@ -15,6 +15,7 @@ class Task {
     required this.dueMinutes,
     required this.reminderOffset,
     required this.recurrence,
+    required this.seriesDay,
     required this.completedAt,
     required this.completedDay,
     required this.spawnedFromId,
@@ -37,6 +38,10 @@ class Task {
   /// Minutes before the due moment, or null for no reminder.
   final int? reminderOffset;
   final Recurrence? recurrence;
+
+  /// The day of the series this occurrence stands for after it was moved, so
+  /// that moving one occurrence leaves the others where they are.
+  final Day? seriesDay;
   final DateTime? completedAt;
   final Day? completedDay;
 
@@ -109,6 +114,21 @@ class Postponement {
   final Day day;
 }
 
+/// Where a task stood before it was moved.
+class TaskMove {
+  const TaskMove({
+    required this.taskId,
+    required this.dueDay,
+    required this.seriesDay,
+    required this.postponementId,
+  });
+
+  final int taskId;
+  final Day? dueDay;
+  final Day? seriesDay;
+  final int? postponementId;
+}
+
 class SubtaskDraft {
   const SubtaskDraft({this.id, required this.title, this.done = false});
   final int? id;
@@ -154,7 +174,13 @@ abstract interface class TaskRepository {
   Future<int> save(TaskDraft draft);
   Future<void> setDone(int id, {required bool done});
   Future<void> setSubtaskDone(int subtaskId, {required bool done});
-  Future<void> reschedule(int id, Day day);
+
+  /// Moves tasks to [day] and returns what is needed to take that back. A
+  /// repeating task only moves this one occurrence.
+  Future<List<TaskMove>> reschedule(Iterable<int> ids, Day day);
+  Future<void> undoReschedule(List<TaskMove> moves);
   Future<void> reorder(List<int> orderedIds);
-  Future<void> delete(int id);
+
+  /// Moves the task to the trash and returns its place there.
+  Future<int?> delete(int id);
 }

@@ -68,11 +68,44 @@ class Recurrence {
     }
   }
 
+  /// The first occurrence on or after [day] of a series that began on [start].
+  Day onOrAfter(Day start, Day day) {
+    if (!day.isAfter(start)) return start;
+    switch (unit) {
+      case RecurrenceUnit.daily:
+        final gap = day.difference(start) % interval;
+        return gap == 0 ? day : day.addDays(interval - gap);
+      case RecurrenceUnit.weekly:
+        final wanted = weekdays.isEmpty ? {start.weekday} : weekdays;
+        final firstWeek = start.startOfWeek();
+        var candidate = day;
+        while (true) {
+          final week = candidate.startOfWeek();
+          final skipped = week.difference(firstWeek) ~/ 7 % interval;
+          if (skipped > 0) {
+            candidate = week.addDays((interval - skipped) * 7);
+          } else if (wanted.contains(candidate.weekday)) {
+            return candidate;
+          } else {
+            candidate = candidate.addDays(1);
+          }
+        }
+      case RecurrenceUnit.monthly || RecurrenceUnit.yearly:
+        final step = unit == RecurrenceUnit.yearly ? 12 * interval : interval;
+        final months = (day.year - start.year) * 12 + day.month - start.month;
+        for (var turn = months ~/ step; ; turn++) {
+          final candidate = start.addMonths(turn * step, anchor: anchorDay ?? start.day);
+          if (!candidate.isBefore(day)) return candidate;
+        }
+    }
+  }
+
   /// The occurrence to create once the one due on [due] is completed on
-  /// [today]. Occurrences missed in the meantime are skipped.
-  Day nextAfterCompletion({required Day due, required Day today}) {
-    var candidate = next(due);
-    while (candidate.isBefore(today)) {
+  /// [today]. Occurrences missed in the meantime are skipped. [series] is the
+  /// day the occurrence stood for before it was moved to [due].
+  Day nextAfterCompletion({required Day due, required Day today, Day? series}) {
+    var candidate = next(series ?? due);
+    while (candidate.isBefore(today) || !candidate.isAfter(due)) {
       candidate = next(candidate);
     }
     return candidate;

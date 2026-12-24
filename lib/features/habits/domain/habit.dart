@@ -66,6 +66,7 @@ class Habit {
     required this.icon,
     required this.schedule,
     required this.targetCount,
+    required this.goalId,
     required this.startDay,
     required this.reminderMinutes,
     required this.archivedAt,
@@ -83,6 +84,7 @@ class Habit {
 
   /// How many times per day it takes to count the day as done.
   final int targetCount;
+  final int? goalId;
   final Day startDay;
   final int? reminderMinutes;
   final DateTime? archivedAt;
@@ -108,6 +110,43 @@ class HabitLog {
   final DateTime loggedAt;
 }
 
+/// The schedule and target a habit had before [untilDay].
+class HabitChange {
+  const HabitChange({
+    required this.id,
+    required this.habitId,
+    required this.untilDay,
+    required this.schedule,
+    required this.targetCount,
+  });
+
+  final int id;
+  final int habitId;
+  final Day untilDay;
+  final HabitSchedule schedule;
+  final int targetCount;
+}
+
+/// Days on which a habit is not expected and nothing is missed.
+class HabitPause {
+  const HabitPause({
+    required this.id,
+    required this.habitId,
+    required this.fromDay,
+    required this.untilDay,
+  });
+
+  final int id;
+  final int habitId;
+  final Day fromDay;
+
+  /// The last day of the pause, or null while it is open.
+  final Day? untilDay;
+
+  bool contains(Day day) =>
+      !day.isBefore(fromDay) && (untilDay == null || !day.isAfter(untilDay!));
+}
+
 class HabitDraft {
   const HabitDraft({
     this.id,
@@ -118,6 +157,7 @@ class HabitDraft {
     required this.icon,
     this.schedule = const HabitSchedule.daily(),
     this.targetCount = 1,
+    this.goalId,
     required this.startDay,
     this.reminderMinutes,
   });
@@ -130,6 +170,7 @@ class HabitDraft {
   final String icon;
   final HabitSchedule schedule;
   final int targetCount;
+  final int? goalId;
   final Day startDay;
   final int? reminderMinutes;
 }
@@ -137,12 +178,21 @@ class HabitDraft {
 abstract interface class HabitRepository {
   Stream<List<Habit>> watchHabits();
   Stream<List<HabitLog>> watchLogs();
+  Stream<List<HabitChange>> watchChanges();
+  Stream<List<HabitPause>> watchPauses();
 
+  /// A new schedule or target counts from today; earlier days keep the old one.
   Future<int> save(HabitDraft draft);
 
   /// Sets how often the habit was done on [day]; zero removes the record.
   Future<void> setCount(int habitId, Day day, int count);
   Future<void> setArchived(int id, {required bool archived});
+
+  /// Pauses from today up to and including [until], or until it is resumed.
+  Future<void> pause(int id, {Day? until});
+  Future<void> resume(int id);
   Future<void> reorder(List<int> orderedIds);
-  Future<void> delete(int id);
+
+  /// Moves the habit to the trash and returns its place there.
+  Future<int?> delete(int id);
 }

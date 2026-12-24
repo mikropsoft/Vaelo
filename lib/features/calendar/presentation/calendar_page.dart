@@ -76,7 +76,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 7),
           sliver: SliverToBoxAdapter(
             child: ChipRail(
               padding: pageGutter(context),
@@ -131,7 +131,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 child: MonthGrid(
                   key: ValueKey(_month),
                   month: _month,
-                  rowHeight: 48,
                   semanticLabel: (day) => l10n.calendarItems(agendaOf(day).length),
                   onTap: _select,
                   cellBuilder: (context, day) => DayCell(
@@ -167,10 +166,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               ? Text(l10n.calendarNoUpcoming, style: context.text.bodySoft)
               : Column(
                   children: [
-                    for (final event in upcoming.take(5))
+                    for (final date in upcoming.take(5))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: EventTile(event: event, today: today),
+                        child: EventTile(date: date, today: today),
                       ),
                   ],
                 ),
@@ -197,7 +196,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   List<Widget> _weekSlivers(BuildContext context, DataSnapshot data, Day today) {
     final l10n = context.l10n;
     final fmt = context.fmt;
-    final week = DayRange.week(_selected);
+    final week = fmt.week(_selected);
     final agendas = {for (final day in week.days) day: agendaFor(data, day, kinds: _kinds)};
     return [
       PageBox(

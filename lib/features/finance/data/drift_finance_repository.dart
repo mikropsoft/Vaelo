@@ -1,15 +1,18 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../domain/finance.dart';
 
 class DriftFinanceRepository implements FinanceRepository {
-  const DriftFinanceRepository(this._db, this._clock);
+  DriftFinanceRepository(this._db, this._clock) : _trash = TrashStore(_db, _clock);
 
   final AppDatabase _db;
   final Clock _clock;
+  final TrashStore _trash;
 
   @override
   Stream<List<LedgerEntry>> watchEntries() => _db.observe(
@@ -49,6 +52,7 @@ class DriftFinanceRepository implements FinanceRepository {
     );
     final id = draft.id;
     if (id != null) {
+      await _db.claim('ledger_entries', id);
       await (_db.update(_db.ledgerEntries)..where((e) => e.id.equals(id))).write(fields);
       return id;
     }
@@ -63,8 +67,12 @@ class DriftFinanceRepository implements FinanceRepository {
   )..where((e) => e.id.equals(id))).write(LedgerEntriesCompanion(starred: Value(starred)));
 
   @override
-  Future<void> deleteEntry(int id) =>
-      (_db.delete(_db.ledgerEntries)..where((e) => e.id.equals(id))).go();
+  Future<int?> deleteEntry(int id) async {
+    final entry = await (_db.select(
+      _db.ledgerEntries,
+    )..where((e) => e.id.equals(id))).getSingleOrNull();
+    return entry == null ? null : _trash.discard(TrashKind.entry, id, title: entry.description);
+  }
 
   @override
   Future<void> setBudget({required int? categoryId, required int? amount}) =>
@@ -92,6 +100,7 @@ class DriftFinanceRepository implements FinanceRepository {
       final fields = SubscriptionsCompanion(
         name: Value(draft.name.trim()),
         amount: Value(draft.amount),
+        kind: Value(draft.kind),
         cycle: Value(draft.cycle),
         categoryId: Value(draft.categoryId),
         hue: Value(draft.hue),
@@ -111,6 +120,7 @@ class DriftFinanceRepository implements FinanceRepository {
             );
       }
       final id = draft.id!;
+      await _db.claim('subscriptions', id);
       final existing = await _findSubscription(id);
       final datesChanged =
           existing != null &&
@@ -145,8 +155,10 @@ class DriftFinanceRepository implements FinanceRepository {
   }
 
   @override
-  Future<void> deleteSubscription(int id) =>
-      (_db.delete(_db.subscriptions)..where((s) => s.id.equals(id))).go();
+  Future<int?> deleteSubscription(int id) async {
+    final sub = await _findSubscription(id);
+    return sub == null ? null : _trash.discard(TrashKind.subscription, id, title: sub.name);
+  }
 
   @override
   Future<int> bookDueRenewals() => _db.transaction(() async {
@@ -164,7 +176,7 @@ class DriftFinanceRepository implements FinanceRepository {
             .into(_db.ledgerEntries)
             .insertReturningOrNull(
               LedgerEntriesCompanion.insert(
-                kind: EntryKind.expense,
+                kind: sub.kind,
                 amount: sub.amount,
                 categoryId: Value(sub.categoryId),
                 description: sub.name,

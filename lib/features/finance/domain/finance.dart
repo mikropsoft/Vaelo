@@ -48,11 +48,13 @@ class Budget {
 
 enum BillingCycle { weekly, monthly, quarterly, yearly }
 
+/// Money that comes or goes on a schedule: a subscription, rent or a salary.
 class Subscription {
   const Subscription({
     required this.id,
     required this.name,
     required this.amount,
+    required this.kind,
     required this.cycle,
     required this.categoryId,
     required this.hue,
@@ -67,6 +69,7 @@ class Subscription {
   final int id;
   final String name;
   final int amount;
+  final EntryKind kind;
   final BillingCycle cycle;
   final int? categoryId;
   final Hue hue;
@@ -81,14 +84,16 @@ class Subscription {
   final String note;
   final DateTime createdAt;
 
-  int get monthlyCost => switch (cycle) {
+  bool get isIncome => kind == EntryKind.income;
+
+  int get perMonth => switch (cycle) {
     BillingCycle.weekly => (amount * 52 / 12).round(),
     BillingCycle.monthly => amount,
     BillingCycle.quarterly => (amount / 3).round(),
     BillingCycle.yearly => (amount / 12).round(),
   };
 
-  int get yearlyCost => switch (cycle) {
+  int get perYear => switch (cycle) {
     BillingCycle.weekly => amount * 52,
     BillingCycle.monthly => amount * 12,
     BillingCycle.quarterly => amount * 4,
@@ -166,6 +171,7 @@ class SubscriptionDraft {
     this.id,
     required this.name,
     required this.amount,
+    this.kind = EntryKind.expense,
     required this.cycle,
     this.categoryId,
     required this.hue,
@@ -177,6 +183,7 @@ class SubscriptionDraft {
   final int? id;
   final String name;
   final int amount;
+  final EntryKind kind;
   final BillingCycle cycle;
   final int? categoryId;
   final Hue hue;
@@ -192,7 +199,9 @@ abstract interface class FinanceRepository {
 
   Future<int> saveEntry(LedgerDraft draft);
   Future<void> setStarred(int id, {required bool starred});
-  Future<void> deleteEntry(int id);
+
+  /// Moves the entry to the trash and returns its place there.
+  Future<int?> deleteEntry(int id);
 
   /// Sets the monthly budget of a category, or the overall one when
   /// [categoryId] is null. Null [amount] removes it.
@@ -200,7 +209,9 @@ abstract interface class FinanceRepository {
 
   Future<int> saveSubscription(SubscriptionDraft draft);
   Future<void> setSubscriptionPaused(int id, {required bool paused});
-  Future<void> deleteSubscription(int id);
+
+  /// Moves it to the trash and returns its place there.
+  Future<int?> deleteSubscription(int id);
 
   /// Books every renewal due up to today exactly once and moves the
   /// subscriptions to their next renewal. Returns how many were booked.

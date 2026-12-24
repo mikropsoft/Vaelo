@@ -9,7 +9,8 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/settings/domain/app_settings.dart';
 import 'notification_gateway.dart';
-import 'reminder_planner.dart';
+import 'planned_reminder.dart';
+import 'reminder_actions.dart';
 
 class LocalNotificationGateway implements NotificationGateway {
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -22,26 +23,26 @@ class LocalNotificationGateway implements NotificationGateway {
 
   @override
   Future<void> initialize({required void Function(String route) onOpen}) async {
-    tz_data.initializeTimeZones();
     await refreshTimeZone();
+    void open(NotificationResponse? response) {
+      final route = PlannedReminder.routeOf(response?.payload);
+      if (route != null && route.isNotEmpty) onOpen(route);
+    }
+
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_notification'),
       ),
-      onDidReceiveNotificationResponse: (response) {
-        if (response.payload case final route? when route.isNotEmpty) onOpen(route);
-      },
+      onDidReceiveNotificationResponse: open,
+      onDidReceiveBackgroundNotificationResponse: onReminderAction,
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp ?? false) {
-      if (launch?.notificationResponse?.payload case final route? when route.isNotEmpty) {
-        onOpen(route);
-      }
-    }
+    if (launch?.didNotificationLaunchApp ?? false) open(launch?.notificationResponse);
   }
 
   @override
   Future<bool> refreshTimeZone() async {
+    if (_zone == null) tz_data.initializeTimeZones();
     final name = (await FlutterTimezone.getLocalTimezone()).identifier;
     if (name == _zone) return false;
     try {
@@ -82,11 +83,16 @@ class LocalNotificationGateway implements NotificationGateway {
   Future<void> requestExact() async => _android?.requestExactAlarmsPermission();
 
   @override
-  Future<Set<int>> pendingIds() async => {
-    for (final request in await _plugin.pendingNotificationRequests()) request.id,
+  Future<Map<int, PlannedReminder?>> pending() async => {
+    for (final request in await _plugin.pendingNotificationRequests())
+      request.id: PlannedReminder.read(request.id, request.payload),
   };
 
-  NotificationDetails _details(ReminderTopic topic, String channelName) => NotificationDetails(
+  NotificationDetails _details(
+    ReminderTopic topic,
+    String channelName, {
+    Map<ReminderAction, String?> buttons = const {},
+  }) => NotificationDetails(
     android: AndroidNotificationDetails(
       'vaelo_${topic.name}',
       channelName,
@@ -99,6 +105,10 @@ class LocalNotificationGateway implements NotificationGateway {
         _ => AndroidNotificationCategory.reminder,
       },
       visibility: NotificationVisibility.private,
+      actions: [
+        for (final MapEntry(key: action, value: label) in buttons.entries)
+          if (label != null) AndroidNotificationAction(action.name, label),
+      ],
     ),
   );
 
@@ -108,10 +118,17 @@ class LocalNotificationGateway implements NotificationGateway {
       id: reminder.id,
       title: reminder.title,
       body: reminder.body,
-      payload: reminder.route,
+      payload: reminder.payload,
       // Converts the moment, so it stays right even in a zone the package lacks.
       scheduledDate: tz.TZDateTime.from(reminder.when, tz.local),
-      notificationDetails: _details(reminder.topic, channelName),
+      notificationDetails: _details(
+        reminder.topic,
+        channelName,
+        buttons: {
+          ReminderAction.done: reminder.doneLabel,
+          ReminderAction.snooze: reminder.snoozeLabel,
+        },
+      ),
       androidScheduleMode: await _mayBeExact()
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle,

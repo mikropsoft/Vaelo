@@ -2,9 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/system/system_bridge.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/form.dart';
@@ -43,6 +45,40 @@ Future<void> pickCurrency(BuildContext context, WidgetRef ref) async {
   if (picked?.value case final code?) {
     await ref.read(updateSettingsProvider)((s) => s.copyWith(currency: code));
   }
+}
+
+/// The days a week may begin on around the world.
+const _firstWeekdays = [DateTime.monday, DateTime.saturday, DateTime.sunday];
+
+Future<void> _pickFirstWeekday(BuildContext context, WidgetRef ref) async {
+  final fmt = context.fmt;
+  final picked = await pickOption<int>(
+    context,
+    title: context.l10n.settingsFirstWeekday,
+    selected: fmt.firstWeekday,
+    options: [
+      for (final weekday in _firstWeekdays)
+        PickOption(weekday, fmt.weekday(Day(2024, 1, weekday))),
+    ],
+  );
+  if (picked?.value case final weekday?) {
+    await ref.read(updateSettingsProvider)((s) => s.copyWith(firstWeekday: weekday));
+  }
+}
+
+Future<void> _setAppLock(BuildContext context, WidgetRef ref, bool on) async {
+  final l10n = context.l10n;
+  final system = ref.read(systemBridgeProvider);
+  final update = ref.read(updateSettingsProvider);
+  if (on) {
+    // Proves that the lock opens before it closes for the first time.
+    final result = await system.unlock(l10n.lockReason);
+    if (result == UnlockResult.missing && context.mounted) {
+      Toasts.show(context, l10n.settingsLockMissing, icon: VIcon.lock);
+    }
+    if (result != UnlockResult.opened) return;
+  }
+  await update((s) => s.copyWith(appLock: on, hideContent: on ? true : null));
 }
 
 class SettingsPage extends ConsumerWidget {
@@ -120,6 +156,12 @@ class SettingsPage extends ConsumerWidget {
                 value: currencyLabel(settings.currency),
                 onTap: () => pickCurrency(context, ref),
               ),
+              FormRow(
+                icon: VIcon.calendar,
+                label: l10n.settingsFirstWeekday,
+                value: context.fmt.weekday(Day(2024, 1, settings.firstWeekday)),
+                onTap: () => _pickFirstWeekday(context, ref),
+              ),
             ],
           ),
         ),
@@ -145,19 +187,46 @@ class SettingsPage extends ConsumerWidget {
             ],
           ),
         ),
+        PageBox(child: SectionHeader(title: l10n.aboutPrivacy)),
+        PageBox(
+          child: FormGroup(
+            children: [
+              FormRow(
+                icon: VIcon.lock,
+                label: l10n.settingsLock,
+                detail: l10n.settingsLockDetail,
+                trailing: VSwitch(
+                  value: settings.appLock,
+                  label: l10n.settingsLock,
+                  onChanged: (v) => _setAppLock(context, ref, v),
+                ),
+              ),
+              FormRow(
+                icon: VIcon.eyeOff,
+                label: l10n.settingsHide,
+                detail: l10n.settingsHideDetail,
+                trailing: VSwitch(
+                  value: settings.hideContent,
+                  label: l10n.settingsHide,
+                  onChanged: (v) => update((s) => s.copyWith(hideContent: v)),
+                ),
+              ),
+              FormRow(
+                icon: VIcon.shield,
+                label: l10n.settingsPromise,
+                onTap: () => context.push('/settings/privacy'),
+              ),
+            ],
+          ),
+        ),
         PageBox(child: SectionHeader(title: l10n.settingsMore)),
         PageBox(
           child: FormGroup(
             children: [
               FormRow(
-                icon: VIcon.shield,
+                icon: VIcon.download,
                 label: l10n.settingsData,
                 onTap: () => context.push('/settings/data'),
-              ),
-              FormRow(
-                icon: VIcon.lock,
-                label: l10n.aboutPrivacy,
-                onTap: () => context.push('/settings/privacy'),
               ),
               FormRow(
                 icon: VIcon.info,

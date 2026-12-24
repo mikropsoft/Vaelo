@@ -13,6 +13,7 @@ import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/reminder_field.dart';
 import '../domain/app_settings.dart';
 
 class NotificationSettingsPage extends ConsumerStatefulWidget {
@@ -60,18 +61,37 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
     if (mounted) ref.read(reminderSyncProvider).invalidate();
   }
 
-  ({String label, VIcon icon}) _topic(AppLocalizations l10n, ReminderTopic topic) =>
-      switch (topic) {
-        ReminderTopic.tasks => (label: l10n.notifTopicTasks, icon: VIcon.tasks),
-        ReminderTopic.habits => (label: l10n.notifTopicHabits, icon: VIcon.habits),
-        ReminderTopic.events => (label: l10n.notifTopicEvents, icon: VIcon.calendar),
-        ReminderTopic.subscriptions => (
-          label: l10n.notifTopicSubscriptions,
-          icon: VIcon.repeat,
-        ),
-        ReminderTopic.focus => (label: l10n.notifTopicFocus, icon: VIcon.focus),
-        ReminderTopic.budgets => (label: l10n.notifTopicBudgets, icon: VIcon.wallet),
-      };
+  /// Topics that are on unless they are switched off. Journal and review have
+  /// a time of their own instead.
+  static List<(ReminderTopic, String, VIcon, String?)> _topics(AppLocalizations l10n) => [
+    (ReminderTopic.tasks, l10n.notifTopicTasks, VIcon.tasks, null),
+    (ReminderTopic.habits, l10n.notifTopicHabits, VIcon.habits, null),
+    (ReminderTopic.events, l10n.notifTopicEvents, VIcon.calendar, null),
+    (ReminderTopic.subscriptions, l10n.notifTopicSubscriptions, VIcon.repeat, null),
+    (ReminderTopic.focus, l10n.notifTopicFocus, VIcon.focus, null),
+    (ReminderTopic.budgets, l10n.notifTopicBudgets, VIcon.wallet, null),
+    (ReminderTopic.backup, l10n.dataBackup, VIcon.shield, l10n.notifBackupDetail),
+  ];
+
+  /// Null in the picker switches the reminder off.
+  Future<void> _pickTime(
+    int? current,
+    int suggestion,
+    AppSettings Function(AppSettings settings, int? minutes) change,
+  ) async {
+    final update = ref.read(updateSettingsProvider);
+    final picked = await pickTime(
+      context,
+      initial: current ?? suggestion,
+      clearable: current != null,
+    );
+    if (picked == null || !mounted) return;
+    if (picked.value != null && !await ensureNotifications(context, ref)) return;
+    await update((s) => change(s, picked.value));
+  }
+
+  String _timeOr(int? minutes) =>
+      minutes == null ? context.l10n.settingsNotificationsOff : context.fmt.time(minutes);
 
   @override
   Widget build(BuildContext context) {
@@ -111,26 +131,45 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
           child: FormGroup(
             title: l10n.notifTopics,
             children: [
-              for (final topic in ReminderTopic.values)
-                () {
-                  final info = _topic(l10n, topic);
-                  final on = !settings.mutedTopics.contains(topic);
-                  return FormRow(
-                    icon: info.icon,
-                    label: info.label,
-                    trailing: VSwitch(
-                      value: on,
-                      label: info.label,
-                      onChanged: (v) => update(
-                        (s) => s.copyWith(
-                          mutedTopics: v
-                              ? ({...s.mutedTopics}..remove(topic))
-                              : {...s.mutedTopics, topic},
-                        ),
+              for (final (topic, label, icon, detail) in _topics(l10n))
+                FormRow(
+                  icon: icon,
+                  label: label,
+                  detail: detail,
+                  trailing: VSwitch(
+                    value: !settings.mutedTopics.contains(topic),
+                    label: label,
+                    onChanged: (v) => update(
+                      (s) => s.copyWith(
+                        mutedTopics: v
+                            ? ({...s.mutedTopics}..remove(topic))
+                            : {...s.mutedTopics, topic},
                       ),
                     ),
-                  );
-                }(),
+                  ),
+                ),
+              FormRow(
+                icon: VIcon.journal,
+                label: l10n.moduleJournal,
+                detail: l10n.notifJournalDetail,
+                value: _timeOr(settings.journalMinutes),
+                onTap: () => _pickTime(
+                  settings.journalMinutes,
+                  21 * 60,
+                  (s, minutes) => s.copyWith(journalMinutes: () => minutes),
+                ),
+              ),
+              FormRow(
+                icon: VIcon.review,
+                label: l10n.moduleReview,
+                detail: l10n.notifReviewDetail,
+                value: _timeOr(settings.reviewMinutes),
+                onTap: () => _pickTime(
+                  settings.reviewMinutes,
+                  18 * 60,
+                  (s, minutes) => s.copyWith(reviewMinutes: () => minutes),
+                ),
+              ),
             ],
           ),
         ),

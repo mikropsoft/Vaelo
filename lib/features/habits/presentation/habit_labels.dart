@@ -21,7 +21,10 @@ String scheduleLabel(Formats fmt, HabitSchedule schedule) {
       if (same.equals(schedule.weekdays, const {1, 2, 3, 4, 5})) {
         return l10n.habitsLabelWorkdays;
       }
-      return (schedule.weekdays.toList()..sort()).map(fmt.weekdayName).join(fmt.comma);
+      return fmt.weekdays
+          .where(schedule.weekdays.contains)
+          .map(fmt.weekdayName)
+          .join(fmt.comma);
   }
 }
 

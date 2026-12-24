@@ -61,7 +61,7 @@ class TodayOverview {
   /// Share of a waking day (06:00 to 23:00) that has passed.
   double get dayProgress => ((now.hour * 60 + now.minute - 360) / 1020).clamp(0, 1).toDouble();
 
-  late final List<CalendarEvent> events = upcomingEvents(data.events, now, withinDays: 7);
+  late final List<EventDate> events = upcomingEvents(data.events, now, withinDays: 7);
 
   late final List<GoalItem> goals =
       [
@@ -85,25 +85,20 @@ class TodayOverview {
 
   late final JournalItem? journal = data.journal.where((j) => j.entry.day == today).firstOrNull;
 
+  late final DayRange week = data.week(today);
+
   late final List<WeeklyIntention> intentions = [
     for (final intention in data.intentions)
-      if (intention.weekStart == today.startOfWeek()) intention,
+      if (intention.weekStart == week.weekKey) intention,
   ];
 
-  /// The week to review: this one from Friday, the last one until Tuesday.
-  /// Null in between, or once its review is written.
+  /// The week to review: this one in its last three days, the previous one in
+  /// the first two of the next. Null in between, or once its review is written.
   Day? get reviewDue {
-    final Day week;
-    if (today.weekday >= DateTime.friday) {
-      week = today.startOfWeek();
-    } else if (today.weekday <= DateTime.tuesday) {
-      week = today.startOfWeek().addDays(-7);
-    } else {
-      return null;
-    }
-    final written = data.reviews.any(
-      (r) => r.weekStart == week && (r.wins.isNotEmpty || r.lessons.isNotEmpty),
-    );
-    return written || PeriodReport(data, DayRange.week(week)).isEmpty ? null : week;
+    final passed = today.difference(week.start);
+    if (passed > 1 && passed < 4) return null;
+    final due = passed >= 4 ? week : week.previous;
+    final written = data.reviews.any((r) => r.weekStart == due.weekKey && r.isWritten);
+    return written || PeriodReport(data, due).isEmpty ? null : due.start;
   }
 }

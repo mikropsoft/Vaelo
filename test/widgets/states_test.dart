@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,7 @@ import 'package:vaelo/features/tasks/domain/task.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_gateway.dart';
+import '../support/fake_system.dart';
 
 final _now = DateTime(2026, 7, 22, 14, 20);
 
@@ -37,6 +40,8 @@ void main() {
         }),
         clockProvider.overrideWithValue(() => _now),
         notificationGatewayProvider.overrideWithValue(FakeNotificationGateway()),
+        systemBridgeProvider.overrideWithValue(FakeSystemBridge()),
+        appFolderProvider.overrideWithValue(() async => Directory.systemTemp),
       ],
     );
     Future<void> settle() async {

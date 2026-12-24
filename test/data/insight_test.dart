@@ -71,7 +71,7 @@ void main() {
   test('postponed tasks appear in the week they were moved', () async {
     final v = TestVault();
     final id = await v.tasks.save(TaskDraft(title: 'Call', dueDay: v.today));
-    await v.tasks.reschedule(id, v.today.addDays(9));
+    await v.tasks.reschedule([id], v.today.addDays(9));
     final data = await v.snapshot();
     expect(PeriodReport(data, DayRange.week(v.today)).postponedTasks.single.id, id);
     expect(PeriodReport(data, DayRange.week(v.today.addDays(-7))).postponedTasks, isEmpty);
@@ -116,12 +116,14 @@ void main() {
   });
 
   group('reminders', () {
-    ReminderPlanner planner(DateTime now, [AppSettings settings = const AppSettings()]) =>
-        ReminderPlanner(
-          now: now,
-          settings: settings,
-          formats: Formats(l10n: english, currency: 'USD', use24Hour: true),
-        );
+    ReminderPlanner planner(
+      DateTime now, [
+      AppSettings settings = const AppSettings(mutedTopics: {ReminderTopic.backup}),
+    ]) => ReminderPlanner(
+      now: now,
+      settings: settings,
+      formats: Formats(l10n: english, currency: 'USD', use24Hour: true),
+    );
 
     test('are planned for open things in the future only', () async {
       final v = TestVault();
@@ -136,12 +138,12 @@ void main() {
       );
       await v.tasks.setDone(done, done: true);
       final data = await v.snapshot();
-      final plan = planner(v.now).plan(tasks: data.tasks);
+      final plan = planner(v.now).plan(data);
       expect(plan.single.title, 'Later');
       expect(plan.single.when, DateTime(2026, 3, 11, 11, 30));
       expect(plan.single.route, startsWith('/tasks/'));
-      final muted = AppSettings(mutedTopics: {ReminderTopic.tasks});
-      expect(planner(v.now, muted).plan(tasks: data.tasks), isEmpty);
+      final muted = AppSettings(mutedTopics: {ReminderTopic.tasks, ReminderTopic.backup});
+      expect(planner(v.now, muted).plan(data), isEmpty);
     });
 
     test('keep the wall clock time across daylight saving changes', () async {
@@ -155,8 +157,8 @@ void main() {
           reminderMinutes: 450,
         ),
       );
-      final plan = planner(v.now).plan(habits: (await v.snapshot()).activeHabits);
-      expect(plan.length, ReminderPlanner.habitHorizonDays - 1);
+      final plan = planner(v.now).plan(await v.snapshot());
+      expect(plan.length, ReminderPlanner.horizonDays - 1);
       expect(plan.every((r) => r.when.hour == 7 && r.when.minute == 30), isTrue);
       expect(plan.map((r) => r.id).toSet().length, plan.length);
     });
@@ -174,7 +176,7 @@ void main() {
           ),
         );
       }
-      final plan = planner(v.now).plan(habits: (await v.snapshot()).activeHabits);
+      final plan = planner(v.now).plan(await v.snapshot());
       expect(plan.length, ReminderPlanner.limit);
     });
   });

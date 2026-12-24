@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../icons/icon_view.dart';
 import '../theme/theme.dart';
+import 'controls.dart';
 import 'fit_text.dart';
 import 'glass.dart';
 import 'pressable.dart';
@@ -97,17 +99,12 @@ class FormRow extends StatelessWidget {
                   start: FitText(label, maxLines: null, style: style),
                   end: value == null
                       ? null
-                      : Text(
-                          value!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.text.labelSoft,
-                        ),
+                      : FitText.words(value!, maxLines: 2, style: context.text.labelSoft),
                 ),
                 if (detail != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(detail!, style: context.text.caption),
+                    child: FitText(detail!, maxLines: null, style: context.text.caption),
                   ),
               ],
             ),
@@ -120,7 +117,22 @@ class FormRow extends StatelessWidget {
         ],
       ),
     );
-    return onTap == null ? row : Pressable(onTap: onTap, scale: 0.985, child: row);
+    if (onTap != null) return Pressable(onTap: onTap, scale: 0.985, child: row);
+    // The whole row flips its switch. Screen readers use the switch itself.
+    if (trailing case VSwitch(:final value, :final onChanged)) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onChanged == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onChanged(!value);
+              },
+        child: row,
+      );
+    }
+    return row;
   }
 }
 

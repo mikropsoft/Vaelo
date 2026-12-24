@@ -26,6 +26,7 @@ class HabitCheck extends ConsumerWidget {
     final l10n = context.l10n;
     final habit = progress.habit;
     final count = progress.countOn(day);
+    final target = progress.targetOn(day);
     final done = progress.isDoneOn(day);
     final color = colors.hue(habit.hue);
 
@@ -35,46 +36,50 @@ class HabitCheck extends ConsumerWidget {
       excludeChildSemantics: true,
       semanticLabel: done
           ? l10n.habitsUnmark(habit.name)
-          : habit.targetCount > 1
-          ? l10n.habitsMarkCount(habit.name, '$count', '${habit.targetCount}')
+          : target > 1
+          ? l10n.habitsMarkCount(habit.name, '$count', '$target')
           : l10n.habitsMark(habit.name),
       onTap: () {
         done ? HapticFeedback.selectionClick() : HapticFeedback.mediumImpact();
         ref.read(habitRepositoryProvider).setCount(habit.id, day, done ? 0 : count + 1);
       },
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          ProgressRing(
-            value: count / habit.targetCount,
-            size: size,
-            stroke: 3.6,
-            colors: (color, color),
-          ),
-          AnimatedContainer(
-            duration: Motion.base,
-            curve: Motion.ease,
-            width: size - 12,
-            height: size - 12,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: done ? color : color.withValues(alpha: 0.16),
+      radius: touchSize / 2,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: touchSize, minHeight: touchSize),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ProgressRing(
+              value: count / target,
+              size: size,
+              stroke: 3.6,
+              colors: (color, color),
             ),
-            child: Center(
-              child: AnimatedSwitcher(
-                duration: Motion.base,
-                transitionBuilder: (child, animation) =>
-                    ScaleTransition(scale: animation, child: child),
-                child: VIconView(
-                  key: ValueKey(done),
-                  done ? VIcon.check : VIcon.parse(habit.icon),
-                  size: size * 0.4,
-                  color: done ? const Color(0xFFFFFFFF) : colors.hueInk(habit.hue),
+            AnimatedContainer(
+              duration: Motion.base,
+              curve: Motion.ease,
+              width: size - 12,
+              height: size - 12,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: done ? color : color.withValues(alpha: 0.16),
+              ),
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: Motion.base,
+                  transitionBuilder: (child, animation) =>
+                      ScaleTransition(scale: animation, child: child),
+                  child: VIconView(
+                    key: ValueKey(done),
+                    done ? VIcon.check : VIcon.parse(habit.icon),
+                    size: size * 0.4,
+                    color: done ? const Color(0xFFFFFFFF) : colors.hueInk(habit.hue),
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

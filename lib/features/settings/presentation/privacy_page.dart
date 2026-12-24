@@ -45,7 +45,7 @@ class PrivacyPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title, style: context.text.bodyStrong),
+                          FitText(title, maxLines: null, style: context.text.bodyStrong),
                           const SizedBox(height: 4),
                           FitText(text, maxLines: null, style: context.text.bodySoft),
                         ],

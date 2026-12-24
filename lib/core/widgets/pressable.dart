@@ -2,6 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
+import 'key_target.dart';
+
+/// Fingers need this much room, whatever the size of what they see.
+const touchSize = 48.0;
 
 /// Gives its child a soft press animation, haptics and button semantics.
 class Pressable extends StatefulWidget {
@@ -15,6 +19,7 @@ class Pressable extends StatefulWidget {
     this.scale = 0.965,
     this.haptic = true,
     this.excludeChildSemantics = false,
+    this.radius = 14,
   });
 
   final VoidCallback? onTap;
@@ -24,6 +29,9 @@ class Pressable extends StatefulWidget {
   final bool? selected;
   final double scale;
   final bool haptic;
+
+  /// The corners of what is pressed, for the ring around it.
+  final double radius;
 
   /// Announces only [semanticLabel], not the content.
   final bool excludeChildSemantics;
@@ -42,8 +50,14 @@ class _PressableState extends State<Pressable> {
     if (_down != down && (_enabled || !down)) setState(() => _down = down);
   }
 
+  void _tap() {
+    if (widget.haptic) HapticFeedback.selectionClick();
+    widget.onTap!();
+  }
+
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     enabled: _enabled,
     selected: widget.selected,
@@ -55,12 +69,7 @@ class _PressableState extends State<Pressable> {
       onTapDown: (_) => _set(true),
       onTapUp: (_) => _set(false),
       onTapCancel: () => _set(false),
-      onTap: widget.onTap == null
-          ? null
-          : () {
-              if (widget.haptic) HapticFeedback.selectionClick();
-              widget.onTap!();
-            },
+      onTap: widget.onTap == null ? null : _tap,
       onLongPress: widget.onLongPress == null
           ? null
           : () {
@@ -72,7 +81,11 @@ class _PressableState extends State<Pressable> {
         scale: _down ? widget.scale : 1,
         duration: _down ? const Duration(milliseconds: 90) : Motion.base,
         curve: _down ? Curves.easeOut : Motion.spring,
-        child: widget.child,
+        child: KeyTarget(
+          onActivate: widget.onTap == null ? null : _tap,
+          radius: widget.radius,
+          child: widget.child,
+        ),
       ),
     ),
   );

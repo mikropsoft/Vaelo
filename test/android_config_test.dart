@@ -18,7 +18,7 @@ void main() {
     expect(File('$main/res/raw/keep.xml').readAsStringSync(), contains('@drawable/$icon'));
   });
 
-  test('Vaelo asks for nothing beyond its reminders', () {
+  test('Vaelo asks for nothing beyond its reminders and its lock', () {
     final permissions = RegExp(r'<uses-permission android:name="android\.permission\.(\w+)"')
         .allMatches(manifest)
         .map((match) => match.group(1))
@@ -27,6 +27,7 @@ void main() {
       'POST_NOTIFICATIONS',
       'RECEIVE_BOOT_COMPLETED',
       'SCHEDULE_EXACT_ALARM',
+      'USE_BIOMETRIC',
       'VIBRATE',
     });
   });
@@ -48,10 +49,14 @@ void main() {
     expect(offered.toSet(), AppLocalizations.supportedLocales.toSet());
   });
 
-  test('the release APK is named after the app and its version', () {
+  test('release APKs are named after the app and share the number of their version', () {
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
-    expect(gradle, contains(r'"Vaelo-v$it$suffix.apk"'));
-    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: 1.0.0+1'));
+    expect(gradle, contains(r'"Vaelo-v$it$abi$suffix.apk"'));
+    expect(
+      File('android/gradle.properties').readAsStringSync(),
+      contains('\nforce-version-code-ignoring-abi=true\n'),
+    );
+    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: 1.1.0+2'));
   });
 
   test('signing secrets stay out of the repository', () {

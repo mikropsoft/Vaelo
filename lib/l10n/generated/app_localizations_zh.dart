@@ -109,6 +109,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultRetry => '重试';
 
   @override
+  String get saveFailed => '无法保存，请重试。';
+
+  @override
+  String get saveRetrying => '尚未保存，Vaelo 会继续尝试。';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return '无法打开的数据将被删除，并替换为 $date 的备份（$rows）。';
+  }
+
+  @override
+  String get vaultResetMessage => '无法打开的数据将被永久删除，Vaelo 会从空白开始。';
+
+  @override
   String get dayToday => '今天';
 
   @override
@@ -512,6 +526,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String get channelBudgets => '预算提醒';
 
   @override
+  String get channelJournal => '日记提醒';
+
+  @override
+  String get channelReview => '每周回顾提醒';
+
+  @override
+  String get channelBackup => '备份提醒';
+
+  @override
+  String get notifyActionDone => '完成';
+
+  @override
+  String get notifyActionSnooze => '1 小时后';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name 即将到账';
+  }
+
+  @override
+  String get notifyJournalTitle => '今天过得怎么样？';
+
+  @override
+  String get notifyJournalBody => '在日记里写几句就够了。';
+
+  @override
+  String get notifyReviewTitle => '是时候回顾了';
+
+  @override
+  String get notifyReviewBody => '这一周可以回顾了。';
+
+  @override
+  String get notifyBackupTitle => '该备份了';
+
+  @override
+  String get notifyBackupNever => '你还没有备份。';
+
+  @override
+  String notifyBackupLast(String date) {
+    return '你上次备份是在 $date。';
+  }
+
+  @override
   String get tasksTitle => '任务';
 
   @override
@@ -690,9 +747,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => '删除这个任务？';
-
-  @override
-  String get tasksDeleteMessage => '任务及其步骤将被永久删除。';
 
   @override
   String get tasksEmptyTodayTitle => '今天没有剩下的事了';
@@ -935,7 +989,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get habitsArchivedEmpty => '没有已归档的习惯';
 
   @override
-  String get habitsArchivedEmptyMessage => '暂停的习惯会连同历史记录一起留在这里。';
+  String get habitsArchivedEmptyMessage => '归档的习惯会连同历史记录一起留在这里。';
 
   @override
   String get habitsDeleteTitle => '删除这个习惯？';
@@ -953,6 +1007,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String habitsWeekOf(String day) {
     return '$day 那一周';
   }
+
+  @override
+  String get habitsReorder => '调整顺序';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return '暂停至 $day';
+  }
+
+  @override
+  String get habitsPauseTitle => '想暂停多久？';
+
+  @override
+  String get habitsPauseOpen => '直到我恢复';
+
+  @override
+  String get habitsPauseDetail => '连续记录保持不变';
 
   @override
   String get goalsTitle => '目标';
@@ -1130,6 +1201,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get goalsCelebrate => '目标达成，这需要毅力。';
 
   @override
+  String get goalsLinkedHabits => '关联的习惯';
+
+  @override
+  String get goalsNoHabits => '在编辑习惯时关联，每个完成的日子都会计入这里。';
+
+  @override
+  String get goalsTargetSame => '起始值和目标值不能相同';
+
+  @override
+  String get goalsFieldTimes => '要达到的完成天数';
+
+  @override
+  String get goalsHabitsHint => '每完成一天关联的习惯就计为一。';
+
+  @override
+  String get goalsFieldStartValue => '起始值';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done / $total 天';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value，降至 $target';
+  }
+
+  @override
   String get notesTitle => '笔记';
 
   @override
@@ -1232,9 +1331,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => '删除这条笔记？';
-
-  @override
-  String get notesDeleteMessage => '笔记将被永久删除。';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1523,6 +1619,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subsBookedOnce => '续订会自动计入支出，且只计一次。';
 
   @override
+  String get subsIncome => '固定收入';
+
+  @override
+  String get subsIncomeNew => '新建固定收入';
+
+  @override
+  String get subsIncomeEdit => '编辑固定收入';
+
+  @override
+  String subsIncomeNext(String day) {
+    return '下次到账：$day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => '删除这项固定收入？';
+
+  @override
   String get calendarTitle => '日历';
 
   @override
@@ -1638,6 +1751,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String calendarUntil(String day) {
     return '至 $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return '仅 $day';
+  }
+
+  @override
+  String get calendarDeleteAll => '所有日期';
+
+  @override
+  String get calendarFieldUntil => '重复截止日期';
+
+  @override
+  String get calendarRepeatDetail => '更改会应用到所有日期';
 
   @override
   String get focusTitle => '专注';
@@ -1924,9 +2051,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => '删除这篇日记？';
-
-  @override
-  String get journalDeleteMessage => '这一天的文字和心情将被永久删除。';
 
   @override
   String get journalNoWords => '只有心情';
@@ -2913,6 +3037,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMore => '更多';
 
   @override
+  String get settingsFirstWeekday => '每周开始于';
+
+  @override
+  String get settingsLock => '应用锁';
+
+  @override
+  String get settingsLockDetail => '用指纹、面容或手机 PIN 码打开';
+
+  @override
+  String get settingsLockMissing => '请先为手机设置屏幕锁定。';
+
+  @override
+  String get settingsHide => '在最近应用中隐藏';
+
+  @override
+  String get settingsHideDetail => '那里会显示一张空白卡片。在 Android 12 及更早版本上还会禁止截屏。';
+
+  @override
+  String get settingsPromise => '你的数据如何受到保护';
+
+  @override
   String get notifTitle => '通知';
 
   @override
@@ -2964,6 +3109,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifLocal => '所有提醒都在这台设备上创建，不会通过互联网发送任何内容。';
 
   @override
+  String get notifJournalDetail => '每天提醒，已写过则不提醒';
+
+  @override
+  String get notifReviewDetail => '每周的最后一天';
+
+  @override
+  String get notifBackupDetail => '上次备份 30 天后';
+
+  @override
   String get dataTitle => '数据与备份';
 
   @override
@@ -2973,10 +3127,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataBackupCreate => '创建备份';
 
   @override
-  String get dataBackupCreateDetail => '一个包含所有内容的 JSON 文件';
-
-  @override
-  String get dataBackupPlain => '备份文件未加密，请保存在安全的地方。';
+  String get dataBackupPlain => '没有密码，拿到文件的人都能读取。';
 
   @override
   String get dataBackupSaved => '备份已保存';
@@ -3066,6 +3217,155 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataErrorRead => '无法读取文件。';
+
+  @override
+  String get dataErrorPassword => '这个密码无法打开此备份。';
+
+  @override
+  String get passwordField => '密码';
+
+  @override
+  String get passwordRepeat => '再次输入密码';
+
+  @override
+  String get passwordShow => '显示密码';
+
+  @override
+  String get passwordHide => '隐藏密码';
+
+  @override
+  String passwordShort(int count) {
+    return '至少使用 $count 个字符';
+  }
+
+  @override
+  String get passwordDiffers => '两次输入的密码不一致';
+
+  @override
+  String get dataBackupWithPassword => '加密码保存';
+
+  @override
+  String get dataBackupWithout => '不加密码保存';
+
+  @override
+  String get dataBackupPasswordNote => '备份只能用这个密码打开。没有人能找回它，请妥善保管。';
+
+  @override
+  String get dataBackupNone => '还没有备份';
+
+  @override
+  String dataBackupLast(String date) {
+    return '上次备份：$date';
+  }
+
+  @override
+  String get dataPasswordTitle => '此备份有密码';
+
+  @override
+  String get dataPasswordOpen => '打开';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return '$days 天内可以撤销。';
+  }
+
+  @override
+  String get dataUndoRestore => '撤销上次恢复';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return '恢复于：$day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage => '恢复之前 Vaelo 中的内容会回来，并替换现在的内容。';
+
+  @override
+  String get dataSamples => '删除示例数据';
+
+  @override
+  String get dataSamplesDetail => '你自己添加或编辑过的内容会保留';
+
+  @override
+  String get dataSamplesTitle => '删除示例数据？';
+
+  @override
+  String get dataSamplesMessage => '所有未编辑过的示例都会永久删除，连同它们带来的 XP 和徽章。你自己的内容会保留。';
+
+  @override
+  String get dataSamplesDone => '示例数据已删除';
+
+  @override
+  String get searchHint => '搜索全部内容';
+
+  @override
+  String get searchIdleTitle => '你在找什么？';
+
+  @override
+  String get searchIdleMessage => '任务、习惯、目标、笔记、日程、财务和日记，一处搜索。';
+
+  @override
+  String get searchNothingMessage => '换一个词或更短的词试试。';
+
+  @override
+  String get widgetAllDone => '今天的事都完成了';
+
+  @override
+  String get widgetFree => '没有安排';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 件待办');
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => '打开 Vaelo 查看今天';
+
+  @override
+  String get lockTitle => 'Vaelo 已锁定';
+
+  @override
+  String get lockOpen => '解锁';
+
+  @override
+  String get lockReason => '解锁 Vaelo';
+
+  @override
+  String get lockGone => '这部手机已没有屏幕锁定，因此应用锁已关闭。';
+
+  @override
+  String get trashToast => '已删除';
+
+  @override
+  String get trashRestored => '已找回';
+
+  @override
+  String get trashTitle => '最近删除';
+
+  @override
+  String trashNote(int days) {
+    return '$days 天内可以在“数据与备份”中找回。';
+  }
+
+  @override
+  String get trashDayTaken => '这一天已经有日记了，请先删除那一篇。';
+
+  @override
+  String get trashEmptyAction => '清空';
+
+  @override
+  String get trashEmptyTitle => '这里什么都没有';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return '删除的内容会在这里保留 $days 天，然后永久消失。';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return '删除于：$day';
+  }
 
   @override
   String get csvDate => '日期';
@@ -3746,6 +4046,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get vaultRetry => '重試';
 
   @override
+  String get saveFailed => '無法儲存，請再試一次。';
+
+  @override
+  String get saveRetrying => '尚未儲存，Vaelo 會繼續嘗試。';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return '無法開啟的資料將被刪除，並以 $date 的備份（$rows）取代。';
+  }
+
+  @override
+  String get vaultResetMessage => '無法開啟的資料將永久刪除，Vaelo 會從空白開始。';
+
+  @override
   String get dayToday => '今天';
 
   @override
@@ -4149,6 +4463,49 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get channelBudgets => '預算提醒';
 
   @override
+  String get channelJournal => '日記提醒';
+
+  @override
+  String get channelReview => '每週回顧提醒';
+
+  @override
+  String get channelBackup => '備份提醒';
+
+  @override
+  String get notifyActionDone => '完成';
+
+  @override
+  String get notifyActionSnooze => '1 小時後';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return '$name 即將入帳';
+  }
+
+  @override
+  String get notifyJournalTitle => '今天過得如何？';
+
+  @override
+  String get notifyJournalBody => '在日記裡寫幾句就夠了。';
+
+  @override
+  String get notifyReviewTitle => '該回顧一下了';
+
+  @override
+  String get notifyReviewBody => '這一週可以回顧了。';
+
+  @override
+  String get notifyBackupTitle => '該備份了';
+
+  @override
+  String get notifyBackupNever => '你還沒有備份。';
+
+  @override
+  String notifyBackupLast(String date) {
+    return '你上次備份是在 $date。';
+  }
+
+  @override
   String get tasksTitle => '任務';
 
   @override
@@ -4327,9 +4684,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tasksDeleteTitle => '刪除這個任務？';
-
-  @override
-  String get tasksDeleteMessage => '任務及其步驟將永久刪除。';
 
   @override
   String get tasksEmptyTodayTitle => '今天沒有剩下的事了';
@@ -4572,7 +4926,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get habitsArchivedEmpty => '沒有已封存的習慣';
 
   @override
-  String get habitsArchivedEmptyMessage => '暫停的習慣會連同歷史紀錄一起留在這裡。';
+  String get habitsArchivedEmptyMessage => '封存的習慣會連同歷史紀錄一起留在這裡。';
 
   @override
   String get habitsDeleteTitle => '刪除這個習慣？';
@@ -4590,6 +4944,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String habitsWeekOf(String day) {
     return '$day 那一週';
   }
+
+  @override
+  String get habitsReorder => '調整順序';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return '暫停至 $day';
+  }
+
+  @override
+  String get habitsPauseTitle => '想暫停多久？';
+
+  @override
+  String get habitsPauseOpen => '直到我恢復';
+
+  @override
+  String get habitsPauseDetail => '連續紀錄保持不變';
 
   @override
   String get goalsTitle => '目標';
@@ -4767,6 +5138,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get goalsCelebrate => '目標達成，這需要毅力。';
 
   @override
+  String get goalsLinkedHabits => '連結的習慣';
+
+  @override
+  String get goalsNoHabits => '在編輯習慣時連結，每個完成的日子都會計入這裡。';
+
+  @override
+  String get goalsTargetSame => '起始值和目標值不能相同';
+
+  @override
+  String get goalsFieldTimes => '要達到的完成天數';
+
+  @override
+  String get goalsHabitsHint => '每完成一天連結的習慣就計為一。';
+
+  @override
+  String get goalsFieldStartValue => '起始值';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done / $total 天';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value，降至 $target';
+  }
+
+  @override
   String get notesTitle => '筆記';
 
   @override
@@ -4869,9 +5268,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get notesDeleteTitle => '刪除這則筆記？';
-
-  @override
-  String get notesDeleteMessage => '筆記將永久刪除。';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -5160,6 +5556,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get subsBookedOnce => '續訂會自動計入支出，而且只計一次。';
 
   @override
+  String get subsIncome => '固定收入';
+
+  @override
+  String get subsIncomeNew => '新固定收入';
+
+  @override
+  String get subsIncomeEdit => '編輯固定收入';
+
+  @override
+  String subsIncomeNext(String day) {
+    return '下次入帳：$day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => '刪除這項固定收入？';
+
+  @override
   String get calendarTitle => '行事曆';
 
   @override
@@ -5275,6 +5688,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String calendarUntil(String day) {
     return '至 $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return '僅 $day';
+  }
+
+  @override
+  String get calendarDeleteAll => '所有日期';
+
+  @override
+  String get calendarFieldUntil => '重複截止日期';
+
+  @override
+  String get calendarRepeatDetail => '變更會套用到所有日期';
 
   @override
   String get focusTitle => '專注';
@@ -5561,9 +5988,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get journalDeleteTitle => '刪除這篇日記？';
-
-  @override
-  String get journalDeleteMessage => '這一天的文字和心情將永久刪除。';
 
   @override
   String get journalNoWords => '只有心情';
@@ -6550,6 +6974,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsMore => '更多';
 
   @override
+  String get settingsFirstWeekday => '每週開始於';
+
+  @override
+  String get settingsLock => '應用程式鎖';
+
+  @override
+  String get settingsLockDetail => '用指紋、臉部或手機 PIN 碼開啟';
+
+  @override
+  String get settingsLockMissing => '請先為手機設定螢幕鎖定。';
+
+  @override
+  String get settingsHide => '在最近使用的應用程式中隱藏';
+
+  @override
+  String get settingsHideDetail => '那裡會顯示一張空白卡片。在 Android 12 以下版本也會禁止螢幕截圖。';
+
+  @override
+  String get settingsPromise => '你的資料如何受到保護';
+
+  @override
   String get notifTitle => '通知';
 
   @override
@@ -6601,6 +7046,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notifLocal => '所有提醒都在這部裝置上建立，不會透過網際網路傳送任何內容。';
 
   @override
+  String get notifJournalDetail => '每天提醒，已寫過則不提醒';
+
+  @override
+  String get notifReviewDetail => '每週的最後一天';
+
+  @override
+  String get notifBackupDetail => '上次備份 30 天後';
+
+  @override
   String get dataTitle => '資料與備份';
 
   @override
@@ -6610,10 +7064,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dataBackupCreate => '建立備份';
 
   @override
-  String get dataBackupCreateDetail => '一個包含所有內容的 JSON 檔案';
-
-  @override
-  String get dataBackupPlain => '備份檔案未加密，請保存在安全的地方。';
+  String get dataBackupPlain => '沒有密碼，拿到檔案的人都能讀取。';
 
   @override
   String get dataBackupSaved => '備份已儲存';
@@ -6703,6 +7154,155 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dataErrorRead => '無法讀取檔案。';
+
+  @override
+  String get dataErrorPassword => '這個密碼無法開啟此備份。';
+
+  @override
+  String get passwordField => '密碼';
+
+  @override
+  String get passwordRepeat => '再次輸入密碼';
+
+  @override
+  String get passwordShow => '顯示密碼';
+
+  @override
+  String get passwordHide => '隱藏密碼';
+
+  @override
+  String passwordShort(int count) {
+    return '至少使用 $count 個字元';
+  }
+
+  @override
+  String get passwordDiffers => '兩次輸入的密碼不同';
+
+  @override
+  String get dataBackupWithPassword => '加上密碼儲存';
+
+  @override
+  String get dataBackupWithout => '不加密碼儲存';
+
+  @override
+  String get dataBackupPasswordNote => '備份只能用這個密碼開啟。沒有人能找回它，請妥善保管。';
+
+  @override
+  String get dataBackupNone => '還沒有備份';
+
+  @override
+  String dataBackupLast(String date) {
+    return '上次備份：$date';
+  }
+
+  @override
+  String get dataPasswordTitle => '此備份有密碼';
+
+  @override
+  String get dataPasswordOpen => '開啟';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return '$days 天內可以復原。';
+  }
+
+  @override
+  String get dataUndoRestore => '復原上次還原';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return '還原於：$day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage => '還原之前 Vaelo 中的內容會回來，並取代現在的內容。';
+
+  @override
+  String get dataSamples => '刪除範例資料';
+
+  @override
+  String get dataSamplesDetail => '你自己新增或編輯過的內容會保留';
+
+  @override
+  String get dataSamplesTitle => '刪除範例資料？';
+
+  @override
+  String get dataSamplesMessage => '所有未編輯過的範例都會永久刪除，連同它們帶來的 XP 和徽章。你自己的內容會保留。';
+
+  @override
+  String get dataSamplesDone => '範例資料已刪除';
+
+  @override
+  String get searchHint => '搜尋全部內容';
+
+  @override
+  String get searchIdleTitle => '你在找什麼？';
+
+  @override
+  String get searchIdleMessage => '任務、習慣、目標、筆記、行程、財務和日記，一處搜尋。';
+
+  @override
+  String get searchNothingMessage => '換一個詞或更短的詞試試。';
+
+  @override
+  String get widgetAllDone => '今天的事都完成了';
+
+  @override
+  String get widgetFree => '沒有安排';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 件待辦');
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => '開啟 Vaelo 查看今天';
+
+  @override
+  String get lockTitle => 'Vaelo 已鎖定';
+
+  @override
+  String get lockOpen => '解鎖';
+
+  @override
+  String get lockReason => '解鎖 Vaelo';
+
+  @override
+  String get lockGone => '這支手機已沒有螢幕鎖定，因此應用程式鎖已關閉。';
+
+  @override
+  String get trashToast => '已刪除';
+
+  @override
+  String get trashRestored => '已找回';
+
+  @override
+  String get trashTitle => '最近刪除';
+
+  @override
+  String trashNote(int days) {
+    return '$days 天內可以在「資料與備份」中找回。';
+  }
+
+  @override
+  String get trashDayTaken => '這一天已經有日記了，請先刪除那一篇。';
+
+  @override
+  String get trashEmptyAction => '清空';
+
+  @override
+  String get trashEmptyTitle => '這裡什麼都沒有';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return '刪除的內容會在這裡保留 $days 天，然後永久消失。';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return '刪除於：$day';
+  }
 
   @override
   String get csvDate => '日期';

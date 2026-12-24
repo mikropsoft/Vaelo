@@ -12,6 +12,8 @@ class FakeNotificationGateway implements NotificationGateway {
   void Function(String route)? onOpen;
   final Map<int, PlannedReminder> scheduled = {};
   final Map<int, DateTime> countdowns = {};
+  final Set<String> refused = {};
+  int scheduleCalls = 0;
   final List<({int id, String title, String body, String route})> shown = [];
 
   @override
@@ -38,10 +40,12 @@ class FakeNotificationGateway implements NotificationGateway {
   Future<bool> refreshTimeZone() async => zoneChanged;
 
   @override
-  Future<Set<int>> pendingIds() async => scheduled.keys.toSet();
+  Future<Map<int, PlannedReminder?>> pending() async => {...scheduled};
 
   @override
   Future<void> schedule(PlannedReminder reminder, {required String channelName}) async {
+    scheduleCalls++;
+    if (refused.contains(reminder.title)) throw StateError('refused');
     scheduled[reminder.id] = reminder;
   }
 

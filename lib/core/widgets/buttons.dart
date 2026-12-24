@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../icons/icon_view.dart';
@@ -38,7 +40,7 @@ class VButton extends StatelessWidget {
       ButtonKind.quiet => colors.accent,
       ButtonKind.danger => colors.danger,
     };
-    final height = compact ? 40.0 : 54.0;
+    final height = context.roomy(compact ? 40 : 54);
 
     Widget content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -102,10 +104,14 @@ class VButton extends StatelessWidget {
       onTap: enabled ? onTap : null,
       semanticLabel: label,
       excludeChildSemantics: true,
+      radius: radius,
       child: AnimatedOpacity(
         duration: Motion.quick,
         opacity: enabled ? 1 : 0.42,
-        child: SizedBox(height: height, width: expand ? double.infinity : null, child: body),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: math.max(0, (touchSize - height) / 2)),
+          child: SizedBox(height: height, width: expand ? double.infinity : null, child: body),
+        ),
       ),
     );
   }
@@ -160,46 +166,52 @@ class IconOrb extends StatelessWidget {
       semanticLabel: label,
       excludeChildSemantics: true,
       scale: 0.9,
+      radius: math.max(size, touchSize) / 2,
       child: SizedBox.square(
-        dimension: size,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: quiet
-                  ? iconView
-                  : filled
-                  ? DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: colors.accentGradient,
-                      ),
-                      child: iconView,
-                    )
-                  : GlassPanel(
-                      radius: size / 2,
-                      padding: EdgeInsets.zero,
-                      shadow: false,
-                      strong: true,
-                      tint: active ? colors.aura.end : null,
-                      child: iconView,
-                    ),
-            ),
-            if (badge)
-              PositionedDirectional(
-                end: size * 0.06,
-                top: size * 0.06,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: colors.aura.end,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: colors.base, width: 1.5),
-                  ),
+        dimension: math.max(size, touchSize),
+        child: Center(
+          child: SizedBox.square(
+            dimension: size,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: quiet
+                      ? iconView
+                      : filled
+                      ? DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: colors.accentGradient,
+                          ),
+                          child: iconView,
+                        )
+                      : GlassPanel(
+                          radius: size / 2,
+                          padding: EdgeInsets.zero,
+                          shadow: false,
+                          strong: true,
+                          tint: active ? colors.aura.end : null,
+                          child: iconView,
+                        ),
                 ),
-              ),
-          ],
+                if (badge)
+                  PositionedDirectional(
+                    end: size * 0.06,
+                    top: size * 0.06,
+                    child: Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: colors.aura.end,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.base, width: 1.5),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -218,9 +230,14 @@ class LinkAction extends StatelessWidget {
     onTap: onTap,
     semanticLabel: label,
     excludeChildSemantics: true,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Text(label, style: context.text.label.copyWith(color: context.colors.accent)),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: touchSize, minHeight: touchSize),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Text(label, style: context.text.label.copyWith(color: context.colors.accent)),
+      ),
     ),
   );
 }

@@ -4,8 +4,8 @@ import '../core/icons/icon_view.dart';
 import '../core/l10n/l10n.dart';
 import '../core/theme/theme.dart';
 import '../core/widgets/aurora_background.dart';
-import '../core/widgets/buttons.dart';
 import '../core/widgets/entrance.dart';
+import '../core/widgets/fit_text.dart';
 import '../core/widgets/glass.dart';
 import '../core/widgets/vaelo_mark.dart';
 
@@ -20,11 +20,20 @@ class BootScreen extends StatelessWidget {
   );
 }
 
-/// The key of the encrypted database could not be read.
-class VaultErrorScreen extends StatelessWidget {
-  const VaultErrorScreen({super.key, required this.onRetry});
+/// A message on its own, with what can be done about it.
+class NoticeScreen extends StatelessWidget {
+  const NoticeScreen({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.message,
+    required this.actions,
+  });
 
-  final VoidCallback onRetry;
+  final VIcon icon;
+  final String title;
+  final String? message;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => AuroraBackground(
@@ -41,26 +50,23 @@ class VaultErrorScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    VIconView(VIcon.lock, size: 44, color: context.colors.accent),
+                    VIconView(icon, size: 44, color: context.colors.accent),
                     const SizedBox(height: 18),
-                    Text(
-                      context.l10n.vaultTitle,
+                    FitText(
+                      title,
+                      maxLines: null,
                       textAlign: TextAlign.center,
                       style: context.text.title,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      context.l10n.vaultMessage,
-                      textAlign: TextAlign.center,
-                      style: context.text.bodySoft,
-                    ),
+                    if (message case final text?) ...[
+                      const SizedBox(height: 8),
+                      Text(text, textAlign: TextAlign.center, style: context.text.bodySoft),
+                    ],
                     const SizedBox(height: 24),
-                    VButton(
-                      label: context.l10n.vaultRetry,
-                      icon: VIcon.repeat,
-                      expand: true,
-                      onTap: onRetry,
-                    ),
+                    for (final (i, action) in actions.indexed) ...[
+                      if (i > 0) const SizedBox(height: 10),
+                      action,
+                    ],
                   ],
                 ),
               ),

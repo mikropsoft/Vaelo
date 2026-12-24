@@ -28,6 +28,7 @@ import '../../statistics/domain/data_snapshot.dart';
 import '../../tasks/data/drift_task_repository.dart';
 import '../../tasks/domain/recurrence.dart';
 import '../../tasks/domain/task.dart';
+import 'sample_store.dart';
 
 /// Fills an empty database with eight believable weeks.
 ///
@@ -112,6 +113,7 @@ class SampleData {
     await _createNotes();
     await _createBudgets();
     _now = _end;
+    await SampleStore(_db).markAll();
   });
 
   Future<List<int>> _createHabits(Day first) async {
@@ -371,7 +373,7 @@ class SampleData {
         ),
       );
       if (_chance(0.1)) {
-        await _tasks.reschedule(id, day.addDays(1));
+        await _tasks.reschedule([id], day.addDays(1));
         _goTo(day.addDays(1), 11 * 60);
       } else {
         _goTo(day, 9 * 60 + 40 + i * 130 + _random.nextInt(60));

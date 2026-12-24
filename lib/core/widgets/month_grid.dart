@@ -5,14 +5,14 @@ import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'pressable.dart';
 
-/// One month as seven columns, Monday first.
+/// One month as seven columns, one for each weekday.
 class MonthGrid extends StatelessWidget {
   const MonthGrid({
     super.key,
     required this.month,
     required this.cellBuilder,
     this.onTap,
-    this.rowHeight = 46,
+    this.rowHeight = touchSize,
     this.semanticLabel,
   });
 
@@ -24,21 +24,17 @@ class MonthGrid extends StatelessWidget {
   /// Extra words for screen readers after the date.
   final String Function(Day day)? semanticLabel;
 
-  static int rowsOf(Day month) {
-    final first = month.startOfMonth;
-    return ((first.weekday - 1 + Day.daysInMonth(first.year, first.month)) / 7).ceil();
-  }
-
   @override
   Widget build(BuildContext context) {
     final first = month.startOfMonth;
-    final start = first.startOfWeek();
+    final start = context.fmt.week(first).start;
+    final rows = (first.endOfMonth.difference(start) + 1) / 7;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const WeekdayHeader(),
         const SizedBox(height: 4),
-        for (var row = 0; row < rowsOf(month); row++)
+        for (var row = 0; row < rows; row++)
           SizedBox(
             height: rowHeight,
             child: Row(
@@ -76,7 +72,7 @@ class WeekdayHeader extends StatelessWidget {
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Row(
       children: [
-        for (var weekday = 1; weekday <= 7; weekday++)
+        for (final weekday in context.fmt.weekdays)
           Expanded(
             child: Text(
               context.fmt.narrowWeekday(weekday),

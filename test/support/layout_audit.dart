@@ -11,7 +11,7 @@ const allRoutes = [
   '/focus/history', '/focus/session', '/journal', '/journal/2026-07-21', '/review',
   '/review?week=2026-07-13', '/achievements', '/achievements/history', '/timeline',
   '/statistics', '/categories', '/settings', '/settings/notifications', '/settings/data',
-  '/settings/privacy', '/settings/about', '/settings/licenses',
+  '/settings/privacy', '/settings/about', '/settings/licenses', '/settings/trash', '/search',
 ];
 
 enum LayoutFlaw {

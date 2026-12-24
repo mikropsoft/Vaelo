@@ -66,7 +66,15 @@ class ProgressRing extends StatelessWidget {
           ),
           child: SizedBox.square(
             dimension: size,
-            child: Center(child: child),
+            child: Center(
+              // Large text shrinks to the room inside the ring.
+              child: child == null
+                  ? null
+                  : Padding(
+                      padding: EdgeInsets.all(stroke * 1.4),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: child),
+                    ),
+            ),
           ),
         ),
       ),

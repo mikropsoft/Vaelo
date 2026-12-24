@@ -132,6 +132,30 @@
   "@vaultRetry": {
     "description": "Shared words and actions"
   },
+  "saveFailed": "That could not be saved. Please try again.",
+  "@saveFailed": {
+    "description": "Shared words and actions"
+  },
+  "saveRetrying": "Not saved yet. Vaelo keeps trying.",
+  "@saveRetrying": {
+    "description": "Shared words and actions"
+  },
+  "vaultRestoreMessage": "The data that cannot be opened is deleted and replaced by the backup from {date} with {rows}.",
+  "@vaultRestoreMessage": {
+    "description": "Shared words and actions",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultResetMessage": "The data that cannot be opened is deleted for good, and Vaelo starts empty.",
+  "@vaultResetMessage": {
+    "description": "Shared words and actions"
+  },
   "dayToday": "Today",
   "@dayToday": {
     "description": "Dates and times"
@@ -702,6 +726,68 @@
   "@channelBudgets": {
     "description": "Notification texts"
   },
+  "channelJournal": "Journal reminder",
+  "@channelJournal": {
+    "description": "Notification texts"
+  },
+  "channelReview": "Weekly review reminder",
+  "@channelReview": {
+    "description": "Notification texts"
+  },
+  "channelBackup": "Backup reminder",
+  "@channelBackup": {
+    "description": "Notification texts"
+  },
+  "notifyActionDone": "Done",
+  "@notifyActionDone": {
+    "description": "Notification texts: button that ticks off a task or habit"
+  },
+  "notifyActionSnooze": "In 1 hour",
+  "@notifyActionSnooze": {
+    "description": "Notification texts: button that shows the reminder again in one hour"
+  },
+  "notifyIncomeTitle": "{name} is due soon",
+  "@notifyIncomeTitle": {
+    "description": "Notification texts: regular income",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyJournalTitle": "How was your day?",
+  "@notifyJournalTitle": {
+    "description": "Notification texts"
+  },
+  "notifyJournalBody": "A few words in your journal are enough.",
+  "@notifyJournalBody": {
+    "description": "Notification texts"
+  },
+  "notifyReviewTitle": "Time to look back",
+  "@notifyReviewTitle": {
+    "description": "Notification texts"
+  },
+  "notifyReviewBody": "Your week is ready for its review.",
+  "@notifyReviewBody": {
+    "description": "Notification texts"
+  },
+  "notifyBackupTitle": "Time for a backup",
+  "@notifyBackupTitle": {
+    "description": "Notification texts"
+  },
+  "notifyBackupNever": "You do not have a backup yet.",
+  "@notifyBackupNever": {
+    "description": "Notification texts"
+  },
+  "notifyBackupLast": "Your last backup is from {date}.",
+  "@notifyBackupLast": {
+    "description": "Notification texts",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "tasksTitle": "Tasks",
   "@tasksTitle": {
     "description": "Tasks"
@@ -954,10 +1040,6 @@
   },
   "tasksDeleteTitle": "Delete this task?",
   "@tasksDeleteTitle": {
-    "description": "Tasks"
-  },
-  "tasksDeleteMessage": "The task and its steps are removed for good.",
-  "@tasksDeleteMessage": {
     "description": "Tasks"
   },
   "tasksEmptyTodayTitle": "Nothing left for today",
@@ -1299,7 +1381,7 @@
   "@habitsArchivedEmpty": {
     "description": "Habits"
   },
-  "habitsArchivedEmptyMessage": "Habits you pause will rest here with their history.",
+  "habitsArchivedEmptyMessage": "Habits you archive rest here with their history.",
   "@habitsArchivedEmptyMessage": {
     "description": "Habits"
   },
@@ -1327,6 +1409,31 @@
         "type": "String"
       }
     }
+  },
+  "habitsReorder": "Change order",
+  "@habitsReorder": {
+    "description": "Habits"
+  },
+  "habitsPausedUntil": "Paused until {day}",
+  "@habitsPausedUntil": {
+    "description": "Habits",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsPauseTitle": "How long do you want to pause?",
+  "@habitsPauseTitle": {
+    "description": "Habits"
+  },
+  "habitsPauseOpen": "Until I resume it",
+  "@habitsPauseOpen": {
+    "description": "Habits"
+  },
+  "habitsPauseDetail": "Your streak stays as it is",
+  "@habitsPauseDetail": {
+    "description": "Habits"
   },
   "goalsTitle": "Goals",
   "@goalsTitle": {
@@ -1575,6 +1682,54 @@
   "@goalsCelebrate": {
     "description": "Goals"
   },
+  "goalsLinkedHabits": "Linked habits",
+  "@goalsLinkedHabits": {
+    "description": "Goals"
+  },
+  "goalsNoHabits": "Link habits from their edit screen and every completed day counts here.",
+  "@goalsNoHabits": {
+    "description": "Goals"
+  },
+  "goalsTargetSame": "Start and target cannot be the same",
+  "@goalsTargetSame": {
+    "description": "Goals"
+  },
+  "goalsFieldTimes": "Completed days to reach",
+  "@goalsFieldTimes": {
+    "description": "Goals"
+  },
+  "goalsHabitsHint": "Every day you complete a linked habit counts as one.",
+  "@goalsHabitsHint": {
+    "description": "Goals"
+  },
+  "goalsFieldStartValue": "Starting value",
+  "@goalsFieldStartValue": {
+    "description": "Goals"
+  },
+  "goalsHabitsProgress": "{done} of {total} days",
+  "@goalsHabitsProgress": {
+    "description": "Goals",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsValueFalling": "{value}, down to {target}",
+  "@goalsValueFalling": {
+    "description": "Goals: a value that should fall, for example 95, down to 80",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "notesTitle": "Notes",
   "@notesTitle": {
     "description": "Notes"
@@ -1714,10 +1869,6 @@
   },
   "notesDeleteTitle": "Delete this note?",
   "@notesDeleteTitle": {
-    "description": "Notes"
-  },
-  "notesDeleteMessage": "The note is removed for good.",
-  "@notesDeleteMessage": {
     "description": "Notes"
   },
   "notesChecklistProgress": "{done} of {total}",
@@ -2134,6 +2285,31 @@
   "@subsBookedOnce": {
     "description": "Subscriptions"
   },
+  "subsIncome": "Regular income",
+  "@subsIncome": {
+    "description": "Subscriptions"
+  },
+  "subsIncomeNew": "New regular income",
+  "@subsIncomeNew": {
+    "description": "Subscriptions"
+  },
+  "subsIncomeEdit": "Edit regular income",
+  "@subsIncomeEdit": {
+    "description": "Subscriptions"
+  },
+  "subsIncomeNext": "Next payment {day}",
+  "@subsIncomeNext": {
+    "description": "Subscriptions",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "subsIncomeDeleteTitle": "Delete this regular income?",
+  "@subsIncomeDeleteTitle": {
+    "description": "Subscriptions"
+  },
   "calendarTitle": "Calendar",
   "@calendarTitle": {
     "description": "Calendar"
@@ -2288,6 +2464,27 @@
         "type": "String"
       }
     }
+  },
+  "calendarDeleteOne": "Only {day}",
+  "@calendarDeleteOne": {
+    "description": "Calendar: removes one date of a repeating event",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarDeleteAll": "Every date",
+  "@calendarDeleteAll": {
+    "description": "Calendar: removes all dates of a repeating event"
+  },
+  "calendarFieldUntil": "Repeat until",
+  "@calendarFieldUntil": {
+    "description": "Calendar"
+  },
+  "calendarRepeatDetail": "Changes apply to every date",
+  "@calendarRepeatDetail": {
+    "description": "Calendar"
   },
   "focusTitle": "Focus",
   "@focusTitle": {
@@ -2683,10 +2880,6 @@
   },
   "journalDeleteTitle": "Delete this entry?",
   "@journalDeleteTitle": {
-    "description": "Journal"
-  },
-  "journalDeleteMessage": "Your words and mood for this day are removed for good.",
-  "@journalDeleteMessage": {
     "description": "Journal"
   },
   "journalNoWords": "Mood only",
@@ -4079,6 +4272,34 @@
   "@settingsMore": {
     "description": "Settings"
   },
+  "settingsFirstWeekday": "Weeks begin on",
+  "@settingsFirstWeekday": {
+    "description": "Settings"
+  },
+  "settingsLock": "App lock",
+  "@settingsLock": {
+    "description": "Settings"
+  },
+  "settingsLockDetail": "Opens with your fingerprint, face or phone PIN",
+  "@settingsLockDetail": {
+    "description": "Settings"
+  },
+  "settingsLockMissing": "Set up a screen lock for your phone first.",
+  "@settingsLockMissing": {
+    "description": "Settings"
+  },
+  "settingsHide": "Hide in recent apps",
+  "@settingsHide": {
+    "description": "Settings"
+  },
+  "settingsHideDetail": "Shows an empty card there. On Android 12 and older this also blocks screenshots.",
+  "@settingsHideDetail": {
+    "description": "Settings"
+  },
+  "settingsPromise": "How your data is protected",
+  "@settingsPromise": {
+    "description": "Settings"
+  },
   "notifTitle": "Notifications",
   "@notifTitle": {
     "description": "Notification settings"
@@ -4147,6 +4368,18 @@
   "@notifLocal": {
     "description": "Notification settings"
   },
+  "notifJournalDetail": "Every day, unless you have already written",
+  "@notifJournalDetail": {
+    "description": "Notification settings"
+  },
+  "notifReviewDetail": "On the last day of the week",
+  "@notifReviewDetail": {
+    "description": "Notification settings"
+  },
+  "notifBackupDetail": "30 days after the last one",
+  "@notifBackupDetail": {
+    "description": "Notification settings"
+  },
   "dataTitle": "Data and backup",
   "@dataTitle": {
     "description": "Data and backup"
@@ -4159,11 +4392,7 @@
   "@dataBackupCreate": {
     "description": "Data and backup"
   },
-  "dataBackupCreateDetail": "One JSON file with everything in it",
-  "@dataBackupCreateDetail": {
-    "description": "Data and backup"
-  },
-  "dataBackupPlain": "The backup file is not encrypted. Keep it somewhere safe.",
+  "dataBackupPlain": "Without a password, anyone who has the file can read it.",
   "@dataBackupPlain": {
     "description": "Data and backup"
   },
@@ -4291,6 +4520,222 @@
   "dataErrorRead": "The file could not be read.",
   "@dataErrorRead": {
     "description": "Data and backup"
+  },
+  "dataErrorPassword": "That password does not open this backup.",
+  "@dataErrorPassword": {
+    "description": "Data and backup"
+  },
+  "passwordField": "Password",
+  "@passwordField": {
+    "description": "Data and backup"
+  },
+  "passwordRepeat": "Repeat password",
+  "@passwordRepeat": {
+    "description": "Data and backup"
+  },
+  "passwordShow": "Show password",
+  "@passwordShow": {
+    "description": "Data and backup"
+  },
+  "passwordHide": "Hide password",
+  "@passwordHide": {
+    "description": "Data and backup"
+  },
+  "passwordShort": "Use at least {count} characters",
+  "@passwordShort": {
+    "description": "Data and backup: count is always 8",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordDiffers": "The two passwords are different",
+  "@passwordDiffers": {
+    "description": "Data and backup"
+  },
+  "dataBackupWithPassword": "Save with password",
+  "@dataBackupWithPassword": {
+    "description": "Data and backup"
+  },
+  "dataBackupWithout": "Save without password",
+  "@dataBackupWithout": {
+    "description": "Data and backup"
+  },
+  "dataBackupPasswordNote": "The backup only opens with this password. Nobody can recover it, so keep it somewhere safe.",
+  "@dataBackupPasswordNote": {
+    "description": "Data and backup"
+  },
+  "dataBackupNone": "No backup yet",
+  "@dataBackupNone": {
+    "description": "Data and backup"
+  },
+  "dataBackupLast": "Last backup: {date}",
+  "@dataBackupLast": {
+    "description": "Data and backup",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dataPasswordTitle": "This backup has a password",
+  "@dataPasswordTitle": {
+    "description": "Data and backup"
+  },
+  "dataPasswordOpen": "Open",
+  "@dataPasswordOpen": {
+    "description": "Data and backup: button"
+  },
+  "dataRestoreUndoNote": "You can undo this for {days} days.",
+  "@dataRestoreUndoNote": {
+    "description": "Data and backup",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dataUndoRestore": "Undo the last restore",
+  "@dataUndoRestore": {
+    "description": "Data and backup"
+  },
+  "dataUndoRestoreDetail": "Restored: {day}",
+  "@dataUndoRestoreDetail": {
+    "description": "Data and backup",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dataUndoRestoreMessage": "What was in Vaelo before the restore comes back and replaces what is there now.",
+  "@dataUndoRestoreMessage": {
+    "description": "Data and backup"
+  },
+  "dataSamples": "Delete sample data",
+  "@dataSamples": {
+    "description": "Data and backup"
+  },
+  "dataSamplesDetail": "What you added or edited yourself stays",
+  "@dataSamplesDetail": {
+    "description": "Data and backup"
+  },
+  "dataSamplesTitle": "Delete the sample data?",
+  "@dataSamplesTitle": {
+    "description": "Data and backup"
+  },
+  "dataSamplesMessage": "Every sample you have not edited is deleted for good, with the XP and badges it earned. Your own things stay.",
+  "@dataSamplesMessage": {
+    "description": "Data and backup"
+  },
+  "dataSamplesDone": "Sample data deleted",
+  "@dataSamplesDone": {
+    "description": "Data and backup"
+  },
+  "searchHint": "Search everything",
+  "@searchHint": {
+    "description": "Search"
+  },
+  "searchIdleTitle": "What are you looking for?",
+  "@searchIdleTitle": {
+    "description": "Search"
+  },
+  "searchIdleMessage": "Tasks, habits, goals, notes, events, money and journal in one place.",
+  "@searchIdleMessage": {
+    "description": "Search"
+  },
+  "searchNothingMessage": "Try a different or shorter word.",
+  "@searchNothingMessage": {
+    "description": "Search"
+  },
+  "widgetAllDone": "Everything done for today",
+  "@widgetAllDone": {
+    "description": "Widget on the home screen"
+  },
+  "widgetFree": "Nothing planned",
+  "@widgetFree": {
+    "description": "Widget on the home screen"
+  },
+  "widgetOpenCount": "{count, plural, =1{1 thing to do} other{{count} things to do}}",
+  "@widgetOpenCount": {
+    "description": "Widget on the home screen",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetStale": "Open Vaelo to see your day",
+  "@widgetStale": {
+    "description": "Widget on the home screen"
+  },
+  "lockTitle": "Vaelo is locked",
+  "@lockTitle": {
+    "description": "App lock"
+  },
+  "lockOpen": "Unlock",
+  "@lockOpen": {
+    "description": "App lock"
+  },
+  "lockReason": "Unlock Vaelo",
+  "@lockReason": {
+    "description": "App lock: title of the fingerprint window"
+  },
+  "lockGone": "The app lock is off because this phone has no screen lock any more.",
+  "@lockGone": {
+    "description": "App lock"
+  },
+  "trashToast": "Deleted",
+  "@trashToast": {
+    "description": "Recently deleted"
+  },
+  "trashRestored": "Restored",
+  "@trashRestored": {
+    "description": "Recently deleted"
+  },
+  "trashTitle": "Recently deleted",
+  "@trashTitle": {
+    "description": "Recently deleted"
+  },
+  "trashNote": "You can bring it back for {days} days under Data and backup.",
+  "@trashNote": {
+    "description": "Recently deleted",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashDayTaken": "There is already an entry for this day. Delete that one first.",
+  "@trashDayTaken": {
+    "description": "Recently deleted"
+  },
+  "trashEmptyAction": "Empty",
+  "@trashEmptyAction": {
+    "description": "Recently deleted: button that deletes everything in it for good"
+  },
+  "trashEmptyTitle": "Nothing here",
+  "@trashEmptyTitle": {
+    "description": "Recently deleted"
+  },
+  "trashEmptyMessage": "What you delete stays here for {days} days before it is gone for good.",
+  "@trashEmptyMessage": {
+    "description": "Recently deleted",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashDeletedOn": "Deleted {day}",
+  "@trashDeletedOn": {
+    "description": "Recently deleted",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "csvDate": "Date",
   "@csvDate": {

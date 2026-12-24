@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="base">#F8F5F1</color>
+    <color name="widget_surface">#FFFDFB</color>
+    <color name="widget_ink">#1E2430</color>
+    <color name="widget_soft">#5E6675</color>
+    <color name="widget_accent">#C2481F</color>
 </resources>

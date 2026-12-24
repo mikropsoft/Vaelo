@@ -20,44 +20,91 @@ class StreakMilestone {
 
 /// Every habit figure in the app comes from here.
 class HabitProgress {
-  HabitProgress(this.habit, Iterable<HabitLog> logs)
-    : counts = {
-        for (final log in logs)
-          if (log.habitId == habit.id) log.day: log.count,
-      };
+  HabitProgress(
+    this.habit,
+    Iterable<HabitLog> logs, {
+    Iterable<HabitChange> changes = const [],
+    Iterable<HabitPause> pauses = const [],
+    this.firstWeekday = DateTime.monday,
+  }) : counts = {
+         for (final log in logs)
+           if (log.habitId == habit.id) log.day: log.count,
+       },
+       changes = [
+         for (final change in changes)
+           if (change.habitId == habit.id) change,
+       ]..sort((a, b) => a.untilDay.compareTo(b.untilDay)),
+       pauses = [
+         for (final pause in pauses)
+           if (pause.habitId == habit.id) pause,
+       ];
 
   final Habit habit;
   final Map<Day, int> counts;
 
+  /// Earlier rules, the oldest first.
+  final List<HabitChange> changes;
+  final List<HabitPause> pauses;
+  final int firstWeekday;
+
   static const milestones = [7, 21, 30, 66, 100, 200, 365];
 
-  int countOn(Day day) => counts[day] ?? 0;
-  bool isDoneOn(Day day) => countOn(day) >= habit.targetCount;
+  HabitSchedule scheduleOn(Day day) {
+    for (final change in changes) {
+      if (day.isBefore(change.untilDay)) return change.schedule;
+    }
+    return habit.schedule;
+  }
 
-  Set<Day> get doneDays => {
-    for (final entry in counts.entries)
-      if (entry.value >= habit.targetCount) entry.key,
+  int targetOn(Day day) {
+    for (final change in changes) {
+      if (day.isBefore(change.untilDay)) return change.targetCount;
+    }
+    return habit.targetCount;
+  }
+
+  HabitPause? pauseOn(Day day) {
+    for (final pause in pauses) {
+      if (pause.contains(day)) return pause;
+    }
+    return null;
+  }
+
+  bool isPausedOn(Day day) => pauses.isNotEmpty && pauseOn(day) != null;
+
+  int countOn(Day day) => counts[day] ?? 0;
+  bool isDoneOn(Day day) {
+    final count = counts[day];
+    return count != null && count >= targetOn(day);
+  }
+
+  late final Set<Day> doneDays = {
+    for (final day in counts.keys)
+      if (isDoneOn(day)) day,
   };
 
   /// Whether the schedule asks for this exact day. Flexible habits never do.
   bool isScheduledOn(Day day) {
-    if (day.isBefore(habit.startDay)) return false;
-    return switch (habit.schedule.cadence) {
+    if (day.isBefore(habit.startDay) || isPausedOn(day)) return false;
+    final schedule = scheduleOn(day);
+    return switch (schedule.cadence) {
       HabitCadence.daily => true,
-      HabitCadence.weekdays => habit.schedule.weekdays.contains(day.weekday),
-      HabitCadence.interval => day.difference(habit.startDay) % habit.schedule.amount == 0,
+      HabitCadence.weekdays => schedule.weekdays.contains(day.weekday),
+      HabitCadence.interval => day.difference(habit.startDay) % schedule.amount == 0,
       HabitCadence.perWeek => false,
     };
   }
 
-  int doneInWeek(Day day) => DayRange.week(day).days.where(isDoneOn).length;
+  int doneInWeek(Day day) => _week(day).days.where(isDoneOn).length;
 
   /// Whether the habit should be offered on [day]: it is scheduled, already
   /// done, or a flexible habit whose weekly quota is still open.
   bool isRelevantOn(Day day) {
-    if (day.isBefore(habit.startDay)) return isDoneOn(day);
-    if (isDoneOn(day) || isScheduledOn(day)) return true;
-    return habit.schedule.isFlexible && doneInWeek(day) < habit.schedule.amount;
+    if (isDoneOn(day)) return true;
+    if (day.isBefore(habit.startDay) || isPausedOn(day)) return false;
+    if (isScheduledOn(day)) return true;
+    final schedule = scheduleOn(day);
+    return schedule.isFlexible && doneInWeek(day) < schedule.amount;
   }
 
   /// Done and expected occurrences inside [range], never counting days after
@@ -68,74 +115,48 @@ class HabitProgress {
     final end = Day.min(range.end, today);
     if (end.isBefore(start)) return const HabitTally(0, 0);
 
-    if (!habit.schedule.isFlexible) {
-      var done = 0;
-      var expected = 0;
-      for (final day in DayRange(start, end).days) {
-        final scheduled = isScheduledOn(day);
+    var done = 0;
+    var expected = 0;
+    var day = start;
+    while (!day.isAfter(end)) {
+      if (!scheduleOn(day).isFlexible) {
         if (isDoneOn(day)) {
           done++;
           expected++;
-        } else if (scheduled && day != today) {
-          expected++;
-        } else if (scheduled && range.length == 1) {
+        } else if (isScheduledOn(day) && (day != today || range.length == 1)) {
           expected++;
         }
+        day = day.addDays(1);
+        continue;
       }
-      return HabitTally(done, expected);
+      // The part of this week that is in the range and still flexible.
+      final week = _week(day);
+      final quota = scheduleOn(day).amount;
+      var inside = 0;
+      var doneInside = 0;
+      while (!day.isAfter(end) && week.contains(day) && scheduleOn(day).isFlexible) {
+        if (isDoneOn(day)) doneInside++;
+        if (!isPausedOn(day)) inside++;
+        day = day.addDays(1);
+      }
+      final required = quota - (7 - inside);
+      done += doneInside;
+      expected += required > doneInside ? required : doneInside;
     }
-
-    var total = const HabitTally(0, 0);
-    var week = start.startOfWeek();
-    while (!week.isAfter(end)) {
-      final weekDays = DayRange.week(week).days.toList();
-      final inside = weekDays.where((d) => !d.isBefore(start) && !d.isAfter(end)).toList();
-      final outside = 7 - inside.length;
-      final doneInside = inside.where(isDoneOn).length;
-      final required = habit.schedule.amount - outside;
-      final expected = [required, doneInside, 0].reduce((a, b) => a > b ? a : b);
-      total += HabitTally(doneInside, expected);
-      week = week.addDays(7);
-    }
-    return total;
+    return HabitTally(done, expected);
   }
 
   /// Consecutive scheduled days (or weeks, for flexible habits) up to [today].
   /// An open occurrence today does not break the streak.
-  int currentStreak(Day today) {
-    final floor = _firstDay;
-    if (floor == null) return 0;
-    if (habit.schedule.isFlexible) {
-      var week = today.startOfWeek();
-      var streak = 0;
-      if (doneInWeek(week) >= habit.schedule.amount) streak++;
-      week = week.addDays(-7);
-      final first = floor.startOfWeek();
-      while (!week.isBefore(first) && doneInWeek(week) >= habit.schedule.amount) {
-        streak++;
-        week = week.addDays(-7);
-      }
-      return streak;
-    }
+  int currentStreak(Day today) => _walk(today).current;
 
-    var streak = isDoneOn(today) ? 1 : 0;
-    var day = today.addDays(-1);
-    while (!day.isBefore(floor)) {
-      if (isDoneOn(day)) {
-        streak++;
-      } else if (isScheduledOn(day)) {
-        break;
-      }
-      day = day.addDays(-1);
-    }
-    return streak;
-  }
-
-  int longestStreak(Day today) => _walkStreaks(today).longest;
+  int longestStreak(Day today) => _walk(today).longest;
 
   /// The days on which a notable streak length was reached for the first time
   /// within each run.
-  List<StreakMilestone> streakMilestones(Day today) => _walkStreaks(today).milestones;
+  List<StreakMilestone> streakMilestones(Day today) => _walk(today).milestones;
+
+  DayRange _week(Day day) => DayRange.week(day, firstWeekday);
 
   Day? get _firstDay {
     Day? first;
@@ -145,40 +166,78 @@ class HabitProgress {
     return first;
   }
 
-  ({int longest, List<StreakMilestone> milestones}) _walkStreaks(Day today) {
+  final _walked = <Day, ({int current, int longest, List<StreakMilestone> milestones})>{};
+
+  ({int current, int longest, List<StreakMilestone> milestones}) _walk(Day today) =>
+      _walked[today] ??= habit.schedule.isFlexible ? _walkWeeks(today) : _walkDays(today);
+
+  ({int current, int longest, List<StreakMilestone> milestones}) _walkDays(Day today) {
+    final run = _Run();
     final first = _firstDay;
-    if (first == null) return (longest: 0, milestones: const []);
-    var run = 0;
-    var longest = 0;
-    final reached = <StreakMilestone>[];
-
-    void extend(Day day) {
-      run++;
-      if (run > longest) longest = run;
-      if (milestones.contains(run)) reached.add(StreakMilestone(day, run));
-    }
-
-    if (habit.schedule.isFlexible) {
-      var week = first.startOfWeek();
-      final lastWeek = today.startOfWeek();
-      while (!week.isAfter(lastWeek)) {
-        final done = DayRange.week(week).days.where(isDoneOn).toList();
-        if (done.length >= habit.schedule.amount) {
-          extend(done[habit.schedule.amount - 1]);
-        } else if (week != lastWeek) {
-          run = 0;
-        }
-        week = week.addDays(7);
+    if (first == null) return run.result;
+    for (var day = first; !day.isAfter(today); day = day.addDays(1)) {
+      if (isDoneOn(day)) {
+        run.extend(day);
+      } else if (isScheduledOn(day) && day != today) {
+        run.end();
       }
-    } else {
-      for (var day = first; !day.isAfter(today); day = day.addDays(1)) {
-        if (isDoneOn(day)) {
-          extend(day);
-        } else if (isScheduledOn(day) && day != today) {
-          run = 0;
-        }
-      }
+      // From the time the habit was still counted in weeks.
+      if (scheduleOn(day).isFlexible && day == _week(day).end && !_quotaKept(day)) run.end();
     }
-    return (longest: longest, milestones: reached);
+    return run.result;
   }
+
+  ({int current, int longest, List<StreakMilestone> milestones}) _walkWeeks(Day today) {
+    final run = _Run();
+    final first = _firstDay;
+    if (first == null) return run.result;
+    final thisWeek = today.startOfWeek(firstWeekday);
+    for (
+      var week = _week(first);
+      !week.start.isAfter(thisWeek);
+      week = _week(week.start.addDays(7))
+    ) {
+      final kept = _keptOn(week, today);
+      if (kept != null) {
+        run.extend(kept);
+      } else if (week.start != thisWeek && !week.days.any(isPausedOn)) {
+        run.end();
+      }
+    }
+    return run.result;
+  }
+
+  bool _quotaKept(Day day) {
+    final week = _week(day);
+    return doneInWeek(day) >= scheduleOn(day).amount || week.days.any(isPausedOn);
+  }
+
+  /// The day on which [week] was fulfilled, or null.
+  Day? _keptOn(DayRange week, Day today) {
+    final done = week.days.where(isDoneOn).toList();
+    final schedule = scheduleOn(week.end);
+    if (schedule.isFlexible) {
+      return done.length >= schedule.amount ? done[schedule.amount - 1] : null;
+    }
+    // From the time the habit was still counted in days.
+    final missed = week.days.any((d) => d.isBefore(today) && isScheduledOn(d) && !isDoneOn(d));
+    return done.isEmpty || missed ? null : done.last;
+  }
+}
+
+class _Run {
+  int _length = 0;
+  int _longest = 0;
+  final _reached = <StreakMilestone>[];
+
+  void extend(Day day) {
+    _length++;
+    if (_length > _longest) _longest = _length;
+    if (HabitProgress.milestones.contains(_length)) _reached.add(StreakMilestone(day, _length));
+  }
+
+  void end() => _length = 0;
+
+  ({int current, int longest, List<StreakMilestone> milestones}) get result =>
+      (current: _length, longest: _longest, milestones: _reached);
 }

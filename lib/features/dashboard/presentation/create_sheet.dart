@@ -6,6 +6,7 @@ import '../../../core/domain/hue.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/system/system_bridge.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
@@ -64,6 +65,14 @@ QuickAction _journal(AppLocalizations l10n) => (
   run: (context) =>
       context.push('/journal/${ProviderScope.containerOf(context).read(todayProvider).iso}'),
 );
+
+/// What the shortcuts of the app icon and the widget start.
+QuickAction quickEntry(AppEntry entry, AppLocalizations l10n) => switch (entry) {
+  AppEntry.today || AppEntry.task => _task(l10n),
+  AppEntry.note => _note(l10n),
+  AppEntry.expense => _expense(l10n),
+  AppEntry.focus => _focus(l10n),
+};
 
 /// The shortcuts on the Today screen.
 List<QuickAction> quickActions(AppLocalizations l10n) => [

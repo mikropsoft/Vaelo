@@ -6,14 +6,22 @@ import 'overlays.dart';
 
 /// Asks before leaving a form with changes.
 class UnsavedGuard extends StatelessWidget {
-  const UnsavedGuard({super.key, required this.dirty, required this.child});
+  const UnsavedGuard({
+    super.key,
+    this.canLeave = false,
+    required this.dirty,
+    required this.child,
+  });
 
+  /// Lets the page go without a look at [dirty], for pages that save on their
+  /// own and only ask while that does not work.
+  final bool canLeave;
   final bool Function() dirty;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: false,
+    canPop: canLeave,
     onPopInvokedWithResult: (didPop, _) async {
       if (didPop) return;
       final navigator = Navigator.of(context);

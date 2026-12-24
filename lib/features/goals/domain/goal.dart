@@ -1,10 +1,11 @@
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
+import '../../habits/domain/habit_math.dart';
 import '../../tasks/domain/task.dart';
 
 enum GoalHorizon { short, long }
 
-enum GoalTracking { milestones, tasks, value }
+enum GoalTracking { milestones, tasks, value, habits }
 
 class Goal {
   const Goal({
@@ -18,6 +19,7 @@ class Goal {
     required this.startDay,
     required this.endDay,
     required this.targetValue,
+    required this.startValue,
     required this.unit,
     required this.completedAt,
     required this.completedDay,
@@ -33,7 +35,13 @@ class Goal {
   final Hue hue;
   final Day startDay;
   final Day? endDay;
+
+  /// The number to reach, or how often linked habits are to be done.
   final double? targetValue;
+
+  /// Where the number stood in the beginning, above the target for goals that
+  /// count down. Null in goals from version 1.0.0, which did not ask for it.
+  final double? startValue;
   final String unit;
   final DateTime? completedAt;
   final Day? completedDay;
@@ -80,11 +88,12 @@ class GoalValue {
 }
 
 class GoalItem {
-  const GoalItem({
+  GoalItem({
     required this.goal,
     this.milestones = const [],
     this.values = const [],
     this.tasks = const [],
+    this.habits = const [],
   });
 
   final Goal goal;
@@ -94,8 +103,57 @@ class GoalItem {
   final List<GoalValue> values;
   final List<Task> tasks;
 
+  /// The habits that work towards this goal.
+  final List<HabitProgress> habits;
+
   int get id => goal.id;
-  double get currentValue => values.isEmpty ? 0 : values.last.value;
+  double get currentValue => values.isEmpty ? startValue : values.last.value;
+
+  /// Goals without a recorded start began at zero, unless their first number
+  /// was already above the target.
+  late final double startValue =
+      goal.startValue ??
+      switch (values.firstOrNull?.value) {
+        final first? when first > (goal.targetValue ?? 0) => first,
+        _ => 0,
+      };
+
+  int get tasksDone => tasks.where((t) => t.isDone).length;
+
+  /// How many tasks it takes. A repeating task counts with every occurrence up
+  /// to the goal's end. Without an end there is always one more to come, so
+  /// the open follow-up of a finished one is left out.
+  late final int tasksTotal = tasks.fold(0, (sum, task) => sum + _occurrences(task));
+
+  int _occurrences(Task task) {
+    final rule = task.recurrence;
+    final due = task.dueDay;
+    if (task.isDone || rule == null || due == null) return 1;
+    final least = task.spawnedFromId == null ? 1 : 0;
+    final end = goal.endDay;
+    if (end == null || due.isAfter(end)) return least;
+    var count = 1;
+    for (
+      var day = rule.nextAfterCompletion(due: due, today: due, series: task.seriesDay);
+      !day.isAfter(end);
+      day = rule.next(day)
+    ) {
+      count++;
+    }
+    return count;
+  }
+
+  /// How often linked habits were done since the goal began.
+  int habitDays([Day? until]) => habits.fold(
+    0,
+    (sum, habit) =>
+        sum +
+        habit.doneDays
+            .where(
+              (day) => !day.isBefore(goal.startDay) && (until == null || !day.isAfter(until)),
+            )
+            .length,
+  );
 
   double get progress => progressAt(null);
 
@@ -109,17 +167,21 @@ class GoalItem {
         if (milestones.isEmpty) return 0;
         raw = milestones.where((m) => by(m.completedDay)).length / milestones.length;
       case GoalTracking.tasks:
-        if (tasks.isEmpty) return 0;
-        raw = tasks.where((t) => by(t.completedDay)).length / tasks.length;
+        if (tasksTotal == 0) return 0;
+        raw = tasks.where((t) => by(t.completedDay)).length / tasksTotal;
       case GoalTracking.value:
-        final target = goal.targetValue ?? 0;
-        if (target <= 0) return 0;
-        var value = 0.0;
+        final way = (goal.targetValue ?? 0) - startValue;
+        if (way == 0) return 0;
+        var value = startValue;
         for (final entry in values) {
           if (day != null && entry.day.isAfter(day)) break;
           value = entry.value;
         }
-        raw = value / target;
+        raw = (value - startValue) / way;
+      case GoalTracking.habits:
+        final target = goal.targetValue ?? 0;
+        if (target <= 0) return 0;
+        raw = habitDays(day) / target;
     }
     return raw.clamp(0, 1).toDouble();
   }
@@ -144,6 +206,7 @@ class GoalDraft {
     required this.startDay,
     this.endDay,
     this.targetValue,
+    this.startValue,
     this.unit = '',
     this.milestones = const [],
   });
@@ -158,6 +221,7 @@ class GoalDraft {
   final Day startDay;
   final Day? endDay;
   final double? targetValue;
+  final double? startValue;
   final String unit;
   final List<MilestoneDraft> milestones;
 }
@@ -169,5 +233,7 @@ abstract interface class GoalRepository {
   Future<void> setMilestoneDone(int milestoneId, {required bool done});
   Future<void> setValue(int goalId, double value);
   Future<void> setCompleted(int goalId, {required bool completed});
-  Future<void> delete(int id);
+
+  /// Moves the goal to the trash and returns its place there.
+  Future<int?> delete(int id);
 }

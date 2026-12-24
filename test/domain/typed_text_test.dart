@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/core/utils/typed_text.dart';
 
 void main() {
@@ -18,6 +20,20 @@ void main() {
     expect(parseDecimal('0,5'), 0.5);
     expect(parseDecimal(''), isNull);
     expect(parseDecimal(','), isNull);
+  });
+
+  test('numbers written by the app are read back as they were', () {
+    for (final code in ['en', 'de', 'tr', 'ar', 'hi', 'fr']) {
+      final formats = Formats(
+        l10n: lookupAppLocalizations(Locale(code)),
+        currency: 'USD',
+        use24Hour: true,
+      );
+      for (final value in [0.125, 72.355, 0.25, 1250.0, 72.5, 10000.125, 95.0]) {
+        final written = formats.numberInput(value);
+        expect(formats.readNumber(written), value, reason: '$code: $written');
+      }
+    }
   });
 
   test('number fields refuse letters and keep the caret in place', () {

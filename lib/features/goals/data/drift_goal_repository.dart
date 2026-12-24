@@ -2,22 +2,37 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../achievements/data/xp_ledger.dart';
 import '../../achievements/domain/experience.dart';
+import '../../habits/domain/habit.dart';
+import '../../habits/domain/habit_math.dart';
 import '../domain/goal.dart';
 
 class DriftGoalRepository implements GoalRepository {
-  DriftGoalRepository(this._db, this._clock) : _xp = XpLedger(_db, _clock);
+  DriftGoalRepository(this._db, this._clock)
+    : _xp = XpLedger(_db, _clock),
+      _trash = TrashStore(_db, _clock);
 
   final AppDatabase _db;
   final Clock _clock;
   final XpLedger _xp;
+  final TrashStore _trash;
 
   @override
   Stream<List<GoalItem>> watchAll() => _db.observe(
-    [_db.goals, _db.milestones, _db.goalValues, _db.tasks],
+    [
+      _db.goals,
+      _db.milestones,
+      _db.goalValues,
+      _db.tasks,
+      _db.habits,
+      _db.habitLogs,
+      _db.habitChanges,
+    ],
     () => _db.transaction(() async {
       final goals = await (_db.select(
         _db.goals,
@@ -34,9 +49,23 @@ class DriftGoalRepository implements GoalRepository {
                 ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
               .get();
 
+      final habits =
+          await (_db.select(_db.habits)
+                ..where((h) => h.goalId.isNotNull())
+                ..orderBy([(h) => OrderingTerm(expression: h.sortOrder)]))
+              .get();
+      final habitIds = [for (final habit in habits) habit.id];
+      final logs = habits.isEmpty
+          ? const <HabitLog>[]
+          : await (_db.select(_db.habitLogs)..where((l) => l.habitId.isIn(habitIds))).get();
+      final changes = habits.isEmpty
+          ? const <HabitChange>[]
+          : await (_db.select(_db.habitChanges)..where((c) => c.habitId.isIn(habitIds))).get();
+
       final milestonesByGoal = milestones.groupListsBy((m) => m.goalId);
       final valuesByGoal = values.groupListsBy((v) => v.goalId);
       final tasksByGoal = tasks.groupListsBy((t) => t.goalId!);
+      final habitsByGoal = habits.groupListsBy((h) => h.goalId!);
       return [
         for (final goal in goals)
           GoalItem(
@@ -44,6 +73,10 @@ class DriftGoalRepository implements GoalRepository {
             milestones: milestonesByGoal[goal.id] ?? const [],
             values: valuesByGoal[goal.id] ?? const [],
             tasks: tasksByGoal[goal.id] ?? const [],
+            habits: [
+              for (final habit in habitsByGoal[goal.id] ?? const <Habit>[])
+                HabitProgress(habit, logs, changes: changes),
+            ],
           ),
       ];
     }),
@@ -63,6 +96,7 @@ class DriftGoalRepository implements GoalRepository {
       startDay: Value(draft.startDay),
       endDay: Value(draft.endDay),
       targetValue: Value(draft.targetValue),
+      startValue: Value(draft.startValue),
       unit: Value(draft.unit.trim()),
     );
     final int id;
@@ -72,6 +106,7 @@ class DriftGoalRepository implements GoalRepository {
           .insert(fields.copyWith(createdAt: Value(_clock().toUtc())));
     } else {
       id = draft.id!;
+      await _db.claim('goals', id);
       await (_db.update(_db.goals)..where((g) => g.id.equals(id))).write(fields);
     }
 
@@ -152,5 +187,8 @@ class DriftGoalRepository implements GoalRepository {
   });
 
   @override
-  Future<void> delete(int id) => (_db.delete(_db.goals)..where((g) => g.id.equals(id))).go();
+  Future<int?> delete(int id) async {
+    final goal = await (_db.select(_db.goals)..where((g) => g.id.equals(id))).getSingleOrNull();
+    return goal == null ? null : _trash.discard(TrashKind.goal, id, title: goal.title);
+  }
 }

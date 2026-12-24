@@ -3,10 +3,16 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n/l10n.dart';
 import '../core/notifications/budget_watch.dart';
+import '../core/notifications/planned_reminder.dart';
+import '../core/notifications/reminder_actions.dart';
 import '../core/notifications/reminder_sync.dart';
 import '../core/providers/providers.dart';
+import '../core/system/home_widget.dart';
+import '../core/system/system_bridge.dart';
 import '../features/achievements/presentation/unlock_watcher.dart';
+import '../features/dashboard/presentation/create_sheet.dart';
 import '../features/focus/presentation/focus_controller.dart';
 import 'router.dart';
 
@@ -23,17 +29,31 @@ class AppRuntime extends ConsumerStatefulWidget {
 
 class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObserver {
   bool _notificationsReady = false;
+  late final ReminderActionPort _buttons;
+  int? _dataVersion;
 
   @override
   void initState() {
     super.initState();
+    _buttons = ReminderActionPort(_answer);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    ref.listenManual(
+      formatsProvider.select((f) => f.l10n.localeName),
+      (_, _) => _setShortcuts(),
+      fireImmediately: true,
+    );
+    ref.listenManual(
+      settingsProvider.select((s) => s.hideContent),
+      (_, hidden) => _hideContent(hidden),
+      fireImmediately: true,
+    );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _buttons.close();
     super.dispose();
   }
 
@@ -58,13 +78,52 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     });
     if (!mounted) return;
     setState(() => _notificationsReady = true);
+    await _guard('listening for shortcuts', () async {
+      await ref.read(systemBridgeProvider).initialize(onOpen: _enter);
+    });
     await _bookRenewals();
+    await _guard('emptying the trash', () async {
+      await ref.read(trashRepositoryProvider).dropOld();
+      await ref.read(backupServiceProvider).dropOldSafetyCopy();
+    });
+    await _guard('reading the data version', () async => _dataVersion = await _version());
   }
 
   void _open(String route) {
     if (mounted && ref.read(settingsProvider).onboarded) {
       ref.read(routerProvider).push(route);
     }
+  }
+
+  /// The app was opened from the widget or a shortcut.
+  void _enter(AppEntry entry) {
+    if (!mounted || !ref.read(settingsProvider).onboarded) return;
+    final router = ref.read(routerProvider);
+    final page = router.routerDelegate.navigatorKey.currentContext;
+    if (page == null) return;
+    if (entry == AppEntry.today) return router.go('/');
+    quickEntry(entry, context.l10n).run(page);
+  }
+
+  void _answer(ReminderAction action, PlannedReminder reminder) => unawaited(
+    _guard(
+      'answering a reminder',
+      () => ref.read(reminderActionsProvider).run(action, reminder),
+    ),
+  );
+
+  /// Changes when something other than the running app has written, such as a
+  /// button on a reminder.
+  Future<int> _version() async =>
+      (await ref.read(databaseProvider).customSelect('PRAGMA data_version').getSingle())
+          .read<int>('data_version');
+
+  Future<void> _reloadIfChanged() async {
+    final before = _dataVersion;
+    final now = _dataVersion = await _version();
+    if (before == null || before == now || !mounted) return;
+    final db = ref.read(databaseProvider);
+    db.markTablesUpdated(db.allTables);
   }
 
   Future<void> _bookRenewals() => _guard('booking renewals', () async {
@@ -81,7 +140,11 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
 
   Future<void> _resume() async {
     ref.read(nowProvider.notifier).refresh();
-    ref.invalidate(formatsProvider);
+    ref
+      ..invalidate(use24HourProvider)
+      ..invalidate(formatsProvider);
+    ref.read(homeWidgetProvider).request();
+    await _guard('looking for changes', _reloadIfChanged);
     await _guard('settling the focus timer', ref.read(focusControllerProvider).settle);
     if (!mounted || !_notificationsReady) return;
     await _guard('checking the time zone', () async {
@@ -90,8 +153,25 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     });
   }
 
+  void _setShortcuts() => unawaited(
+    _guard('setting the shortcuts', () async {
+      final l10n = ref.read(formatsProvider).l10n;
+      await ref.read(systemBridgeProvider).setShortcuts({
+        for (final entry in AppEntry.values)
+          if (entry != AppEntry.today) entry: quickEntry(entry, l10n).label,
+      });
+    }),
+  );
+
+  void _hideContent(bool hidden) => unawaited(
+    _guard('hiding the content', () async {
+      await ref.read(systemBridgeProvider).hideContent(hidden: hidden);
+    }),
+  );
+
   @override
   Widget build(BuildContext context) {
+    ref.watch(homeWidgetProvider);
     ref.watch(unlockWatcherProvider);
     ref.watch(focusControllerProvider);
     if (_notificationsReady) {

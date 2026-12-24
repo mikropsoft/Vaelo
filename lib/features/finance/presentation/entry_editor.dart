@@ -12,11 +12,14 @@ import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/finance.dart';
 import 'amount_field.dart';
+import 'subscription_editor.dart';
 
 Future<void> showEntryEditor(
   BuildContext context, {
@@ -37,7 +40,7 @@ class EntryEditor extends ConsumerStatefulWidget {
   ConsumerState<EntryEditor> createState() => _EntryEditorState();
 }
 
-class _EntryEditorState extends ConsumerState<EntryEditor> {
+class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
   late final _entry = widget.entry;
   late final _amount = TextEditingController(
     text: _entry == null ? '' : ref.read(formatsProvider).amountInput(_entry.amount),
@@ -48,7 +51,6 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
   late Day _day = _entry?.day ?? ref.read(todayProvider);
   late bool _starred = _entry?.starred ?? false;
   bool _submitted = false;
-  bool _saving = false;
   bool _changed = false;
 
   @override
@@ -77,8 +79,11 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
   Future<void> _save() async {
     setState(() => _submitted = true);
     final amount = parseAmount(_amount.text);
-    if (amount == null || amount <= 0 || _saving) return;
-    _saving = true;
+    if (amount == null || amount <= 0) return;
+    await saveOnce(() => _store(amount));
+  }
+
+  Future<void> _store(int amount) async {
     await ref
         .read(financeRepositoryProvider)
         .saveEntry(
@@ -97,15 +102,28 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
 
   Future<void> _delete() async {
     final l10n = context.l10n;
-    final ok = await confirmAction(
+    final deleted = await deleteToTrash(
       context,
+      ref,
       title: l10n.financeDeleteTitle,
       message: l10n.financeDeleteMessage,
-      confirmLabel: l10n.commonDelete,
+      delete: () => ref.read(financeRepositoryProvider).deleteEntry(_entry!.id),
     );
-    if (!ok) return;
-    await ref.read(financeRepositoryProvider).deleteEntry(_entry!.id);
-    if (mounted) Navigator.of(context).pop();
+    if (deleted && mounted) Navigator.of(context).pop();
+  }
+
+  /// Continues as something that books itself on every due day.
+  void _repeat() {
+    final navigator = Navigator.of(context);
+    final template = LedgerDraft(
+      kind: _kind,
+      amount: parseAmount(_amount.text) ?? 0,
+      categoryId: _categoryId,
+      description: _description.text,
+      day: _day,
+    );
+    navigator.pop();
+    showSubscriptionEditor(navigator.context, template: template);
   }
 
   @override
@@ -138,7 +156,12 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
                   children: [
                     VIconView(VIcon.repeat, size: 16, color: context.colors.inkSoft),
                     const SizedBox(width: 8),
-                    Text(l10n.financeFromSubscription, style: context.text.caption),
+                    Text(
+                      _kind == EntryKind.income
+                          ? l10n.subsIncome
+                          : l10n.financeFromSubscription,
+                      style: context.text.caption,
+                    ),
                   ],
                 ),
               )
@@ -167,7 +190,6 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
             const SizedBox(height: 16),
             Wrap(
               spacing: 8,
-              runSpacing: 8,
               children: [
                 for (final category in categories)
                   VChip(
@@ -206,6 +228,13 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
                     if (picked?.value case final day?) _set(() => _day = day);
                   },
                 ),
+                if (_entry == null)
+                  FormRow(
+                    icon: VIcon.repeat,
+                    label: l10n.tasksFieldRepeat,
+                    value: l10n.tasksRepeatNever,
+                    onTap: _repeat,
+                  ),
                 FormRow(
                   icon: VIcon.star,
                   label: l10n.financeFieldStarred,

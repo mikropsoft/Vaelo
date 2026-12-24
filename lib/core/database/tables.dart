@@ -12,6 +12,7 @@ import '../../features/notes/domain/note.dart';
 import '../../features/review/domain/weekly_review.dart';
 import '../../features/tasks/domain/task.dart';
 import '../domain/hue.dart';
+import '../domain/trash.dart';
 import 'converters.dart';
 
 const dayConverter = DayConverter();
@@ -42,6 +43,7 @@ class Goals extends Table with _Id {
   TextColumn get startDay => text().map(dayConverter)();
   TextColumn get endDay => text().map(dayConverter).nullable()();
   RealColumn get targetValue => real().nullable()();
+  RealColumn get startValue => real().nullable()();
   TextColumn get unit => text()();
   DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get completedDay => text().map(dayConverter).nullable()();
@@ -86,6 +88,7 @@ class Tasks extends Table with _Id {
   IntColumn get dueMinutes => integer().nullable()();
   IntColumn get reminderOffset => integer().nullable()();
   TextColumn get recurrence => text().map(const RecurrenceConverter()).nullable()();
+  TextColumn get seriesDay => text().map(dayConverter).nullable()();
   DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get completedDay => text().map(dayConverter).nullable()();
   IntColumn get spawnedFromId =>
@@ -135,6 +138,8 @@ class Habits extends Table with _Id {
   TextColumn get icon => text()();
   TextColumn get schedule => text().map(const HabitScheduleConverter())();
   IntColumn get targetCount => integer()();
+  IntColumn get goalId =>
+      integer().nullable().references(Goals, #id, onDelete: KeyAction.setNull)();
   TextColumn get startDay => text().map(dayConverter)();
   IntColumn get reminderMinutes => integer().nullable()();
   DateTimeColumn get archivedAt => dateTime().nullable()();
@@ -153,6 +158,29 @@ class HabitLogs extends Table with _Id {
   List<Set<Column>> get uniqueKeys => [
     {habitId, day},
   ];
+}
+
+/// The rules of a habit before [untilDay], kept so that a change never rewrites
+/// the past.
+@UseRowClass(HabitChange)
+class HabitChanges extends Table with _Id {
+  IntColumn get habitId => integer().references(Habits, #id, onDelete: KeyAction.cascade)();
+  TextColumn get untilDay => text().map(dayConverter)();
+  TextColumn get schedule => text().map(const HabitScheduleConverter())();
+  IntColumn get targetCount => integer()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {habitId, untilDay},
+  ];
+}
+
+@TableIndex(name: 'habit_pauses_habit', columns: {#habitId})
+@UseRowClass(HabitPause)
+class HabitPauses extends Table with _Id {
+  IntColumn get habitId => integer().references(Habits, #id, onDelete: KeyAction.cascade)();
+  TextColumn get fromDay => text().map(dayConverter)();
+  TextColumn get untilDay => text().map(dayConverter).nullable()();
 }
 
 @TableIndex(name: 'notes_updated', columns: {#updatedAt})
@@ -193,6 +221,7 @@ class NoteTags extends Table {
 class Subscriptions extends Table with _Id {
   TextColumn get name => text()();
   IntColumn get amount => integer()();
+  TextColumn get kind => textEnum<EntryKind>().withDefault(Constant(EntryKind.expense.name))();
   TextColumn get cycle => textEnum<BillingCycle>()();
   IntColumn get categoryId =>
       integer().nullable().references(Categories, #id, onDelete: KeyAction.setNull)();
@@ -245,6 +274,9 @@ class CalendarEvents extends Table with _Id {
   IntColumn get endMinutes => integer().nullable()();
   TextColumn get hue => textEnum<Hue>()();
   IntColumn get reminderOffset => integer().nullable()();
+  TextColumn get recurrence => text().map(const RecurrenceConverter()).nullable()();
+  TextColumn get untilDay => text().map(dayConverter).nullable()();
+  TextColumn get skippedDays => text().nullable().map(const DaySetConverter())();
   DateTimeColumn get createdAt => dateTime()();
 }
 
@@ -335,6 +367,38 @@ class AchievementUnlocks extends Table {
 
   @override
   Set<Column> get primaryKey => {key};
+}
+
+/// Deleted things with everything that belonged to them, until they are
+/// restored or removed for good.
+@UseRowClass(TrashItem)
+class TrashItems extends Table with _Id {
+  TextColumn get kind => textEnum<TrashKind>()();
+  TextColumn get title => text()();
+  TextColumn get content => text()();
+  IntColumn get schema => integer()();
+  DateTimeColumn get deletedAt => dateTime()();
+}
+
+/// Everything as it was before the last restore, compressed. At most one row,
+/// which is never part of a backup itself.
+class SafetyCopies extends Table {
+  // ignore: recursive_getters
+  IntColumn get id => integer().withDefault(const Constant(1)).check(id.equals(1))();
+  DateTimeColumn get createdAt => dateTime()();
+  BlobColumn get content => blob()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Rows that came with the sample data, so they can be removed on their own.
+class SampleMarks extends Table {
+  TextColumn get source => text()();
+  IntColumn get rowId => integer()();
+
+  @override
+  Set<Column> get primaryKey => {source, rowId};
 }
 
 class SettingRows extends Table {

@@ -49,6 +49,14 @@ void main() {
     expect(languageName(null), isNull);
   });
 
+  test('the week begins as it does in the country', () {
+    expect(suggestedFirstWeekday([locale('en-US')]), DateTime.sunday);
+    expect(suggestedFirstWeekday([locale('en-GB')]), DateTime.monday);
+    expect(suggestedFirstWeekday([locale('ar'), locale('ar-EG')]), DateTime.saturday);
+    expect(suggestedFirstWeekday([locale('tr-TR')]), DateTime.monday);
+    expect(suggestedFirstWeekday(const []), DateTime.monday);
+  });
+
   test('the suggested currency fits the country and can be chosen', () {
     expect(suggestedCurrency([locale('de-CH')]), 'CHF');
     expect(suggestedCurrency([locale('en'), locale('tr-TR')]), 'TRY');

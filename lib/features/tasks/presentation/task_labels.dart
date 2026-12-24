@@ -33,6 +33,9 @@ String recurrenceLabel(Formats fmt, Recurrence? recurrence) {
     RecurrenceUnit.yearly => every == 1 ? l10n.tasksRepeatYearly : l10n.tasksRepeatYears(every),
   };
   if (recurrence.weekdays.isEmpty) return rule;
-  final days = (recurrence.weekdays.toList()..sort()).map(fmt.weekdayName).join(fmt.comma);
+  final days = fmt.weekdays
+      .where(recurrence.weekdays.contains)
+      .map(fmt.weekdayName)
+      .join(fmt.comma);
   return l10n.tasksRepeatOnDays(rule, days);
 }

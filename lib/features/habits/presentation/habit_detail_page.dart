@@ -18,10 +18,12 @@ import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/states.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/habit_math.dart';
 import 'habit_check.dart';
 import 'habit_editor.dart';
 import 'habit_labels.dart';
+import 'habit_pause.dart';
 
 class HabitDetailPage extends ConsumerWidget {
   const HabitDetailPage({super.key, required this.id});
@@ -54,7 +56,7 @@ class HabitDetailPage extends ConsumerWidget {
     final habit = progress.habit;
     final repository = ref.read(habitRepositoryProvider);
     final month = progress.tally(DayRange(today.addDays(-29), today), today);
-    final week = progress.tally(DayRange.week(today), today);
+    final week = progress.tally(context.fmt.week(today), today);
 
     return VPage(
       title: l10n.habitsDetail,
@@ -83,15 +85,14 @@ class HabitDetailPage extends ConsumerWidget {
           icon: VIcon.trash,
           label: l10n.commonDelete,
           onTap: () async {
-            final ok = await confirmAction(
+            final deleted = await deleteToTrash(
               context,
+              ref,
               title: l10n.habitsDeleteTitle,
               message: l10n.habitsDeleteMessage,
-              confirmLabel: l10n.commonDelete,
+              delete: () => repository.delete(habit.id),
             );
-            if (!ok) return;
-            await repository.delete(habit.id);
-            if (context.mounted) context.pop();
+            if (deleted && context.mounted) context.pop();
           },
         ),
       ],
@@ -131,6 +132,7 @@ class HabitDetailPage extends ConsumerWidget {
             ),
           ),
         ),
+        if (!habit.isArchived) PageBox(top: 12, child: HabitPauseRow(progress: progress)),
         PageBox(
           top: 14,
           child: Entrance(
@@ -220,7 +222,6 @@ class _HistoryState extends ConsumerState<_History> {
             alignment: Alignment.topCenter,
             child: MonthGrid(
               month: _month,
-              rowHeight: 42,
               semanticLabel: (day) =>
                   progress.isDoneOn(day) ? l10n.habitsDone : l10n.habitsNotDone,
               onTap: (day) {
@@ -230,11 +231,11 @@ class _HistoryState extends ConsumerState<_History> {
                     .setCount(
                       progress.habit.id,
                       day,
-                      progress.isDoneOn(day) ? 0 : progress.habit.targetCount,
+                      progress.isDoneOn(day) ? 0 : progress.targetOn(day),
                     );
               },
               cellBuilder: (context, day) {
-                final share = (progress.countOn(day) / progress.habit.targetCount)
+                final share = (progress.countOn(day) / progress.targetOn(day))
                     .clamp(0, 1)
                     .toDouble();
                 final missed = share == 0 && progress.isScheduledOn(day) && day.isBefore(today);
@@ -291,7 +292,7 @@ class _WeeklyChart extends ConsumerWidget {
     final points = [
       for (var i = 7; i >= 0; i--)
         () {
-          final week = DayRange.week(today.addDays(-7 * i));
+          final week = fmt.week(today.addDays(-7 * i));
           return ChartPoint(
             i.isEven ? fmt.shortDate(week.start) : '',
             progress.tally(week, today).rate ?? 0,

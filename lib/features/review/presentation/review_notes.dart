@@ -4,8 +4,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
+import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/utils/auto_save.dart';
+import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/text_field.dart';
 import '../domain/weekly_review.dart';
 
@@ -26,8 +29,9 @@ class _ReviewNotesState extends ConsumerState<ReviewNotes> with WidgetsBindingOb
       .firstOrNull;
   late final _wins = TextEditingController(text: _initial?.wins ?? '');
   late final _lessons = TextEditingController(text: _initial?.lessons ?? '');
-  late String _saved;
-  Timer? _debounce;
+  late String _last;
+  late final _saver = AutoSave(capture: _capture, onChanged: _onSaveState);
+  bool _toldFailure = false;
 
   String get _content => '${_wins.text}\u0000${_lessons.text}';
 
@@ -35,7 +39,7 @@ class _ReviewNotesState extends ConsumerState<ReviewNotes> with WidgetsBindingOb
   void initState() {
     super.initState();
     _repository = ref.read(reviewRepositoryProvider);
-    _saved = _content;
+    _last = _content;
     WidgetsBinding.instance.addObserver(this);
     _wins.addListener(_touch);
     _lessons.addListener(_touch);
@@ -43,31 +47,35 @@ class _ReviewNotesState extends ConsumerState<ReviewNotes> with WidgetsBindingOb
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _flush();
+    if (state != AppLifecycleState.resumed) unawaited(_saver.flush());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _flush();
+    unawaited(_saver.close());
     _wins.dispose();
     _lessons.dispose();
     super.dispose();
   }
 
   void _touch() {
-    if (_content == _saved) return;
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 700), _flush);
+    if (_content == _last) return;
+    _last = _content;
+    _saver.touch();
   }
 
-  void _flush() {
-    _debounce?.cancel();
-    if (_content == _saved) return;
-    _saved = _content;
-    unawaited(
-      _repository.saveReview(weekStart: widget.week, wins: _wins.text, lessons: _lessons.text),
-    );
+  Future<void> Function() _capture() {
+    final (wins, lessons) = (_wins.text, _lessons.text);
+    return () => _repository.saveReview(weekStart: widget.week, wins: wins, lessons: lessons);
+  }
+
+  void _onSaveState() {
+    if (!mounted) return;
+    if (_saver.failed && !_toldFailure) {
+      Toasts.show(context, context.l10n.saveRetrying, icon: VIcon.alert);
+    }
+    _toldFailure = _saver.failed;
   }
 
   @override

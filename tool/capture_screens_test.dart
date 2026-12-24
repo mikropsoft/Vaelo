@@ -78,6 +78,11 @@ void main() {
         app.container.read(nowProvider.notifier).refresh();
         await app.go('/focus/session');
       },
+      '33-search': (app) async {
+        await app.go('/search');
+        await tester.enterText(find.byType(EditableText).hitTestable().first, 'gr');
+      },
+      '34-data': at('/settings/data'),
     });
   });
 

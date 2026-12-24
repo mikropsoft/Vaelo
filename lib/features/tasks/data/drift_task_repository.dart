@@ -3,7 +3,9 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/tag_store.dart';
+import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../achievements/data/xp_ledger.dart';
 import '../../achievements/domain/experience.dart';
@@ -13,12 +15,14 @@ import '../domain/task.dart';
 class DriftTaskRepository implements TaskRepository {
   DriftTaskRepository(this._db, this._clock)
     : _xp = XpLedger(_db, _clock),
-      _tags = TagStore(_db);
+      _tags = TagStore(_db),
+      _trash = TrashStore(_db, _clock);
 
   final AppDatabase _db;
   final Clock _clock;
   final XpLedger _xp;
   final TagStore _tags;
+  final TrashStore _trash;
 
   @override
   Stream<List<TaskItem>> watchAll() => _db.observe(
@@ -79,6 +83,9 @@ class DriftTaskRepository implements TaskRepository {
       dueMinutes: Value(dueDay == null ? null : draft.dueMinutes),
       reminderOffset: Value(dueDay == null ? null : draft.reminderOffset),
       recurrence: Value(_anchor(draft.recurrence, dueDay, existing)),
+      seriesDay: Value(
+        _keepsSeries(draft.recurrence, dueDay, existing) ? existing!.seriesDay : null,
+      ),
       updatedAt: Value(now.toUtc()),
     );
 
@@ -91,6 +98,7 @@ class DriftTaskRepository implements TaskRepository {
           );
     } else {
       id = existing.id;
+      await _db.claim('tasks', id);
       await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(fields);
       await _notePostponement(existing, dueDay, now);
     }
@@ -136,18 +144,46 @@ class DriftTaskRepository implements TaskRepository {
   )..where((s) => s.id.equals(subtaskId))).write(SubtasksCompanion(done: Value(done)));
 
   @override
-  Future<void> reschedule(int id, Day day) => _db.transaction(() async {
-    final task = await _find(id);
-    if (task == null || task.dueDay == day) return;
+  Future<List<TaskMove>> reschedule(Iterable<int> ids, Day day) => _db.transaction(() async {
     final now = _clock();
-    await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
-      TasksCompanion(
-        dueDay: Value(day),
-        recurrence: Value(_anchor(task.recurrence, day, task)),
-        updatedAt: Value(now.toUtc()),
-      ),
-    );
-    await _notePostponement(task, day, now);
+    final moves = <TaskMove>[];
+    for (final id in ids) {
+      final task = await _find(id);
+      if (task == null || task.dueDay == day) continue;
+      final series = task.recurrence == null ? null : task.seriesDay ?? task.dueDay;
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+        TasksCompanion(
+          dueDay: Value(day),
+          seriesDay: Value(series == day ? null : series),
+          updatedAt: Value(now.toUtc()),
+        ),
+      );
+      moves.add(
+        TaskMove(
+          taskId: id,
+          dueDay: task.dueDay,
+          seriesDay: task.seriesDay,
+          postponementId: await _notePostponement(task, day, now),
+        ),
+      );
+    }
+    return moves;
+  });
+
+  @override
+  Future<void> undoReschedule(List<TaskMove> moves) => _db.transaction(() async {
+    for (final move in moves) {
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(move.taskId))).write(
+        TasksCompanion(
+          dueDay: Value(move.dueDay),
+          seriesDay: Value(move.seriesDay),
+          updatedAt: Value(_clock().toUtc()),
+        ),
+      );
+      final noted = move.postponementId;
+      if (noted == null) continue;
+      await (_db.delete(_db.postponements)..where((p) => p.id.equals(noted))).go();
+    }
   });
 
   @override
@@ -169,10 +205,10 @@ class DriftTaskRepository implements TaskRepository {
   });
 
   @override
-  Future<void> delete(int id) => _db.transaction(() async {
-    await (_db.delete(_db.tasks)..where((t) => t.id.equals(id))).go();
-    await _tags.prune();
-  });
+  Future<int?> delete(int id) async {
+    final task = await _find(id);
+    return task == null ? null : _trash.discard(TrashKind.task, id, title: task.title);
+  }
 
   Future<Task?> _find(int id) =>
       (_db.select(_db.tasks)..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -193,22 +229,27 @@ class DriftTaskRepository implements TaskRepository {
   /// user did not pick a new date.
   Recurrence? _anchor(Recurrence? recurrence, Day? dueDay, Task? existing) {
     if (recurrence == null || dueDay == null) return null;
-    final old = existing?.recurrence;
-    if (old != null && old.unit == recurrence.unit && existing!.dueDay == dueDay) {
+    if (_keepsSeries(recurrence, dueDay, existing)) {
       return Recurrence(
         unit: recurrence.unit,
         interval: recurrence.interval,
         weekdays: recurrence.weekdays,
-        anchorDay: old.anchorDay,
+        anchorDay: existing!.recurrence!.anchorDay,
       );
     }
     return recurrence.anchoredTo(dueDay);
   }
 
-  Future<void> _notePostponement(Task before, Day? newDay, DateTime now) async {
+  static bool _keepsSeries(Recurrence? recurrence, Day? dueDay, Task? existing) =>
+      recurrence != null &&
+      dueDay != null &&
+      existing?.recurrence?.unit == recurrence.unit &&
+      existing!.dueDay == dueDay;
+
+  Future<int?> _notePostponement(Task before, Day? newDay, DateTime now) async {
     final old = before.dueDay;
-    if (before.isDone || old == null || newDay == null || !newDay.isAfter(old)) return;
-    await _db
+    if (before.isDone || old == null || newDay == null || !newDay.isAfter(old)) return null;
+    return _db
         .into(_db.postponements)
         .insert(
           PostponementsCompanion.insert(
@@ -261,7 +302,13 @@ class DriftTaskRepository implements TaskRepository {
             priority: task.priority,
             categoryId: Value(task.categoryId),
             goalId: Value(task.goalId),
-            dueDay: Value(recurrence.nextAfterCompletion(due: due, today: Day.of(now))),
+            dueDay: Value(
+              recurrence.nextAfterCompletion(
+                due: due,
+                today: Day.of(now),
+                series: task.seriesDay,
+              ),
+            ),
             dueMinutes: Value(task.dueMinutes),
             reminderOffset: Value(task.reminderOffset),
             recurrence: Value(recurrence),

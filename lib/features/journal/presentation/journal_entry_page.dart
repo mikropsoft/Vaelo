@@ -8,6 +8,7 @@ import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/utils/auto_save.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/glass.dart';
@@ -16,6 +17,8 @@ import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
+import '../../../core/widgets/unsaved_guard.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/journal.dart';
 import 'journal_labels.dart';
 import 'mood_face.dart';
@@ -68,10 +71,8 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
   late Mood? _mood = _initial?.entry.mood;
   late int? _rating = _initial?.entry.rating;
 
-  Timer? _debounce;
-  Future<void> _queue = Future.value();
-  bool _dirty = false;
-  bool _deleted = false;
+  late final _saver = AutoSave(capture: _capture, onChanged: _onSaveState);
+  bool _toldFailure = false;
 
   Iterable<TextEditingController> get _controllers => [
     _highlight,
@@ -89,36 +90,36 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
       controller.addListener(() {
         if (controller.text == last) return;
         last = controller.text;
-        _touch();
+        _saver.touch();
       });
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _flush();
+    if (state != AppLifecycleState.resumed) unawaited(_saver.flush());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _flush();
+    unawaited(_saver.close());
     for (final controller in _controllers) {
       controller.dispose();
     }
     super.dispose();
   }
 
-  void _touch() {
-    _dirty = true;
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 600), _flush);
+  void _onSaveState() {
+    if (!mounted) return;
+    setState(() {});
+    if (_saver.failed && !_toldFailure) {
+      Toasts.show(context, context.l10n.saveRetrying, icon: VIcon.alert);
+    }
+    _toldFailure = _saver.failed;
   }
 
-  void _flush() {
-    _debounce?.cancel();
-    if (!_dirty || _deleted) return;
-    _dirty = false;
+  Future<void> Function() _capture() {
     final draft = JournalDraft(
       day: widget.day,
       mood: _mood,
@@ -127,29 +128,28 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
       reflection: _reflection.text,
       answers: {for (final e in _answers.entries) e.key: e.value.text},
     );
-    _queue = _queue.then((_) => _deleted ? null : _repository.save(draft));
+    return () => _repository.save(draft);
   }
 
   Future<void> _delete(int id) async {
-    final l10n = context.l10n;
-    final ok = await confirmAction(
+    final deleted = await deleteToTrash(
       context,
-      title: l10n.journalDeleteTitle,
-      message: l10n.journalDeleteMessage,
-      confirmLabel: l10n.commonDelete,
+      ref,
+      title: context.l10n.journalDeleteTitle,
+      delete: () async {
+        await _saver.flush();
+        await _saver.stop();
+        return _repository.delete(id);
+      },
     );
-    if (!ok) return;
-    await _queue;
-    _deleted = true;
-    await _repository.delete(id);
-    if (mounted) Navigator.of(context).pop();
+    if (deleted && mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final id = widget.item?.entry.id;
-    return VPage(
+    final page = VPage(
       title: context.fmt.relative(widget.day, ref.watch(todayProvider)),
       actions: [
         if (id != null)
@@ -169,7 +169,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
                   value: _mood,
                   onChanged: (mood) => setState(() {
                     _mood = _mood == mood ? null : mood;
-                    _touch();
+                    _saver.touch();
                   }),
                 ),
               ],
@@ -188,7 +188,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
                   value: _rating,
                   onChanged: (rating) => setState(() {
                     _rating = _rating == rating ? null : rating;
-                    _touch();
+                    _saver.touch();
                   }),
                 ),
               ],
@@ -244,6 +244,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
         ),
       ],
     );
+    return UnsavedGuard(canLeave: !_saver.failed, dirty: () => _saver.failed, child: page);
   }
 }
 

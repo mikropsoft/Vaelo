@@ -8,9 +8,11 @@ import '../core/providers/providers.dart';
 import '../core/theme/theme.dart';
 import '../features/achievements/presentation/celebration_layer.dart';
 import '../features/settings/domain/app_settings.dart';
+import 'app_lock.dart';
 import 'app_runtime.dart';
 import 'boot_screens.dart';
 import 'router.dart';
+import 'vault_rescue.dart';
 
 class VaeloApp extends ConsumerWidget {
   const VaeloApp({super.key});
@@ -54,13 +56,15 @@ class _Frame extends ConsumerWidget {
     final Widget body;
     if (stored.hasValue) {
       body = AppRuntime(
-        child: CelebrationLayer(
-          onViewAll: () => ref.read(routerProvider).push('/achievements'),
-          child: child,
+        child: AppLock(
+          child: CelebrationLayer(
+            onViewAll: () => ref.read(routerProvider).push('/achievements'),
+            child: child,
+          ),
         ),
       );
     } else if (stored.hasError) {
-      body = VaultErrorScreen(onRetry: () => ref.invalidate(databaseProvider));
+      body = const VaultRescue();
     } else {
       body = const BootScreen();
     }
@@ -83,7 +87,7 @@ class _Frame extends ConsumerWidget {
           formats: ref.watch(formatsProvider),
           child: MediaQuery.withClampedTextScaling(
             minScaleFactor: 0.9,
-            maxScaleFactor: 1.3,
+            maxScaleFactor: 2,
             child: ScrollConfiguration(
               behavior: const _GlassScrollBehavior(),
               child: Builder(

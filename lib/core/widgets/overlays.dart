@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/services.dart';
@@ -9,18 +10,22 @@ import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'buttons.dart';
 import 'curved.dart';
+import 'fit_text.dart';
 import 'glass.dart';
 import 'pressable.dart';
 
 /// Opens [builder] in a glass sheet that slides up from the bottom.
-Future<T?> showVSheet<T>(BuildContext context, {required WidgetBuilder builder}) =>
-    Navigator.of(context, rootNavigator: true).push(
-      _SheetRoute<T>(
-        builder: builder,
-        barrierLabel: context.l10n.commonClose,
-        still: context.stillMotion,
-      ),
-    );
+Future<T?> showVSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
+  // A message would lie on top of it.
+  Toasts.dismiss();
+  return Navigator.of(context, rootNavigator: true).push(
+    _SheetRoute<T>(
+      builder: builder,
+      barrierLabel: context.l10n.commonClose,
+      still: context.stillMotion,
+    ),
+  );
+}
 
 class _SheetRoute<T> extends PopupRoute<T> {
   _SheetRoute({required this.builder, required this.barrierLabel, required this.still});
@@ -120,7 +125,9 @@ class VSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final media = MediaQuery.of(context);
-    final bottom = media.viewInsets.bottom + media.viewPadding.bottom;
+    // An open keyboard already covers the bar at the bottom of the screen.
+    final keyboard = media.viewInsets.bottom;
+    final bar = media.viewPadding.bottom;
     const shape = BorderRadius.vertical(top: Radius.circular(Corner.sheet));
 
     Widget body = Padding(
@@ -128,7 +135,7 @@ class VSheet extends StatelessWidget {
         Space.gutter,
         4,
         Space.gutter,
-        footer == null ? 24 + bottom : 20,
+        footer == null ? 24 + math.max(bar, keyboard) : 20,
       ),
       child: child,
     );
@@ -174,8 +181,9 @@ class VSheet extends StatelessWidget {
                         Expanded(
                           child: Semantics(
                             header: true,
-                            child: Text(
+                            child: FitText(
                               title!,
+                              maxLines: null,
                               style: context.text.title.copyWith(fontSize: 22),
                             ),
                           ),
@@ -194,7 +202,7 @@ class VSheet extends StatelessWidget {
                 Space.gutter,
                 8,
                 Space.gutter,
-                16 + bottom,
+                math.max(16 + bar, 8 + keyboard),
               ),
               child: footer,
             ),
@@ -254,7 +262,12 @@ Future<bool> confirmAction(
                   children: [
                     IconBadge(icon: icon, color: tone, size: 56),
                     const SizedBox(height: 16),
-                    Text(title, textAlign: TextAlign.center, style: context.text.heading),
+                    FitText(
+                      title,
+                      maxLines: null,
+                      textAlign: TextAlign.center,
+                      style: context.text.heading,
+                    ),
                     const SizedBox(height: 8),
                     Text(message, textAlign: TextAlign.center, style: context.text.bodySoft),
                     const SizedBox(height: 22),
@@ -407,9 +420,9 @@ class _Toast extends StatelessWidget {
                 blur: true,
                 fill: colors.sheet,
                 radius: 24,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
+                  constraints: const BoxConstraints(minHeight: 44),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -420,7 +433,7 @@ class _Toast extends StatelessWidget {
                         Pressable(
                           onTap: onAction,
                           child: Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 4, 12),
+                            padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 4, 14),
                             child: Text(
                               actionLabel!,
                               style: context.text.label.copyWith(color: colors.accent),

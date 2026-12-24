@@ -15,6 +15,19 @@ class DayConverter extends TypeConverter<Day, String> {
   String toSql(Day value) => value.iso;
 }
 
+/// Several days as `2026-01-05,2026-01-12`; none at all is stored as null.
+class DaySetConverter extends TypeConverter<Set<Day>, String?> {
+  const DaySetConverter();
+
+  @override
+  Set<Day> fromSql(String? fromDb) =>
+      fromDb == null ? const {} : {for (final iso in fromDb.split(',')) Day.parse(iso)};
+
+  @override
+  String? toSql(Set<Day> value) =>
+      value.isEmpty ? null : (value.toList()..sort()).map((day) => day.iso).join(',');
+}
+
 class RecurrenceConverter extends TypeConverter<Recurrence, String> {
   const RecurrenceConverter();
 

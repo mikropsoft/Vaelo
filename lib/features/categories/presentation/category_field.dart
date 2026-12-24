@@ -12,6 +12,7 @@ import '../../../core/widgets/form.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
+import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/text_field.dart';
 import '../domain/category.dart';
 
@@ -88,7 +89,7 @@ class _CategoryEditor extends ConsumerStatefulWidget {
   ConsumerState<_CategoryEditor> createState() => _CategoryEditorState();
 }
 
-class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
+class _CategoryEditorState extends ConsumerState<_CategoryEditor> with SaveOnce {
   final _name = TextEditingController();
   late Hue _hue = widget.category?.hue ?? Hue.sky;
   late VIcon _icon = widget.category == null
@@ -117,6 +118,10 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
     setState(() => _submitted = true);
     final name = _name.text.trim();
     if (name.isEmpty) return;
+    await saveOnce(() => _store(name));
+  }
+
+  Future<void> _store(String name) async {
     final untouchedPreset = widget.category?.presetKey != null && name == _presetName;
     final id = await ref
         .read(categoryRepositoryProvider)

@@ -62,7 +62,7 @@ class _TagFieldState extends ConsumerState<TagField> {
             textInputAction: TextInputAction.done,
             onSubmitted: _add,
             suffix: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 6),
+              padding: const EdgeInsetsDirectional.only(end: 1),
               child: IconOrb(
                 icon: VIcon.plus,
                 label: l10n.commonAdd,
@@ -73,10 +73,9 @@ class _TagFieldState extends ConsumerState<TagField> {
           ),
           if (widget.tags.isNotEmpty || suggestions.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.only(top: 5),
               child: Wrap(
                 spacing: 8,
-                runSpacing: 8,
                 children: [
                   for (final tag in widget.tags)
                     VChip(

@@ -110,6 +110,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultRetry => 'حاول مجددًا';
 
   @override
+  String get saveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get saveRetrying => 'لم يُحفظ بعد. يواصل Vaelo المحاولة.';
+
+  @override
+  String vaultRestoreMessage(String date, String rows) {
+    return 'تُحذف البيانات التي لا يمكن فتحها وتحل محلها نسخة بتاريخ $date ($rows).';
+  }
+
+  @override
+  String get vaultResetMessage =>
+      'تُحذف البيانات التي لا يمكن فتحها نهائيًا، ويبدأ Vaelo فارغًا.';
+
+  @override
   String get dayToday => 'اليوم';
 
   @override
@@ -542,6 +557,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String get channelBudgets => 'تنبيهات الميزانية';
 
   @override
+  String get channelJournal => 'تذكير اليوميات';
+
+  @override
+  String get channelReview => 'تذكير مراجعة الأسبوع';
+
+  @override
+  String get channelBackup => 'تذكير النسخ الاحتياطي';
+
+  @override
+  String get notifyActionDone => 'تم';
+
+  @override
+  String get notifyActionSnooze => 'بعد ساعة';
+
+  @override
+  String notifyIncomeTitle(String name) {
+    return 'يصل $name قريبًا';
+  }
+
+  @override
+  String get notifyJournalTitle => 'كيف كان يومك؟';
+
+  @override
+  String get notifyJournalBody => 'بضع كلمات في يومياتك تكفي.';
+
+  @override
+  String get notifyReviewTitle => 'حان وقت النظر إلى الوراء';
+
+  @override
+  String get notifyReviewBody => 'أسبوعك جاهز للمراجعة.';
+
+  @override
+  String get notifyBackupTitle => 'حان وقت النسخ الاحتياطي';
+
+  @override
+  String get notifyBackupNever => 'ليس لديك نسخة احتياطية بعد.';
+
+  @override
+  String notifyBackupLast(String date) {
+    return 'آخر نسخة احتياطية لديك بتاريخ $date.';
+  }
+
+  @override
   String get tasksTitle => 'المهام';
 
   @override
@@ -752,9 +810,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasksDeleteTitle => 'حذف هذه المهمة؟';
-
-  @override
-  String get tasksDeleteMessage => 'تُزال المهمة وخطواتها نهائيًا.';
 
   @override
   String get tasksEmptyTodayTitle => 'لم يبقَ شيء لليوم';
@@ -1021,7 +1076,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get habitsArchivedEmpty => 'لا توجد عادات مؤرشفة';
 
   @override
-  String get habitsArchivedEmptyMessage => 'العادات التي توقفها تستريح هنا مع سجلها.';
+  String get habitsArchivedEmptyMessage => 'العادات التي تؤرشفها تستريح هنا مع سجلها.';
 
   @override
   String get habitsDeleteTitle => 'حذف هذه العادة؟';
@@ -1040,6 +1095,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String habitsWeekOf(String day) {
     return 'أسبوع $day';
   }
+
+  @override
+  String get habitsReorder => 'تغيير الترتيب';
+
+  @override
+  String habitsPausedUntil(String day) {
+    return 'متوقفة حتى $day';
+  }
+
+  @override
+  String get habitsPauseTitle => 'كم من الوقت تريد التوقف؟';
+
+  @override
+  String get habitsPauseOpen => 'حتى أستأنفها';
+
+  @override
+  String get habitsPauseDetail => 'تبقى سلسلتك كما هي';
 
   @override
   String get goalsTitle => 'الأهداف';
@@ -1229,6 +1301,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goalsCelebrate => 'تحقق الهدف. هذا يحتاج إلى عزيمة.';
 
   @override
+  String get goalsLinkedHabits => 'العادات المرتبطة';
+
+  @override
+  String get goalsNoHabits => 'اربط العادات من شاشة تعديلها، وسيُحسب هنا كل يوم مكتمل.';
+
+  @override
+  String get goalsTargetSame => 'لا يمكن أن تتساوى البداية والهدف';
+
+  @override
+  String get goalsFieldTimes => 'الأيام المكتملة المطلوبة';
+
+  @override
+  String get goalsHabitsHint => 'كل يوم تكمل فيه عادة مرتبطة يُحسب يومًا واحدًا.';
+
+  @override
+  String get goalsFieldStartValue => 'قيمة البداية';
+
+  @override
+  String goalsHabitsProgress(String done, String total) {
+    return '$done من $total يومًا';
+  }
+
+  @override
+  String goalsValueFalling(String value, String target) {
+    return '$value، نزولًا إلى $target';
+  }
+
+  @override
   String get notesTitle => 'الملاحظات';
 
   @override
@@ -1331,9 +1431,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notesDeleteTitle => 'حذف هذه الملاحظة؟';
-
-  @override
-  String get notesDeleteMessage => 'تُزال الملاحظة نهائيًا.';
 
   @override
   String notesChecklistProgress(String done, String total) {
@@ -1626,6 +1723,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subsBookedOnce => 'تُضاف التجديدات إلى مصروفاتك تلقائيًا، مرة واحدة فقط.';
 
   @override
+  String get subsIncome => 'دخل منتظم';
+
+  @override
+  String get subsIncomeNew => 'دخل منتظم جديد';
+
+  @override
+  String get subsIncomeEdit => 'تعديل الدخل المنتظم';
+
+  @override
+  String subsIncomeNext(String day) {
+    return 'الدفعة التالية: $day';
+  }
+
+  @override
+  String get subsIncomeDeleteTitle => 'حذف هذا الدخل المنتظم؟';
+
+  @override
   String get calendarTitle => 'التقويم';
 
   @override
@@ -1745,6 +1859,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String calendarUntil(String day) {
     return 'حتى $day';
   }
+
+  @override
+  String calendarDeleteOne(String day) {
+    return '$day فقط';
+  }
+
+  @override
+  String get calendarDeleteAll => 'كل المواعيد';
+
+  @override
+  String get calendarFieldUntil => 'التكرار حتى';
+
+  @override
+  String get calendarRepeatDetail => 'تُطبق التغييرات على كل المواعيد';
 
   @override
   String get focusTitle => 'التركيز';
@@ -2044,9 +2172,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get journalDeleteTitle => 'حذف هذه اليومية؟';
-
-  @override
-  String get journalDeleteMessage => 'تُزال كلماتك ومزاجك لهذا اليوم نهائيًا.';
 
   @override
   String get journalNoWords => 'المزاج فقط';
@@ -3086,6 +3211,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsMore => 'المزيد';
 
   @override
+  String get settingsFirstWeekday => 'يبدأ الأسبوع يوم';
+
+  @override
+  String get settingsLock => 'قفل التطبيق';
+
+  @override
+  String get settingsLockDetail => 'يُفتح ببصمتك أو وجهك أو رمز PIN للهاتف';
+
+  @override
+  String get settingsLockMissing => 'اضبط قفل الشاشة في هاتفك أولًا.';
+
+  @override
+  String get settingsHide => 'الإخفاء في التطبيقات الأخيرة';
+
+  @override
+  String get settingsHideDetail =>
+      'تظهر هناك بطاقة فارغة. في Android 12 والأقدم يمنع ذلك لقطات الشاشة أيضًا.';
+
+  @override
+  String get settingsPromise => 'كيف تُحمى بياناتك';
+
+  @override
   String get notifTitle => 'الإشعارات';
 
   @override
@@ -3137,6 +3284,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifLocal => 'كل تذكير يُنشأ على هذا الجهاز. لا يُرسل شيء عبر الإنترنت.';
 
   @override
+  String get notifJournalDetail => 'كل يوم، ما لم تكن قد كتبت';
+
+  @override
+  String get notifReviewDetail => 'في آخر يوم من الأسبوع';
+
+  @override
+  String get notifBackupDetail => 'بعد 30 يومًا من آخر نسخة';
+
+  @override
   String get dataTitle => 'البيانات والنسخ الاحتياطي';
 
   @override
@@ -3146,10 +3302,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataBackupCreate => 'إنشاء نسخة احتياطية';
 
   @override
-  String get dataBackupCreateDetail => 'ملف JSON واحد فيه كل شيء';
-
-  @override
-  String get dataBackupPlain => 'ملف النسخة الاحتياطية غير مشفّر. احتفظ به في مكان آمن.';
+  String get dataBackupPlain => 'من دون كلمة مرور، يمكن لأي شخص لديه الملف أن يقرأه.';
 
   @override
   String get dataBackupSaved => 'حُفظت النسخة الاحتياطية';
@@ -3248,6 +3401,167 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataErrorRead => 'تعذّرت قراءة الملف.';
+
+  @override
+  String get dataErrorPassword => 'كلمة المرور هذه لا تفتح النسخة.';
+
+  @override
+  String get passwordField => 'كلمة المرور';
+
+  @override
+  String get passwordRepeat => 'تكرار كلمة المرور';
+
+  @override
+  String get passwordShow => 'إظهار كلمة المرور';
+
+  @override
+  String get passwordHide => 'إخفاء كلمة المرور';
+
+  @override
+  String passwordShort(int count) {
+    return 'استخدم $count أحرف على الأقل';
+  }
+
+  @override
+  String get passwordDiffers => 'كلمتا المرور مختلفتان';
+
+  @override
+  String get dataBackupWithPassword => 'حفظ بكلمة مرور';
+
+  @override
+  String get dataBackupWithout => 'حفظ من دون كلمة مرور';
+
+  @override
+  String get dataBackupPasswordNote =>
+      'لا تُفتح النسخة إلا بكلمة المرور هذه. لا يمكن لأحد استعادتها، فاحتفظ بها في مكان آمن.';
+
+  @override
+  String get dataBackupNone => 'لا توجد نسخة احتياطية بعد';
+
+  @override
+  String dataBackupLast(String date) {
+    return 'آخر نسخة: $date';
+  }
+
+  @override
+  String get dataPasswordTitle => 'لهذه النسخة كلمة مرور';
+
+  @override
+  String get dataPasswordOpen => 'فتح';
+
+  @override
+  String dataRestoreUndoNote(int days) {
+    return 'يمكنك التراجع عن ذلك خلال $days يومًا.';
+  }
+
+  @override
+  String get dataUndoRestore => 'التراجع عن آخر استعادة';
+
+  @override
+  String dataUndoRestoreDetail(String day) {
+    return 'تاريخ الاستعادة: $day';
+  }
+
+  @override
+  String get dataUndoRestoreMessage =>
+      'يعود ما كان في Vaelo قبل الاستعادة ويحل محل الموجود الآن.';
+
+  @override
+  String get dataSamples => 'حذف البيانات التجريبية';
+
+  @override
+  String get dataSamplesDetail => 'يبقى ما أضفته أو عدّلته بنفسك';
+
+  @override
+  String get dataSamplesTitle => 'حذف البيانات التجريبية؟';
+
+  @override
+  String get dataSamplesMessage =>
+      'تُحذف نهائيًا كل البيانات التجريبية التي لم تعدّلها، مع ما جلبته من XP وشارات. وتبقى أشياؤك أنت.';
+
+  @override
+  String get dataSamplesDone => 'حُذفت البيانات التجريبية';
+
+  @override
+  String get searchHint => 'البحث في كل شيء';
+
+  @override
+  String get searchIdleTitle => 'عمّ تبحث؟';
+
+  @override
+  String get searchIdleMessage =>
+      'المهام والعادات والأهداف والملاحظات والأحداث والمال واليوميات في مكان واحد.';
+
+  @override
+  String get searchNothingMessage => 'جرّب كلمة أخرى أو أقصر.';
+
+  @override
+  String get widgetAllDone => 'أنجزت كل شيء لليوم';
+
+  @override
+  String get widgetFree => 'لا شيء مخطط';
+
+  @override
+  String widgetOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شيء للقيام به',
+      many: '$count شيئًا للقيام به',
+      few: '$count أشياء للقيام بها',
+      two: 'شيئان للقيام بهما',
+      one: 'شيء واحد للقيام به',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetStale => 'افتح Vaelo لرؤية يومك';
+
+  @override
+  String get lockTitle => 'Vaelo مقفل';
+
+  @override
+  String get lockOpen => 'فتح القفل';
+
+  @override
+  String get lockReason => 'فتح قفل Vaelo';
+
+  @override
+  String get lockGone => 'أُوقف قفل التطبيق لأن هذا الهاتف لم يعد فيه قفل شاشة.';
+
+  @override
+  String get trashToast => 'تم الحذف';
+
+  @override
+  String get trashRestored => 'تمت الإعادة';
+
+  @override
+  String get trashTitle => 'المحذوفة مؤخرًا';
+
+  @override
+  String trashNote(int days) {
+    return 'يمكنك إعادته خلال $days يومًا من البيانات والنسخ الاحتياطي.';
+  }
+
+  @override
+  String get trashDayTaken => 'يوجد إدخال لهذا اليوم بالفعل. احذفه أولًا.';
+
+  @override
+  String get trashEmptyAction => 'إفراغ';
+
+  @override
+  String get trashEmptyTitle => 'لا شيء هنا';
+
+  @override
+  String trashEmptyMessage(int days) {
+    return 'يبقى ما تحذفه هنا $days يومًا قبل أن يختفي نهائيًا.';
+  }
+
+  @override
+  String trashDeletedOn(String day) {
+    return 'تاريخ الحذف: $day';
+  }
 
   @override
   String get csvDate => 'التاريخ';
