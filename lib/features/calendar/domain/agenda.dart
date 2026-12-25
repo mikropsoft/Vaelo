@@ -13,6 +13,7 @@ sealed class AgendaItem {
   const AgendaItem(this.minutes);
   final int? minutes;
   AgendaKind get kind;
+  String get title;
 }
 
 class EventAgenda extends AgendaItem {
@@ -21,6 +22,8 @@ class EventAgenda extends AgendaItem {
   CalendarEvent get event => date.event;
   @override
   AgendaKind get kind => AgendaKind.event;
+  @override
+  String get title => event.title;
 }
 
 class TaskAgenda extends AgendaItem {
@@ -28,6 +31,8 @@ class TaskAgenda extends AgendaItem {
   final TaskItem item;
   @override
   AgendaKind get kind => AgendaKind.task;
+  @override
+  String get title => item.task.title;
 }
 
 /// The target date of a goal, or of one of its milestones.
@@ -37,6 +42,8 @@ class GoalAgenda extends AgendaItem {
   final Milestone? milestone;
   @override
   AgendaKind get kind => AgendaKind.goal;
+  @override
+  String get title => milestone?.title ?? item.goal.title;
 }
 
 class HabitAgenda extends AgendaItem {
@@ -44,6 +51,8 @@ class HabitAgenda extends AgendaItem {
   final HabitProgress progress;
   @override
   AgendaKind get kind => AgendaKind.habit;
+  @override
+  String get title => progress.habit.name;
 }
 
 class RenewalAgenda extends AgendaItem {
@@ -51,6 +60,8 @@ class RenewalAgenda extends AgendaItem {
   final Subscription subscription;
   @override
   AgendaKind get kind => AgendaKind.renewal;
+  @override
+  String get title => subscription.name;
 }
 
 /// What a day holds across every module, all-day items first, then by time.
@@ -93,6 +104,32 @@ List<AgendaItem> agendaFor(
     return byTime != 0 ? byTime : order[a]!.compareTo(order[b]!);
   });
   return items;
+}
+
+/// What is left to do on [day]: tasks from the days before that are still open,
+/// the oldest first, then events, tasks and habits of the day itself.
+List<AgendaItem> stillToDo(DataSnapshot data, Day day, DateTime now) {
+  final today = day == Day.of(now);
+  final late = [
+    for (final item in data.tasks)
+      if (!item.task.isDone && (item.task.dueDay?.isBefore(day) ?? false))
+        TaskAgenda(item, item.task.dueMinutes),
+  ]..sort((a, b) => a.item.task.dueDay!.compareTo(b.item.task.dueDay!));
+  return [
+    ...late,
+    for (final item in agendaFor(
+      data,
+      day,
+      kinds: const {AgendaKind.event, AgendaKind.task, AgendaKind.habit},
+    ))
+      if (switch (item) {
+        EventAgenda(:final date) => !today || !date.isOver(now),
+        TaskAgenda(:final item) => !item.task.isDone,
+        HabitAgenda(:final progress) => !progress.isDoneOn(day),
+        _ => false,
+      })
+        item,
+  ];
 }
 
 /// Events that are not over yet, soonest first. A repeating event appears once,

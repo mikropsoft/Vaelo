@@ -386,7 +386,7 @@ class _HabitRates extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l10n.reviewHabits, style: context.text.heading),
-          for (final habit in report.data.activeHabits)
+          for (final habit in report.data.habitProgress)
             if (report.habitTally(habit) case final tally when tally.expected > 0)
               _Bar(
                 label: habit.habit.name,

@@ -56,7 +56,14 @@ void main() {
       File('android/gradle.properties').readAsStringSync(),
       contains('\nforce-version-code-ignoring-abi=true\n'),
     );
-    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: 1.1.0+2'));
+    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: 1.2.0+3'));
+  });
+
+  test('only sharing and the launcher open the app from outside', () {
+    final open = RegExp(
+      r'<(?:activity|receiver|service|provider)\s[^>]*?android:name="([^"]+)"[^>]*?android:exported="true"',
+    ).allMatches(manifest).map((match) => match.group(1));
+    expect(open, ['.MainActivity', '.ShareActivity']);
   });
 
   test('signing secrets stay out of the repository', () {

@@ -6,6 +6,7 @@ import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/system/owner_gate.dart';
 import '../../../core/system/system_bridge.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
@@ -68,17 +69,41 @@ Future<void> _pickFirstWeekday(BuildContext context, WidgetRef ref) async {
 
 Future<void> _setAppLock(BuildContext context, WidgetRef ref, bool on) async {
   final l10n = context.l10n;
-  final system = ref.read(systemBridgeProvider);
+  final gate = ref.read(ownerGateProvider);
   final update = ref.read(updateSettingsProvider);
   if (on) {
     // Proves that the lock opens before it closes for the first time.
-    final result = await system.unlock(l10n.lockReason);
+    final result = await gate.ask(l10n.lockReason);
     if (result == UnlockResult.missing && context.mounted) {
       Toasts.show(context, l10n.settingsLockMissing, icon: VIcon.lock);
     }
     if (result != UnlockResult.opened) return;
+  } else if (!await ownerAgrees(ref)) {
+    return;
   }
   await update((s) => s.copyWith(appLock: on, hideContent: on ? true : null));
+}
+
+String _lockDelay(Formats fmt, int seconds) => switch (seconds) {
+  0 => fmt.l10n.settingsLockAtOnce,
+  < 60 => fmt.l10n.durationSeconds(seconds),
+  _ => fmt.duration(seconds ~/ 60),
+};
+
+Future<void> _pickLockDelay(BuildContext context, WidgetRef ref) async {
+  final fmt = context.fmt;
+  final picked = await pickOption<int>(
+    context,
+    title: context.l10n.settingsLockAfter,
+    selected: ref.read(settingsProvider).lockAfterSeconds,
+    options: [
+      for (final seconds in AppSettings.lockDelays)
+        PickOption(seconds, _lockDelay(fmt, seconds)),
+    ],
+  );
+  if (picked?.value case final seconds?) {
+    await ref.read(updateSettingsProvider)((s) => s.copyWith(lockAfterSeconds: seconds));
+  }
 }
 
 class SettingsPage extends ConsumerWidget {
@@ -134,6 +159,16 @@ class SettingsPage extends ConsumerWidget {
                   value: settings.reducedEffects,
                   label: l10n.settingsReducedEffects,
                   onChanged: (v) => update((s) => s.copyWith(reducedEffects: v)),
+                ),
+              ),
+              FormRow(
+                icon: VIcon.trophy,
+                label: l10n.settingsCelebrations,
+                detail: l10n.settingsCelebrationsDetail,
+                trailing: VSwitch(
+                  value: settings.celebrations,
+                  label: l10n.settingsCelebrations,
+                  onChanged: (v) => update((s) => s.copyWith(celebrations: v)),
                 ),
               ),
             ],
@@ -201,6 +236,13 @@ class SettingsPage extends ConsumerWidget {
                   onChanged: (v) => _setAppLock(context, ref, v),
                 ),
               ),
+              if (settings.appLock)
+                FormRow(
+                  icon: VIcon.clock,
+                  label: l10n.settingsLockAfter,
+                  value: _lockDelay(context.fmt, settings.lockAfterSeconds),
+                  onTap: () => _pickLockDelay(context, ref),
+                ),
               FormRow(
                 icon: VIcon.eyeOff,
                 label: l10n.settingsHide,

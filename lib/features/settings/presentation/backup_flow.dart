@@ -1,24 +1,15 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../../core/database/backup_service.dart';
 import '../../../core/database/sealed_backup.dart';
 import '../../../core/domain/failures.dart';
-import '../../../core/files/file_store.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/providers/providers.dart';
 import 'password_sheet.dart';
-
-final fileStoreProvider = Provider<FileStore>((ref) => const SystemFileStore());
-
-/// For files that only exist for a moment.
-final scratchFolderProvider = Provider<Future<Directory> Function()>(
-  (ref) => getTemporaryDirectory,
-);
 
 String backupProblemText(AppLocalizations l10n, BackupProblem problem) => switch (problem) {
   BackupProblem.notJson || BackupProblem.notVaelo => l10n.dataErrorNotJson,

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/row_memory.dart';
 import '../../../core/database/tag_store.dart';
 import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
@@ -23,17 +24,15 @@ class DriftTaskRepository implements TaskRepository {
   final XpLedger _xp;
   final TagStore _tags;
   final TrashStore _trash;
+  late final _tasks = RowMemory(_db, _db.tasks, orderBy: 'sort_order');
+  late final _subtasks = RowMemory(_db, _db.subtasks, orderBy: 'sort_order');
 
   @override
   Stream<List<TaskItem>> watchAll() => _db.observe(
     [_db.tasks, _db.subtasks, _db.tags, _db.taskTags],
     () => _db.transaction(() async {
-      final tasks = await (_db.select(
-        _db.tasks,
-      )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).get();
-      final subtasks = await (_db.select(
-        _db.subtasks,
-      )..orderBy([(s) => OrderingTerm(expression: s.sortOrder)])).get();
+      final tasks = await _tasks.load();
+      final subtasks = await _subtasks.load();
       final links = await _db.select(_db.taskTags).join([
         innerJoin(_db.tags, _db.tags.id.equalsExp(_db.taskTags.tagId)),
       ]).get();
@@ -139,6 +138,13 @@ class DriftTaskRepository implements TaskRepository {
   });
 
   @override
+  Future<void> setAllDone(Iterable<int> ids, {required bool done}) => _db.transaction(() async {
+    for (final id in ids) {
+      await setDone(id, done: done);
+    }
+  });
+
+  @override
   Future<void> setSubtaskDone(int subtaskId, {required bool done}) => (_db.update(
     _db.subtasks,
   )..where((s) => s.id.equals(subtaskId))).write(SubtasksCompanion(done: Value(done)));
@@ -171,6 +177,36 @@ class DriftTaskRepository implements TaskRepository {
   });
 
   @override
+  Future<TaskMove?> skip(int id) => _db.transaction(() async {
+    final task = await _find(id);
+    final (rule, due) = (task?.recurrence, task?.dueDay);
+    if (task == null || rule == null || due == null || task.isDone) return null;
+    final now = _clock();
+    final steps = await _subtasksOf(id);
+    final move = TaskMove(
+      taskId: id,
+      dueDay: due,
+      seriesDay: task.seriesDay,
+      doneSteps: [
+        for (final step in steps)
+          if (step.done) step.id,
+      ],
+    );
+    final next = rule.nextAfterCompletion(due: due, today: Day.of(now), series: task.seriesDay);
+    await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+      TasksCompanion(
+        dueDay: Value(next),
+        seriesDay: const Value(null),
+        updatedAt: Value(now.toUtc()),
+      ),
+    );
+    await (_db.update(
+      _db.subtasks,
+    )..where((s) => s.taskId.equals(id))).write(const SubtasksCompanion(done: Value(false)));
+    return move;
+  });
+
+  @override
   Future<void> undoReschedule(List<TaskMove> moves) => _db.transaction(() async {
     for (final move in moves) {
       await (_db.update(_db.tasks)..where((t) => t.id.equals(move.taskId))).write(
@@ -179,6 +215,9 @@ class DriftTaskRepository implements TaskRepository {
           seriesDay: Value(move.seriesDay),
           updatedAt: Value(_clock().toUtc()),
         ),
+      );
+      await (_db.update(_db.subtasks)..where((s) => s.id.isIn(move.doneSteps))).write(
+        const SubtasksCompanion(done: Value(true)),
       );
       final noted = move.postponementId;
       if (noted == null) continue;
@@ -209,6 +248,10 @@ class DriftTaskRepository implements TaskRepository {
     final task = await _find(id);
     return task == null ? null : _trash.discard(TrashKind.task, id, title: task.title);
   }
+
+  @override
+  Future<List<int>> deleteAll(Iterable<int> ids) =>
+      _db.transaction(() async => [for (final id in ids) ?await delete(id)]);
 
   Future<Task?> _find(int id) =>
       (_db.select(_db.tasks)..where((t) => t.id.equals(id))).getSingleOrNull();

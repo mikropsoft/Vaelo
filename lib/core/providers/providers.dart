@@ -19,6 +19,7 @@ import '../../features/goals/data/drift_goal_repository.dart';
 import '../../features/goals/domain/goal.dart';
 import '../../features/habits/data/drift_habit_repository.dart';
 import '../../features/habits/domain/habit.dart';
+import '../../features/habits/domain/habit_math.dart';
 import '../../features/journal/data/drift_journal_repository.dart';
 import '../../features/journal/domain/journal.dart';
 import '../../features/notes/data/drift_note_repository.dart';
@@ -31,11 +32,14 @@ import '../../features/statistics/domain/data_snapshot.dart';
 import '../../features/tasks/data/drift_task_repository.dart';
 import '../../features/tasks/domain/task.dart';
 import '../database/app_database.dart';
+import '../database/aside_vaults.dart';
 import '../database/backup_service.dart';
 import '../database/open_database.dart';
 import '../database/trash_store.dart';
 import '../domain/day.dart';
 import '../domain/trash.dart';
+import '../files/file_store.dart';
+import '../files/folder_store.dart';
 import '../l10n/l10n.dart';
 import '../notifications/local_notification_gateway.dart';
 import '../notifications/notification_gateway.dart';
@@ -74,7 +78,7 @@ final nowProvider = NotifierProvider<NowNotifier, DateTime>(NowNotifier.new);
 final todayProvider = Provider<Day>((ref) => Day.of(ref.watch(nowProvider)));
 
 final databaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase(openVault());
+  final db = AppDatabase(openVault(ref.watch(appFolderProvider)));
   ref.onDispose(db.close);
   return db;
 });
@@ -82,6 +86,18 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 /// Where Android lets the app keep files that nobody else can read.
 final appFolderProvider = Provider<Future<Directory> Function()>(
   (ref) => getApplicationSupportDirectory,
+);
+
+/// For files that only exist for a moment.
+final scratchFolderProvider = Provider<Future<Directory> Function()>(
+  (ref) => getTemporaryDirectory,
+);
+
+final fileStoreProvider = Provider<FileStore>((ref) => const SystemFileStore());
+final folderStoreProvider = Provider<FolderStore>((ref) => const AndroidFolderStore());
+
+final asideVaultsProvider = Provider(
+  (ref) => AsideVaults(ref.watch(appFolderProvider), ref.watch(clockProvider)),
 );
 
 final systemBridgeProvider = Provider<SystemBridge>((ref) => AndroidSystemBridge());
@@ -102,7 +118,7 @@ final trashProvider = StreamProvider<List<TrashItem>>(
 );
 
 final categoryRepositoryProvider = Provider<CategoryRepository>(
-  (ref) => DriftCategoryRepository(ref.watch(databaseProvider)),
+  (ref) => DriftCategoryRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
 );
 final taskRepositoryProvider = Provider<TaskRepository>(
   (ref) => DriftTaskRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
@@ -200,6 +216,30 @@ final habitChangesProvider = StreamProvider<List<HabitChange>>(
 final habitPausesProvider = StreamProvider<List<HabitPause>>(
   (ref) => ref.watch(habitRepositoryProvider).watchPauses(),
 );
+
+/// Kept apart from everything else, so that streaks are only counted again when
+/// something about habits has changed.
+final habitProgressProvider = Provider<AsyncValue<List<HabitProgress>>>((ref) {
+  final habits = ref.watch(habitsProvider);
+  final logs = ref.watch(habitLogsProvider);
+  final changes = ref.watch(habitChangesProvider);
+  final pauses = ref.watch(habitPausesProvider);
+  final firstWeekday = ref.watch(settingsProvider.select((s) => s.firstWeekday));
+  for (final source in [habits, logs, changes, pauses]) {
+    if (source.hasValue) continue;
+    if (!source.hasError) return const AsyncValue.loading();
+    return AsyncValue.error(source.error!, source.stackTrace ?? StackTrace.empty);
+  }
+  return AsyncValue.data(
+    HabitProgress.all(
+      habits.value!,
+      logs.value!,
+      changes: changes.value!,
+      pauses: pauses.value!,
+      firstWeekday: firstWeekday,
+    ),
+  );
+});
 final goalsProvider = StreamProvider<List<GoalItem>>(
   (ref) => ref.watch(goalRepositoryProvider).watchAll(),
 );
@@ -251,9 +291,7 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
   final tasks = read(ref.watch(tasksProvider));
   final postponements = read(ref.watch(postponementsProvider));
   final habits = read(ref.watch(habitsProvider));
-  final logs = read(ref.watch(habitLogsProvider));
-  final habitChanges = read(ref.watch(habitChangesProvider));
-  final habitPauses = read(ref.watch(habitPausesProvider));
+  final habitProgress = read(ref.watch(habitProgressProvider));
   final goals = read(ref.watch(goalsProvider));
   final notes = read(ref.watch(notesProvider));
   final entries = read(ref.watch(entriesProvider));
@@ -283,9 +321,7 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
       tasks: tasks!,
       postponements: postponements!,
       habits: habits!,
-      habitLogs: logs!,
-      habitChanges: habitChanges!,
-      habitPauses: habitPauses!,
+      habitProgress: habitProgress!,
       goals: goals!,
       notes: notes!,
       entries: entries!,

@@ -49,16 +49,32 @@ class _SheetRoute<T> extends PopupRoute<T> {
   Duration get reverseTransitionDuration =>
       still ? Duration.zero : const Duration(milliseconds: 240);
 
-  @override
-  AnimationController createAnimationController() =>
-      _sheetController = super.createAnimationController();
+  /// How far a finger has pulled the sheet down, as a share of its height.
+  late final AnimationController _pulled;
 
-  AnimationController? _sheetController;
+  @override
+  void install() {
+    super.install();
+    _pulled = AnimationController(vsync: navigator!, duration: Motion.base);
+  }
+
+  @override
+  void dispose() {
+    _pulled.dispose();
+    super.dispose();
+  }
+
+  Future<void> _letGo({required double velocity}) async {
+    if (velocity > 650 || _pulled.value > 0.38) await navigator?.maybePop();
+    // Still here: it was not pulled far enough, or the form asks first.
+    if (!isActive || _pulled.value == 0) return;
+    still ? _pulled.value = 0 : unawaited(_pulled.animateBack(0, curve: Motion.ease));
+  }
 
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> _) =>
       _SheetScope(
-        controller: _sheetController!,
+        route: this,
         child: Builder(builder: builder),
       );
 
@@ -74,17 +90,25 @@ class _SheetRoute<T> extends PopupRoute<T> {
     reverseCurve: Curves.easeIn,
     builder: (rise) => SlideTransition(
       position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(rise),
-      child: Align(alignment: Alignment.bottomCenter, child: child),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: SlideTransition(position: _pulled.drive(_pull), child: child),
+      ),
     ),
   );
 }
 
+final _pull = Tween(begin: Offset.zero, end: const Offset(0, 1));
+
 class _SheetScope extends InheritedWidget {
-  const _SheetScope({required this.controller, required super.child});
-  final AnimationController controller;
+  const _SheetScope({required this.route, required super.child});
+  final _SheetRoute<dynamic> route;
+
+  static _SheetRoute<dynamic>? of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_SheetScope>()?.route;
 
   @override
-  bool updateShouldNotify(_SheetScope oldWidget) => oldWidget.controller != controller;
+  bool updateShouldNotify(_SheetScope oldWidget) => oldWidget.route != route;
 }
 
 /// The frame of a bottom sheet: handle, title, scrolling body, pinned footer.
@@ -105,21 +129,14 @@ class VSheet extends StatelessWidget {
   final bool scrollable;
 
   void _drag(BuildContext context, DragUpdateDetails details) {
-    final controller = context.getInheritedWidgetOfExactType<_SheetScope>()?.controller;
+    final route = _SheetScope.of(context);
     final height = context.size?.height;
-    if (controller == null || height == null || height == 0) return;
-    controller.value -= details.primaryDelta! / height;
+    if (route == null || height == null || height == 0) return;
+    route._pulled.value += details.primaryDelta! / height;
   }
 
-  void _release(BuildContext context, DragEndDetails details) {
-    final controller = context.getInheritedWidgetOfExactType<_SheetScope>()?.controller;
-    if (controller == null) return;
-    if ((details.primaryVelocity ?? 0) > 650 || controller.value < 0.62) {
-      Navigator.of(context).maybePop();
-    } else {
-      controller.animateTo(1, duration: Motion.base, curve: Motion.ease);
-    }
-  }
+  void _release(BuildContext context, DragEndDetails details) =>
+      _SheetScope.of(context)?._letGo(velocity: details.primaryVelocity ?? 0);
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +172,7 @@ class VSheet extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onVerticalDragUpdate: (d) => _drag(context, d),
             onVerticalDragEnd: (d) => _release(context, d),
+            onVerticalDragCancel: () => _SheetScope.of(context)?._letGo(velocity: 0),
             child: Column(
               children: [
                 Padding(

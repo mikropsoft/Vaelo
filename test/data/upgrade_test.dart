@@ -13,7 +13,7 @@ import 'package:vaelo/features/statistics/domain/data_snapshot.dart';
 
 import '../support/test_vault.dart';
 
-/// The files in test/fixtures were written by Vaelo 1.0.0.
+/// The files in test/fixtures were written by Vaelo 1.0.0 and 1.1.0.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final backup = File('test/fixtures/backup_v1.json').readAsStringSync();
@@ -65,6 +65,55 @@ void main() {
     await v.db.customStatement('UPDATE habits SET goal_id = ${goal.id}');
     expect((await v.habits.watchHabits().first).every((h) => h.goalId == goal.id), isTrue);
     await v.db.close();
+  });
+
+  group('data of version 1.1.0', () {
+    final backup2 = File('test/fixtures/backup_v2.json').readAsStringSync();
+
+    Future<void> expectEverything(TestVault v) async {
+      final data = await v.snapshot();
+      expectOldData(data);
+      final water = data.habitProgress.singleWhere(
+        (h) => h.habit.name == 'Water' && h.habit.targetCount == 6,
+      );
+      expect(water.habit.unit, isEmpty);
+      expect(water.countOn(Day(2026, 3, 10)), 5);
+      expect(water.pauses, isNotEmpty);
+      expect(water.targetOn(water.habit.startDay), 8, reason: 'its history');
+      final pottery = data.events.singleWhere((e) => e.title == 'Pottery');
+      expect(pottery.skippedDays, {Day(2026, 3, 16)});
+      expect(pottery.untilDay, Day(2026, 6, 29));
+      // What was thrown away before the upgrade still comes back.
+      for (final item in await v.trash.watchAll().first) {
+        await v.trash.restore(item.id);
+      }
+      final after = await v.snapshot();
+      expect(after.tasks.map((t) => t.task.title), contains('Thrown away'));
+      expect(after.habits.map((h) => h.name), contains('Old habit'));
+    }
+
+    test('is restored completely from a backup', () async {
+      final v = TestVault();
+      await v.backup.restore(backup2);
+      final restored = rowsOf(await v.backup.export());
+      for (final MapEntry(key: table, value: rows) in rowsOf(backup2).entries) {
+        expect(restored[table], rows, reason: table);
+      }
+      await expectEverything(v);
+    });
+
+    test('is brought up to date in place', () async {
+      final folder = Directory.systemTemp.createTempSync('vaelo_upgrade');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final file = File('test/fixtures/vaelo_v2.bin').copySync('${folder.path}/vaelo.db');
+      final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
+      final counts = rowsOf(await v.backup.export());
+      for (final MapEntry(key: table, value: rows) in rowsOf(backup2).entries) {
+        expect(counts[table], rows, reason: table);
+      }
+      await expectEverything(v);
+      await v.db.close();
+    });
   });
 
   test('numbers of deleted things are not given out again after a restore', () async {

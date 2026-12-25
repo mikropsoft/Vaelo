@@ -18,11 +18,12 @@ import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/theme/typography.dart';
 import 'package:vaelo/core/widgets/controls.dart';
 import 'package:vaelo/features/achievements/presentation/unlock_watcher.dart';
+import 'package:vaelo/features/export/data/paper_printer.dart';
 import 'package:vaelo/features/onboarding/data/sample_data.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
-import 'package:vaelo/features/settings/presentation/backup_flow.dart';
 
 import 'fake_gateway.dart';
+import 'fake_printer.dart';
 import 'fake_system.dart';
 
 /// The whole app on an in-memory database with a clock the test controls.
@@ -34,6 +35,8 @@ class AppHarness {
   final gateway = FakeNotificationGateway();
   final system = FakeSystemBridge();
   final files = FakeFileStore();
+  final folders = FakeFolderStore();
+  final printer = FakePaperPrinter();
 
   /// Where the app keeps its files.
   final Directory folder;
@@ -58,8 +61,8 @@ class AppHarness {
     PackageInfo.setMockInitialValues(
       appName: 'Vaelo',
       packageName: 'com.vaelo.app',
-      version: '1.1.0',
-      buildNumber: '2',
+      version: '1.2.0',
+      buildNumber: '3',
       buildSignature: '',
     );
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -96,6 +99,8 @@ class AppHarness {
       fileStoreProvider.overrideWithValue(files),
       appFolderProvider.overrideWithValue(() async => folder),
       scratchFolderProvider.overrideWithValue(() async => folder),
+      folderStoreProvider.overrideWithValue(folders),
+      paperPrinterProvider.overrideWithValue(printer),
     ],
   );
 

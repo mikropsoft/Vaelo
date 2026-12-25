@@ -40,6 +40,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonUndo => '실행 취소';
 
   @override
+  String get commonRedo => '다시 실행';
+
+  @override
   String get commonAdd => '추가';
 
   @override
@@ -106,6 +109,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultMessage => '데이터를 보호하는 키를 읽지 못했어요. 삭제된 것은 없어요. 휴대전화를 다시 시작하면 해결되는 경우가 많아요.';
 
   @override
+  String get vaultMessageFull => '휴대전화에 남은 공간이 없어요. 삭제된 것은 없어요. 공간을 조금 비운 뒤 다시 시도해 주세요.';
+
+  @override
+  String get vaultMessageUpgrade =>
+      '이 버전의 Vaelo에 맞게 데이터를 준비하지 못했어요. 데이터는 그대로 남아 있어요. 휴대전화를 다시 시작한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get vaultMessageOther =>
+      '데이터를 여는 중에 문제가 생겼어요. 삭제된 것은 없어요. 휴대전화를 다시 시작하면 해결되는 경우가 많아요.';
+
+  @override
   String get vaultRetry => '다시 시도';
 
   @override
@@ -120,7 +134,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String vaultRestoreAside(int days, String date, String rows) {
+    return '열 수 없는 데이터는 $days일 동안 따로 보관되고 $date에 만든 백업($rows)으로 바뀌어요.';
+  }
+
+  @override
   String get vaultResetMessage => '열 수 없는 데이터는 완전히 삭제되고 Vaelo가 빈 상태로 시작돼요.';
+
+  @override
+  String vaultResetAside(int days) {
+    return '열 수 없는 데이터는 $days일 동안 따로 보관되고 Vaelo가 빈 상태로 시작돼요. 설정 → 데이터 및 백업에서 다시 열어 볼 수 있어요.';
+  }
 
   @override
   String get dayToday => '오늘';
@@ -140,6 +164,12 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String durationMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes분');
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(seconds, locale: localeName, other: '$seconds초');
     return '$_temp0';
   }
 
@@ -479,6 +509,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notifyBudgetTitle => '예산에 도달했어요';
 
   @override
+  String get notifyBudgetCloseTitle => '예산을 거의 다 썼어요';
+
+  @override
   String notifyBudgetBody(String name, String spent, String budget) {
     return '$name: 이번 달 $budget 중 $spent 사용했어요.';
   }
@@ -535,10 +568,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get channelBackup => '백업 알림';
 
   @override
+  String get channelGoals => '목표 알림';
+
+  @override
+  String get channelSummary => '하루 요약';
+
+  @override
   String get notifyActionDone => '완료';
 
   @override
-  String get notifyActionSnooze => '1시간 뒤';
+  String notifyActionSnooze(String time) {
+    return '$time 뒤';
+  }
 
   @override
   String notifyIncomeTitle(String name) {
@@ -567,6 +608,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String notifyBackupLast(String date) {
     return '마지막 백업은 $date에 만들었어요.';
   }
+
+  @override
+  String get notifySummaryTitle => '오늘 하루';
 
   @override
   String get tasksTitle => '할 일';
@@ -749,6 +793,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tasksDeleteTitle => '이 할 일을 삭제할까요?';
 
   @override
+  String tasksSkippedToast(String day) {
+    return '건너뛰었어요. 다음: $day';
+  }
+
+  @override
   String get tasksEmptyTodayTitle => '오늘 할 일을 다 했어요';
 
   @override
@@ -800,10 +849,64 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tasksStartFocus => '이 일에 집중하기';
 
   @override
-  String get tasksFilterTitle => '할 일 필터';
+  String get tasksFilterTitle => '정렬 및 필터';
 
   @override
   String get tasksFilterReset => '필터 초기화';
+
+  @override
+  String get tasksSort => '정렬 기준';
+
+  @override
+  String get tasksSortOwn => '내가 정한 순서';
+
+  @override
+  String get tasksSortDue => '마감일';
+
+  @override
+  String get tasksSortPriority => '우선순위';
+
+  @override
+  String get tasksSortTitle => '제목';
+
+  @override
+  String get tasksSortNewest => '최신순';
+
+  @override
+  String get tasksSelect => '할 일 선택';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count개 선택됨');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectAll => '모두 선택';
+
+  @override
+  String get tasksMove => '옮기기';
+
+  @override
+  String tasksMovedTo(String day) {
+    return '새 날짜: $day';
+  }
+
+  @override
+  String tasksDoneMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '할 일 $count개 완료');
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '할 일 $count개를 삭제할까요?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksOverdue => '기한 지남';
@@ -857,6 +960,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get habitsFieldTarget => '하루 횟수';
+
+  @override
+  String get habitsFieldUnit => '단위';
+
+  @override
+  String get habitsFieldUnitHint => '잔, 분, 쪽…';
+
+  @override
+  String get habitsReachTarget => '목표까지 채우기';
 
   @override
   String get habitsFieldStart => '시작일';
@@ -963,6 +1075,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String habitsMarkCount(String name, String done, String total) {
     return '$name: 오늘 $total회 중 $done회. 1회 추가';
+  }
+
+  @override
+  String habitsOpenCount(String name, String done, String total) {
+    return '$name: 오늘 $total 중 $done. 횟수 바꾸기';
   }
 
   @override
@@ -1357,6 +1474,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notesFormatBullets => '글머리 기호';
+
+  @override
+  String get notesSaveAs => '파일로 저장';
 
   @override
   String get notesFormatQuote => '인용';
@@ -1764,7 +1884,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get calendarFieldUntil => '반복 종료일';
 
   @override
-  String get calendarRepeatDetail => '변경 내용은 모든 날짜에 적용돼요';
+  String get calendarSaveTitle => '무엇을 바꿀까요?';
 
   @override
   String get focusTitle => '집중';
@@ -1848,6 +1968,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get focusFieldGoal => '하루 목표';
+
+  @override
+  String get focusAutoStart => '자동으로 이어가기';
+
+  @override
+  String get focusAutoStartDetail => 'Vaelo가 열려 있는 동안 휴식과 라운드가 누르지 않아도 이어져요';
+
+  @override
+  String get focusKeepAwake => '화면 켜 두기';
+
+  @override
+  String get focusKeepAwakeDetail => '타이머가 화면에 보이는 동안';
 
   @override
   String get focusTask => '집중할 일';
@@ -2164,6 +2296,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reviewIntentionRemove => '다짐 삭제';
+
+  @override
+  String get reviewIntention => '다짐';
 
   @override
   String get reviewNoIntentions => '이번 주에 정한 것이 없어요.';
@@ -2814,6 +2949,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dashCreateTitle => '무엇이 떠오르나요?';
 
   @override
+  String get shareTitle => '무엇으로 만들까요?';
+
+  @override
   String get spark1 => '끝낸 일 하나가 시작한 일 다섯보다 나아요.';
 
   @override
@@ -2998,6 +3136,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsReducedEffectsDetail => '흐림과 움직임을 줄여 오래된 휴대전화에서도 부드럽게';
 
   @override
+  String get settingsCelebrations => '축하 메시지';
+
+  @override
+  String get settingsCelebrationsDetail => '새 레벨과 배지를 얻을 때마다 메시지를 보여줘요';
+
+  @override
   String get settingsRegion => '언어 및 지역';
 
   @override
@@ -3049,6 +3193,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLockMissing => '먼저 휴대폰에 화면 잠금을 설정해 주세요.';
 
   @override
+  String get settingsLockAfter => '잠금까지 시간';
+
+  @override
+  String get settingsLockAtOnce => '바로';
+
+  @override
   String get settingsHide => '최근 앱에서 숨기기';
 
   @override
@@ -3088,7 +3238,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notifTopicFocus => '집중과 휴식';
 
   @override
-  String get notifTopicBudgets => '다 쓴 예산';
+  String get notifTopicBudgets => '거의 다 쓴 예산';
+
+  @override
+  String get notifTopicGoals => '목표와 이정표';
+
+  @override
+  String get notifSummary => '하루 요약';
+
+  @override
+  String get notifSummaryDetail => '계획된 일을 매일 이 시간에';
+
+  @override
+  String get notifSnooze => '미루는 시간';
+
+  @override
+  String get notifSnoozeDetail => '알림을 미룰 때';
 
   @override
   String get notifAllDay => '종일 항목 알림 시간';
@@ -3180,6 +3345,88 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataExportSaved => '파일을 저장했어요';
 
   @override
+  String get dataExportPages => 'PDF 또는 텍스트 파일';
+
+  @override
+  String get exportFormat => '저장 형식';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfDetail => '종이에서도 모든 화면에서도 보기 좋아요';
+
+  @override
+  String get exportText => '텍스트 파일';
+
+  @override
+  String get exportTextDetail => '글자만 담겨 어디서나 열려요';
+
+  @override
+  String get exportNothing => '아직 저장할 것이 없어요.';
+
+  @override
+  String get calendarFileExport => '캘린더 내보내기';
+
+  @override
+  String get calendarFileExportDetail => '다른 캘린더 앱용 파일 (.ics)';
+
+  @override
+  String get calendarFileImport => '캘린더 가져오기';
+
+  @override
+  String get calendarFileImportDetail => '.ics 파일의 일정을 추가해요';
+
+  @override
+  String calendarFileTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '일정 $count개를 추가할까요?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileMessage => '캘린더에 이미 있는 것은 그대로 남아요.';
+
+  @override
+  String calendarFileKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '일정 $count개는 이미 캘린더에 있어서 건너뛰어요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileSimplified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '일정 $count개는 Vaelo가 모르는 방식으로 반복돼요. 첫 날짜만 추가돼요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '일정 $count개를 추가했어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileNone => '이 파일에는 새 일정이 없어요.';
+
+  @override
+  String get calendarFileError => '이 파일은 캘린더가 아니에요.';
+
+  @override
   String get dataReset => '새로 시작';
 
   @override
@@ -3259,6 +3506,38 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get autoBackup => '자동 백업';
+
+  @override
+  String get autoBackupOff => '선택한 폴더에 매일 사본을 저장해요';
+
+  @override
+  String autoBackupOn(String folder, int count) {
+    return '매일 “$folder”에 저장하고 최근 사본 $count개를 보관해요.';
+  }
+
+  @override
+  String get autoBackupFailed => '마지막 사본을 저장하지 못했어요';
+
+  @override
+  String get autoBackupNow => '지금 사본 저장';
+
+  @override
+  String get autoBackupChange => '폴더 또는 비밀번호 바꾸기';
+
+  @override
+  String get autoBackupStop => '끄기';
+
+  @override
+  String get autoBackupStarted => '자동 백업이 켜졌어요';
+
+  @override
+  String get autoBackupFolderError => 'Vaelo가 이 폴더에 저장할 수 없어요. 다른 폴더를 선택해 주세요.';
+
+  @override
+  String get autoBackupToast => '자동 백업을 저장하지 못했어요. 폴더를 확인해 주세요.';
+
+  @override
   String get dataPasswordTitle => '비밀번호가 있는 백업이에요';
 
   @override
@@ -3279,6 +3558,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dataUndoRestoreMessage => '복원하기 전 Vaelo에 있던 내용이 돌아와 지금 내용을 대신해요.';
+
+  @override
+  String get vaultAside => '열지 못한 데이터';
+
+  @override
+  String vaultAsideDetail(String day) {
+    return '보관한 날: $day. 눌러서 다시 시도하세요.';
+  }
+
+  @override
+  String get vaultAsideTitle => '이 데이터를 되돌릴까요?';
+
+  @override
+  String get vaultAsideMessage => '지금 Vaelo에 있는 모든 것이 바뀌어요.';
+
+  @override
+  String get vaultAsideFailed => '이 데이터는 아직 열 수 없어요.';
 
   @override
   String get dataSamples => '샘플 데이터 삭제';
@@ -3502,14 +3798,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get privacyRemindersTitle => '기기 안의 알림';
 
   @override
-  String get privacyReminders => '알림은 기기에서 만들어지고, Android에서 그렇게 설정하면 잠금 화면에서 내용이 가려져요.';
+  String get privacyReminders =>
+      '알림은 기기에서 만들어지고, Android에서 그렇게 설정하면 잠금 화면에서 내용이 가려져요. 알림과 위젯에 표시할 제목은 암호화된 데이터베이스 밖, 다른 앱이 읽을 수 없는 폴더에도 저장돼요.';
 
   @override
   String get privacyBackupTitle => '사본은 당신이 결정해요';
 
   @override
   String get privacyBackup =>
-      '데이터는 직접 백업하거나 내보낼 때만 Vaelo를 떠나요. 이 앱은 Android 자동 클라우드 백업이 꺼져 있어요.';
+      '데이터는 백업을 만들거나, 자동 백업 폴더를 선택하거나, 무언가를 파일로 저장할 때만 Vaelo를 떠나요. 이 앱은 Android 자동 클라우드 백업이 꺼져 있어요.';
 
   @override
   String get welcomeTitle => 'Vaelo에 오신 것을 환영해요';
@@ -3561,6 +3858,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get readySampleNote => '샘플 데이터는 설정의 데이터 및 백업에서 언제든지 삭제할 수 있어요.';
+
+  @override
+  String get readyRestore => '백업이 있어요';
 
   @override
   String get readyLoading => '하루를 준비하는 중…';

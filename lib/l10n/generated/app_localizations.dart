@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get commonUndo;
 
+  /// Button that brings back what was undone
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get commonRedo;
+
   /// Shared words and actions
   ///
   /// In en, this message translates to:
@@ -344,6 +350,24 @@ abstract class AppLocalizations {
   /// **'The key that protects your data could not be read. Nothing has been deleted. Restarting your phone often helps.'**
   String get vaultMessage;
 
+  /// Shown when there is no space left to open the database
+  ///
+  /// In en, this message translates to:
+  /// **'There is no space left on this phone. Nothing has been deleted. Free some space, then try again.'**
+  String get vaultMessageFull;
+
+  /// Shown when the database of an older version could not be converted
+  ///
+  /// In en, this message translates to:
+  /// **'Your data could not be prepared for this version of Vaelo. It is still there, just as it was. Restart your phone, then try again.'**
+  String get vaultMessageUpgrade;
+
+  /// Shown when the database does not open for an unknown reason
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while opening your data. Nothing has been deleted. Restarting your phone often helps.'**
+  String get vaultMessageOther;
+
   /// Shared words and actions
   ///
   /// In en, this message translates to:
@@ -368,11 +392,23 @@ abstract class AppLocalizations {
   /// **'The data that cannot be opened is deleted and replaced by the backup from {date} with {rows}.'**
   String vaultRestoreMessage(String date, String rows);
 
+  /// Confirmation when the database could not be opened; rows comes from dataRows
+  ///
+  /// In en, this message translates to:
+  /// **'The data that cannot be opened is put aside for {days} days and replaced by the backup from {date} with {rows}.'**
+  String vaultRestoreAside(int days, String date, String rows);
+
   /// Shared words and actions
   ///
   /// In en, this message translates to:
   /// **'The data that cannot be opened is deleted for good, and Vaelo starts empty.'**
   String get vaultResetMessage;
+
+  /// Confirmation when the database could not be opened; “Settings” and “Data” are names in the app
+  ///
+  /// In en, this message translates to:
+  /// **'The data that cannot be opened is put aside for {days} days, and Vaelo starts empty. Under Settings and Data you can try to open it again.'**
+  String vaultResetAside(int days);
 
   /// Dates and times
   ///
@@ -409,6 +445,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{minutes, plural, other{{minutes} min}}'**
   String durationMinutes(int minutes);
+
+  /// Short duration
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, other{{seconds} s}}'**
+  String durationSeconds(int seconds);
 
   /// Dates and times
   ///
@@ -1004,6 +1046,12 @@ abstract class AppLocalizations {
   /// **'Budget reached'**
   String get notifyBudgetTitle;
 
+  /// Notification title. A budget has passed 85 percent of its limit
+  ///
+  /// In en, this message translates to:
+  /// **'Budget almost used up'**
+  String get notifyBudgetCloseTitle;
+
   /// Notification texts
   ///
   /// In en, this message translates to:
@@ -1112,6 +1160,18 @@ abstract class AppLocalizations {
   /// **'Backup reminder'**
   String get channelBackup;
 
+  /// Name of the notification channel in the Android settings
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reminders'**
+  String get channelGoals;
+
+  /// Name of the notification channel in the Android settings
+  ///
+  /// In en, this message translates to:
+  /// **'Overview of the day'**
+  String get channelSummary;
+
   /// Notification texts: button that ticks off a task or habit
   ///
   /// In en, this message translates to:
@@ -1121,8 +1181,8 @@ abstract class AppLocalizations {
   /// Notification texts: button that shows the reminder again in one hour
   ///
   /// In en, this message translates to:
-  /// **'In 1 hour'**
-  String get notifyActionSnooze;
+  /// **'In {time}'**
+  String notifyActionSnooze(String time);
 
   /// Notification texts: regular income
   ///
@@ -1171,6 +1231,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your last backup is from {date}.'**
   String notifyBackupLast(String date);
+
+  /// Notification title. The text below lists what is planned today
+  ///
+  /// In en, this message translates to:
+  /// **'Your day'**
+  String get notifySummaryTitle;
 
   /// Tasks
   ///
@@ -1496,6 +1562,12 @@ abstract class AppLocalizations {
   /// **'Delete this task?'**
   String get tasksDeleteTitle;
 
+  /// Tasks. Deleting one date of a repeating task moves it on to its next date
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped. Next one: {day}'**
+  String tasksSkippedToast(String day);
+
   /// Tasks
   ///
   /// In en, this message translates to:
@@ -1589,7 +1661,7 @@ abstract class AppLocalizations {
   /// Tasks
   ///
   /// In en, this message translates to:
-  /// **'Filter tasks'**
+  /// **'Sort and filter'**
   String get tasksFilterTitle;
 
   /// Tasks
@@ -1597,6 +1669,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset filters'**
   String get tasksFilterReset;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get tasksSort;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'My own order'**
+  String get tasksSortOwn;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get tasksSortDue;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get tasksSortPriority;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tasksSortTitle;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get tasksSortNewest;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Select tasks'**
+  String get tasksSelect;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} selected}}'**
+  String tasksSelected(int count);
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get tasksSelectAll;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get tasksMove;
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {day}'**
+  String tasksMovedTo(String day);
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task done} other{{count} tasks done}}'**
+  String tasksDoneMany(int count);
+
+  /// Tasks. Ways to sort the list
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 task?} other{Delete {count} tasks?}}'**
+  String tasksDeleteMany(int count);
 
   /// Tasks
   ///
@@ -1699,6 +1849,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Times per day'**
   String get habitsFieldTarget;
+
+  /// Habits
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get habitsFieldUnit;
+
+  /// Habits
+  ///
+  /// In en, this message translates to:
+  /// **'glasses, minutes, pages…'**
+  String get habitsFieldUnitHint;
+
+  /// Habits
+  ///
+  /// In en, this message translates to:
+  /// **'Fill up to the target'**
+  String get habitsReachTarget;
 
   /// Habits
   ///
@@ -1861,6 +2029,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}: {done} of {total} today. Add one'**
   String habitsMarkCount(String name, String done, String total);
+
+  /// Habits. Read out loud for a habit that opens a sheet to set the number, for example: Drink water: 3 of 8 today. Change the count
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {done} of {total} today. Change the count'**
+  String habitsOpenCount(String name, String done, String total);
 
   /// Habits
   ///
@@ -2581,6 +2755,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bullet list'**
   String get notesFormatBullets;
+
+  /// Notes: menu entry that saves the note as a PDF or text file
+  ///
+  /// In en, this message translates to:
+  /// **'Save as file'**
+  String get notesSaveAs;
 
   /// Notes
   ///
@@ -3308,11 +3488,11 @@ abstract class AppLocalizations {
   /// **'Repeat until'**
   String get calendarFieldUntil;
 
-  /// Calendar
+  /// Calendar. Asked when a repeating event was changed; the answers are one date or every date
   ///
   /// In en, this message translates to:
-  /// **'Changes apply to every date'**
-  String get calendarRepeatDetail;
+  /// **'What should change?'**
+  String get calendarSaveTitle;
 
   /// Focus
   ///
@@ -3463,6 +3643,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily goal'**
   String get focusFieldGoal;
+
+  /// Focus settings
+  ///
+  /// In en, this message translates to:
+  /// **'Go on by itself'**
+  String get focusAutoStart;
+
+  /// Focus settings
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks and rounds follow without a tap while Vaelo is open'**
+  String get focusAutoStartDetail;
+
+  /// Focus settings
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the screen on'**
+  String get focusKeepAwake;
+
+  /// Focus settings
+  ///
+  /// In en, this message translates to:
+  /// **'While the timer is running in front'**
+  String get focusKeepAwakeDetail;
 
   /// Focus
   ///
@@ -4039,6 +4243,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove intention'**
   String get reviewIntentionRemove;
+
+  /// Weekly review. Kind of a deleted item in the trash: something the user meant to do in a week
+  ///
+  /// In en, this message translates to:
+  /// **'Intention'**
+  String get reviewIntention;
 
   /// Weekly review
   ///
@@ -5222,6 +5432,12 @@ abstract class AppLocalizations {
   /// **'What is on your mind?'**
   String get dashCreateTitle;
 
+  /// Shown after another app shared a text with Vaelo; the answers are a task or a note
+  ///
+  /// In en, this message translates to:
+  /// **'What should it become?'**
+  String get shareTitle;
+
   /// Daily thoughts
   ///
   /// In en, this message translates to:
@@ -5510,6 +5726,18 @@ abstract class AppLocalizations {
   /// **'Less blur and motion, smoother on older phones'**
   String get settingsReducedEffectsDetail;
 
+  /// Settings: the message shown for a new level or badge
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrations'**
+  String get settingsCelebrations;
+
+  /// Settings: the message shown for a new level or badge
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a message for every new level and badge'**
+  String get settingsCelebrationsDetail;
+
   /// Settings
   ///
   /// In en, this message translates to:
@@ -5612,6 +5840,18 @@ abstract class AppLocalizations {
   /// **'Set up a screen lock for your phone first.'**
   String get settingsLockMissing;
 
+  /// Settings: how long the app may be out of sight before it locks
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after'**
+  String get settingsLockAfter;
+
+  /// Settings: how long the app may be out of sight before it locks
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get settingsLockAtOnce;
+
   /// Settings
   ///
   /// In en, this message translates to:
@@ -5693,8 +5933,38 @@ abstract class AppLocalizations {
   /// Notification settings
   ///
   /// In en, this message translates to:
-  /// **'Budgets that are used up'**
+  /// **'Budgets that run low'**
   String get notifTopicBudgets;
+
+  /// Notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and milestones'**
+  String get notifTopicGoals;
+
+  /// Notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'Overview of the day'**
+  String get notifSummary;
+
+  /// Notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'What is planned, every day at this time'**
+  String get notifSummaryDetail;
+
+  /// Notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze for'**
+  String get notifSnooze;
+
+  /// Notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'When you put a reminder off'**
+  String get notifSnoozeDetail;
 
   /// Notification settings
   ///
@@ -5864,6 +6134,114 @@ abstract class AppLocalizations {
   /// **'File saved'**
   String get dataExportSaved;
 
+  /// Saving notes or the journal as a file
+  ///
+  /// In en, this message translates to:
+  /// **'PDF or text files'**
+  String get dataExportPages;
+
+  /// Saving notes or the journal as a file
+  ///
+  /// In en, this message translates to:
+  /// **'Save as'**
+  String get exportFormat;
+
+  /// Saving notes or the journal as a file
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get exportPdf;
+
+  /// Saving notes or the journal as a file
+  ///
+  /// In en, this message translates to:
+  /// **'Looks good on paper and on every screen'**
+  String get exportPdfDetail;
+
+  /// Saving notes or the journal as a file
+  ///
+  /// In en, this message translates to:
+  /// **'Text file'**
+  String get exportText;
+
+  /// Saving notes or the journal as a file
+  ///
+  /// In en, this message translates to:
+  /// **'Only the words, opens everywhere'**
+  String get exportTextDetail;
+
+  /// Saving notes or the journal as a file
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to save yet.'**
+  String get exportNothing;
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'Export calendar'**
+  String get calendarFileExport;
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'A file for other calendar apps (.ics)'**
+  String get calendarFileExportDetail;
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'Import calendar'**
+  String get calendarFileImport;
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'Adds the events of an .ics file'**
+  String get calendarFileImportDetail;
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 event?} other{Add {count} events?}}'**
+  String calendarFileTitle(int count);
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'What is already in your calendar stays as it is.'**
+  String get calendarFileMessage;
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event is already in your calendar and is left out.} other{{count} events are already in your calendar and are left out.}}'**
+  String calendarFileKnown(int count);
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event repeats in a way Vaelo does not know. Only its first date is added.} other{{count} events repeat in a way Vaelo does not know. Only their first dates are added.}}'**
+  String calendarFileSimplified(int count);
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event added} other{{count} events added}}'**
+  String calendarFileAdded(int count);
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no new events.'**
+  String get calendarFileNone;
+
+  /// Data settings: calendar files; .ics is the ending of the file
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a calendar.'**
+  String get calendarFileError;
+
   /// Data and backup
   ///
   /// In en, this message translates to:
@@ -6014,6 +6392,66 @@ abstract class AppLocalizations {
   /// **'Last backup: {date}'**
   String dataBackupLast(String date);
 
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup'**
+  String get autoBackup;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'Saves a copy every day in a folder you choose'**
+  String get autoBackupOff;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'Every day in “{folder}”. The last {count} copies are kept.'**
+  String autoBackupOn(String folder, int count);
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'The last copy could not be saved'**
+  String get autoBackupFailed;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy now'**
+  String get autoBackupNow;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder or password'**
+  String get autoBackupChange;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get autoBackupStop;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup is on'**
+  String get autoBackupStarted;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'Vaelo cannot save anything in this folder. Please choose another one.'**
+  String get autoBackupFolderError;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'The automatic backup could not be saved. Please check the folder.'**
+  String get autoBackupToast;
+
   /// Data and backup
   ///
   /// In en, this message translates to:
@@ -6049,6 +6487,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What was in Vaelo before the restore comes back and replaces what is there now.'**
   String get dataUndoRestoreMessage;
+
+  /// Data settings: data that could not be opened and was put aside
+  ///
+  /// In en, this message translates to:
+  /// **'Data that could not be opened'**
+  String get vaultAside;
+
+  /// Data settings: data that could not be opened and was put aside
+  ///
+  /// In en, this message translates to:
+  /// **'Put aside: {day}. Tap to try again.'**
+  String vaultAsideDetail(String day);
+
+  /// Data settings: data that could not be opened and was put aside
+  ///
+  /// In en, this message translates to:
+  /// **'Bring this data back?'**
+  String get vaultAsideTitle;
+
+  /// Data settings: data that could not be opened and was put aside
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces everything currently in Vaelo.'**
+  String get vaultAsideMessage;
+
+  /// Data settings: data that could not be opened and was put aside
+  ///
+  /// In en, this message translates to:
+  /// **'This data still cannot be opened.'**
+  String get vaultAsideFailed;
 
   /// Data and backup
   ///
@@ -6461,7 +6929,7 @@ abstract class AppLocalizations {
   /// Privacy
   ///
   /// In en, this message translates to:
-  /// **'Notifications are created on your device and hide their content on the lock screen if you set Android to do so.'**
+  /// **'Notifications are created on your device and hide their content on the lock screen if you set Android to do so. For reminders and the widget, the titles to show are also kept outside the encrypted database, in a folder that other apps cannot read.'**
   String get privacyReminders;
 
   /// Privacy
@@ -6473,7 +6941,7 @@ abstract class AppLocalizations {
   /// Privacy
   ///
   /// In en, this message translates to:
-  /// **'Data leaves Vaelo only when you create a backup or export yourself. Android\'s automatic cloud backup is switched off for this app.'**
+  /// **'Data leaves Vaelo only when you create a backup, choose a folder for automatic backups, or save something as a file. Android\'s automatic cloud backup is switched off for this app.'**
   String get privacyBackup;
 
   /// First start
@@ -6577,6 +7045,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can delete the sample data any time under Settings, Data and backup.'**
   String get readySampleNote;
+
+  /// Welcome: button for people who already have a backup
+  ///
+  /// In en, this message translates to:
+  /// **'I have a backup'**
+  String get readyRestore;
 
   /// First start
   ///

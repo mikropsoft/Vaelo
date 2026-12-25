@@ -40,6 +40,10 @@
   "@commonUndo": {
     "description": "Shared words and actions"
   },
+  "commonRedo": "Redo",
+  "@commonRedo": {
+    "description": "Button that brings back what was undone"
+  },
   "commonAdd": "Add",
   "@commonAdd": {
     "description": "Shared words and actions"
@@ -128,6 +132,18 @@
   "@vaultMessage": {
     "description": "Shared words and actions"
   },
+  "vaultMessageFull": "There is no space left on this phone. Nothing has been deleted. Free some space, then try again.",
+  "@vaultMessageFull": {
+    "description": "Shown when there is no space left to open the database"
+  },
+  "vaultMessageUpgrade": "Your data could not be prepared for this version of Vaelo. It is still there, just as it was. Restart your phone, then try again.",
+  "@vaultMessageUpgrade": {
+    "description": "Shown when the database of an older version could not be converted"
+  },
+  "vaultMessageOther": "Something went wrong while opening your data. Nothing has been deleted. Restarting your phone often helps.",
+  "@vaultMessageOther": {
+    "description": "Shown when the database does not open for an unknown reason"
+  },
   "vaultRetry": "Try again",
   "@vaultRetry": {
     "description": "Shared words and actions"
@@ -152,9 +168,33 @@
       }
     }
   },
+  "vaultRestoreAside": "The data that cannot be opened is put aside for {days} days and replaced by the backup from {date} with {rows}.",
+  "@vaultRestoreAside": {
+    "description": "Confirmation when the database could not be opened; rows comes from dataRows",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
   "vaultResetMessage": "The data that cannot be opened is deleted for good, and Vaelo starts empty.",
   "@vaultResetMessage": {
     "description": "Shared words and actions"
+  },
+  "vaultResetAside": "The data that cannot be opened is put aside for {days} days, and Vaelo starts empty. Under Settings and Data you can try to open it again.",
+  "@vaultResetAside": {
+    "description": "Confirmation when the database could not be opened; “Settings” and “Data” are names in the app",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "dayToday": "Today",
   "@dayToday": {
@@ -181,6 +221,15 @@
     "description": "Dates and times",
     "placeholders": {
       "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationSeconds": "{seconds, plural, other{{seconds} s}}",
+  "@durationSeconds": {
+    "description": "Short duration",
+    "placeholders": {
+      "seconds": {
         "type": "int"
       }
     }
@@ -655,6 +704,10 @@
   "@notifyBudgetTitle": {
     "description": "Notification texts"
   },
+  "notifyBudgetCloseTitle": "Budget almost used up",
+  "@notifyBudgetCloseTitle": {
+    "description": "Notification title. A budget has passed 85 percent of its limit"
+  },
   "notifyBudgetBody": "{name}: {spent} of {budget} spent this month.",
   "@notifyBudgetBody": {
     "description": "Notification texts",
@@ -738,13 +791,26 @@
   "@channelBackup": {
     "description": "Notification texts"
   },
+  "channelGoals": "Goal reminders",
+  "@channelGoals": {
+    "description": "Name of the notification channel in the Android settings"
+  },
+  "channelSummary": "Overview of the day",
+  "@channelSummary": {
+    "description": "Name of the notification channel in the Android settings"
+  },
   "notifyActionDone": "Done",
   "@notifyActionDone": {
     "description": "Notification texts: button that ticks off a task or habit"
   },
-  "notifyActionSnooze": "In 1 hour",
+  "notifyActionSnooze": "In {time}",
   "@notifyActionSnooze": {
-    "description": "Notification texts: button that shows the reminder again in one hour"
+    "description": "Notification texts: button that shows the reminder again in one hour",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "notifyIncomeTitle": "{name} is due soon",
   "@notifyIncomeTitle": {
@@ -787,6 +853,10 @@
         "type": "String"
       }
     }
+  },
+  "notifySummaryTitle": "Your day",
+  "@notifySummaryTitle": {
+    "description": "Notification title. The text below lists what is planned today"
   },
   "tasksTitle": "Tasks",
   "@tasksTitle": {
@@ -1042,6 +1112,15 @@
   "@tasksDeleteTitle": {
     "description": "Tasks"
   },
+  "tasksSkippedToast": "Skipped. Next one: {day}",
+  "@tasksSkippedToast": {
+    "description": "Tasks. Deleting one date of a repeating task moves it on to its next date",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "tasksEmptyTodayTitle": "Nothing left for today",
   "@tasksEmptyTodayTitle": {
     "description": "Tasks"
@@ -1120,13 +1199,85 @@
   "@tasksStartFocus": {
     "description": "Tasks"
   },
-  "tasksFilterTitle": "Filter tasks",
+  "tasksFilterTitle": "Sort and filter",
   "@tasksFilterTitle": {
     "description": "Tasks"
   },
   "tasksFilterReset": "Reset filters",
   "@tasksFilterReset": {
     "description": "Tasks"
+  },
+  "tasksSort": "Sort by",
+  "@tasksSort": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksSortOwn": "My own order",
+  "@tasksSortOwn": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksSortDue": "Due date",
+  "@tasksSortDue": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksSortPriority": "Priority",
+  "@tasksSortPriority": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksSortTitle": "Title",
+  "@tasksSortTitle": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksSortNewest": "Newest first",
+  "@tasksSortNewest": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksSelect": "Select tasks",
+  "@tasksSelect": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksSelected": "{count, plural, other{{count} selected}}",
+  "@tasksSelected": {
+    "description": "Tasks. Ways to sort the list",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksSelectAll": "Select all",
+  "@tasksSelectAll": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksMove": "Move",
+  "@tasksMove": {
+    "description": "Tasks. Ways to sort the list"
+  },
+  "tasksMovedTo": "Moved to {day}",
+  "@tasksMovedTo": {
+    "description": "Tasks. Ways to sort the list",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksDoneMany": "{count, plural, =1{1 task done} other{{count} tasks done}}",
+  "@tasksDoneMany": {
+    "description": "Tasks. Ways to sort the list",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksDeleteMany": "{count, plural, =1{Delete 1 task?} other{Delete {count} tasks?}}",
+  "@tasksDeleteMany": {
+    "description": "Tasks. Ways to sort the list",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "tasksOverdue": "Overdue",
   "@tasksOverdue": {
@@ -1202,6 +1353,18 @@
   },
   "habitsFieldTarget": "Times per day",
   "@habitsFieldTarget": {
+    "description": "Habits"
+  },
+  "habitsFieldUnit": "Unit",
+  "@habitsFieldUnit": {
+    "description": "Habits"
+  },
+  "habitsFieldUnitHint": "glasses, minutes, pages…",
+  "@habitsFieldUnitHint": {
+    "description": "Habits"
+  },
+  "habitsReachTarget": "Fill up to the target",
+  "@habitsReachTarget": {
     "description": "Habits"
   },
   "habitsFieldStart": "Start date",
@@ -1336,6 +1499,21 @@
   "habitsMarkCount": "{name}: {done} of {total} today. Add one",
   "@habitsMarkCount": {
     "description": "Habits",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsOpenCount": "{name}: {done} of {total} today. Change the count",
+  "@habitsOpenCount": {
+    "description": "Habits. Read out loud for a habit that opens a sheet to set the number, for example: Drink water: 3 of 8 today. Change the count",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1911,6 +2089,10 @@
   "@notesFormatBullets": {
     "description": "Notes"
   },
+  "notesSaveAs": "Save as file",
+  "@notesSaveAs": {
+    "description": "Notes: menu entry that saves the note as a PDF or text file"
+  },
   "notesFormatQuote": "Quote",
   "@notesFormatQuote": {
     "description": "Notes"
@@ -2482,9 +2664,9 @@
   "@calendarFieldUntil": {
     "description": "Calendar"
   },
-  "calendarRepeatDetail": "Changes apply to every date",
-  "@calendarRepeatDetail": {
-    "description": "Calendar"
+  "calendarSaveTitle": "What should change?",
+  "@calendarSaveTitle": {
+    "description": "Calendar. Asked when a repeating event was changed; the answers are one date or every date"
   },
   "focusTitle": "Focus",
   "@focusTitle": {
@@ -2608,6 +2790,22 @@
   "focusFieldGoal": "Daily goal",
   "@focusFieldGoal": {
     "description": "Focus"
+  },
+  "focusAutoStart": "Go on by itself",
+  "@focusAutoStart": {
+    "description": "Focus settings"
+  },
+  "focusAutoStartDetail": "Breaks and rounds follow without a tap while Vaelo is open",
+  "@focusAutoStartDetail": {
+    "description": "Focus settings"
+  },
+  "focusKeepAwake": "Keep the screen on",
+  "@focusKeepAwake": {
+    "description": "Focus settings"
+  },
+  "focusKeepAwakeDetail": "While the timer is running in front",
+  "@focusKeepAwakeDetail": {
+    "description": "Focus settings"
   },
   "focusTask": "Working on",
   "@focusTask": {
@@ -3048,6 +3246,10 @@
   "reviewIntentionRemove": "Remove intention",
   "@reviewIntentionRemove": {
     "description": "Weekly review"
+  },
+  "reviewIntention": "Intention",
+  "@reviewIntention": {
+    "description": "Weekly review. Kind of a deleted item in the trash: something the user meant to do in a week"
   },
   "reviewNoIntentions": "Nothing set for this week.",
   "@reviewNoIntentions": {
@@ -3988,6 +4190,10 @@
   "@dashCreateTitle": {
     "description": "Dashboard"
   },
+  "shareTitle": "What should it become?",
+  "@shareTitle": {
+    "description": "Shown after another app shared a text with Vaelo; the answers are a task or a note"
+  },
   "spark1": "One finished thing beats five started ones.",
   "@spark1": {
     "description": "Daily thoughts"
@@ -4220,6 +4426,14 @@
   "@settingsReducedEffectsDetail": {
     "description": "Settings"
   },
+  "settingsCelebrations": "Celebrations",
+  "@settingsCelebrations": {
+    "description": "Settings: the message shown for a new level or badge"
+  },
+  "settingsCelebrationsDetail": "Shows a message for every new level and badge",
+  "@settingsCelebrationsDetail": {
+    "description": "Settings: the message shown for a new level or badge"
+  },
   "settingsRegion": "Language and region",
   "@settingsRegion": {
     "description": "Settings"
@@ -4288,6 +4502,14 @@
   "@settingsLockMissing": {
     "description": "Settings"
   },
+  "settingsLockAfter": "Lock after",
+  "@settingsLockAfter": {
+    "description": "Settings: how long the app may be out of sight before it locks"
+  },
+  "settingsLockAtOnce": "Immediately",
+  "@settingsLockAtOnce": {
+    "description": "Settings: how long the app may be out of sight before it locks"
+  },
   "settingsHide": "Hide in recent apps",
   "@settingsHide": {
     "description": "Settings"
@@ -4340,8 +4562,28 @@
   "@notifTopicFocus": {
     "description": "Notification settings"
   },
-  "notifTopicBudgets": "Budgets that are used up",
+  "notifTopicBudgets": "Budgets that run low",
   "@notifTopicBudgets": {
+    "description": "Notification settings"
+  },
+  "notifTopicGoals": "Goals and milestones",
+  "@notifTopicGoals": {
+    "description": "Notification settings"
+  },
+  "notifSummary": "Overview of the day",
+  "@notifSummary": {
+    "description": "Notification settings"
+  },
+  "notifSummaryDetail": "What is planned, every day at this time",
+  "@notifSummaryDetail": {
+    "description": "Notification settings"
+  },
+  "notifSnooze": "Snooze for",
+  "@notifSnooze": {
+    "description": "Notification settings"
+  },
+  "notifSnoozeDetail": "When you put a reminder off",
+  "@notifSnoozeDetail": {
     "description": "Notification settings"
   },
   "notifAllDay": "Time for all-day items",
@@ -4469,6 +4711,98 @@
   "@dataExportSaved": {
     "description": "Data and backup"
   },
+  "dataExportPages": "PDF or text files",
+  "@dataExportPages": {
+    "description": "Saving notes or the journal as a file"
+  },
+  "exportFormat": "Save as",
+  "@exportFormat": {
+    "description": "Saving notes or the journal as a file"
+  },
+  "exportPdf": "PDF",
+  "@exportPdf": {
+    "description": "Saving notes or the journal as a file"
+  },
+  "exportPdfDetail": "Looks good on paper and on every screen",
+  "@exportPdfDetail": {
+    "description": "Saving notes or the journal as a file"
+  },
+  "exportText": "Text file",
+  "@exportText": {
+    "description": "Saving notes or the journal as a file"
+  },
+  "exportTextDetail": "Only the words, opens everywhere",
+  "@exportTextDetail": {
+    "description": "Saving notes or the journal as a file"
+  },
+  "exportNothing": "There is nothing to save yet.",
+  "@exportNothing": {
+    "description": "Saving notes or the journal as a file"
+  },
+  "calendarFileExport": "Export calendar",
+  "@calendarFileExport": {
+    "description": "Data settings: calendar files; .ics is the ending of the file"
+  },
+  "calendarFileExportDetail": "A file for other calendar apps (.ics)",
+  "@calendarFileExportDetail": {
+    "description": "Data settings: calendar files; .ics is the ending of the file"
+  },
+  "calendarFileImport": "Import calendar",
+  "@calendarFileImport": {
+    "description": "Data settings: calendar files; .ics is the ending of the file"
+  },
+  "calendarFileImportDetail": "Adds the events of an .ics file",
+  "@calendarFileImportDetail": {
+    "description": "Data settings: calendar files; .ics is the ending of the file"
+  },
+  "calendarFileTitle": "{count, plural, =1{Add 1 event?} other{Add {count} events?}}",
+  "@calendarFileTitle": {
+    "description": "Data settings: calendar files; .ics is the ending of the file",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarFileMessage": "What is already in your calendar stays as it is.",
+  "@calendarFileMessage": {
+    "description": "Data settings: calendar files; .ics is the ending of the file"
+  },
+  "calendarFileKnown": "{count, plural, =1{1 event is already in your calendar and is left out.} other{{count} events are already in your calendar and are left out.}}",
+  "@calendarFileKnown": {
+    "description": "Data settings: calendar files; .ics is the ending of the file",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarFileSimplified": "{count, plural, =1{1 event repeats in a way Vaelo does not know. Only its first date is added.} other{{count} events repeat in a way Vaelo does not know. Only their first dates are added.}}",
+  "@calendarFileSimplified": {
+    "description": "Data settings: calendar files; .ics is the ending of the file",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarFileAdded": "{count, plural, =1{1 event added} other{{count} events added}}",
+  "@calendarFileAdded": {
+    "description": "Data settings: calendar files; .ics is the ending of the file",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarFileNone": "This file has no new events.",
+  "@calendarFileNone": {
+    "description": "Data settings: calendar files; .ics is the ending of the file"
+  },
+  "calendarFileError": "This file is not a calendar.",
+  "@calendarFileError": {
+    "description": "Data settings: calendar files; .ics is the ending of the file"
+  },
   "dataReset": "Start over",
   "@dataReset": {
     "description": "Data and backup"
@@ -4579,6 +4913,54 @@
       }
     }
   },
+  "autoBackup": "Automatic backup",
+  "@autoBackup": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupOff": "Saves a copy every day in a folder you choose",
+  "@autoBackupOff": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupOn": "Every day in “{folder}”. The last {count} copies are kept.",
+  "@autoBackupOn": {
+    "description": "Data settings: automatic backup",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoBackupFailed": "The last copy could not be saved",
+  "@autoBackupFailed": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupNow": "Save a copy now",
+  "@autoBackupNow": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupChange": "Change folder or password",
+  "@autoBackupChange": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupStop": "Turn off",
+  "@autoBackupStop": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupStarted": "Automatic backup is on",
+  "@autoBackupStarted": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupFolderError": "Vaelo cannot save anything in this folder. Please choose another one.",
+  "@autoBackupFolderError": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupToast": "The automatic backup could not be saved. Please check the folder.",
+  "@autoBackupToast": {
+    "description": "Data settings: automatic backup"
+  },
   "dataPasswordTitle": "This backup has a password",
   "@dataPasswordTitle": {
     "description": "Data and backup"
@@ -4612,6 +4994,31 @@
   "dataUndoRestoreMessage": "What was in Vaelo before the restore comes back and replaces what is there now.",
   "@dataUndoRestoreMessage": {
     "description": "Data and backup"
+  },
+  "vaultAside": "Data that could not be opened",
+  "@vaultAside": {
+    "description": "Data settings: data that could not be opened and was put aside"
+  },
+  "vaultAsideDetail": "Put aside: {day}. Tap to try again.",
+  "@vaultAsideDetail": {
+    "description": "Data settings: data that could not be opened and was put aside",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultAsideTitle": "Bring this data back?",
+  "@vaultAsideTitle": {
+    "description": "Data settings: data that could not be opened and was put aside"
+  },
+  "vaultAsideMessage": "It replaces everything currently in Vaelo.",
+  "@vaultAsideMessage": {
+    "description": "Data settings: data that could not be opened and was put aside"
+  },
+  "vaultAsideFailed": "This data still cannot be opened.",
+  "@vaultAsideFailed": {
+    "description": "Data settings: data that could not be opened and was put aside"
   },
   "dataSamples": "Delete sample data",
   "@dataSamples": {
@@ -4923,7 +5330,7 @@
   "@privacyRemindersTitle": {
     "description": "Privacy"
   },
-  "privacyReminders": "Notifications are created on your device and hide their content on the lock screen if you set Android to do so.",
+  "privacyReminders": "Notifications are created on your device and hide their content on the lock screen if you set Android to do so. For reminders and the widget, the titles to show are also kept outside the encrypted database, in a folder that other apps cannot read.",
   "@privacyReminders": {
     "description": "Privacy"
   },
@@ -4931,7 +5338,7 @@
   "@privacyBackupTitle": {
     "description": "Privacy"
   },
-  "privacyBackup": "Data leaves Vaelo only when you create a backup or export yourself. Android's automatic cloud backup is switched off for this app.",
+  "privacyBackup": "Data leaves Vaelo only when you create a backup, choose a folder for automatic backups, or save something as a file. Android's automatic cloud backup is switched off for this app.",
   "@privacyBackup": {
     "description": "Privacy"
   },
@@ -5002,6 +5409,10 @@
   "readySampleNote": "You can delete the sample data any time under Settings, Data and backup.",
   "@readySampleNote": {
     "description": "First start"
+  },
+  "readyRestore": "I have a backup",
+  "@readyRestore": {
+    "description": "Welcome: button for people who already have a backup"
   },
   "readyLoading": "Preparing your day…",
   "@readyLoading": {

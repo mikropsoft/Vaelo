@@ -5,4 +5,6 @@
     <color name="widget_ink">#1E2430</color>
     <color name="widget_soft">#5E6675</color>
     <color name="widget_accent">#C2481F</color>
+    <color name="widget_late">#C62839</color>
+    <color name="widget_line">#8A92A1</color>
 </resources>

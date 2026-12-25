@@ -16,6 +16,7 @@ import 'package:vaelo/features/finance/data/drift_finance_repository.dart';
 import 'package:vaelo/features/focus/data/drift_focus_repository.dart';
 import 'package:vaelo/features/goals/data/drift_goal_repository.dart';
 import 'package:vaelo/features/habits/data/drift_habit_repository.dart';
+import 'package:vaelo/features/habits/domain/habit_math.dart';
 import 'package:vaelo/features/journal/data/drift_journal_repository.dart';
 import 'package:vaelo/features/notes/data/drift_note_repository.dart';
 import 'package:vaelo/features/review/data/drift_review_repository.dart';
@@ -49,7 +50,7 @@ class TestVault {
   late final journal = DriftJournalRepository(db, _clock);
   late final reviews = DriftReviewRepository(db, _clock);
   late final experience = DriftExperienceRepository(db, _clock);
-  late final categories = DriftCategoryRepository(db);
+  late final categories = DriftCategoryRepository(db, _clock);
   late final settings = DriftSettingsRepository(db);
   late final backup = BackupService(db, _clock);
   late final trash = TrashStore(db, _clock);
@@ -70,9 +71,12 @@ class TestVault {
     tasks: await tasks.watchAll().first,
     postponements: await tasks.watchPostponements().first,
     habits: await habits.watchHabits().first,
-    habitLogs: await habits.watchLogs().first,
-    habitChanges: await habits.watchChanges().first,
-    habitPauses: await habits.watchPauses().first,
+    habitProgress: HabitProgress.all(
+      await habits.watchHabits().first,
+      await habits.watchLogs().first,
+      changes: await habits.watchChanges().first,
+      pauses: await habits.watchPauses().first,
+    ),
     goals: await goals.watchAll().first,
     notes: await notes.watchAll().first,
     entries: await finance.watchEntries().first,

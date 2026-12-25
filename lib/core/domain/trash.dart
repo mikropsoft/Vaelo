@@ -1,6 +1,18 @@
 import 'failures.dart';
 
-enum TrashKind { task, habit, goal, note, event, entry, subscription, journal, focus }
+enum TrashKind {
+  task,
+  habit,
+  goal,
+  note,
+  event,
+  entry,
+  subscription,
+  journal,
+  focus,
+  intention,
+  category,
+}
 
 /// Something the user deleted. [content] holds its rows as JSON.
 class TrashItem {

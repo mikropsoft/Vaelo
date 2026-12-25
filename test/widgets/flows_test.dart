@@ -1,9 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/core/notifications/planned_reminder.dart';
+import 'package:vaelo/core/notifications/reminder_actions.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/widgets/controls.dart';
 import 'package:vaelo/features/achievements/presentation/unlock_watcher.dart';
+import 'package:vaelo/features/focus/domain/focus.dart';
 import 'package:vaelo/features/focus/presentation/focus_controller.dart';
 import 'package:vaelo/features/review/presentation/review_notes.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
@@ -124,18 +127,21 @@ void main() {
     await app.tap(find.text('Start focusing'));
     expect(find.text('25:00'), findsWidgets);
     expect(
-      app.gateway.scheduled[FocusController.endNoticeId]!.when,
+      app.gateway.scheduled[FocusController.endNoticeId(FocusPhase.focus)]!.when,
       _now.add(const Duration(minutes: 25)),
     );
 
     app.now = _now.add(const Duration(minutes: 10));
     await app.tap(find.text('Pause'));
-    expect(app.gateway.scheduled, isNot(contains(FocusController.endNoticeId)));
+    expect(
+      app.gateway.scheduled,
+      isNot(contains(FocusController.endNoticeId(FocusPhase.focus))),
+    );
     app.now = _now.add(const Duration(minutes: 40));
     await app.tap(find.text('Resume'));
     expect(find.text('15:00'), findsWidgets);
     expect(
-      app.gateway.scheduled[FocusController.endNoticeId]!.when,
+      app.gateway.scheduled[FocusController.endNoticeId(FocusPhase.focus)]!.when,
       _now.add(const Duration(minutes: 55)),
     );
 
@@ -166,7 +172,84 @@ void main() {
     await app.stop();
   });
 
-  testWidgets('spending beyond a budget warns once', (tester) async {
+  testWidgets('the timer can be led from its notification', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    Future<void> press(ReminderAction action) async {
+      expect(app.gateway.buttons[FocusController.liveNoticeId], contains(action));
+      await app.container.read(reminderActionsProvider).run(action, null);
+      await app.settle();
+    }
+
+    await app.go('/focus');
+    await app.tap(find.text('Start focusing'));
+    app.now = _now.add(const Duration(minutes: 5));
+    await press(ReminderAction.focusPause);
+    expect(find.text('Resume'), findsOneWidget);
+    expect(app.gateway.countdowns[FocusController.liveNoticeId], isNull);
+
+    app.now = _now.add(const Duration(minutes: 15));
+    await press(ReminderAction.focusResume);
+    expect(find.text('20:00'), findsWidgets);
+    app.now = _now.add(const Duration(minutes: 17));
+    await press(ReminderAction.focusFinish);
+    await app.dismissCelebrations();
+    expect(app.container.read(sessionsProvider).value!.single.elapsedSeconds, 7 * 60);
+    expect(app.gateway.countdowns, isNot(contains(FocusController.liveNoticeId)));
+
+    // The notice about the end offers what comes next.
+    await app.container.read(reminderActionsProvider).run(ReminderAction.focusNext, null);
+    await app.settle();
+    expect(app.container.read(activeFocusProvider).value!.phase, FocusPhase.shortBreak);
+    await app.stop();
+  });
+
+  testWidgets('rounds and breaks can follow by themselves', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await tester.runAsync(
+      () async => app.container.read(updateSettingsProvider)(
+        (s) => s.copyWith(focusPlan: const FocusPlan(autoStart: true)),
+      ),
+    );
+    final controller = app.container.read(focusControllerProvider);
+    await controller.start();
+    await app.settle();
+    app.now = _now.add(const Duration(minutes: 25, seconds: 2));
+    await controller.settle();
+    await app.dismissCelebrations();
+    final pause = app.container.read(activeFocusProvider).value!;
+    expect((pause.phase, pause.round), (FocusPhase.shortBreak, 1));
+
+    // Nobody was there for the end of the break.
+    app.now = app.now.add(const Duration(hours: 2));
+    await controller.settle();
+    await app.settle();
+    expect(app.container.read(activeFocusProvider).value, isNull);
+    expect(app.container.read(sessionsProvider).value, hasLength(1));
+    await app.stop();
+  });
+
+  testWidgets('the screen stays on only while the timer runs in front', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await app.go('/focus');
+    await app.tap(find.text('Start focusing'));
+    expect(app.system.awake, isFalse, reason: 'has to be chosen');
+    await tester.runAsync(
+      () async => app.container.read(updateSettingsProvider)(
+        (s) => s.copyWith(focusPlan: const FocusPlan(keepAwake: true)),
+      ),
+    );
+    await app.settle();
+    expect(app.system.awake, isTrue);
+    await app.tap(find.text('Pause'));
+    expect(app.system.awake, isFalse);
+    await app.tap(find.text('Resume'));
+    expect(app.system.awake, isTrue);
+    await app.go('/');
+    expect(app.system.awake, isFalse);
+    await app.stop();
+  });
+
+  testWidgets('a budget warns when it runs low and when it is used up', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     await tester.runAsync(() async {
       await app.container
@@ -175,14 +258,18 @@ void main() {
     });
     await app.settle();
     await app.go('/finance');
-    for (final amount in ['60', '15.50']) {
+    for (final amount in ['30', '13', '1', '16', '15.50']) {
       await app.tap(label('New entry').first);
       await tester.enterText(field(0), amount);
       await app.tap(find.text('Save'));
       await app.dismissCelebrations();
     }
     expect(find.text(r'$75.50'), findsWidgets);
-    expect(app.gateway.shown.length, 1);
+    final formats = app.container.read(formatsProvider);
+    expect(app.gateway.shown.map((n) => n.title), [
+      formats.l10n.notifyBudgetCloseTitle,
+      formats.l10n.notifyBudgetTitle,
+    ]);
     await app.stop();
   });
 

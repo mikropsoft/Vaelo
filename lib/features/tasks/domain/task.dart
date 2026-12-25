@@ -114,19 +114,23 @@ class Postponement {
   final Day day;
 }
 
-/// Where a task stood before it was moved.
+/// Where a task stood before it was moved or skipped.
 class TaskMove {
   const TaskMove({
     required this.taskId,
     required this.dueDay,
     required this.seriesDay,
-    required this.postponementId,
+    this.postponementId,
+    this.doneSteps = const [],
   });
 
   final int taskId;
   final Day? dueDay;
   final Day? seriesDay;
   final int? postponementId;
+
+  /// Steps that were ticked off and start afresh on the next date.
+  final List<int> doneSteps;
 }
 
 class SubtaskDraft {
@@ -173,14 +177,22 @@ abstract interface class TaskRepository {
 
   Future<int> save(TaskDraft draft);
   Future<void> setDone(int id, {required bool done});
+  Future<void> setAllDone(Iterable<int> ids, {required bool done});
   Future<void> setSubtaskDone(int subtaskId, {required bool done});
 
   /// Moves tasks to [day] and returns what is needed to take that back. A
   /// repeating task only moves this one occurrence.
   Future<List<TaskMove>> reschedule(Iterable<int> ids, Day day);
+
+  /// Leaves out this date of a repeating task and moves it on to the next one.
+  /// Returns null if the task does not repeat.
+  Future<TaskMove?> skip(int id);
+
+  /// Takes [reschedule] or [skip] back.
   Future<void> undoReschedule(List<TaskMove> moves);
   Future<void> reorder(List<int> orderedIds);
 
   /// Moves the task to the trash and returns its place there.
   Future<int?> delete(int id);
+  Future<List<int>> deleteAll(Iterable<int> ids);
 }

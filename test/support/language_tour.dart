@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/app/vault_rescue.dart';
 import 'package:vaelo/core/domain/hue.dart';
@@ -24,6 +25,7 @@ import 'package:vaelo/features/finance/presentation/entry_editor.dart';
 import 'package:vaelo/features/finance/presentation/subscription_editor.dart';
 import 'package:vaelo/features/focus/presentation/focus_plan_sheet.dart';
 import 'package:vaelo/features/goals/presentation/goal_editor.dart';
+import 'package:vaelo/features/habits/presentation/habit_count_sheet.dart';
 import 'package:vaelo/features/habits/presentation/habit_editor.dart';
 import 'package:vaelo/features/habits/presentation/habit_order_sheet.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
@@ -171,6 +173,8 @@ class _Tour {
       'subscription': showSubscriptionEditor,
       'event': (context) => showEventEditor(context, day: day),
       'habit order': showHabitOrder,
+      'habit count': (context) =>
+          showHabitCount(context, habitId: data.habits.first.id, day: day),
       'new password': choosePassword,
       'password': askPassword,
       'rescue': (context) => Navigator.of(
@@ -265,6 +269,31 @@ class _Tour {
     await app.settle(6);
     _look();
     await app.tap(find.bySemanticsLabel(l10n.commonDelete));
+    _look();
+
+    _place = 'selected tasks';
+    await app.go('/tasks');
+    await app.tap(find.bySemanticsLabel(l10n.tasksSelect));
+    await app.tap(find.bySemanticsLabel(l10n.tasksSelectAll));
+    _look();
+
+    _place = 'shared text';
+    await app.go('/');
+    app.system.onShare!(_typed.first);
+    await app.settle(6);
+    _look();
+
+    _place = 'automatic backup';
+    FlutterSecureStorage.setMockInitialValues({});
+    app.folders.next = (folder: 'content://copies', name: 'Documents');
+    await app.go('/settings/data');
+    await app.scrollTo(find.text(l10n.autoBackup));
+    await app.tap(find.text(l10n.autoBackup));
+    await app.tap(find.text(l10n.dataBackupWithout));
+    await _read(find.byType(CustomScrollView).hitTestable());
+    await app.go('/settings/data');
+    await app.scrollTo(find.text(l10n.autoBackup));
+    await app.tap(find.text(l10n.autoBackup));
     _look();
 
     _place = 'search';

@@ -21,6 +21,7 @@ import '../../../core/widgets/states.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/habit_math.dart';
 import 'habit_check.dart';
+import 'habit_count_sheet.dart';
 import 'habit_editor.dart';
 import 'habit_labels.dart';
 import 'habit_pause.dart';
@@ -120,6 +121,11 @@ class HabitDetailPage extends ConsumerWidget {
                           scheduleLabel(context.fmt, habit.schedule),
                           style: context.text.labelSoft,
                         ),
+                        if (progress.targetOn(today) > 1)
+                          LinkAction(
+                            label: countLabel(progress, today),
+                            onTap: () => showHabitCount(context, habitId: habit.id, day: today),
+                          ),
                         if (habit.description.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Text(habit.description, style: context.text.caption),
@@ -226,6 +232,10 @@ class _HistoryState extends ConsumerState<_History> {
                   progress.isDoneOn(day) ? l10n.habitsDone : l10n.habitsNotDone,
               onTap: (day) {
                 if (day.isAfter(today)) return;
+                if (progress.targetOn(day) > 1) {
+                  showHabitCount(context, habitId: progress.habit.id, day: day);
+                  return;
+                }
                 ref
                     .read(habitRepositoryProvider)
                     .setCount(

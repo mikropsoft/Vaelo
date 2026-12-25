@@ -66,6 +66,7 @@ class Habit {
     required this.icon,
     required this.schedule,
     required this.targetCount,
+    this.unit = '',
     required this.goalId,
     required this.startDay,
     required this.reminderMinutes,
@@ -84,6 +85,9 @@ class Habit {
 
   /// How many times per day it takes to count the day as done.
   final int targetCount;
+
+  /// What is counted, in the user's own words, or empty.
+  final String unit;
   final int? goalId;
   final Day startDay;
   final int? reminderMinutes;
@@ -100,14 +104,12 @@ class HabitLog {
     required this.habitId,
     required this.day,
     required this.count,
-    required this.loggedAt,
   });
 
   final int id;
   final int habitId;
   final Day day;
   final int count;
-  final DateTime loggedAt;
 }
 
 /// The schedule and target a habit had before [untilDay].
@@ -157,6 +159,7 @@ class HabitDraft {
     required this.icon,
     this.schedule = const HabitSchedule.daily(),
     this.targetCount = 1,
+    this.unit = '',
     this.goalId,
     required this.startDay,
     this.reminderMinutes,
@@ -170,6 +173,7 @@ class HabitDraft {
   final String icon;
   final HabitSchedule schedule;
   final int targetCount;
+  final String unit;
   final int? goalId;
   final Day startDay;
   final int? reminderMinutes;

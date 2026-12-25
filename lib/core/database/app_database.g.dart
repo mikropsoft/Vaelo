@@ -2697,6 +2697,16 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
   @override
   late final GeneratedColumn<int> goalId = GeneratedColumn<int>(
@@ -2765,6 +2775,7 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     icon,
     schedule,
     targetCount,
+    unit,
     goalId,
     startDay,
     reminderMinutes,
@@ -2818,6 +2829,9 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
       );
     } else if (isInserting) {
       context.missing(_targetCountMeta);
+    }
+    if (data.containsKey('unit')) {
+      context.handle(_unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
     }
     if (data.containsKey('goal_id')) {
       context.handle(_goalIdMeta, goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta));
@@ -2889,6 +2903,10 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
         DriftSqlType.int,
         data['${effectivePrefix}target_count'],
       )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
       goalId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}goal_id'],
@@ -2940,6 +2958,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
   final Value<String> icon;
   final Value<HabitSchedule> schedule;
   final Value<int> targetCount;
+  final Value<String> unit;
   final Value<int?> goalId;
   final Value<Day> startDay;
   final Value<int?> reminderMinutes;
@@ -2955,6 +2974,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.icon = const Value.absent(),
     this.schedule = const Value.absent(),
     this.targetCount = const Value.absent(),
+    this.unit = const Value.absent(),
     this.goalId = const Value.absent(),
     this.startDay = const Value.absent(),
     this.reminderMinutes = const Value.absent(),
@@ -2971,6 +2991,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     required String icon,
     required HabitSchedule schedule,
     required int targetCount,
+    this.unit = const Value.absent(),
     this.goalId = const Value.absent(),
     required Day startDay,
     this.reminderMinutes = const Value.absent(),
@@ -2995,6 +3016,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Expression<String>? icon,
     Expression<String>? schedule,
     Expression<int>? targetCount,
+    Expression<String>? unit,
     Expression<int>? goalId,
     Expression<String>? startDay,
     Expression<int>? reminderMinutes,
@@ -3011,6 +3033,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       if (icon != null) 'icon': icon,
       if (schedule != null) 'schedule': schedule,
       if (targetCount != null) 'target_count': targetCount,
+      if (unit != null) 'unit': unit,
       if (goalId != null) 'goal_id': goalId,
       if (startDay != null) 'start_day': startDay,
       if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
@@ -3029,6 +3052,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Value<String>? icon,
     Value<HabitSchedule>? schedule,
     Value<int>? targetCount,
+    Value<String>? unit,
     Value<int?>? goalId,
     Value<Day>? startDay,
     Value<int?>? reminderMinutes,
@@ -3045,6 +3069,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       icon: icon ?? this.icon,
       schedule: schedule ?? this.schedule,
       targetCount: targetCount ?? this.targetCount,
+      unit: unit ?? this.unit,
       goalId: goalId ?? this.goalId,
       startDay: startDay ?? this.startDay,
       reminderMinutes: reminderMinutes ?? this.reminderMinutes,
@@ -3081,6 +3106,9 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     if (targetCount.present) {
       map['target_count'] = Variable<int>(targetCount.value);
     }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
     if (goalId.present) {
       map['goal_id'] = Variable<int>(goalId.value);
     }
@@ -3115,6 +3143,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
           ..write('icon: $icon, ')
           ..write('schedule: $schedule, ')
           ..write('targetCount: $targetCount, ')
+          ..write('unit: $unit, ')
           ..write('goalId: $goalId, ')
           ..write('startDay: $startDay, ')
           ..write('reminderMinutes: $reminderMinutes, ')
@@ -3242,10 +3271,6 @@ class $HabitLogsTable extends HabitLogs with TableInfo<$HabitLogsTable, HabitLog
       count: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}count'],
-      )!,
-      loggedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}logged_at'],
       )!,
     );
   }
@@ -13594,6 +13619,7 @@ typedef $$HabitsTableCreateCompanionBuilder = HabitsCompanion Function({
   required String icon,
   required HabitSchedule schedule,
   required int targetCount,
+  Value<String> unit,
   Value<int?> goalId,
   required Day startDay,
   Value<int?> reminderMinutes,
@@ -13610,6 +13636,7 @@ typedef $$HabitsTableUpdateCompanionBuilder = HabitsCompanion Function({
   Value<String> icon,
   Value<HabitSchedule> schedule,
   Value<int> targetCount,
+  Value<String> unit,
   Value<int?> goalId,
   Value<Day> startDay,
   Value<int?> reminderMinutes,
@@ -13740,6 +13767,9 @@ class $$HabitsTableFilterComposer extends Composer<_$AppDatabase, $HabitsTable> 
     column: $table.targetCount,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<Day, Day, String> get startDay => $composableBuilder(
     column: $table.startDay,
@@ -13895,6 +13925,9 @@ class $$HabitsTableOrderingComposer extends Composer<_$AppDatabase, $HabitsTable
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get startDay =>
       $composableBuilder(column: $table.startDay, builder: (column) => ColumnOrderings(column));
 
@@ -13985,6 +14018,9 @@ class $$HabitsTableAnnotationComposer extends Composer<_$AppDatabase, $HabitsTab
 
   GeneratedColumn<int> get targetCount =>
       $composableBuilder(column: $table.targetCount, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<Day, String> get startDay =>
       $composableBuilder(column: $table.startDay, builder: (column) => column);
@@ -14143,6 +14179,7 @@ class $$HabitsTableTableManager
                 Value<String> icon = const Value.absent(),
                 Value<HabitSchedule> schedule = const Value.absent(),
                 Value<int> targetCount = const Value.absent(),
+                Value<String> unit = const Value.absent(),
                 Value<int?> goalId = const Value.absent(),
                 Value<Day> startDay = const Value.absent(),
                 Value<int?> reminderMinutes = const Value.absent(),
@@ -14158,6 +14195,7 @@ class $$HabitsTableTableManager
                 icon: icon,
                 schedule: schedule,
                 targetCount: targetCount,
+                unit: unit,
                 goalId: goalId,
                 startDay: startDay,
                 reminderMinutes: reminderMinutes,
@@ -14175,6 +14213,7 @@ class $$HabitsTableTableManager
                 required String icon,
                 required HabitSchedule schedule,
                 required int targetCount,
+                Value<String> unit = const Value.absent(),
                 Value<int?> goalId = const Value.absent(),
                 required Day startDay,
                 Value<int?> reminderMinutes = const Value.absent(),
@@ -14190,6 +14229,7 @@ class $$HabitsTableTableManager
                 icon: icon,
                 schedule: schedule,
                 targetCount: targetCount,
+                unit: unit,
                 goalId: goalId,
                 startDay: startDay,
                 reminderMinutes: reminderMinutes,

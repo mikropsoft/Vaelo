@@ -16,6 +16,47 @@ import 'package:vaelo/features/tasks/domain/task.dart';
 import '../support/test_vault.dart';
 
 void main() {
+  test('an event never ends before it begins', () async {
+    final v = TestVault();
+    final start = v.today.addDays(20);
+    await v.events.save(
+      EventDraft(
+        title: 'Course',
+        startDay: start,
+        endDay: start,
+        hue: Hue.sky,
+        recurrence: const Recurrence(unit: RecurrenceUnit.weekly),
+        untilDay: v.today,
+      ),
+    );
+    final event = (await v.events.watchAll().first).single;
+    expect(event.within(DayRange(v.today, v.today.addDays(365))), hasLength(1));
+  });
+
+  test('skipping a date of a task starts its steps afresh, and can be undone', () async {
+    final v = TestVault();
+    final id = await v.tasks.save(
+      TaskDraft(
+        title: 'Clean',
+        dueDay: v.today,
+        recurrence: const Recurrence(unit: RecurrenceUnit.weekly),
+        subtasks: const [SubtaskDraft(title: 'Kitchen')],
+      ),
+    );
+    Future<TaskItem> item() async => (await v.tasks.watchAll().first).single;
+    await v.tasks.setSubtaskDone((await item()).subtasks.single.id, done: true);
+    final move = await v.tasks.skip(id);
+    expect((await item()).task.dueDay, v.today.addDays(7));
+    expect((await item()).subtasks.single.done, isFalse);
+    expect(await v.xp(XpSource.task), isEmpty, reason: 'skipping is not doing');
+    expect(await v.tasks.watchPostponements().first, isEmpty, reason: 'nor putting off');
+    await v.tasks.undoReschedule([move!]);
+    expect((await item()).task.dueDay, v.today);
+    expect((await item()).subtasks.single.done, isTrue);
+    final once = await v.tasks.save(const TaskDraft(title: 'Once'));
+    expect(await v.tasks.skip(once), isNull);
+  });
+
   group('a repeating event', () {
     EventDraft lesson(TestVault v, {int? id, Day? until}) => EventDraft(
       id: id,

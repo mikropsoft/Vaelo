@@ -14,8 +14,12 @@ enum UnlockResult {
 /// What only Android itself can do, so everything else can be tested without
 /// a device. MainActivity.kt answers.
 abstract interface class SystemBridge {
-  /// [onOpen] receives how the app was opened, now and later.
-  Future<void> initialize({required void Function(AppEntry entry) onOpen});
+  /// [onOpen] receives how the app was opened, now and later, and [onShare]
+  /// text that another app hands over.
+  Future<void> initialize({
+    required void Function(AppEntry entry) onOpen,
+    required void Function(String text) onShare,
+  });
 
   Future<bool> hasScreenLock();
 
@@ -25,6 +29,9 @@ abstract interface class SystemBridge {
   /// Shows an empty card in the list of recent apps.
   Future<void> hideContent({required bool hidden});
 
+  /// Whether the screen stays on while the app is in front.
+  Future<void> keepAwake({required bool on});
+
   /// What a long press on the app icon offers.
   Future<void> setShortcuts(Map<AppEntry, String> labels);
 }
@@ -33,15 +40,20 @@ class AndroidSystemBridge implements SystemBridge {
   static const _channel = MethodChannel('vaelo/system');
 
   @override
-  Future<void> initialize({required void Function(AppEntry entry) onOpen}) async {
+  Future<void> initialize({
+    required void Function(AppEntry entry) onOpen,
+    required void Function(String text) onShare,
+  }) async {
     void open(Object? name) {
       if (AppEntry.values.asNameMap()[name] case final entry?) onOpen(entry);
     }
 
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'open') open(call.arguments);
+      if (call.method == 'share') onShare(call.arguments as String);
     });
     open(await _channel.invokeMethod<String>('takeEntry'));
+    if (await _channel.invokeMethod<String>('takeText') case final text?) onShare(text);
   }
 
   @override
@@ -56,6 +68,9 @@ class AndroidSystemBridge implements SystemBridge {
   @override
   Future<void> hideContent({required bool hidden}) =>
       _channel.invokeMethod('hideContent', hidden);
+
+  @override
+  Future<void> keepAwake({required bool on}) => _channel.invokeMethod('keepAwake', on);
 
   @override
   Future<void> setShortcuts(Map<AppEntry, String> labels) => _channel.invokeMethod(

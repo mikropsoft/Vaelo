@@ -118,7 +118,7 @@ void main() {
       ),
     );
     await v.tasks.save(TaskDraft(title: 'Dig', categoryId: category));
-    await v.categories.delete(category);
+    await v.categories.delete(category, title: 'Garden');
     expect((await v.tasks.watchAll().first).single.task.categoryId, isNull);
   });
 

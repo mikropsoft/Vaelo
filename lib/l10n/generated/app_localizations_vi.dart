@@ -40,6 +40,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonUndo => 'Hoàn tác';
 
   @override
+  String get commonRedo => 'Làm lại';
+
+  @override
   String get commonAdd => 'Thêm';
 
   @override
@@ -107,6 +110,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không đọc được khóa bảo vệ dữ liệu của bạn. Chưa có gì bị xóa. Khởi động lại điện thoại thường sẽ giúp được.';
 
   @override
+  String get vaultMessageFull =>
+      'Điện thoại này đã hết chỗ trống. Chưa có gì bị xóa. Hãy giải phóng một ít dung lượng rồi thử lại.';
+
+  @override
+  String get vaultMessageUpgrade =>
+      'Không thể chuẩn bị dữ liệu của bạn cho phiên bản Vaelo này. Dữ liệu vẫn còn đó, nguyên như cũ. Hãy khởi động lại điện thoại rồi thử lại.';
+
+  @override
+  String get vaultMessageOther =>
+      'Đã có lỗi khi mở dữ liệu của bạn. Chưa có gì bị xóa. Khởi động lại điện thoại thường sẽ giúp được.';
+
+  @override
   String get vaultRetry => 'Thử lại';
 
   @override
@@ -121,8 +136,18 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String vaultRestoreAside(int days, String date, String rows) {
+    return 'Dữ liệu không mở được sẽ được để riêng trong $days ngày và thay bằng bản sao lưu ngày $date với $rows.';
+  }
+
+  @override
   String get vaultResetMessage =>
       'Dữ liệu không mở được sẽ bị xóa vĩnh viễn và Vaelo bắt đầu lại từ đầu.';
+
+  @override
+  String vaultResetAside(int days) {
+    return 'Dữ liệu không mở được sẽ được để riêng trong $days ngày và Vaelo bắt đầu lại từ đầu. Trong Cài đặt → Dữ liệu và sao lưu, bạn có thể thử mở lại.';
+  }
 
   @override
   String get dayToday => 'Hôm nay';
@@ -142,6 +167,12 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String durationMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes phút');
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(seconds, locale: localeName, other: '$seconds giây');
     return '$_temp0';
   }
 
@@ -488,6 +519,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifyBudgetTitle => 'Đã hết ngân sách';
 
   @override
+  String get notifyBudgetCloseTitle => 'Ngân sách sắp hết';
+
+  @override
   String notifyBudgetBody(String name, String spent, String budget) {
     return '$name: đã chi $spent trên $budget trong tháng này.';
   }
@@ -544,10 +578,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get channelBackup => 'Nhắc sao lưu';
 
   @override
+  String get channelGoals => 'Nhắc mục tiêu';
+
+  @override
+  String get channelSummary => 'Tổng quan trong ngày';
+
+  @override
   String get notifyActionDone => 'Xong';
 
   @override
-  String get notifyActionSnooze => 'Sau 1 giờ';
+  String notifyActionSnooze(String time) {
+    return 'Sau $time';
+  }
 
   @override
   String notifyIncomeTitle(String name) {
@@ -576,6 +618,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String notifyBackupLast(String date) {
     return 'Bản sao lưu gần nhất của bạn là ngày $date.';
   }
+
+  @override
+  String get notifySummaryTitle => 'Ngày của bạn';
 
   @override
   String get tasksTitle => 'Việc';
@@ -758,6 +803,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tasksDeleteTitle => 'Xóa việc này?';
 
   @override
+  String tasksSkippedToast(String day) {
+    return 'Đã bỏ qua. Lần tới: $day';
+  }
+
+  @override
   String get tasksEmptyTodayTitle => 'Hôm nay không còn gì';
 
   @override
@@ -810,10 +860,64 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tasksStartFocus => 'Tập trung vào việc này';
 
   @override
-  String get tasksFilterTitle => 'Lọc việc';
+  String get tasksFilterTitle => 'Sắp xếp và lọc';
 
   @override
   String get tasksFilterReset => 'Đặt lại bộ lọc';
+
+  @override
+  String get tasksSort => 'Sắp xếp theo';
+
+  @override
+  String get tasksSortOwn => 'Thứ tự của tôi';
+
+  @override
+  String get tasksSortDue => 'Hạn';
+
+  @override
+  String get tasksSortPriority => 'Ưu tiên';
+
+  @override
+  String get tasksSortTitle => 'Tiêu đề';
+
+  @override
+  String get tasksSortNewest => 'Mới nhất trước';
+
+  @override
+  String get tasksSelect => 'Chọn việc';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Đã chọn $count');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectAll => 'Chọn tất cả';
+
+  @override
+  String get tasksMove => 'Chuyển';
+
+  @override
+  String tasksMovedTo(String day) {
+    return 'Ngày mới: $day';
+  }
+
+  @override
+  String tasksDoneMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã xong $count việc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Xóa $count việc?');
+    return '$_temp0';
+  }
 
   @override
   String get tasksOverdue => 'Quá hạn';
@@ -867,6 +971,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get habitsFieldTarget => 'Số lần mỗi ngày';
+
+  @override
+  String get habitsFieldUnit => 'Đơn vị';
+
+  @override
+  String get habitsFieldUnitHint => 'cốc, phút, trang…';
+
+  @override
+  String get habitsReachTarget => 'Điền đủ mục tiêu';
 
   @override
   String get habitsFieldStart => 'Ngày bắt đầu';
@@ -977,6 +1090,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String habitsMarkCount(String name, String done, String total) {
     return '$name: hôm nay $done trên $total. Thêm một lần';
+  }
+
+  @override
+  String habitsOpenCount(String name, String done, String total) {
+    return '$name: hôm nay $done trên $total. Đổi số lượng';
   }
 
   @override
@@ -1377,6 +1495,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notesFormatBullets => 'Danh sách dấu đầu dòng';
+
+  @override
+  String get notesSaveAs => 'Lưu thành tệp';
 
   @override
   String get notesFormatQuote => 'Trích dẫn';
@@ -1786,7 +1907,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarFieldUntil => 'Lặp lại đến';
 
   @override
-  String get calendarRepeatDetail => 'Thay đổi áp dụng cho mọi ngày';
+  String get calendarSaveTitle => 'Bạn muốn đổi gì?';
 
   @override
   String get focusTitle => 'Tập trung';
@@ -1870,6 +1991,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Mục tiêu mỗi ngày';
+
+  @override
+  String get focusAutoStart => 'Tự động tiếp tục';
+
+  @override
+  String get focusAutoStartDetail =>
+      'Các vòng và giờ nghỉ nối tiếp nhau mà không cần chạm khi Vaelo đang mở';
+
+  @override
+  String get focusKeepAwake => 'Giữ màn hình sáng';
+
+  @override
+  String get focusKeepAwakeDetail => 'Khi đồng hồ đang hiện trên màn hình';
 
   @override
   String get focusTask => 'Đang làm';
@@ -2197,6 +2331,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reviewIntentionRemove => 'Xóa dự định';
+
+  @override
+  String get reviewIntention => 'Dự định';
 
   @override
   String get reviewNoIntentions => 'Chưa đặt gì cho tuần này.';
@@ -2860,6 +2997,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dashCreateTitle => 'Bạn đang nghĩ gì?';
 
   @override
+  String get shareTitle => 'Bạn muốn biến nó thành gì?';
+
+  @override
   String get spark1 => 'Một việc làm xong hơn năm việc mới bắt đầu.';
 
   @override
@@ -3046,6 +3186,12 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bớt mờ và chuyển động, mượt hơn trên điện thoại cũ';
 
   @override
+  String get settingsCelebrations => 'Chúc mừng';
+
+  @override
+  String get settingsCelebrationsDetail => 'Hiện thông báo khi có cấp mới và huy hiệu mới';
+
+  @override
   String get settingsRegion => 'Ngôn ngữ và khu vực';
 
   @override
@@ -3097,6 +3243,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsLockMissing => 'Trước hết hãy đặt khóa màn hình cho điện thoại.';
 
   @override
+  String get settingsLockAfter => 'Khóa sau';
+
+  @override
+  String get settingsLockAtOnce => 'Ngay lập tức';
+
+  @override
   String get settingsHide => 'Ẩn trong ứng dụng gần đây';
 
   @override
@@ -3137,7 +3289,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifTopicFocus => 'Phiên tập trung và nghỉ';
 
   @override
-  String get notifTopicBudgets => 'Ngân sách đã dùng hết';
+  String get notifTopicBudgets => 'Ngân sách sắp hết';
+
+  @override
+  String get notifTopicGoals => 'Mục tiêu và cột mốc';
+
+  @override
+  String get notifSummary => 'Tổng quan trong ngày';
+
+  @override
+  String get notifSummaryDetail => 'Những gì đã lên kế hoạch, mỗi ngày vào giờ này';
+
+  @override
+  String get notifSnooze => 'Thời gian hoãn';
+
+  @override
+  String get notifSnoozeDetail => 'Khi bạn hoãn một lời nhắc';
 
   @override
   String get notifAllDay => 'Giờ nhắc cho mục cả ngày';
@@ -3230,6 +3397,88 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dataExportSaved => 'Đã lưu tệp';
 
   @override
+  String get dataExportPages => 'Tệp PDF hoặc văn bản';
+
+  @override
+  String get exportFormat => 'Lưu dưới dạng';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfDetail => 'Đẹp trên giấy và trên mọi màn hình';
+
+  @override
+  String get exportText => 'Tệp văn bản';
+
+  @override
+  String get exportTextDetail => 'Chỉ có chữ, mở được ở mọi nơi';
+
+  @override
+  String get exportNothing => 'Chưa có gì để lưu.';
+
+  @override
+  String get calendarFileExport => 'Xuất lịch';
+
+  @override
+  String get calendarFileExportDetail => 'Tệp cho các ứng dụng lịch khác (.ics)';
+
+  @override
+  String get calendarFileImport => 'Nhập lịch';
+
+  @override
+  String get calendarFileImportDetail => 'Thêm các sự kiện trong tệp .ics';
+
+  @override
+  String calendarFileTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thêm $count sự kiện?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileMessage => 'Những gì đã có trong lịch của bạn vẫn giữ nguyên.';
+
+  @override
+  String calendarFileKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sự kiện đã có trong lịch của bạn và sẽ được bỏ qua.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileSimplified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sự kiện lặp lại theo cách Vaelo không biết. Chỉ thêm ngày đầu tiên.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã thêm $count sự kiện',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileNone => 'Tệp này không có sự kiện mới.';
+
+  @override
+  String get calendarFileError => 'Tệp này không phải là lịch.';
+
+  @override
   String get dataReset => 'Bắt đầu lại';
 
   @override
@@ -3313,6 +3562,39 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get autoBackup => 'Sao lưu tự động';
+
+  @override
+  String get autoBackupOff => 'Mỗi ngày lưu một bản sao vào thư mục bạn chọn';
+
+  @override
+  String autoBackupOn(String folder, int count) {
+    return 'Mỗi ngày vào “$folder”. Giữ lại $count bản gần nhất.';
+  }
+
+  @override
+  String get autoBackupFailed => 'Không lưu được bản sao gần nhất';
+
+  @override
+  String get autoBackupNow => 'Lưu một bản sao ngay';
+
+  @override
+  String get autoBackupChange => 'Đổi thư mục hoặc mật khẩu';
+
+  @override
+  String get autoBackupStop => 'Tắt';
+
+  @override
+  String get autoBackupStarted => 'Đã bật sao lưu tự động';
+
+  @override
+  String get autoBackupFolderError =>
+      'Vaelo không lưu được gì vào thư mục này. Hãy chọn thư mục khác.';
+
+  @override
+  String get autoBackupToast => 'Không lưu được bản sao lưu tự động. Hãy kiểm tra thư mục.';
+
+  @override
   String get dataPasswordTitle => 'Bản sao lưu này có mật khẩu';
 
   @override
@@ -3334,6 +3616,23 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get dataUndoRestoreMessage =>
       'Những gì có trong Vaelo trước khi khôi phục sẽ trở lại và thay thế những gì đang có.';
+
+  @override
+  String get vaultAside => 'Dữ liệu không mở được';
+
+  @override
+  String vaultAsideDetail(String day) {
+    return 'Để riêng: $day. Chạm để thử lại.';
+  }
+
+  @override
+  String get vaultAsideTitle => 'Khôi phục dữ liệu này?';
+
+  @override
+  String get vaultAsideMessage => 'Dữ liệu này sẽ thay thế mọi thứ hiện có trong Vaelo.';
+
+  @override
+  String get vaultAsideFailed => 'Vẫn chưa mở được dữ liệu này.';
 
   @override
   String get dataSamples => 'Xóa dữ liệu mẫu';
@@ -3567,14 +3866,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get privacyReminders =>
-      'Thông báo được tạo trên thiết bị của bạn và ẩn nội dung trên màn hình khóa nếu Android được đặt như vậy.';
+      'Thông báo được tạo trên thiết bị của bạn và ẩn nội dung trên màn hình khóa nếu Android được đặt như vậy. Để nhắc việc và hiển thị tiện ích, các tiêu đề cần hiện cũng được giữ ngoài cơ sở dữ liệu mã hóa, trong một thư mục mà ứng dụng khác không đọc được.';
 
   @override
   String get privacyBackupTitle => 'Bạn quyết định về bản sao';
 
   @override
   String get privacyBackup =>
-      'Dữ liệu chỉ rời Vaelo khi chính bạn tạo bản sao lưu hoặc xuất ra. Tính năng tự sao lưu lên đám mây của Android đã tắt cho ứng dụng này.';
+      'Dữ liệu chỉ rời Vaelo khi bạn tạo bản sao lưu, chọn thư mục để sao lưu tự động hoặc lưu thứ gì đó thành tệp. Tính năng tự sao lưu lên đám mây của Android đã tắt cho ứng dụng này.';
 
   @override
   String get welcomeTitle => 'Chào mừng đến với Vaelo';
@@ -3628,6 +3927,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get readySampleNote =>
       'Bạn có thể xóa dữ liệu mẫu bất cứ lúc nào trong Cài đặt, Dữ liệu và sao lưu.';
+
+  @override
+  String get readyRestore => 'Tôi có bản sao lưu';
 
   @override
   String get readyLoading => 'Đang chuẩn bị ngày của bạn…';

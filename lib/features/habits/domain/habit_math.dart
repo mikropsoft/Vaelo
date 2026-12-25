@@ -39,6 +39,30 @@ class HabitProgress {
            if (pause.habitId == habit.id) pause,
        ];
 
+  /// One calculator per habit, in the habits' order.
+  static List<HabitProgress> all(
+    List<Habit> habits,
+    List<HabitLog> logs, {
+    List<HabitChange> changes = const [],
+    List<HabitPause> pauses = const [],
+    int firstWeekday = DateTime.monday,
+  }) {
+    final byHabit = <int, List<HabitLog>>{};
+    for (final log in logs) {
+      byHabit.putIfAbsent(log.habitId, () => []).add(log);
+    }
+    return [
+      for (final habit in habits)
+        HabitProgress(
+          habit,
+          byHabit[habit.id] ?? const [],
+          changes: changes,
+          pauses: pauses,
+          firstWeekday: firstWeekday,
+        ),
+    ];
+  }
+
   final Habit habit;
   final Map<Day, int> counts;
 
@@ -48,6 +72,13 @@ class HabitProgress {
   final int firstWeekday;
 
   static const milestones = [7, 21, 30, 66, 100, 200, 365];
+
+  /// Nobody wants to tap more often than this to reach a target.
+  static const _mostTaps = 20;
+
+  /// Whether the target of [day] is reached tap by tap. Larger numbers, such as
+  /// pages or minutes, are entered instead.
+  bool isTapped(Day day) => targetOn(day) <= _mostTaps;
 
   HabitSchedule scheduleOn(Day day) {
     for (final change in changes) {
@@ -70,7 +101,14 @@ class HabitProgress {
     return null;
   }
 
-  bool isPausedOn(Day day) => pauses.isNotEmpty && pauseOn(day) != null;
+  late final Day? _archivedOn = habit.archivedAt == null ? null : Day.of(habit.archivedAt!);
+
+  /// Nothing is expected of a habit while it is paused or in the archive.
+  bool isPausedOn(Day day) {
+    final archivedOn = _archivedOn;
+    return archivedOn != null && !day.isBefore(archivedOn) ||
+        pauses.isNotEmpty && pauseOn(day) != null;
+  }
 
   int countOn(Day day) => counts[day] ?? 0;
   bool isDoneOn(Day day) {

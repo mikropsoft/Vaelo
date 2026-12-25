@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/app/vaelo_app.dart';
 import 'package:vaelo/app/vault_rescue.dart';
 import 'package:vaelo/core/database/app_database.dart';
+import 'package:vaelo/core/domain/failures.dart';
 import 'package:vaelo/core/providers/providers.dart';
-import 'package:vaelo/features/settings/presentation/backup_flow.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_gateway.dart';
@@ -83,13 +83,16 @@ void main() {
   /// Starts with a database that cannot be opened and collects what replaces it.
   Future<void> rescue(
     WidgetTester tester,
+    Object trouble,
     Future<void> Function(
       FakeFileStore files,
       List<String?> replaced,
       Future<void> Function(String text) tap,
     )
-    steps,
-  ) async {
+    steps, {
+    bool keepsOld = true,
+    bool opensAgain = false,
+  }) async {
     var broken = true;
     final replaced = <String?>[];
     final files = FakeFileStore();
@@ -100,15 +103,14 @@ void main() {
       overrides: [
         databaseProvider.overrideWith((ref) {
           final db = AppDatabase(
-            NativeDatabase.memory(
-              setup: (_) => broken ? throw StateError('the key is missing') : null,
-            ),
+            NativeDatabase.memory(setup: (_) => broken ? throw trouble : null),
           );
           ref.onDispose(db.close);
           return db;
         }),
         replaceVaultProvider.overrideWith(
-          (ref) => (backup) async {
+          (ref) => (backup, {required keepOld}) async {
+            expect(keepOld, keepsOld);
             replaced.add(backup);
             broken = false;
             ref.invalidate(databaseProvider);
@@ -140,6 +142,10 @@ void main() {
     await settle();
     expect(find.text('Vaelo cannot open your data'), findsOneWidget);
     await steps(files, replaced, tap);
+    if (opensAgain) {
+      broken = false;
+      await tap('Try again');
+    }
     expect(find.text('Vaelo cannot open your data'), findsNothing);
     expect(find.text('Get started'), findsOneWidget);
 
@@ -149,7 +155,8 @@ void main() {
   }
 
   testWidgets('data that cannot be opened is replaced by a backup', (tester) async {
-    await rescue(tester, (files, replaced, tap) async {
+    await rescue(tester, StateError('odd'), (files, replaced, tap) async {
+      expect(find.textContaining('Something went wrong while opening'), findsOneWidget);
       files.next = Uint8List.fromList([1, 2, 3]);
       await tap('Restore backup');
       expect(find.text('This file is not a Vaelo backup.'), findsOneWidget);
@@ -159,16 +166,19 @@ void main() {
       await tap('Cancel');
       expect(replaced, isEmpty, reason: 'nothing happens without a clear yes');
       await tap('Restore backup');
-      await tap('Restore backup');
-      expect(find.text('Are you sure?'), findsOneWidget);
-      expect(replaced, isEmpty);
+      expect(find.textContaining('is put aside for 30 days'), findsOneWidget);
       await tap('Restore backup');
       expect(jsonDecode(replaced.single!), isA<Map<String, dynamic>>());
     });
   });
 
-  testWidgets('without a backup it is possible to start over', (tester) async {
-    await rescue(tester, (files, replaced, tap) async {
+  testWidgets('without its key the old data goes for good, after asking twice', (tester) async {
+    await rescue(tester, const VaultLockedFailure('gone'), keepsOld: false, (
+      files,
+      replaced,
+      tap,
+    ) async {
+      expect(find.textContaining('The key that protects your data'), findsOneWidget);
       await tap('Start over');
       await tap('Start over');
       expect(find.text('Are you sure?'), findsOneWidget);
@@ -176,5 +186,23 @@ void main() {
       await tap('Start over');
       expect(replaced, [null]);
     });
+  });
+
+  testWidgets('a failed upgrade offers to start over', (tester) async {
+    await rescue(tester, const UpgradeFailure('odd'), (files, replaced, tap) async {
+      expect(find.textContaining('could not be prepared for this version'), findsOneWidget);
+      await tap('Start over');
+      await tap('Start over');
+      expect(replaced, [null]);
+    });
+  });
+
+  testWidgets('a full phone needs space and nothing else', (tester) async {
+    final full = SqliteException(extendedResultCode: 13, message: 'full');
+    await rescue(tester, full, (files, replaced, tap) async {
+      expect(find.textContaining('There is no space left on this phone'), findsOneWidget);
+      expect(find.text('Restore backup'), findsNothing);
+      expect(find.text('Start over'), findsNothing);
+    }, opensAgain: true);
   });
 }

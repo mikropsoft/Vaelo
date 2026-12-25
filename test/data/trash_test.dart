@@ -94,9 +94,34 @@ void main() {
       ),
     );
     final place = await v.finance.deleteEntry(id);
-    await v.categories.delete(category);
+    await v.categories.delete(category, title: 'Garden');
     await v.trash.restore(place!);
     expect((await v.snapshot()).entries.single.categoryId, isNull);
+  });
+
+  test('intentions and categories come back too', () async {
+    final v = TestVault();
+    final week = v.today.startOfWeek();
+    await v.reviews.addIntention(week, 'Sleep earlier');
+    final intention = (await v.snapshot()).intentions.single;
+    final place = await v.reviews.deleteIntention(intention.id);
+    expect((await v.snapshot()).intentions, isEmpty);
+    await v.trash.restore(place!);
+    expect((await v.snapshot()).intentions.single.title, 'Sleep earlier');
+
+    final garden = await v.categories.save(
+      const CategoryDraft(
+        module: CategoryModule.task,
+        name: 'Garden',
+        hue: Hue.leaf,
+        icon: 'leaf',
+      ),
+    );
+    await v.tasks.save(TaskDraft(title: 'Dig', categoryId: garden));
+    final gone = await v.categories.delete(garden, title: 'Garden');
+    expect((await v.snapshot()).tasks.single.task.categoryId, isNull);
+    await v.trash.restore(gone!);
+    expect((await v.snapshot()).tasks.single.task.categoryId, garden);
   });
 
   test('a journal entry never overwrites a newer one', () async {

@@ -40,6 +40,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonUndo => 'पहले जैसा करें';
 
   @override
+  String get commonRedo => 'फिर से करें';
+
+  @override
   String get commonAdd => 'जोड़ें';
 
   @override
@@ -107,6 +110,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपके डेटा की सुरक्षा करने वाली कुंजी नहीं पढ़ी जा सकी। कुछ भी मिटाया नहीं गया है। फ़ोन को फिर से चालू करने से अक्सर मदद मिलती है।';
 
   @override
+  String get vaultMessageFull =>
+      'इस फ़ोन में जगह नहीं बची है। कुछ भी मिटाया नहीं गया है। थोड़ी जगह खाली करें, फिर दोबारा कोशिश करें।';
+
+  @override
+  String get vaultMessageUpgrade =>
+      'आपका डेटा Vaelo के इस संस्करण के लिए तैयार नहीं हो सका। वह अब भी जैसा था वैसा ही मौजूद है। फ़ोन को फिर से चालू करें, फिर दोबारा कोशिश करें।';
+
+  @override
+  String get vaultMessageOther =>
+      'आपका डेटा खोलते समय कोई गड़बड़ी हुई। कुछ भी मिटाया नहीं गया है। फ़ोन को फिर से चालू करने से अक्सर मदद मिलती है।';
+
+  @override
   String get vaultRetry => 'फिर से कोशिश करें';
 
   @override
@@ -121,8 +136,18 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String vaultRestoreAside(int days, String date, String rows) {
+    return 'जो डेटा नहीं खुल रहा, वह $days दिन तक अलग रखा जाएगा और उसकी जगह $date का बैकअप ($rows) आएगा।';
+  }
+
+  @override
   String get vaultResetMessage =>
       'जो डेटा नहीं खुल रहा, वह हमेशा के लिए मिट जाएगा और Vaelo खाली शुरू होगा।';
+
+  @override
+  String vaultResetAside(int days) {
+    return 'जो डेटा नहीं खुल रहा, वह $days दिन तक अलग रखा जाएगा और Vaelo खाली शुरू होगा। सेटिंग → डेटा और बैकअप में आप उसे फिर से खोलने की कोशिश कर सकते हैं।';
+  }
 
   @override
   String get dayToday => 'आज';
@@ -142,6 +167,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String durationMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes मिनट');
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(seconds, locale: localeName, other: '$seconds से॰');
     return '$_temp0';
   }
 
@@ -499,6 +530,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifyBudgetTitle => 'बजट पूरा हुआ';
 
   @override
+  String get notifyBudgetCloseTitle => 'बजट खत्म होने वाला है';
+
+  @override
   String notifyBudgetBody(String name, String spent, String budget) {
     return '$name: इस महीने $budget में से $spent खर्च हुए।';
   }
@@ -555,10 +589,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get channelBackup => 'बैकअप का रिमाइंडर';
 
   @override
+  String get channelGoals => 'लक्ष्यों के रिमाइंडर';
+
+  @override
+  String get channelSummary => 'दिन की झलक';
+
+  @override
   String get notifyActionDone => 'हो गया';
 
   @override
-  String get notifyActionSnooze => '1 घंटे बाद';
+  String notifyActionSnooze(String time) {
+    return '$time बाद';
+  }
 
   @override
   String notifyIncomeTitle(String name) {
@@ -587,6 +629,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String notifyBackupLast(String date) {
     return 'आपका पिछला बैकअप $date का है।';
   }
+
+  @override
+  String get notifySummaryTitle => 'आपका दिन';
 
   @override
   String get tasksTitle => 'काम';
@@ -789,6 +834,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tasksDeleteTitle => 'यह काम मिटाएँ?';
 
   @override
+  String tasksSkippedToast(String day) {
+    return 'छोड़ा गया। अगली बार: $day';
+  }
+
+  @override
   String get tasksEmptyTodayTitle => 'आज के लिए कुछ बाकी नहीं';
 
   @override
@@ -840,10 +890,68 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tasksStartFocus => 'इस पर फ़ोकस करें';
 
   @override
-  String get tasksFilterTitle => 'काम फ़िल्टर करें';
+  String get tasksFilterTitle => 'क्रम और फ़िल्टर';
 
   @override
   String get tasksFilterReset => 'फ़िल्टर हटाएँ';
+
+  @override
+  String get tasksSort => 'क्रम';
+
+  @override
+  String get tasksSortOwn => 'मेरा अपना क्रम';
+
+  @override
+  String get tasksSortDue => 'समय सीमा';
+
+  @override
+  String get tasksSortPriority => 'प्राथमिकता';
+
+  @override
+  String get tasksSortTitle => 'शीर्षक';
+
+  @override
+  String get tasksSortNewest => 'सबसे नए पहले';
+
+  @override
+  String get tasksSelect => 'काम चुनें';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count चुने गए');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectAll => 'सभी चुनें';
+
+  @override
+  String get tasksMove => 'तारीख बदलें';
+
+  @override
+  String tasksMovedTo(String day) {
+    return 'नई तारीख: $day';
+  }
+
+  @override
+  String tasksDoneMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count काम पूरे हुए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count काम मिटाएँ?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksOverdue => 'समय बीता';
@@ -897,6 +1005,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get habitsFieldTarget => 'दिन में कितनी बार';
+
+  @override
+  String get habitsFieldUnit => 'इकाई';
+
+  @override
+  String get habitsFieldUnitHint => 'गिलास, मिनट, पन्ने…';
+
+  @override
+  String get habitsReachTarget => 'लक्ष्य तक पूरा करें';
 
   @override
   String get habitsFieldStart => 'शुरू होने की तारीख';
@@ -1014,6 +1131,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String habitsMarkCount(String name, String done, String total) {
     return '$name: आज $total में से $done। एक जोड़ें';
+  }
+
+  @override
+  String habitsOpenCount(String name, String done, String total) {
+    return '$name: आज $total में से $done। गिनती बदलें';
   }
 
   @override
@@ -1414,6 +1536,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notesFormatBullets => 'बिंदु सूची';
+
+  @override
+  String get notesSaveAs => 'फ़ाइल के रूप में सहेजें';
 
   @override
   String get notesFormatQuote => 'उद्धरण';
@@ -1826,7 +1951,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get calendarFieldUntil => 'कब तक दोहराएँ';
 
   @override
-  String get calendarRepeatDetail => 'बदलाव सभी तारीखों पर लागू होंगे';
+  String get calendarSaveTitle => 'क्या बदलना है?';
 
   @override
   String get focusTitle => 'फ़ोकस';
@@ -1910,6 +2035,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'रोज़ का लक्ष्य';
+
+  @override
+  String get focusAutoStart => 'अपने आप आगे बढ़ें';
+
+  @override
+  String get focusAutoStartDetail =>
+      'Vaelo खुला रहने पर ब्रेक और राउंड बिना छुए एक के बाद एक चलते हैं';
+
+  @override
+  String get focusKeepAwake => 'स्क्रीन चालू रखें';
+
+  @override
+  String get focusKeepAwakeDetail => 'जब तक टाइमर स्क्रीन पर चल रहा हो';
 
   @override
   String get focusTask => 'इस पर काम';
@@ -2230,6 +2368,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reviewIntentionRemove => 'इरादा हटाएँ';
+
+  @override
+  String get reviewIntention => 'इरादा';
 
   @override
   String get reviewNoIntentions => 'इस हफ़्ते के लिए कुछ तय नहीं है।';
@@ -2898,6 +3039,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dashCreateTitle => 'आपके मन में क्या है?';
 
   @override
+  String get shareTitle => 'इसे क्या बनाना है?';
+
+  @override
   String get spark1 => 'पूरा किया एक काम, शुरू किए पाँच कामों से बेहतर है।';
 
   @override
@@ -3086,6 +3230,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsReducedEffectsDetail => 'कम धुंधलापन और हलचल, पुराने फ़ोन पर ज़्यादा सहज';
 
   @override
+  String get settingsCelebrations => 'बधाई संदेश';
+
+  @override
+  String get settingsCelebrationsDetail => 'हर नए स्तर और बैज पर संदेश दिखाता है';
+
+  @override
   String get settingsRegion => 'भाषा और क्षेत्र';
 
   @override
@@ -3137,6 +3287,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsLockMissing => 'पहले अपने फ़ोन में स्क्रीन लॉक लगाएँ।';
 
   @override
+  String get settingsLockAfter => 'इतनी देर बाद लॉक करें';
+
+  @override
+  String get settingsLockAtOnce => 'तुरंत';
+
+  @override
   String get settingsHide => 'हाल के ऐप्स में छिपाएँ';
 
   @override
@@ -3177,7 +3333,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifTopicFocus => 'फ़ोकस सत्र और ब्रेक';
 
   @override
-  String get notifTopicBudgets => 'खत्म हुए बजट';
+  String get notifTopicBudgets => 'खत्म होने वाले बजट';
+
+  @override
+  String get notifTopicGoals => 'लक्ष्य और पड़ाव';
+
+  @override
+  String get notifSummary => 'दिन की झलक';
+
+  @override
+  String get notifSummaryDetail => 'क्या तय है, हर दिन इसी समय';
+
+  @override
+  String get notifSnooze => 'टालने की अवधि';
+
+  @override
+  String get notifSnoozeDetail => 'जब आप कोई रिमाइंडर टालते हैं';
 
   @override
   String get notifAllDay => 'पूरे दिन वाली चीज़ों का समय';
@@ -3269,6 +3440,89 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dataExportSaved => 'फ़ाइल सेव हुई';
 
   @override
+  String get dataExportPages => 'PDF या टेक्स्ट फ़ाइलें';
+
+  @override
+  String get exportFormat => 'इस रूप में सहेजें';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfDetail => 'कागज़ पर और हर स्क्रीन पर अच्छा दिखता है';
+
+  @override
+  String get exportText => 'टेक्स्ट फ़ाइल';
+
+  @override
+  String get exportTextDetail => 'सिर्फ़ शब्द, हर जगह खुलती है';
+
+  @override
+  String get exportNothing => 'सहेजने के लिए अभी कुछ नहीं है।';
+
+  @override
+  String get calendarFileExport => 'कैलेंडर एक्सपोर्ट करें';
+
+  @override
+  String get calendarFileExportDetail => 'दूसरे कैलेंडर ऐप के लिए फ़ाइल (.ics)';
+
+  @override
+  String get calendarFileImport => 'कैलेंडर इंपोर्ट करें';
+
+  @override
+  String get calendarFileImportDetail => '.ics फ़ाइल के कार्यक्रम जोड़ता है';
+
+  @override
+  String calendarFileTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कार्यक्रम जोड़ें?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileMessage => 'जो आपके कैलेंडर में पहले से है, वह वैसा ही रहेगा।';
+
+  @override
+  String calendarFileKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कार्यक्रम आपके कैलेंडर में पहले से हैं और छोड़ दिए जाएँगे।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileSimplified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count कार्यक्रम ऐसे दोहराए जाते हैं जिसे Vaelo नहीं जानता। सिर्फ़ पहली तारीख जोड़ी जाएगी।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कार्यक्रम जोड़े गए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileNone => 'इस फ़ाइल में कोई नया कार्यक्रम नहीं है।';
+
+  @override
+  String get calendarFileError => 'यह फ़ाइल कैलेंडर नहीं है।';
+
+  @override
   String get dataReset => 'नई शुरुआत';
 
   @override
@@ -3350,6 +3604,39 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get autoBackup => 'अपने आप बैकअप';
+
+  @override
+  String get autoBackupOff => 'आपके चुने फ़ोल्डर में हर दिन एक कॉपी सहेजता है';
+
+  @override
+  String autoBackupOn(String folder, int count) {
+    return 'हर दिन “$folder” में। पिछली $count कॉपी रखी जाती हैं।';
+  }
+
+  @override
+  String get autoBackupFailed => 'पिछली कॉपी सहेजी नहीं जा सकी';
+
+  @override
+  String get autoBackupNow => 'अभी एक कॉपी सहेजें';
+
+  @override
+  String get autoBackupChange => 'फ़ोल्डर या पासवर्ड बदलें';
+
+  @override
+  String get autoBackupStop => 'बंद करें';
+
+  @override
+  String get autoBackupStarted => 'अपने आप बैकअप चालू है';
+
+  @override
+  String get autoBackupFolderError =>
+      'Vaelo इस फ़ोल्डर में कुछ सहेज नहीं सकता। कृपया दूसरा चुनें।';
+
+  @override
+  String get autoBackupToast => 'अपने आप बैकअप सहेजा नहीं जा सका। कृपया फ़ोल्डर देखें।';
+
+  @override
   String get dataPasswordTitle => 'इस बैकअप में पासवर्ड है';
 
   @override
@@ -3371,6 +3658,23 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get dataUndoRestoreMessage =>
       'बैकअप वापस लाने से पहले Vaelo में जो था, वह लौट आएगा और अभी की चीज़ों की जगह लेगा।';
+
+  @override
+  String get vaultAside => 'डेटा जो नहीं खुल सका';
+
+  @override
+  String vaultAsideDetail(String day) {
+    return 'अलग रखा गया: $day। फिर से कोशिश करने के लिए छुएँ।';
+  }
+
+  @override
+  String get vaultAsideTitle => 'यह डेटा वापस लाएँ?';
+
+  @override
+  String get vaultAsideMessage => 'यह Vaelo में अभी मौजूद सब कुछ बदल देगा।';
+
+  @override
+  String get vaultAsideFailed => 'यह डेटा अब भी नहीं खुल रहा।';
 
   @override
   String get dataSamples => 'नमूना डेटा मिटाएँ';
@@ -3600,14 +3904,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get privacyReminders =>
-      'सूचनाएँ आपके डिवाइस पर बनती हैं। Android में ऐसा सेट करने पर लॉक स्क्रीन पर उनकी सामग्री छिपी रहती है।';
+      'सूचनाएँ आपके डिवाइस पर बनती हैं। Android में ऐसा सेट करने पर लॉक स्क्रीन पर उनकी सामग्री छिपी रहती है। रिमाइंडर और विजेट के लिए दिखने वाले शीर्षक एन्क्रिप्टेड डेटाबेस के बाहर भी रखे जाते हैं, ऐसे फ़ोल्डर में जिसे दूसरे ऐप नहीं पढ़ सकते।';
 
   @override
   String get privacyBackupTitle => 'कॉपी का फ़ैसला आपका';
 
   @override
   String get privacyBackup =>
-      'डेटा Vaelo से तभी बाहर जाता है जब आप खुद बैकअप या एक्सपोर्ट बनाएँ। इस ऐप के लिए Android का अपने आप होने वाला क्लाउड बैकअप बंद है।';
+      'डेटा Vaelo से तभी बाहर जाता है जब आप बैकअप बनाएँ, अपने आप बैकअप के लिए फ़ोल्डर चुनें या कुछ फ़ाइल के रूप में सहेजें। इस ऐप के लिए Android का अपने आप होने वाला क्लाउड बैकअप बंद है।';
 
   @override
   String get welcomeTitle => 'Vaelo में आपका स्वागत है';
@@ -3661,6 +3965,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get readySampleNote =>
       'नमूना डेटा कभी भी सेटिंग के डेटा और बैकअप में जाकर मिटाया जा सकता है।';
+
+  @override
+  String get readyRestore => 'मेरे पास बैकअप है';
 
   @override
   String get readyLoading => 'आपका दिन तैयार हो रहा है…';

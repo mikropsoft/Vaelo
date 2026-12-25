@@ -273,8 +273,6 @@ class HabitTile extends StatelessWidget {
     final l10n = context.l10n;
     final habit = progress.habit;
     final streak = progress.currentStreak(day);
-    final count = progress.countOn(day);
-    final target = progress.targetOn(day);
     final pause = progress.pauseOn(day);
 
     return GlassPanel(
@@ -295,7 +293,7 @@ class HabitTile extends StatelessWidget {
                 Text(
                   [
                     scheduleLabel(context.fmt, progress.scheduleOn(day)),
-                    if (target > 1) '$count/$target',
+                    if (progress.targetOn(day) > 1) countLabel(progress, day),
                     if (pause != null) pauseLabel(context.fmt, pause),
                   ].join(' · '),
                   maxLines: 3,

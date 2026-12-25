@@ -11,7 +11,8 @@ class FakeNotificationGateway implements NotificationGateway {
   bool zoneChanged = false;
   void Function(String route)? onOpen;
   final Map<int, PlannedReminder> scheduled = {};
-  final Map<int, DateTime> countdowns = {};
+  final Map<int, DateTime?> countdowns = {};
+  final Map<int, Map<ReminderAction, String>> buttons = {};
   final Set<String> refused = {};
   int scheduleCalls = 0;
   final List<({int id, String title, String body, String route})> shown = [];
@@ -67,10 +68,12 @@ class FakeNotificationGateway implements NotificationGateway {
     required String channelName,
     required String title,
     required String body,
-    required DateTime endsAt,
+    required DateTime? endsAt,
     required String route,
+    Map<ReminderAction, String> buttons = const {},
   }) async {
     countdowns[id] = endsAt;
+    this.buttons[id] = buttons;
   }
 
   @override

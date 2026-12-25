@@ -103,6 +103,8 @@ class FocusPlan {
     this.longBreakMinutes = 15,
     this.rounds = 4,
     this.dailyGoalMinutes = 100,
+    this.autoStart = false,
+    this.keepAwake = false,
   });
 
   final int focusMinutes;
@@ -112,6 +114,12 @@ class FocusPlan {
   /// Focus rounds before a long break.
   final int rounds;
   final int dailyGoalMinutes;
+
+  /// Whether breaks and rounds follow each other without a tap.
+  final bool autoStart;
+
+  /// Whether the screen stays on while the timer is in front.
+  final bool keepAwake;
 
   int minutesFor(FocusPhase phase) => switch (phase) {
     FocusPhase.focus => focusMinutes,
@@ -135,12 +143,16 @@ class FocusPlan {
     int? longBreakMinutes,
     int? rounds,
     int? dailyGoalMinutes,
+    bool? autoStart,
+    bool? keepAwake,
   }) => FocusPlan(
     focusMinutes: focusMinutes ?? this.focusMinutes,
     shortBreakMinutes: shortBreakMinutes ?? this.shortBreakMinutes,
     longBreakMinutes: longBreakMinutes ?? this.longBreakMinutes,
     rounds: rounds ?? this.rounds,
     dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
+    autoStart: autoStart ?? this.autoStart,
+    keepAwake: keepAwake ?? this.keepAwake,
   );
 }
 

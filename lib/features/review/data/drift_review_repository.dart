@@ -1,18 +1,23 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../achievements/data/xp_ledger.dart';
 import '../../achievements/domain/experience.dart';
 import '../domain/weekly_review.dart';
 
 class DriftReviewRepository implements ReviewRepository {
-  DriftReviewRepository(this._db, this._clock) : _xp = XpLedger(_db, _clock);
+  DriftReviewRepository(this._db, this._clock)
+    : _xp = XpLedger(_db, _clock),
+      _trash = TrashStore(_db, _clock);
 
   final AppDatabase _db;
   final Clock _clock;
   final XpLedger _xp;
+  final TrashStore _trash;
 
   @override
   Stream<List<WeeklyReview>> watchReviews() => _db.observe(
@@ -89,6 +94,12 @@ class DriftReviewRepository implements ReviewRepository {
   )..where((i) => i.id.equals(id))).write(WeeklyIntentionsCompanion(done: Value(done)));
 
   @override
-  Future<void> deleteIntention(int id) =>
-      (_db.delete(_db.weeklyIntentions)..where((i) => i.id.equals(id))).go();
+  Future<int?> deleteIntention(int id) async {
+    final intention = await (_db.select(
+      _db.weeklyIntentions,
+    )..where((i) => i.id.equals(id))).getSingleOrNull();
+    return intention == null
+        ? null
+        : _trash.discard(TrashKind.intention, id, title: intention.title);
+  }
 }

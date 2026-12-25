@@ -16,18 +16,60 @@ import 'badge_medal.dart';
 import 'unlock_watcher.dart';
 
 /// Shows earned badges and new levels above whatever is on screen.
-class CelebrationLayer extends ConsumerWidget {
+class CelebrationLayer extends ConsumerStatefulWidget {
   const CelebrationLayer({super.key, required this.child, required this.onViewAll});
 
   final Widget child;
   final VoidCallback onViewAll;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CelebrationLayer> createState() => _CelebrationLayerState();
+}
+
+class _CelebrationLayerState extends ConsumerState<CelebrationLayer>
+    with WidgetsBindingObserver {
+  /// Whether the pages below have something to go back to.
+  bool _pagesCanPop = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// This lies above the pages, so going back closes it first.
+  @override
+  Future<bool> didPopRoute() async {
+    if (ref.read(celebrationProvider).isEmpty) return false;
+    ref.read(celebrationProvider.notifier).next();
+    return true;
+  }
+
+  /// Android asks the app about the back button only if it wants to be asked.
+  void _claimBack(bool open) =>
+      NavigationNotification(canHandlePop: open || _pagesCanPop).dispatch(context);
+
+  bool _heardFromPages(NavigationNotification notification) {
+    _pagesCanPop = notification.canHandlePop;
+    return ref.read(celebrationProvider).isNotEmpty;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(celebrationProvider.select((q) => q.isNotEmpty), (_, open) => _claimBack(open));
     final queue = ref.watch(celebrationProvider);
     return Stack(
       children: [
-        ExcludeSemantics(excluding: queue.isNotEmpty, child: child),
+        NotificationListener<NavigationNotification>(
+          onNotification: _heardFromPages,
+          child: ExcludeSemantics(excluding: queue.isNotEmpty, child: widget.child),
+        ),
         Positioned.fill(
           child: AnimatedSwitcher(
             duration: Motion.base,
@@ -37,7 +79,7 @@ class CelebrationLayer extends ConsumerWidget {
                     key: ObjectKey(queue.first),
                     celebration: queue.first,
                     onDone: ref.read(celebrationProvider.notifier).next,
-                    onViewAll: onViewAll,
+                    onViewAll: widget.onViewAll,
                   ),
           ),
         ),
@@ -117,13 +159,17 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
         l10n.achManyMessage,
         l10n.achReward('${badges.fold(0, (sum, b) => sum + b.xp)}'),
       ),
-      LevelCelebration(:final level) => (
+      LevelCelebration(:final level, :final from) => (
         _LevelSun(level: level),
         l10n.achLevelUpTitle('$level'),
         l10n.achLevelUpMessage,
-        switch (Aura.values.where((a) => a.requiredLevel == level).firstOrNull) {
-          final aura? => l10n.achLevelUpReward(auraLabel(l10n, aura)),
-          null => null,
+        // A big reward can skip levels that bring something as well.
+        switch ([
+          for (final aura in Aura.values)
+            if (aura.requiredLevel > from && aura.requiredLevel <= level) auraLabel(l10n, aura),
+        ]) {
+          [] => null,
+          final auras => l10n.achLevelUpReward(auras.join(context.fmt.comma)),
         },
       ),
     };

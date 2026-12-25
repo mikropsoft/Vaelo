@@ -3,8 +3,25 @@ import 'dart:convert';
 import '../../features/settings/domain/app_settings.dart';
 import '../domain/day.dart';
 
-/// What the buttons on a reminder do.
-enum ReminderAction { done, snooze }
+/// What the buttons on a notification and the widget do.
+enum ReminderAction {
+  done,
+  snooze,
+
+  /// The buttons on the running focus timer.
+  focusPause,
+  focusResume,
+  focusFinish,
+
+  /// Begins what follows the phase that has just ended.
+  focusNext,
+
+  /// Nothing by itself. Reminders and widget are brought up to date.
+  refresh;
+
+  /// Whether it is about one task, habit or event.
+  bool get needsReminder => this == done || this == snooze;
+}
 
 /// A notification that should appear at a local wall-clock moment.
 class PlannedReminder {
@@ -19,6 +36,7 @@ class PlannedReminder {
     this.day,
     this.doneLabel,
     this.snoozeLabel,
+    this.nextLabel,
   });
 
   final int id;
@@ -37,6 +55,7 @@ class PlannedReminder {
   /// Texts of the buttons, or null for none.
   final String? doneLabel;
   final String? snoozeLabel;
+  final String? nextLabel;
 
   /// Android keeps this next to the notification. It is enough to answer a
   /// button, and tells whether a reminder that is already set still fits.
@@ -50,6 +69,7 @@ class PlannedReminder {
     'day': ?day?.iso,
     'done': ?doneLabel,
     'snooze': ?snoozeLabel,
+    'next': ?nextLabel,
   });
 
   /// Null for anything [payload] did not write.
@@ -68,6 +88,7 @@ class PlannedReminder {
         day: Day.tryParse(json['day'] as String? ?? ''),
         doneLabel: json['done'] as String?,
         snoozeLabel: json['snooze'] as String?,
+        nextLabel: json['next'] as String?,
       );
     } on Object {
       return null;
@@ -88,5 +109,6 @@ class PlannedReminder {
     day: day,
     doneLabel: doneLabel,
     snoozeLabel: snoozeLabel,
+    nextLabel: nextLabel,
   );
 }

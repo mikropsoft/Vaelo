@@ -44,6 +44,7 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
   late final Habit? _habit = widget.habit;
   late final _name = TextEditingController(text: _habit?.name ?? '');
   late final _description = TextEditingController(text: _habit?.description ?? '');
+  late final _unit = TextEditingController(text: _habit?.unit ?? '');
   late Hue _hue = _habit?.hue ?? Hue.tide;
   late VIcon _icon = _habit == null ? VIcon.spark : VIcon.parse(_habit.icon);
   late int? _categoryId = _habit?.categoryId;
@@ -63,7 +64,7 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
   @override
   void initState() {
     super.initState();
-    for (final controller in [_name, _description]) {
+    for (final controller in [_name, _description, _unit]) {
       controller.addListener(() {
         _changed = true;
         if (_submitted) setState(() {});
@@ -75,12 +76,23 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
   void dispose() {
     _name.dispose();
     _description.dispose();
+    _unit.dispose();
     super.dispose();
   }
 
   int? _savedAmount(HabitCadence cadence) => switch (_habit?.schedule) {
     final schedule? when schedule.cadence == cadence => schedule.amount,
     _ => null,
+  };
+
+  static const _mostPerDay = 10000;
+
+  /// Large amounts, such as minutes or millilitres, grow in larger steps.
+  static int _targetStep(int value) => switch (value) {
+    < 20 => 1,
+    < 100 => 5,
+    < 1000 => 50,
+    _ => 500,
   };
 
   void _set(VoidCallback change) => setState(() {
@@ -114,6 +126,8 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
             icon: _icon.name,
             schedule: _schedule,
             targetCount: _target,
+            // Kept while it is hidden, in case the target grows again.
+            unit: _unit.text,
             goalId: _goalId,
             startDay: _start,
             reminderMinutes: _reminder,
@@ -206,8 +220,28 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
                 FormRow(
                   icon: VIcon.checkbox,
                   label: l10n.habitsFieldTarget,
-                  trailing: _stepper(_target, 1, 30, (v) => _target = v),
+                  trailing: VStepper(
+                    value: _target,
+                    max: _mostPerDay,
+                    stepAt: _targetStep,
+                    decreaseLabel: l10n.commonDecrease,
+                    increaseLabel: l10n.commonIncrease,
+                    format: fmt.number,
+                    onChanged: (v) => _set(() => _target = v),
+                  ),
                 ),
+                if (_target > 1)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    child: VTextField(
+                      controller: _unit,
+                      hint: l10n.habitsFieldUnitHint,
+                      label: l10n.habitsFieldUnit,
+                      maxLength: 16,
+                      textCapitalization: TextCapitalization.none,
+                      textInputAction: TextInputAction.done,
+                    ),
+                  ),
                 FormRow(
                   icon: VIcon.bell,
                   label: l10n.habitsFieldReminder,

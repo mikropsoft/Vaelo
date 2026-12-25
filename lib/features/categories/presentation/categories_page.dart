@@ -8,8 +8,8 @@ import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/form.dart';
-import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/category.dart';
 import 'category_field.dart';
 
@@ -62,17 +62,15 @@ class CategoriesPage extends ConsumerWidget {
                             label: l10n.commonDelete,
                             size: 40,
                             quiet: true,
-                            onTap: () async {
-                              final ok = await confirmAction(
-                                context,
-                                title: l10n.categoryDeleteTitle,
-                                message: l10n.categoryDeleteMessage,
-                                confirmLabel: l10n.commonDelete,
-                              );
-                              if (ok) {
-                                await ref.read(categoryRepositoryProvider).delete(category.id);
-                              }
-                            },
+                            onTap: () => deleteToTrash(
+                              context,
+                              ref,
+                              title: l10n.categoryDeleteTitle,
+                              message: l10n.categoryDeleteMessage,
+                              delete: () => ref
+                                  .read(categoryRepositoryProvider)
+                                  .delete(category.id, title: context.categoryName(category)),
+                            ),
                           ),
                         ),
                     ],

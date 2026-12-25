@@ -1,6 +1,6 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:vaelo/core/files/file_store.dart';
+import 'package:vaelo/core/files/folder_store.dart';
 import 'package:vaelo/core/system/system_bridge.dart';
 
 /// Stands in for the phone around the app.
@@ -10,11 +10,17 @@ class FakeSystemBridge implements SystemBridge {
   int asked = 0;
   bool? contentHidden;
   Map<AppEntry, String> shortcuts = const {};
+  bool awake = false;
   void Function(AppEntry entry)? onOpen;
+  void Function(String text)? onShare;
 
   @override
-  Future<void> initialize({required void Function(AppEntry entry) onOpen}) async {
+  Future<void> initialize({
+    required void Function(AppEntry entry) onOpen,
+    required void Function(String text) onShare,
+  }) async {
     this.onOpen = onOpen;
+    this.onShare = onShare;
   }
 
   @override
@@ -28,6 +34,9 @@ class FakeSystemBridge implements SystemBridge {
 
   @override
   Future<void> hideContent({required bool hidden}) async => contentHidden = hidden;
+
+  @override
+  Future<void> keepAwake({required bool on}) async => awake = on;
 
   @override
   Future<void> setShortcuts(Map<AppEntry, String> labels) async => shortcuts = labels;
@@ -46,4 +55,37 @@ class FakeFileStore implements FileStore {
 
   @override
   Future<Uint8List?> open() async => next;
+}
+
+/// A folder outside the app, as long as [broken] is false.
+class FakeFolderStore implements FolderStore {
+  final Map<String, Map<String, Uint8List>> folders = {};
+  final List<String> released = [];
+  PickedFolder? next;
+  bool broken = false;
+
+  Map<String, Uint8List> _open(String folder) {
+    if (broken) throw PlatformException(code: 'folder');
+    return folders.putIfAbsent(folder, () => {});
+  }
+
+  @override
+  Future<PickedFolder?> pick() async => next;
+
+  @override
+  Future<void> write(
+    String folder,
+    String name,
+    Uint8List content, {
+    required String mimeType,
+  }) async => _open(folder)[name] = content;
+
+  @override
+  Future<List<String>> names(String folder) async => _open(folder).keys.toList();
+
+  @override
+  Future<void> delete(String folder, String name) async => _open(folder).remove(name);
+
+  @override
+  Future<void> release(String folder) async => released.add(folder);
 }

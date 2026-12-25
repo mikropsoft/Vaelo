@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/domain/day.dart';
+import '../core/icons/icon_view.dart';
 import '../core/l10n/l10n.dart';
 import '../core/notifications/budget_watch.dart';
 import '../core/notifications/planned_reminder.dart';
@@ -11,9 +13,12 @@ import '../core/notifications/reminder_sync.dart';
 import '../core/providers/providers.dart';
 import '../core/system/home_widget.dart';
 import '../core/system/system_bridge.dart';
+import '../core/widgets/overlays.dart';
 import '../features/achievements/presentation/unlock_watcher.dart';
 import '../features/dashboard/presentation/create_sheet.dart';
+import '../features/dashboard/presentation/shared_text.dart';
 import '../features/focus/presentation/focus_controller.dart';
+import '../features/settings/data/auto_backup.dart';
 import 'router.dart';
 
 /// Keeps the background helpers alive and tells them when the app returns to
@@ -31,6 +36,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
   bool _notificationsReady = false;
   late final ReminderActionPort _buttons;
   int? _dataVersion;
+  Timer? _backupTimer;
 
   @override
   void initState() {
@@ -54,6 +60,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _buttons.close();
+    _backupTimer?.cancel();
     super.dispose();
   }
 
@@ -79,14 +86,40 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     if (!mounted) return;
     setState(() => _notificationsReady = true);
     await _guard('listening for shortcuts', () async {
-      await ref.read(systemBridgeProvider).initialize(onOpen: _enter);
+      await ref.read(systemBridgeProvider).initialize(onOpen: _enter, onShare: _receive);
     });
     await _bookRenewals();
     await _guard('emptying the trash', () async {
       await ref.read(trashRepositoryProvider).dropOld();
       await ref.read(backupServiceProvider).dropOldSafetyCopy();
+      await ref.read(asideVaultsProvider).dropOld();
     });
     await _guard('reading the data version', () async => _dataVersion = await _version());
+    _backUpSoon();
+  }
+
+  /// Leaves the phone alone while the app is still opening.
+  void _backUpSoon() {
+    _backupTimer?.cancel();
+    if (mounted) {
+      _backupTimer = Timer(
+        const Duration(seconds: 5),
+        () => _guard('saving the automatic backup', _backUp),
+      );
+    }
+  }
+
+  Future<void> _backUp() async {
+    final before = await ref.read(autoBackupProvider.future);
+    if (before == null || !mounted || !ref.read(settingsProvider).onboarded) return;
+    final today = Day.of(ref.read(clockProvider)());
+    final result = await ref.read(autoBackupProvider.notifier).run();
+    // Once a day is enough to be told that it does not work.
+    if (result != AutoBackupResult.failed || before.failedDay == today || !mounted) return;
+    final page = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
+    if (page != null && page.mounted) {
+      Toasts.show(page, context.l10n.autoBackupToast, icon: VIcon.alert);
+    }
   }
 
   void _open(String route) {
@@ -105,7 +138,14 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     quickEntry(entry, context.l10n).run(page);
   }
 
-  void _answer(ReminderAction action, PlannedReminder reminder) => unawaited(
+  /// Another app has shared a text.
+  void _receive(String text) {
+    if (!mounted || !ref.read(settingsProvider).onboarded || text.trim().isEmpty) return;
+    final page = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
+    if (page != null) unawaited(receiveSharedText(page, ref, text.trim()));
+  }
+
+  void _answer(ReminderAction action, PlannedReminder? reminder) => unawaited(
     _guard(
       'answering a reminder',
       () => ref.read(reminderActionsProvider).run(action, reminder),
@@ -146,6 +186,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     ref.read(homeWidgetProvider).request();
     await _guard('looking for changes', _reloadIfChanged);
     await _guard('settling the focus timer', ref.read(focusControllerProvider).settle);
+    _backUpSoon();
     if (!mounted || !_notificationsReady) return;
     await _guard('checking the time zone', () async {
       final moved = await ref.read(notificationGatewayProvider).refreshTimeZone();
@@ -178,7 +219,10 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
       ref.watch(reminderSyncProvider);
       ref.watch(budgetWatchProvider);
     }
-    ref.listen(todayProvider, (_, _) => _bookRenewals());
+    ref.listen(todayProvider, (_, _) {
+      _bookRenewals();
+      _backUpSoon();
+    });
     return widget.child;
   }
 }

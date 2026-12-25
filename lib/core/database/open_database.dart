@@ -11,19 +11,25 @@ import 'package:sqlite3/sqlite3.dart';
 import '../domain/failures.dart';
 
 const _keyName = 'vaelo_vault_key';
-const _fileName = 'vaelo.db';
+const vaultFileName = 'vaelo.db';
 
 /// Opens the encrypted database.
 ///
 /// The random key is created on first launch and kept in the Android Keystore
 /// backed secure storage. If a database exists but its key cannot be read, the
 /// file is left untouched and a [VaultLockedFailure] is reported.
-QueryExecutor openVault() => LazyDatabase(() async {
-  final directory = await getApplicationSupportDirectory();
-  final file = File(p.join(directory.path, _fileName));
+QueryExecutor openVault([
+  Future<Directory> Function() folder = getApplicationSupportDirectory,
+  String name = vaultFileName,
+]) => LazyDatabase(() async {
+  final file = File(p.join((await folder()).path, name));
   final key = await _loadKey(databaseExists: file.existsSync());
-  return NativeDatabase.createInBackground(file, setup: (db) => configureVault(db, key));
+  return NativeDatabase.createInBackground(file, setup: _setup(key));
 });
+
+/// The database lives in an isolate of its own. This takes only the key there.
+void Function(Database db) _setup(String key) =>
+    (db) => configureVault(db, key);
 
 /// A place to try things out that disappears when it is closed.
 QueryExecutor openInMemory() => NativeDatabase.memory();
@@ -33,18 +39,20 @@ void configureVault(Database db, String key) {
   if (cipher.isEmpty) {
     throw const VaultLockedFailure('The SQLite library has no encryption support');
   }
+  // A button on a reminder may write while the app opens or reads.
+  db.execute('PRAGMA busy_timeout = 5000');
   db.execute("PRAGMA key = '$key'");
   db.select('SELECT count(*) FROM sqlite_master');
   db.execute('PRAGMA journal_mode = WAL');
-  // A button on a reminder may write while the app is reading.
-  db.execute('PRAGMA busy_timeout = 5000');
 }
 
-/// Deletes a database that cannot be opened any more, together with its key.
-Future<void> deleteVault() async {
-  final directory = await getApplicationSupportDirectory();
-  for (final suffix in ['', '-wal', '-shm', '-journal']) {
-    final file = File(p.join(directory.path, '$_fileName$suffix'));
+/// SQLite keeps some of a database in files next to it.
+const vaultSuffixes = ['', '-wal', '-shm', '-journal'];
+
+/// Deletes a database whose key is gone, and what is left of the key.
+Future<void> deleteVault(Directory folder) async {
+  for (final suffix in vaultSuffixes) {
+    final file = File(p.join(folder.path, '$vaultFileName$suffix'));
     if (file.existsSync()) await file.delete();
   }
   // Clears the storage if the key in it is what cannot be read.

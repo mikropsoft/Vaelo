@@ -32,14 +32,16 @@ abstract interface class NotificationGateway {
     required String route,
   });
 
-  /// A silent notification with a live countdown.
+  /// A silent notification with a live countdown and [buttons]. It stands still
+  /// without [endsAt].
   Future<void> showCountdown({
     required int id,
     required String channelName,
     required String title,
     required String body,
-    required DateTime endsAt,
+    required DateTime? endsAt,
     required String route,
+    Map<ReminderAction, String> buttons = const {},
   });
   Future<void> cancel(int id);
 }

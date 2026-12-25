@@ -18,6 +18,7 @@ import '../../goals/data/drift_goal_repository.dart';
 import '../../goals/domain/goal.dart';
 import '../../habits/data/drift_habit_repository.dart';
 import '../../habits/domain/habit.dart';
+import '../../habits/domain/habit_math.dart';
 import '../../journal/data/drift_journal_repository.dart';
 import '../../journal/domain/journal.dart';
 import '../../notes/data/drift_note_repository.dart';
@@ -508,11 +509,12 @@ class SampleData {
   /// Unlocks what the data has earned by the end of [day].
   Future<void> _earnBadges(Day day) async {
     _goTo(day, 22 * 60);
+    final habits = await _habits.watchHabits().first;
     final data = DataSnapshot(
       today: day,
       tasks: await _tasks.watchAll().first,
-      habits: await _habits.watchHabits().first,
-      habitLogs: await _habits.watchLogs().first,
+      habits: habits,
+      habitProgress: HabitProgress.all(habits, await _habits.watchLogs().first),
       goals: await _goals.watchAll().first,
       notes: await _notes.watchAll().first,
       sessions: await _focus.watchSessions().first,

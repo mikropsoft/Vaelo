@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../core/domain/day.dart';
 import '../../achievements/domain/achievement.dart' show Aura;
 import '../../focus/domain/focus.dart';
+import '../../tasks/domain/task_filters.dart' show TaskOrder;
 
 enum ThemeChoice { system, light, dark }
 
@@ -16,6 +17,8 @@ enum ReminderTopic {
   journal,
   review,
   backup,
+  goals,
+  summary,
 }
 
 enum DashboardTile { agenda, overdue, habits, goals, focus, money, mood, intentions, spark }
@@ -61,13 +64,18 @@ class AppSettings {
     this.currency = 'USD',
     this.firstWeekday = DateTime.monday,
     this.appLock = false,
+    this.lockAfterSeconds = 30,
     this.hideContent = false,
+    this.celebrations = true,
     this.lastBackup,
     this.journalMinutes,
     this.reviewMinutes,
+    this.summaryMinutes,
+    this.snoozeMinutes = 60,
     this.mutedTopics = const {},
     this.allDayReminderMinutes = 9 * 60,
     this.focusPlan = const FocusPlan(),
+    this.taskOrder = TaskOrder.own,
     this.dashboard = const DashboardLayout(),
   });
 
@@ -101,10 +109,18 @@ class AppSettings {
       currency: map['currency'] ?? defaults.currency,
       firstWeekday: intOr('firstWeekday', defaults.firstWeekday).clamp(1, 7),
       appLock: map['appLock'] == 'true',
+      lockAfterSeconds: intOr(
+        'lockAfterSeconds',
+        defaults.lockAfterSeconds,
+        min: 0,
+      ).clamp(0, lockDelays.last),
       hideContent: map['hideContent'] == 'true',
+      celebrations: map['celebrations'] != 'false',
       lastBackup: Day.tryParse(map['lastBackup'] ?? ''),
       journalMinutes: minutesOf('journalMinutes', max: 1439),
       reviewMinutes: minutesOf('reviewMinutes', max: 1439),
+      summaryMinutes: minutesOf('summaryMinutes', max: 1439),
+      snoozeMinutes: intOr('snoozeMinutes', defaults.snoozeMinutes),
       mutedTopics: {
         for (final name in (map['mutedTopics'] ?? '').split(','))
           ...ReminderTopic.values.where((t) => t.name == name),
@@ -120,10 +136,17 @@ class AppSettings {
         longBreakMinutes: intOr('longBreakMinutes', plan.longBreakMinutes),
         rounds: intOr('focusRounds', plan.rounds),
         dailyGoalMinutes: intOr('focusDailyGoal', plan.dailyGoalMinutes),
+        autoStart: map['focusAutoStart'] == 'true',
+        keepAwake: map['focusKeepAwake'] == 'true',
       ),
+      taskOrder: enumOr('taskOrder', TaskOrder.values, defaults.taskOrder),
       dashboard: dashboard,
     );
   }
+
+  /// The choices for [lockAfterSeconds] and [snoozeMinutes].
+  static const lockDelays = [0, 30, 60, 300, 900];
+  static const snoozeChoices = [10, 15, 30, 60, 120, 180];
 
   final bool onboarded;
   final String displayName;
@@ -141,8 +164,15 @@ class AppSettings {
   /// Ask for fingerprint, face or phone PIN before showing anything.
   final bool appLock;
 
+  /// Leaving the app for less than this, for example to copy something, does
+  /// not lock it.
+  final int lockAfterSeconds;
+
   /// Keep the app's content out of the list of recent apps.
   final bool hideContent;
+
+  /// Whether badges and levels are celebrated on the whole screen.
+  final bool celebrations;
 
   /// When a backup was last saved.
   final Day? lastBackup;
@@ -151,11 +181,18 @@ class AppSettings {
   /// on the last day of the week. Null is off.
   final int? journalMinutes;
   final int? reviewMinutes;
+
+  /// When to get an overview of the day, every day. Null is off.
+  final int? summaryMinutes;
+
+  /// How much later a reminder comes back when it is put off.
+  final int snoozeMinutes;
   final Set<ReminderTopic> mutedTopics;
 
   /// Reminder time for tasks without a due time.
   final int allDayReminderMinutes;
   final FocusPlan focusPlan;
+  final TaskOrder taskOrder;
   final DashboardLayout dashboard;
 
   Map<String, String> toMap() => {
@@ -168,10 +205,14 @@ class AppSettings {
     'currency': currency,
     'firstWeekday': '$firstWeekday',
     'appLock': '$appLock',
+    'lockAfterSeconds': '$lockAfterSeconds',
     'hideContent': '$hideContent',
+    'celebrations': '$celebrations',
     'lastBackup': lastBackup?.iso ?? '',
     'journalMinutes': '${journalMinutes ?? ''}',
     'reviewMinutes': '${reviewMinutes ?? ''}',
+    'summaryMinutes': '${summaryMinutes ?? ''}',
+    'snoozeMinutes': '$snoozeMinutes',
     'mutedTopics': [for (final t in mutedTopics) t.name].join(','),
     'allDayReminderMinutes': '$allDayReminderMinutes',
     'focusMinutes': '${focusPlan.focusMinutes}',
@@ -179,6 +220,9 @@ class AppSettings {
     'longBreakMinutes': '${focusPlan.longBreakMinutes}',
     'focusRounds': '${focusPlan.rounds}',
     'focusDailyGoal': '${focusPlan.dailyGoalMinutes}',
+    'focusAutoStart': '${focusPlan.autoStart}',
+    'focusKeepAwake': '${focusPlan.keepAwake}',
+    'taskOrder': taskOrder.name,
     'dashboard': dashboard.encode(),
   };
 
@@ -192,13 +236,18 @@ class AppSettings {
     String? currency,
     int? firstWeekday,
     bool? appLock,
+    int? lockAfterSeconds,
     bool? hideContent,
+    bool? celebrations,
     Day? Function()? lastBackup,
     int? Function()? journalMinutes,
     int? Function()? reviewMinutes,
+    int? Function()? summaryMinutes,
+    int? snoozeMinutes,
     Set<ReminderTopic>? mutedTopics,
     int? allDayReminderMinutes,
     FocusPlan? focusPlan,
+    TaskOrder? taskOrder,
     DashboardLayout? dashboard,
   }) => AppSettings(
     onboarded: onboarded ?? this.onboarded,
@@ -210,13 +259,18 @@ class AppSettings {
     currency: currency ?? this.currency,
     firstWeekday: firstWeekday ?? this.firstWeekday,
     appLock: appLock ?? this.appLock,
+    lockAfterSeconds: lockAfterSeconds ?? this.lockAfterSeconds,
     hideContent: hideContent ?? this.hideContent,
+    celebrations: celebrations ?? this.celebrations,
     lastBackup: lastBackup == null ? this.lastBackup : lastBackup(),
     journalMinutes: journalMinutes == null ? this.journalMinutes : journalMinutes(),
     reviewMinutes: reviewMinutes == null ? this.reviewMinutes : reviewMinutes(),
+    summaryMinutes: summaryMinutes == null ? this.summaryMinutes : summaryMinutes(),
+    snoozeMinutes: snoozeMinutes ?? this.snoozeMinutes,
     mutedTopics: mutedTopics ?? this.mutedTopics,
     allDayReminderMinutes: allDayReminderMinutes ?? this.allDayReminderMinutes,
     focusPlan: focusPlan ?? this.focusPlan,
+    taskOrder: taskOrder ?? this.taskOrder,
     dashboard: dashboard ?? this.dashboard,
   );
 }

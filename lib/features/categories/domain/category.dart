@@ -45,5 +45,8 @@ class CategoryDraft {
 abstract interface class CategoryRepository {
   Stream<List<Category>> watchAll();
   Future<int> save(CategoryDraft draft);
-  Future<void> delete(int id);
+
+  /// Moves the category to the trash and returns its place there. [title] is
+  /// what it is called on the screen; presets have no name of their own.
+  Future<int?> delete(int id, {required String title});
 }

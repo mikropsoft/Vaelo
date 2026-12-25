@@ -356,7 +356,7 @@ class _HabitsCard extends StatelessWidget {
           '${l10n.statsHabitRate}  ·  ${l10n.statsHabitDone('${report.habits.done}', '${report.habits.expected}')}',
           style: context.text.caption,
         ),
-        for (final habit in report.data.activeHabits)
+        for (final habit in report.data.habitProgress)
           if (report.habitTally(habit) case final tally when tally.expected > 0)
             Padding(
               padding: const EdgeInsets.only(top: 13),

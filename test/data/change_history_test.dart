@@ -4,12 +4,35 @@ import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/features/goals/domain/goal.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/habits/domain/habit_math.dart';
+import 'package:vaelo/features/statistics/domain/period_report.dart';
 import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 
 import '../support/test_vault.dart';
 
 void main() {
+  test('a habit in the archive keeps the weeks it was part of', () async {
+    final v = TestVault();
+    final start = v.today.addDays(-30);
+    HabitDraft habit(String name) =>
+        HabitDraft(name: name, hue: Hue.leaf, icon: 'spark', startDay: start);
+    final good = await v.habits.save(habit('Good'));
+    await v.habits.save(habit('Never done'));
+    for (var i = 0; i < 30; i++) {
+      await v.habits.setCount(good, v.today.addDays(-i), 1);
+    }
+    Future<double?> rate(int weeksAgo) async => PeriodReport(
+      await v.snapshot(),
+      DayRange.week(v.today.addDays(-7 * weeksAgo)),
+    ).habitRate;
+    final before = await rate(2);
+    expect(before, 0.5);
+    await v.habits.setArchived(good, archived: true);
+    expect(await rate(2), before);
+    v.now = v.now.add(const Duration(days: 14));
+    expect(await rate(1), 0, reason: 'afterwards only the other one counts');
+  });
+
   Future<Task> openTask(TestVault v) async =>
       (await v.tasks.watchAll().first).singleWhere((t) => !t.task.isDone).task;
 

@@ -8,8 +8,16 @@ import '../domain/day.dart';
 class DayConverter extends TypeConverter<Day, String> {
   const DayConverter();
 
+  /// Thousands of rows share a few days, and reading one takes a while.
+  static final _known = <String, Day>{};
+
   @override
-  Day fromSql(String fromDb) => Day.parse(fromDb);
+  Day fromSql(String fromDb) {
+    final known = _known[fromDb];
+    if (known != null) return known;
+    if (_known.length >= 5000) _known.clear();
+    return _known[fromDb] = Day.parse(fromDb);
+  }
 
   @override
   String toSql(Day value) => value.iso;

@@ -8,7 +8,8 @@ import '../providers/category_lookup.dart';
 import '../providers/providers.dart';
 import 'reminder_sync.dart' show channelName;
 
-/// Tells the user once per month and budget when it is used up.
+/// Tells the user once per month and budget when it runs low, and once more
+/// when it is used up.
 final budgetWatchProvider = Provider<void>((ref) {
   ref.listen(snapshotProvider, (previous, next) async {
     final data = next.value;
@@ -23,8 +24,10 @@ final budgetWatchProvider = Provider<void>((ref) {
     final summary = FinanceSummary(range: month, entries: data.entries);
     final db = ref.read(databaseProvider);
     for (final status in summary.budgetStatuses(data.budgets)) {
-      if (status.level != BudgetLevel.over) continue;
-      final key = 'budgetNotice:${status.budget.categoryId ?? 'all'}:${month.start.iso}';
+      if (status.level == BudgetLevel.calm) continue;
+      final over = status.level == BudgetLevel.over;
+      final notice = over ? 'budgetNotice' : 'budgetClose';
+      final key = '$notice:${status.budget.categoryId ?? 'all'}:${month.start.iso}';
       final seen = await (db.select(
         db.settingRows,
       )..where((r) => r.key.equals(key))).getSingleOrNull();
@@ -38,7 +41,7 @@ final budgetWatchProvider = Provider<void>((ref) {
         id: 910000000 + (status.budget.categoryId ?? 0),
         topic: ReminderTopic.budgets,
         channelName: channelName(formats.l10n, ReminderTopic.budgets),
-        title: formats.l10n.notifyBudgetTitle,
+        title: over ? formats.l10n.notifyBudgetTitle : formats.l10n.notifyBudgetCloseTitle,
         body: formats.l10n.notifyBudgetBody(
           category == null
               ? formats.l10n.financeOverallBudget

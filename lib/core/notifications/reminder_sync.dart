@@ -20,6 +20,8 @@ String channelName(AppLocalizations l10n, ReminderTopic topic) => switch (topic)
   ReminderTopic.journal => l10n.channelJournal,
   ReminderTopic.review => l10n.channelReview,
   ReminderTopic.backup => l10n.channelBackup,
+  ReminderTopic.goals => l10n.channelGoals,
+  ReminderTopic.summary => l10n.channelSummary,
 };
 
 /// Keeps the alarms registered with Android equal to what the data asks for.
@@ -169,6 +171,9 @@ final reminderSyncProvider = Provider<ReminderSync>((ref) {
         s.allDayReminderMinutes,
         s.journalMinutes,
         s.reviewMinutes,
+        s.summaryMinutes,
+        s.snoozeMinutes,
+        s.appLock,
         s.lastBackup,
       ),
     ),

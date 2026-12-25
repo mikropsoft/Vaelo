@@ -13,14 +13,18 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/entrance.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/form.dart';
+import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../categories/domain/category.dart';
 import '../domain/task.dart';
 import '../domain/task_filters.dart';
+import 'task_actions.dart';
 import 'task_editor.dart';
 import 'task_labels.dart';
 import 'task_tile.dart';
@@ -52,6 +56,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   /// Order while a drag is being saved, so the row does not jump back.
   List<int>? _pendingOrder;
 
+  /// The tasks picked to do something with together. Null while not picking.
+  Set<int>? _picked;
+
   @override
   void dispose() {
     _search.dispose();
@@ -62,6 +69,19 @@ class _TasksPageState extends ConsumerState<TasksPage> {
 
   TaskFilter get _filter => ref.read(taskFilterProvider);
   void _setFilter(TaskFilter filter) => ref.read(taskFilterProvider.notifier).set(filter);
+
+  void _pick(int id) => setState(() {
+    final picked = _picked!;
+    picked.contains(id) ? picked.remove(id) : picked.add(id);
+  });
+
+  Future<void> _withPicked(
+    List<Task> tasks,
+    Future<bool> Function(BuildContext context, WidgetRef ref, List<Task> tasks) act,
+  ) async {
+    final done = await act(context, ref, tasks);
+    if (done && mounted) setState(() => _picked = null);
+  }
 
   Future<void> _quickAdd(TaskView view) async {
     final title = _quick.text.trim();
@@ -95,31 +115,61 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     final filter = ref.watch(taskFilterProvider);
     final tasks = ref.watch(tasksProvider);
     final now = ref.watch(nowProvider);
+    final order = ref.watch(settingsProvider.select((s) => s.taskOrder));
     ref.listen(tasksProvider, (_, _) => _pendingOrder = null);
+    final visible = filter.apply(tasks.value ?? const [], now, order: order);
+    final picked = _picked;
+    final chosen = [
+      for (final item in visible)
+        if (picked?.contains(item.id) ?? false) item.task,
+    ];
 
-    return VPage(
-      title: l10n.tasksTitle,
+    final page = VPage(
+      title: picked == null ? l10n.tasksTitle : l10n.tasksSelected(chosen.length),
       isTab: true,
       actions: [
-        IconOrb(
-          icon: _searching ? VIcon.close : VIcon.search,
-          label: _searching ? l10n.commonClose : l10n.commonSearch,
-          active: _searching,
-          onTap: () {
-            setState(() => _searching = !_searching);
-            if (!_searching) {
-              _search.clear();
-              _setFilter(_filter.copyWith(query: ''));
-            }
-          },
-        ),
-        IconOrb(
-          icon: VIcon.filter,
-          label: l10n.commonFilter,
-          active: filter.hasFacets,
-          badge: filter.hasFacets,
-          onTap: () => showVSheet<void>(context, builder: (_) => const _FilterSheet()),
-        ),
+        if (picked != null) ...[
+          IconOrb(
+            icon: VIcon.checkbox,
+            label: l10n.tasksSelectAll,
+            onTap: () => setState(() => _picked = {for (final item in visible) item.id}),
+          ),
+          IconOrb(
+            icon: VIcon.close,
+            label: l10n.commonClose,
+            active: true,
+            onTap: () => setState(() => _picked = null),
+          ),
+        ] else ...[
+          if (visible.isNotEmpty)
+            IconOrb(
+              icon: VIcon.checkbox,
+              label: l10n.tasksSelect,
+              onTap: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                setState(() => _picked = {});
+              },
+            ),
+          IconOrb(
+            icon: _searching ? VIcon.close : VIcon.search,
+            label: _searching ? l10n.commonClose : l10n.commonSearch,
+            active: _searching,
+            onTap: () {
+              setState(() => _searching = !_searching);
+              if (!_searching) {
+                _search.clear();
+                _setFilter(_filter.copyWith(query: ''));
+              }
+            },
+          ),
+          IconOrb(
+            icon: VIcon.filter,
+            label: l10n.commonFilter,
+            active: filter.hasFacets,
+            badge: filter.hasFacets,
+            onTap: () => showVSheet<void>(context, builder: (_) => const _FilterSheet()),
+          ),
+        ],
       ],
       slivers: [
         PageBox(
@@ -144,7 +194,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         SliverToBoxAdapter(
           child: _ViewRail(items: tasks.value ?? const [], now: now),
         ),
-        if (filter.view != TaskView.done && filter.view != TaskView.overdue)
+        if (picked == null && filter.view != TaskView.done && filter.view != TaskView.overdue)
           PageBox(
             top: 14,
             child: VTextField(
@@ -181,12 +231,46 @@ class _TasksPageState extends ConsumerState<TasksPage> {
             ),
           )
         else
-          ..._list(context, filter, filter.apply(tasks.requireValue, now)),
+          ..._list(context, filter, visible, order),
+        // The buttons for the picked tasks float above the dock.
+        if (picked != null) const SliverToBoxAdapter(child: SizedBox(height: 76)),
       ],
+    );
+
+    return PopScope(
+      canPop: picked == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _picked = null);
+      },
+      child: Stack(
+        children: [
+          Positioned.fill(child: page),
+          if (picked != null)
+            Positioned(
+              left: pageGutter(context),
+              right: pageGutter(context),
+              bottom: dockClearance(context) - 14,
+              child: _PickedBar(
+                onDone: chosen.any((t) => !t.isDone)
+                    ? () => _withPicked(chosen, completeTasks)
+                    : null,
+                onMove: chosen.any((t) => !t.isDone)
+                    ? () => _withPicked(chosen, moveTasks)
+                    : null,
+                onDelete: chosen.isEmpty ? null : () => _withPicked(chosen, deleteTasks),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
-  List<Widget> _list(BuildContext context, TaskFilter filter, List<TaskItem> visible) {
+  List<Widget> _list(
+    BuildContext context,
+    TaskFilter filter,
+    List<TaskItem> visible,
+    TaskOrder order,
+  ) {
     if (visible.isEmpty) return [PageBox(child: _empty(context, filter))];
     final gutter = EdgeInsets.symmetric(horizontal: pageGutter(context));
 
@@ -211,9 +295,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       ];
     }
 
-    final sortable =
+    final sectioned =
         (filter.view == TaskView.today || filter.view == TaskView.all) && filter.query.isEmpty;
-    if (!sortable) {
+    if (!sectioned) {
       return [
         SliverPadding(
           padding: gutter,
@@ -225,6 +309,8 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       ];
     }
 
+    final sortable = order == TaskOrder.own && _picked == null;
+    final showDay = filter.view == TaskView.all;
     final pending = _pendingOrder;
     final open = [
       for (final item in visible)
@@ -237,21 +323,26 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     return [
       SliverPadding(
         padding: gutter,
-        sliver: SliverReorderableList(
-          itemCount: open.length,
-          proxyDecorator: _liftedRow,
-          onReorderItem: (from, to) {
-            final ids = [for (final item in open) item.id];
-            ids.insert(to, ids.removeAt(from));
-            setState(() => _pendingOrder = ids);
-            ref.read(taskRepositoryProvider).reorder(ids);
-          },
-          itemBuilder: (context, i) => ReorderableDelayedDragStartListener(
-            key: ValueKey(open[i].id),
-            index: i,
-            child: _row(open[i], i, showDay: filter.view == TaskView.all),
-          ),
-        ),
+        sliver: !sortable
+            ? SliverList.builder(
+                itemCount: open.length,
+                itemBuilder: (context, i) => _row(open[i], i, showDay: showDay),
+              )
+            : SliverReorderableList(
+                itemCount: open.length,
+                proxyDecorator: _liftedRow,
+                onReorderItem: (from, to) {
+                  final ids = [for (final item in open) item.id];
+                  ids.insert(to, ids.removeAt(from));
+                  setState(() => _pendingOrder = ids);
+                  ref.read(taskRepositoryProvider).reorder(ids);
+                },
+                itemBuilder: (context, i) => ReorderableDelayedDragStartListener(
+                  key: ValueKey(open[i].id),
+                  index: i,
+                  child: _row(open[i], i, showDay: showDay),
+                ),
+              ),
       ),
       if (done.isNotEmpty)
         SliverPadding(
@@ -271,7 +362,12 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     padding: const EdgeInsets.only(bottom: 10),
     child: Entrance(
       index: index,
-      child: TaskTile(item: item, showDay: showDay),
+      child: TaskTile(
+        item: item,
+        showDay: showDay,
+        selected: _picked?.contains(item.id) ?? false,
+        onSelect: _picked == null ? null : () => _pick(item.id),
+      ),
     ),
   );
 
@@ -309,6 +405,66 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       TaskView.done => (VIcon.trophy, l10n.tasksEmptyDoneTitle, l10n.tasksEmptyDoneMessage),
     };
     return EmptyState(icon: icon, title: title, message: message);
+  }
+}
+
+/// What to do with the picked tasks.
+class _PickedBar extends StatelessWidget {
+  const _PickedBar({required this.onDone, required this.onMove, required this.onDelete});
+
+  final VoidCallback? onDone;
+  final VoidCallback? onMove;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    // The words stand under the icons, where long ones have the most room.
+    Widget action(VIcon icon, String label, VoidCallback? onTap, {bool danger = false}) {
+      final ink = danger ? colors.danger : colors.ink;
+      return Expanded(
+        child: Pressable(
+          onTap: onTap,
+          semanticLabel: label,
+          excludeChildSemantics: true,
+          radius: 24,
+          child: AnimatedOpacity(
+            opacity: onTap == null ? 0.4 : 1,
+            duration: Motion.quick,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: context.roomy(56)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    VIconView(icon, size: 20, color: ink),
+                    const SizedBox(height: 4),
+                    FitText(label, style: context.text.label.copyWith(color: ink)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return GlassPanel(
+      blur: true,
+      fill: context.colors.sheet,
+      radius: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Row(
+        children: [
+          action(VIcon.check, l10n.commonDone, onDone),
+          action(VIcon.calendar, l10n.tasksMove, onMove),
+          action(VIcon.trash, l10n.commonDelete, onDelete, danger: true),
+        ],
+      ),
+    );
   }
 }
 
@@ -365,6 +521,7 @@ class _FilterSheet extends ConsumerWidget {
     final l10n = context.l10n;
     final filter = ref.watch(taskFilterProvider);
     final tags = ref.watch(tagsProvider).value ?? const [];
+    final order = ref.watch(settingsProvider.select((s) => s.taskOrder));
     void set(TaskFilter next) => ref.read(taskFilterProvider.notifier).set(next);
 
     Widget wrap(List<Widget> chips) => Wrap(spacing: 8, children: chips);
@@ -385,6 +542,19 @@ class _FilterSheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          FormBlock(
+            label: l10n.tasksSort,
+            child: wrap([
+              for (final o in TaskOrder.values)
+                VChip(
+                  label: taskOrderLabel(l10n, o),
+                  selected: order == o,
+                  onTap: () =>
+                      ref.read(updateSettingsProvider)((s) => s.copyWith(taskOrder: o)),
+                ),
+            ]),
+          ),
+          const SizedBox(height: 20),
           FormBlock(
             label: l10n.tasksFieldPriority,
             child: wrap([

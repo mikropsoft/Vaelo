@@ -5,6 +5,7 @@ import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
+import '../../tasks/domain/recurrence.dart';
 import '../domain/calendar_event.dart';
 
 class DriftEventRepository implements EventRepository {
@@ -25,11 +26,11 @@ class DriftEventRepository implements EventRepository {
             .get(),
   );
 
-  @override
-  Future<int> save(EventDraft draft) async {
+  /// [rule] is kept as it is.
+  CalendarEventsCompanion _fields(EventDraft draft, Recurrence? rule) {
     final title = draft.title.trim();
     if (title.isEmpty) throw ArgumentError.value(draft.title, 'title', 'must not be empty');
-    final fields = CalendarEventsCompanion(
+    return CalendarEventsCompanion(
       title: Value(title),
       description: Value(draft.description.trim()),
       location: Value(draft.location.trim()),
@@ -39,9 +40,18 @@ class DriftEventRepository implements EventRepository {
       endMinutes: Value(draft.startMinutes == null ? null : draft.endMinutes),
       hue: Value(draft.hue),
       reminderOffset: Value(draft.reminderOffset),
-      recurrence: Value(draft.recurrence?.anchoredTo(draft.startDay)),
-      untilDay: Value(draft.recurrence == null ? null : draft.untilDay),
+      recurrence: Value(rule),
+      untilDay: Value(switch (draft.untilDay) {
+        final until? when rule != null => Day.max(draft.startDay, until),
+        _ => null,
+      }),
     );
+  }
+
+  @override
+  Future<int> save(EventDraft draft) async {
+    final rule = draft.recurrence?.anchoredTo(draft.startDay);
+    final fields = _fields(draft, rule);
     final id = draft.id;
     if (id != null) {
       await _db.transaction(() async {
@@ -50,8 +60,7 @@ class DriftEventRepository implements EventRepository {
         // Skipped days belong to the old rhythm.
         final moved =
             existing != null &&
-            (existing.startDay != draft.startDay ||
-                existing.recurrence != draft.recurrence?.anchoredTo(draft.startDay));
+            (existing.startDay != draft.startDay || existing.recurrence != rule);
         await (_db.update(_db.calendarEvents)..where((e) => e.id.equals(id))).write(
           moved ? fields.copyWith(skippedDays: const Value({})) : fields,
         );
@@ -62,6 +71,33 @@ class DriftEventRepository implements EventRepository {
         .into(_db.calendarEvents)
         .insert(fields.copyWith(createdAt: Value(_clock().toUtc())));
   }
+
+  @override
+  Future<List<int>> addAll(Iterable<(EventDraft, Set<Day>)> events) =>
+      _db.transaction(() async {
+        final now = _clock().toUtc();
+        return [
+          for (final (draft, skipped) in events)
+            await _db
+                .into(_db.calendarEvents)
+                .insert(
+                  _fields(
+                    draft,
+                    draft.recurrence,
+                  ).copyWith(skippedDays: Value(skipped), createdAt: Value(now)),
+                ),
+        ];
+      });
+
+  @override
+  Future<void> removeAll(Iterable<int> ids) =>
+      (_db.delete(_db.calendarEvents)..where((e) => e.id.isIn(ids))).go();
+
+  @override
+  Future<int> replaceDate(int id, Day day, EventDraft draft) => _db.transaction(() async {
+    await skip(id, day);
+    return save(draft);
+  });
 
   @override
   Future<void> skip(int id, Day day) => _setSkipped(id, (days) => {...days, day});

@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/system/system_bridge.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
+import 'package:vaelo/features/search/presentation/search_page.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 import 'package:vaelo/features/tasks/domain/recurrence.dart';
 
@@ -29,6 +31,31 @@ void main() {
     await app.tap(find.text(task.title).first);
     expect(find.text('Task'), findsWidgets);
     expect(find.byType(EditableText).hitTestable(), findsNothing);
+    await app.stop();
+  });
+
+  testWidgets('the search reads weekly reviews and intentions too', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    final week = DayRange.week(Day.of(_now), DateTime.monday);
+    await tester.runAsync(() async {
+      final reviews = app.container.read(reviewRepositoryProvider);
+      await reviews.saveReview(
+        weekStart: week.start.addDays(-7),
+        wins: 'Climbed a mountain',
+        lessons: '',
+      );
+      await reviews.addIntention(week.start, 'Call grandma');
+    });
+    await app.dismissCelebrations();
+    await app.tap(label('Search'));
+    await tester.enterText(field(0), 'mountain');
+    await app.settle();
+    expect(find.text('Climbed a mountain'), findsOneWidget);
+    await tester.enterText(field(0), 'grandma');
+    await app.settle();
+    await app.tap(find.text('Call grandma'));
+    expect(find.byType(SearchPage).hitTestable(), findsNothing);
+    expect(find.text('Call grandma'), findsOneWidget);
     await app.stop();
   });
 

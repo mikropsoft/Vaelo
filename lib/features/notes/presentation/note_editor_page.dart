@@ -27,6 +27,7 @@ import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_field.dart';
+import '../../export/presentation/save_pages.dart';
 import '../../tasks/domain/task.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/note.dart';
@@ -385,15 +386,26 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
                     ),
                     const SizedBox(height: 14),
                     if (widget.kind == NoteKind.text)
-                      VEditable(
-                        controller: _body,
-                        focusNode: _bodyFocus,
-                        hint: l10n.notesBodyHint,
-                        autofocus: widget.item == null,
-                        style: context.text.body.copyWith(fontSize: 16, height: 1.55),
-                        minLines: 14,
-                        maxLines: null,
-                        inputFormatters: const [BulletFormatter()],
+                      Actions(
+                        // For keyboards: the field itself knows no formatting.
+                        actions: {
+                          UndoTextIntent: CallbackAction<UndoTextIntent>(
+                            onInvoke: (_) => _body.undo(),
+                          ),
+                          RedoTextIntent: CallbackAction<RedoTextIntent>(
+                            onInvoke: (_) => _body.redo(),
+                          ),
+                        },
+                        child: VEditable(
+                          controller: _body,
+                          focusNode: _bodyFocus,
+                          hint: l10n.notesBodyHint,
+                          autofocus: widget.item == null,
+                          style: context.text.body.copyWith(fontSize: 16, height: 1.55),
+                          minLines: 14,
+                          maxLines: null,
+                          inputFormatters: const [BulletFormatter()],
+                        ),
                       )
                     else
                       ..._checklist(context),
@@ -428,6 +440,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
       options: [
         PickOption(0, l10n.notesDetails, icon: VIcon.palette),
         PickOption(1, archived ? l10n.notesUnarchive : l10n.notesArchive, icon: VIcon.archive),
+        PickOption(3, l10n.notesSaveAs, icon: VIcon.upload),
         PickOption(2, l10n.commonDelete, icon: VIcon.trash, color: context.colors.danger),
       ],
     );
@@ -439,6 +452,25 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
         await _toggleArchive(archived);
       case 2:
         await _delete();
+      case 3:
+        await _saveAsFile();
+    }
+  }
+
+  Future<void> _saveAsFile() async {
+    final l10n = context.l10n;
+    try {
+      await _ensureSaved();
+      if (!mounted) return;
+      final item = _live;
+      await savePages(
+        context,
+        ref,
+        name: 'vaelo-note-${ref.read(todayProvider).iso}',
+        blocks: writtenPages(context, ref).notes([?item]),
+      );
+    } on Object {
+      if (mounted) Toasts.show(context, l10n.dataErrorSave, icon: VIcon.alert);
     }
   }
 
@@ -573,6 +605,16 @@ class _FormatBar extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
+                  _FormatButton(
+                    icon: VIcon.undo,
+                    label: l10n.commonUndo,
+                    onTap: controller.canUndo ? controller.undo : null,
+                  ),
+                  _FormatButton(
+                    icon: VIcon.redo,
+                    label: l10n.commonRedo,
+                    onTap: controller.canRedo ? controller.redo : null,
+                  ),
                   for (final (mark, icon, label) in marks)
                     _FormatButton(
                       icon: icon,
@@ -603,14 +645,16 @@ class _FormatButton extends StatelessWidget {
   const _FormatButton({
     required this.icon,
     required this.label,
-    required this.active,
+    this.active = false,
     required this.onTap,
   });
 
   final VIcon icon;
   final String label;
   final bool active;
-  final VoidCallback onTap;
+
+  /// Null while there is nothing to do.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -621,6 +665,7 @@ class _FormatButton extends StatelessWidget {
       size: 40,
       active: active,
       quiet: !active,
+      color: onTap == null ? context.colors.inkFaint.withValues(alpha: 0.5) : null,
       onTap: onTap,
     ),
   );

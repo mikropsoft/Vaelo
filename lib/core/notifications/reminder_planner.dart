@@ -1,5 +1,7 @@
+import '../../features/calendar/domain/agenda.dart';
 import '../../features/calendar/domain/calendar_event.dart';
 import '../../features/finance/domain/finance.dart';
+import '../../features/goals/domain/goal.dart';
 import '../../features/habits/domain/habit_math.dart';
 import '../../features/settings/domain/app_settings.dart';
 import '../../features/statistics/domain/data_snapshot.dart';
@@ -31,6 +33,14 @@ class ReminderPlanner {
   static const horizonDays = 60;
   static const _backupEvery = 30;
 
+  /// The overview of the day is worked out for this many days ahead, with so
+  /// many names in it.
+  static const _summaryDays = 30;
+  static const _summaryNames = 5;
+
+  /// Days before the target date of a goal on which it is brought to mind.
+  static const _goalNotices = [7, 0];
+
   static const _taskBase = 100000000;
   static const _eventBase = 200000000;
   static const _subscriptionBase = 300000000;
@@ -38,19 +48,23 @@ class ReminderPlanner {
   static const _journalBase = 500000000;
   static const _reviewBase = 500000100;
   static const _backupId = 500000200;
+  static const _summaryBase = 500000300;
+  static const _goalBase = 600000000;
+  static const _milestoneBase = 700000000;
   static const _snoozeBase = 1000000000;
 
   /// Whether [id] was given out here, and not by the focus timer or a budget.
   static bool owns(int id) => id >= _taskBase && id < 900000000 || isSnoozed(id);
   static bool isSnoozed(int id) => id >= _snoozeBase;
 
-  static const snooze = Duration(hours: 1);
-
   /// [reminder] once more after a while.
   PlannedReminder snoozed(PlannedReminder reminder) => reminder.again(
     isSnoozed(reminder.id) ? reminder.id : _snoozeBase + reminder.id,
-    now.add(snooze),
+    now.add(Duration(minutes: settings.snoozeMinutes)),
   );
+
+  String get _snoozeLabel =>
+      formats.l10n.notifyActionSnooze(formats.duration(settings.snoozeMinutes));
 
   /// One number per day, unique within the horizon.
   static int _daily(int base, int id, Day day) => base + id * 64 + day.epoch % 64;
@@ -60,6 +74,7 @@ class ReminderPlanner {
       ...data.tasks.map(_task).nonNulls,
       ...data.events.where((e) => !e.repeats).expand(_event),
       ...data.subscriptions.map(_subscription).nonNulls,
+      ...data.goals.expand(_goal),
       ..._reviews(data),
       ?_backup(data),
     ]).take(_onceLimit).toList();
@@ -67,6 +82,7 @@ class ReminderPlanner {
       ...data.activeHabits.expand(_habit),
       ...data.events.where((e) => e.repeats).expand(_event),
       ..._journal(data),
+      ..._summaries(data),
     ]).take(limit - once.length);
     return _upcoming([...once, ...repeating]);
   }
@@ -93,6 +109,11 @@ class ReminderPlanner {
       ReminderTopic.events => data.events.any((e) => e.id == sourceId && e.startsOn(day)),
       ReminderTopic.subscriptions => data.subscriptions.any(
         (s) => s.id == sourceId && !s.paused,
+      ),
+      ReminderTopic.goals => data.goals.any(
+        (g) => reminder.id < _milestoneBase
+            ? g.goal.id == sourceId && !g.goal.isCompleted && g.goal.endDay == day
+            : g.milestones.any((m) => m.id == sourceId && !m.isDone && m.dueDay == day),
       ),
       _ => true,
     };
@@ -122,7 +143,7 @@ class ReminderPlanner {
       sourceId: task.id,
       day: task.dueDay,
       doneLabel: formats.l10n.notifyActionDone,
-      snoozeLabel: formats.l10n.notifyActionSnooze,
+      snoozeLabel: _snoozeLabel,
     );
   }
 
@@ -140,7 +161,7 @@ class ReminderPlanner {
         route: '/calendar?day=${date.startDay.iso}',
         sourceId: event.id,
         day: date.startDay,
-        snoozeLabel: formats.l10n.notifyActionSnooze,
+        snoozeLabel: _snoozeLabel,
       );
     }
   }
@@ -195,8 +216,12 @@ class ReminderPlanner {
         route: '/habits/${habit.id}',
         sourceId: habit.id,
         day: day,
-        doneLabel: habit.targetCount > 1 ? '+1' : formats.l10n.notifyActionDone,
-        snoozeLabel: formats.l10n.notifyActionSnooze,
+        doneLabel: !progress.isTapped(day)
+            ? null
+            : habit.targetCount > 1
+            ? '+1'
+            : formats.l10n.notifyActionDone,
+        snoozeLabel: _snoozeLabel,
       );
     }
   }
@@ -216,6 +241,70 @@ class ReminderPlanner {
         title: formats.l10n.notifyJournalTitle,
         body: formats.l10n.notifyJournalBody,
         route: '/journal/${day.iso}',
+      );
+    }
+  }
+
+  /// A week before the target date and on the day itself, and on the days of
+  /// the milestones.
+  Iterable<PlannedReminder> _goal(GoalItem item) sync* {
+    final goal = item.goal;
+    if (goal.isCompleted) return;
+    if (goal.endDay case final end?) {
+      for (final (index, before) in _goalNotices.indexed) {
+        final day = end.addDays(-before);
+        // A goal set for the next days needs no notice that it is far away.
+        if (before > 0 && day.isBefore(goal.startDay)) continue;
+        yield PlannedReminder(
+          id: _goalBase + goal.id * 4 + index,
+          topic: ReminderTopic.goals,
+          when: day.at(settings.allDayReminderMinutes),
+          title: goal.title,
+          body: formats.l10n.goalsDaysLeft(before),
+          route: '/goals/${goal.id}',
+          sourceId: goal.id,
+          day: end,
+        );
+      }
+    }
+    for (final milestone in item.milestones) {
+      final due = milestone.dueDay;
+      if (milestone.isDone || due == null) continue;
+      yield PlannedReminder(
+        id: _milestoneBase + milestone.id,
+        topic: ReminderTopic.goals,
+        when: due.at(settings.allDayReminderMinutes),
+        title: milestone.title,
+        body: formats.l10n.calendarMilestoneDue(goal.title),
+        route: '/goals/${goal.id}',
+        sourceId: milestone.id,
+        day: due,
+      );
+    }
+  }
+
+  /// What each of the next days holds, as far as it is known now.
+  Iterable<PlannedReminder> _summaries(DataSnapshot data) sync* {
+    final minutes = settings.summaryMinutes;
+    if (minutes == null) return;
+    for (var i = 0; i < _summaryDays; i++) {
+      final day = data.today.addDays(i);
+      final when = day.at(minutes);
+      final open = when.isAfter(now) ? stillToDo(data, day, now) : const <AgendaItem>[];
+      if (open.isEmpty) continue;
+      final more = open.length - _summaryNames;
+      yield PlannedReminder(
+        id: _daily(_summaryBase, 0, day),
+        topic: ReminderTopic.summary,
+        when: when,
+        title: formats.l10n.notifySummaryTitle,
+        body: settings.appLock
+            ? formats.l10n.widgetOpenCount(open.length)
+            : [
+                ...open.take(_summaryNames).map((item) => item.title),
+                if (more > 0) formats.l10n.reviewMore(more),
+              ].join('  ·  '),
+        route: '/',
       );
     }
   }

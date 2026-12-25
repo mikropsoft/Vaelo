@@ -29,10 +29,7 @@ HabitProgress _progress(
     sortOrder: 0,
     createdAt: DateTime.utc(2026),
   ),
-  [
-    for (final (i, day) in done.indexed)
-      HabitLog(id: i, habitId: 1, day: day, count: count, loggedAt: DateTime.utc(2026)),
-  ],
+  [for (final (i, day) in done.indexed) HabitLog(id: i, habitId: 1, day: day, count: count)],
 );
 
 void main() {

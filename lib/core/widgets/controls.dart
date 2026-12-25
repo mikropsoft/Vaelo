@@ -393,6 +393,7 @@ class VStepper extends StatelessWidget {
     this.min = 1,
     this.max = 99,
     this.step = 1,
+    this.stepAt,
     this.format,
   });
 
@@ -403,6 +404,9 @@ class VStepper extends StatelessWidget {
   final int min;
   final int max;
   final int step;
+
+  /// The step upwards from a value, where it is not always [step].
+  final int Function(int value)? stepAt;
   final String Function(int value)? format;
 
   @override
@@ -433,7 +437,7 @@ class VStepper extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          side(VIcon.minus, decreaseLabel, value - step),
+          side(VIcon.minus, decreaseLabel, value - (stepAt?.call(value - 1) ?? step)),
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 40),
             child: Text(
@@ -444,7 +448,7 @@ class VStepper extends StatelessWidget {
               ),
             ),
           ),
-          side(VIcon.plus, increaseLabel, value + step),
+          side(VIcon.plus, increaseLabel, value + (stepAt?.call(value) ?? step)),
         ],
       ),
     );

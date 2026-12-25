@@ -8,6 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import '../../features/focus/presentation/focus_controller.dart';
 import '../../features/settings/domain/app_settings.dart';
 import '../../features/statistics/domain/data_snapshot.dart';
 import '../database/app_database.dart';
@@ -23,10 +24,26 @@ class ReminderActions {
 
   final Ref _ref;
 
-  Future<void> run(ReminderAction action, PlannedReminder reminder) => switch (action) {
-    ReminderAction.done => _done(reminder),
-    ReminderAction.snooze => _ref.read(reminderSyncProvider).snooze(reminder),
-  };
+  /// [reminder] is only missing for actions that do not need one.
+  Future<void> run(ReminderAction action, PlannedReminder? reminder) async {
+    FocusController focus() => _ref.read(focusControllerProvider);
+    switch (action) {
+      case ReminderAction.done:
+        await _done(reminder!);
+      case ReminderAction.snooze:
+        await _ref.read(reminderSyncProvider).snooze(reminder!);
+      case ReminderAction.focusPause:
+        await focus().pause();
+      case ReminderAction.focusResume:
+        await focus().resume();
+      case ReminderAction.focusFinish:
+        await focus().finish();
+      case ReminderAction.focusNext:
+        await focus().goOn();
+      case ReminderAction.refresh:
+        await _ref.read(homeWidgetProvider).run();
+    }
+  }
 
   Future<void> _done(PlannedReminder reminder) async {
     final PlannedReminder(sourceId: id, :day) = reminder;
@@ -52,18 +69,16 @@ const _portName = 'vaelo.reminder_actions';
 /// Lets the running app answer the buttons itself, so that its screens change
 /// at once and only one side works with the database.
 class ReminderActionPort {
-  ReminderActionPort(void Function(ReminderAction action, PlannedReminder reminder) onAction) {
+  ReminderActionPort(void Function(ReminderAction action, PlannedReminder? reminder) onAction) {
     _port.listen((message) {
       if (message case [
         final SendPort answer,
         final String action,
         final int id,
-        final String payload,
+        final String? payload,
       ]) {
         answer.send(true);
-        if (PlannedReminder.read(id, payload) case final reminder?) {
-          onAction(ReminderAction.values.byName(action), reminder);
-        }
+        onAction(ReminderAction.values.byName(action), PlannedReminder.read(id, payload));
       }
     });
     IsolateNameServer.removePortNameMapping(_portName);
@@ -83,7 +98,7 @@ class ReminderActionPort {
 void onReminderAction(NotificationResponse response) {
   final action = ReminderAction.values.asNameMap()[response.actionId];
   final reminder = PlannedReminder.read(response.id ?? 0, response.payload);
-  if (action == null || reminder == null) return;
+  if (action == null || action.needsReminder && reminder == null) return;
   _queue = _queue.then((_) => _answer(action, reminder)).catchError((
     Object error,
     StackTrace stack,
@@ -96,7 +111,7 @@ void onReminderAction(NotificationResponse response) {
 
 Future<void> _queue = Future.value();
 
-Future<void> _answer(ReminderAction action, PlannedReminder reminder) async {
+Future<void> _answer(ReminderAction action, PlannedReminder? reminder) async {
   if (await _handOver(action, reminder)) return;
   DartPluginRegistrant.ensureInitialized();
   final db = AppDatabase(openVault());
@@ -108,11 +123,11 @@ Future<void> _answer(ReminderAction action, PlannedReminder reminder) async {
 }
 
 /// Returns false if no app is running that could take over.
-Future<bool> _handOver(ReminderAction action, PlannedReminder reminder) async {
+Future<bool> _handOver(ReminderAction action, PlannedReminder? reminder) async {
   final app = IsolateNameServer.lookupPortByName(_portName);
   if (app == null) return false;
   final answer = ReceivePort();
-  app.send([answer.sendPort, action.name, reminder.id, reminder.payload]);
+  app.send([answer.sendPort, action.name, reminder?.id ?? 0, reminder?.payload]);
   final taken = await answer.first
       .then((_) => true)
       .timeout(const Duration(seconds: 3), onTimeout: () => false);
@@ -124,7 +139,7 @@ Future<bool> _handOver(ReminderAction action, PlannedReminder reminder) async {
 /// widget that follow from it.
 Future<void> answerAlone(
   ReminderAction action,
-  PlannedReminder reminder,
+  PlannedReminder? reminder,
   AppDatabase db, {
   List<Override> overrides = const [],
 }) async {
@@ -150,7 +165,9 @@ Future<void> answerAlone(
     }
   }
 
-  await inside((container) => container.read(reminderActionsProvider).run(action, reminder));
+  if (action != ReminderAction.refresh) {
+    await inside((container) => container.read(reminderActionsProvider).run(action, reminder));
+  }
   // The second one begins with what the first has changed.
   await inside((container) async {
     await container.read(reminderSyncProvider).run();

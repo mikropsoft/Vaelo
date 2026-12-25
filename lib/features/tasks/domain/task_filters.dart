@@ -4,6 +4,42 @@ import 'task.dart';
 
 enum TaskView { today, upcoming, overdue, all, done }
 
+/// How open tasks are sorted. Their [own] order is the one from dragging.
+enum TaskOrder {
+  own,
+  due,
+  priority,
+  title,
+  newest;
+
+  int compare(Task a, Task b) {
+    final first = switch (this) {
+      own => 0,
+      due => _byDue(a, b),
+      priority => b.priority.index.compareTo(a.priority.index),
+      title => searchKey(a.title).compareTo(searchKey(b.title)),
+      newest => b.createdAt.compareTo(a.createdAt),
+    };
+    if (first != 0) return first;
+    if (this == priority) {
+      final byDue = _byDue(a, b);
+      if (byDue != 0) return byDue;
+    }
+    return a.sortOrder.compareTo(b.sortOrder);
+  }
+
+  /// Tasks without a date come last, and those without a time after the ones
+  /// that have one.
+  static int _byDue(Task a, Task b) {
+    final (day, other) = (a.dueDay, b.dueDay);
+    if (day == null || other == null) {
+      return (day == null ? 1 : 0) - (other == null ? 1 : 0);
+    }
+    final byDay = day.compareTo(other);
+    return byDay != 0 ? byDay : (a.dueMinutes ?? 1440).compareTo(b.dueMinutes ?? 1440);
+  }
+}
+
 class TaskFilter {
   const TaskFilter({
     this.view = TaskView.today,
@@ -35,7 +71,7 @@ class TaskFilter {
     tagId: tagId == null ? this.tagId : tagId(),
   );
 
-  List<TaskItem> apply(List<TaskItem> items, DateTime now) {
+  List<TaskItem> apply(List<TaskItem> items, DateTime now, {TaskOrder order = TaskOrder.own}) {
     final today = Day.of(now);
     final search = TextSearch(query);
     final result = items.where((item) {
@@ -64,11 +100,11 @@ class TaskFilter {
     result.sort((a, b) {
       if (a.task.isDone != b.task.isDone) return a.task.isDone ? 1 : -1;
       if (a.task.isDone) return b.task.completedAt!.compareTo(a.task.completedAt!);
-      if (view == TaskView.upcoming || view == TaskView.overdue) {
+      if (view == TaskView.upcoming || view == TaskView.overdue && order == TaskOrder.own) {
         final byDay = a.task.dueDay!.compareTo(b.task.dueDay!);
         if (byDay != 0) return byDay;
       }
-      return a.task.sortOrder.compareTo(b.task.sortOrder);
+      return order.compare(a.task, b.task);
     });
     return result;
   }

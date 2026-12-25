@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,9 +27,6 @@ class SearchPage extends ConsumerStatefulWidget {
 }
 
 class _SearchPageState extends ConsumerState<SearchPage> {
-  /// How much of an area is shown. More than this means the word is too common.
-  static const _mostPerArea = 30;
-
   final _query = TextEditingController();
 
   @override
@@ -82,7 +81,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   message: l10n.searchNothingMessage,
                 );
               }
-              return _Results(found: found, limit: _mostPerArea);
+              return _Results(key: ValueKey(_query.text), found: found);
             },
           ),
         ),
@@ -91,14 +90,24 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 }
 
-class _Results extends ConsumerWidget {
-  const _Results({required this.found, required this.limit});
+class _Results extends ConsumerStatefulWidget {
+  const _Results({super.key, required this.found});
 
   final SearchResults found;
-  final int limit;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Results> createState() => _ResultsState();
+}
+
+class _ResultsState extends ConsumerState<_Results> {
+  /// How much of an area is shown until the rest is asked for.
+  static const _first = 20;
+
+  final _open = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final found = widget.found;
     final l10n = context.l10n;
     final fmt = context.fmt;
     final colors = context.colors;
@@ -121,131 +130,149 @@ class _Results extends ConsumerWidget {
       onTap: onTap,
     );
 
-    final areas = <(String, List<Widget>)>[
-      (
-        l10n.navTasks,
-        [
-          for (final item in found.tasks.take(limit))
-            row(
-              item.task.isDone ? VIcon.check : VIcon.tasks,
-              null,
-              item.task.title,
-              switch (item.task.completedDay ?? item.task.dueDay) {
-                null => null,
-                final day => fmt.relative(day, today),
-              },
-              () => go('/tasks/${item.id}'),
-            ),
-        ],
-      ),
-      (
-        l10n.navHabits,
-        [
-          for (final habit in found.habits.take(limit))
-            row(
-              VIcon.parse(habit.icon),
-              habit.hue,
-              habit.name,
-              habit.description,
-              () => go('/habits/${habit.id}'),
-            ),
-        ],
-      ),
-      (
-        l10n.moduleGoals,
-        [
-          for (final item in found.goals.take(limit))
-            row(
-              VIcon.goals,
-              item.goal.hue,
-              item.goal.title,
-              item.goal.description,
-              () => go('/goals/${item.goal.id}'),
-            ),
-        ],
-      ),
-      (
-        l10n.moduleNotes,
-        [
-          for (final item in found.notes.take(limit))
-            row(
-              VIcon.notes,
-              item.note.hue,
-              item.label.isEmpty ? l10n.notesUntitled : item.label,
-              item.note.title.isEmpty ? null : item.note.plainText.split('\n').first,
-              () => go('/notes/${item.id}'),
-            ),
-        ],
-      ),
-      (
-        l10n.moduleCalendar,
-        [
-          for (final event in found.events.take(limit))
-            row(
-              VIcon.calendar,
-              event.hue,
-              event.title,
-              [
-                fmt.date(event.startDay),
-                if (event.location.isNotEmpty) event.location,
-              ].join('  ·  '),
-              () => go('/calendar?day=${event.startDay.iso}'),
-            ),
-        ],
-      ),
-      (
-        l10n.moduleFinance,
-        [
-          for (final entry in found.entries.take(limit))
-            row(
-              VIcon.wallet,
-              null,
-              entry.description,
-              [
-                fmt.date(entry.day),
-                context.categoryName(ref.watch(categoryByIdProvider)[entry.categoryId]),
-              ].join('  ·  '),
-              () => showEntryEditor(context, entry: entry),
-              value: fmt.money(entry.amount),
-            ),
-        ],
-      ),
-      (
-        l10n.subsTitle,
-        [
-          for (final sub in found.subscriptions.take(limit))
-            row(
-              VIcon.repeat,
-              sub.hue,
-              sub.name,
-              sub.note,
-              () => showSubscriptionEditor(context, subscription: sub),
-              value: fmt.money(sub.amount),
-            ),
-        ],
-      ),
-      (
-        l10n.moduleJournal,
-        [
-          for (final item in found.journal.take(limit))
-            row(
-              VIcon.journal,
-              null,
-              fmt.fullDate(item.entry.day),
-              item.entry.highlight.isEmpty ? item.entry.reflection : item.entry.highlight,
-              () => go('/journal/${item.entry.day.iso}'),
-            ),
-        ],
-      ),
-    ];
+    Widget area<T>(String title, List<T> items, Widget Function(T item) row) {
+      if (items.isEmpty) return const SizedBox.shrink();
+      final hidden = _open.contains(title) ? 0 : math.max(0, items.length - _first);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 22),
+        child: FormGroup(
+          title: title,
+          children: [
+            for (final item in items.take(items.length - hidden)) row(item),
+            if (hidden > 0)
+              FormRow(
+                icon: VIcon.down,
+                label: l10n.reviewMore(hidden),
+                onTap: () => setState(() => _open.add(title)),
+              ),
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: [
-        for (final (title, rows) in areas)
-          if (rows.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 22),
-              child: FormGroup(title: title, children: rows),
-            ),
+        area(
+          l10n.navTasks,
+          found.tasks,
+          (item) => row(
+            item.task.isDone ? VIcon.check : VIcon.tasks,
+            null,
+            item.task.title,
+            switch (item.task.completedDay ?? item.task.dueDay) {
+              null => null,
+              final day => fmt.relative(day, today),
+            },
+            () => go('/tasks/${item.id}'),
+          ),
+        ),
+        area(
+          l10n.navHabits,
+          found.habits,
+          (habit) => row(
+            VIcon.parse(habit.icon),
+            habit.hue,
+            habit.name,
+            habit.description,
+            () => go('/habits/${habit.id}'),
+          ),
+        ),
+        area(
+          l10n.moduleGoals,
+          found.goals,
+          (item) => row(
+            VIcon.goals,
+            item.goal.hue,
+            item.goal.title,
+            item.goal.description,
+            () => go('/goals/${item.goal.id}'),
+          ),
+        ),
+        area(
+          l10n.moduleNotes,
+          found.notes,
+          (item) => row(
+            VIcon.notes,
+            item.note.hue,
+            item.label.isEmpty ? l10n.notesUntitled : item.label,
+            item.note.title.isEmpty ? null : item.note.plainText.split('\n').first,
+            () => go('/notes/${item.id}'),
+          ),
+        ),
+        area(
+          l10n.moduleCalendar,
+          found.events,
+          (event) => row(
+            VIcon.calendar,
+            event.hue,
+            event.title,
+            [
+              fmt.date(event.startDay),
+              if (event.location.isNotEmpty) event.location,
+            ].join('  ·  '),
+            () => go('/calendar?day=${event.startDay.iso}'),
+          ),
+        ),
+        area(
+          l10n.moduleFinance,
+          found.entries,
+          (entry) => row(
+            VIcon.wallet,
+            null,
+            entry.description,
+            [
+              fmt.date(entry.day),
+              context.categoryName(ref.watch(categoryByIdProvider)[entry.categoryId]),
+            ].join('  ·  '),
+            () => showEntryEditor(context, entry: entry),
+            value: fmt.money(entry.amount),
+          ),
+        ),
+        area(
+          l10n.subsTitle,
+          found.subscriptions,
+          (sub) => row(
+            VIcon.repeat,
+            sub.hue,
+            sub.name,
+            sub.note,
+            () => showSubscriptionEditor(context, subscription: sub),
+            value: fmt.money(sub.amount),
+          ),
+        ),
+        area(
+          l10n.moduleJournal,
+          found.journal,
+          (item) => row(
+            VIcon.journal,
+            null,
+            fmt.fullDate(item.entry.day),
+            item.entry.highlight.isEmpty ? item.entry.reflection : item.entry.highlight,
+            () => go('/journal/${item.entry.day.iso}'),
+          ),
+        ),
+        area(
+          l10n.moduleReview,
+          found.reviews,
+          (review) => row(
+            VIcon.review,
+            null,
+            l10n.hubReview(fmt.date(review.weekStart)),
+            review.wins.isEmpty ? review.lessons : review.wins,
+            () => go('/review?week=${review.weekStart.iso}'),
+          ),
+        ),
+        area(
+          l10n.reviewIntentions,
+          found.intentions,
+          (intention) => row(
+            intention.done ? VIcon.check : VIcon.flag,
+            null,
+            intention.title,
+            l10n.hubReview(fmt.date(intention.weekStart)),
+            () => go('/review?week=${intention.weekStart.iso}'),
+          ),
+        ),
       ],
     );
   }

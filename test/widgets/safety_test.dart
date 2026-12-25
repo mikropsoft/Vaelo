@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaelo/app/app_lock.dart';
 import 'package:vaelo/core/database/sealed_backup.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/failures.dart';
@@ -200,12 +199,12 @@ void main() {
       await tester.enterText(field(0), 'Half a tho');
 
       leave(app);
-      await comeBack(app, AppLock.grace - const Duration(seconds: 1));
+      await comeBack(app, const Duration(seconds: 29));
       expect((app.system.asked, closed.evaluate().length), (1, 0));
 
       app.system.answer = UnlockResult.cancelled;
       leave(app);
-      await comeBack(app, AppLock.grace);
+      await comeBack(app, const Duration(seconds: 30));
       expect((app.system.asked, closed.evaluate().length), (2, 1));
       expect(find.text('Half a tho'), findsNothing);
       await tester.binding.handlePopRoute();

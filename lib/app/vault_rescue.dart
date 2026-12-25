@@ -2,29 +2,46 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/database/app_database.dart';
+import '../core/database/aside_vaults.dart';
 import '../core/database/backup_service.dart';
 import '../core/database/open_database.dart';
+import '../core/database/vault_trouble.dart';
 import '../core/domain/failures.dart';
 import '../core/icons/icon_view.dart';
 import '../core/l10n/l10n.dart';
 import '../core/providers/providers.dart';
 import '../core/widgets/buttons.dart';
 import '../core/widgets/overlays.dart';
+import '../features/settings/data/auto_backup.dart';
 import '../features/settings/presentation/backup_flow.dart';
 import 'boot_screens.dart';
 
+typedef ReplaceVault = Future<void> Function(String? backup, {required bool keepOld});
+
 /// Replaces a database that cannot be opened by a new one with the content of
-/// a backup, or by an empty one.
-final replaceVaultProvider = Provider<Future<void> Function(String? backup)>((ref) {
+/// a backup, or by an empty one. The old one is put aside, unless there is no
+/// way that it could ever be opened again.
+final replaceVaultProvider = Provider<ReplaceVault>((ref) {
   final clock = ref.watch(clockProvider);
-  return (backup) async {
+  final folder = ref.watch(appFolderProvider);
+  return (backup, {required keepOld}) async {
     if (backup != null) {
       // Everything that could be wrong with it shows up here, while the old
       // file is still there.
       await _fill(AppDatabase(openInMemory()), clock, backup);
     }
-    await deleteVault();
-    if (backup != null) await _fill(AppDatabase(openVault()), clock, backup);
+    await ref.read(databaseProvider).close();
+    if (keepOld) {
+      await ref.read(asideVaultsProvider).add();
+    } else {
+      await deleteVault(await folder());
+    }
+    if (backup != null) {
+      await _fill(AppDatabase(openVault(folder)), clock, backup);
+    } else {
+      // An empty app would soon push the good copies out of the folder.
+      await ref.read(autoBackupProvider.notifier).turnOff();
+    }
     ref.invalidate(databaseProvider);
   };
 });
@@ -60,6 +77,10 @@ class _RescuePage extends ConsumerStatefulWidget {
 
 class _RescuePageState extends ConsumerState<_RescuePage> {
   bool _busy = false;
+  late final VaultTrouble _trouble = VaultTrouble.of(ref.read(settingsStreamProvider).error);
+
+  /// Without its key nobody can open the old data any more.
+  bool get _keepOld => _trouble != VaultTrouble.key;
 
   Future<void> _guard(Future<void> Function() action) async {
     if (_busy) return;
@@ -80,14 +101,15 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
 
   Future<bool> _agree(String title, String message) async {
     final l10n = context.l10n;
-    return await confirmAction(
-          context,
-          title: title,
-          message: message,
-          confirmLabel: title,
-          icon: VIcon.alert,
-        ) &&
-        mounted &&
+    final agreed = await confirmAction(
+      context,
+      title: title,
+      message: message,
+      confirmLabel: title,
+      icon: VIcon.alert,
+    );
+    if (!agreed || !mounted) return false;
+    return _keepOld ||
         await confirmAction(
           context,
           title: l10n.dataResetAgainTitle,
@@ -103,20 +125,25 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
     final replace = ref.read(replaceVaultProvider);
     final backup = await openBackup(context, ref);
     if (backup == null || !mounted) return;
+    final date = fmt.date(backup.summary.day);
+    final rows = l10n.dataRows(backup.summary.rows);
     final agreed = await _agree(
       l10n.dataRestore,
-      l10n.vaultRestoreMessage(
-        fmt.date(backup.summary.day),
-        l10n.dataRows(backup.summary.rows),
-      ),
+      _keepOld
+          ? l10n.vaultRestoreAside(AsideVaults.keepDays, date, rows)
+          : l10n.vaultRestoreMessage(date, rows),
     );
-    if (agreed) await replace(backup.json);
+    if (agreed) await replace(backup.json, keepOld: _keepOld);
   });
 
   Future<void> _startOver() => _guard(() async {
     final l10n = context.l10n;
     final replace = ref.read(replaceVaultProvider);
-    if (await _agree(l10n.dataReset, l10n.vaultResetMessage)) await replace(null);
+    final agreed = await _agree(
+      l10n.dataReset,
+      _keepOld ? l10n.vaultResetAside(AsideVaults.keepDays) : l10n.vaultResetMessage,
+    );
+    if (agreed) await replace(null, keepOld: _keepOld);
   });
 
   @override
@@ -125,7 +152,12 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
     return NoticeScreen(
       icon: VIcon.lock,
       title: l10n.vaultTitle,
-      message: l10n.vaultMessage,
+      message: switch (_trouble) {
+        VaultTrouble.key => l10n.vaultMessage,
+        VaultTrouble.full => l10n.vaultMessageFull,
+        VaultTrouble.upgrade => l10n.vaultMessageUpgrade,
+        VaultTrouble.other => l10n.vaultMessageOther,
+      },
       actions: [
         VButton(
           label: l10n.vaultRetry,
@@ -133,19 +165,22 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
           expand: true,
           onTap: _busy ? null : () => ref.invalidate(databaseProvider),
         ),
-        VButton(
-          label: l10n.dataRestore,
-          icon: VIcon.download,
-          kind: ButtonKind.glass,
-          expand: true,
-          onTap: _busy ? null : _restore,
-        ),
-        VButton(
-          label: l10n.dataReset,
-          kind: ButtonKind.quiet,
-          expand: true,
-          onTap: _busy ? null : _startOver,
-        ),
+        // Everything below needs space as well, and the data itself is fine.
+        if (_trouble != VaultTrouble.full) ...[
+          VButton(
+            label: l10n.dataRestore,
+            icon: VIcon.download,
+            kind: ButtonKind.glass,
+            expand: true,
+            onTap: _busy ? null : _restore,
+          ),
+          VButton(
+            label: l10n.dataReset,
+            kind: ButtonKind.quiet,
+            expand: true,
+            onTap: _busy ? null : _startOver,
+          ),
+        ],
       ],
     );
   }

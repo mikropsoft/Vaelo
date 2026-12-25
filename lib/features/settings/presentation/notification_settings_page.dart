@@ -61,12 +61,13 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
     if (mounted) ref.read(reminderSyncProvider).invalidate();
   }
 
-  /// Topics that are on unless they are switched off. Journal and review have
-  /// a time of their own instead.
+  /// Topics that are on unless they are switched off. The others have a time of
+  /// their own instead.
   static List<(ReminderTopic, String, VIcon, String?)> _topics(AppLocalizations l10n) => [
     (ReminderTopic.tasks, l10n.notifTopicTasks, VIcon.tasks, null),
     (ReminderTopic.habits, l10n.notifTopicHabits, VIcon.habits, null),
     (ReminderTopic.events, l10n.notifTopicEvents, VIcon.calendar, null),
+    (ReminderTopic.goals, l10n.notifTopicGoals, VIcon.goals, null),
     (ReminderTopic.subscriptions, l10n.notifTopicSubscriptions, VIcon.repeat, null),
     (ReminderTopic.focus, l10n.notifTopicFocus, VIcon.focus, null),
     (ReminderTopic.budgets, l10n.notifTopicBudgets, VIcon.wallet, null),
@@ -88,6 +89,23 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
     if (picked == null || !mounted) return;
     if (picked.value != null && !await ensureNotifications(context, ref)) return;
     await update((s) => change(s, picked.value));
+  }
+
+  Future<void> _pickSnooze() async {
+    final fmt = context.fmt;
+    final update = ref.read(updateSettingsProvider);
+    final picked = await pickOption<int>(
+      context,
+      title: context.l10n.notifSnooze,
+      selected: ref.read(settingsProvider).snoozeMinutes,
+      options: [
+        for (final minutes in AppSettings.snoozeChoices)
+          PickOption(minutes, fmt.duration(minutes)),
+      ],
+    );
+    if (picked?.value case final minutes?) {
+      await update((s) => s.copyWith(snoozeMinutes: minutes));
+    }
   }
 
   String _timeOr(int? minutes) =>
@@ -149,6 +167,17 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
                   ),
                 ),
               FormRow(
+                icon: VIcon.today,
+                label: l10n.notifSummary,
+                detail: l10n.notifSummaryDetail,
+                value: _timeOr(settings.summaryMinutes),
+                onTap: () => _pickTime(
+                  settings.summaryMinutes,
+                  8 * 60,
+                  (s, minutes) => s.copyWith(summaryMinutes: () => minutes),
+                ),
+              ),
+              FormRow(
                 icon: VIcon.journal,
                 label: l10n.moduleJournal,
                 detail: l10n.notifJournalDetail,
@@ -191,6 +220,13 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
                     await update((s) => s.copyWith(allDayReminderMinutes: minutes));
                   }
                 },
+              ),
+              FormRow(
+                icon: VIcon.repeat,
+                label: l10n.notifSnooze,
+                detail: l10n.notifSnoozeDetail,
+                value: context.fmt.duration(settings.snoozeMinutes),
+                onTap: _pickSnooze,
               ),
               FormRow(
                 icon: VIcon.clock,

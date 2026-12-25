@@ -29,6 +29,9 @@ class TodayWidget : AppWidgetProvider() {
         File(context.filesDir, MARKER).createNewFile()
         ids.forEach { redraw(context, manager, it) }
         redrawAtMidnight(context)
+        if (day(read(context)) == null && File(context.filesDir, DATABASE).exists()) {
+            WidgetTapReceiver.tellApp(context, "refresh", null)
+        }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -47,11 +50,8 @@ class TodayWidget : AppWidgetProvider() {
     companion object {
         const val FILE = "home_widget.json"
         private const val MARKER = "home_widget.on"
-
-        private val rows = intArrayOf(
-            R.id.widget_row1, R.id.widget_row2, R.id.widget_row3, R.id.widget_row4,
-            R.id.widget_row5, R.id.widget_row6, R.id.widget_row7, R.id.widget_row8,
-        )
+        private const val DATABASE = "vaelo.db"
+        private const val MOST_ROWS = 8
 
         fun redrawAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
@@ -65,18 +65,23 @@ class TodayWidget : AppWidgetProvider() {
             manager.updateAppWidget(id, draw(context, height))
         }
 
-        private fun read(context: Context): JSONObject? = try {
+        fun read(context: Context): JSONObject? = try {
             JSONObject(File(context.filesDir, FILE).readText())
         } catch (_: Exception) {
             null
+        }
+
+        /** What the file says about today, or null if it knows nothing of it. */
+        fun day(content: JSONObject?): JSONObject? {
+            val today = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
+            return content?.optJSONObject("days")?.optJSONObject(today)
         }
 
         /** [height] in dp decides how many lines fit under the title. */
         fun draw(context: Context, height: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.today_widget)
             val content = read(context)
-            val today = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
-            val day = content?.optJSONObject("days")?.optJSONObject(today)
+            val day = day(content)
             val items = day?.optJSONArray("items")
 
             views.setTextViewText(
@@ -91,11 +96,11 @@ class TodayWidget : AppWidgetProvider() {
                 if (message.isNullOrEmpty()) View.GONE else View.VISIBLE,
             )
 
-            val fitting = ((height - 62) / 25).coerceIn(1, rows.size)
-            rows.forEachIndexed { index, row ->
-                val item = if (index < fitting) items?.optJSONObject(index) else null
-                views.setViewVisibility(row, if (item == null) View.GONE else View.VISIBLE)
-                if (item != null) views.setTextViewText(row, line(context, item))
+            val rowHeight = 32 * maxOf(1f, context.resources.configuration.fontScale)
+            val fitting = ((height - 62) / rowHeight).toInt().coerceIn(1, MOST_ROWS)
+            views.removeAllViews(R.id.widget_rows)
+            for (index in 0 until minOf(fitting, items?.length() ?: 0)) {
+                views.addView(R.id.widget_rows, row(context, index, items!!.getJSONObject(index)))
             }
 
             views.setContentDescription(R.id.widget_add, content?.optString("add").orEmpty())
@@ -104,13 +109,42 @@ class TodayWidget : AppWidgetProvider() {
             return views
         }
 
+        /** One line. Tasks and habits have a circle that ticks them off. */
+        private fun row(context: Context, index: Int, item: JSONObject): RemoteViews {
+            val row = RemoteViews(context.packageName, R.layout.today_widget_row)
+            val done = item.optBoolean("done")
+            val tap = item.optString("tap")
+            row.setTextViewText(R.id.widget_text, line(context, item))
+            row.setImageViewResource(
+                R.id.widget_check,
+                when {
+                    done -> R.drawable.widget_done
+                    item.has("last") -> R.drawable.widget_open
+                    else -> R.drawable.widget_dot
+                },
+            )
+            if (done || item.optBoolean("busy")) {
+                row.setTextColor(R.id.widget_text, context.getColor(R.color.widget_soft))
+            }
+            if (tap.isNotEmpty()) {
+                row.setContentDescription(R.id.widget_check, item.optString("title"))
+                row.setOnClickPendingIntent(
+                    R.id.widget_check,
+                    WidgetTapReceiver.pendingTap(context, index, tap),
+                )
+            }
+            return row
+        }
+
         private fun line(context: Context, item: JSONObject): CharSequence {
             val title = item.optString("title")
             val time = item.optString("time")
             if (time.isEmpty()) return title
+            val color =
+                if (item.optBoolean("late")) R.color.widget_late else R.color.widget_accent
             return SpannableStringBuilder(time).apply {
                 setSpan(
-                    ForegroundColorSpan(context.getColor(R.color.widget_accent)),
+                    ForegroundColorSpan(context.getColor(color)),
                     0,
                     time.length,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,

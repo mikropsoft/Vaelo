@@ -1,3 +1,5 @@
+import 'trash.dart';
+
 /// Errors the interface knows how to explain to the user.
 sealed class VaeloFailure implements Exception {
   const VaeloFailure();
@@ -11,11 +13,21 @@ class VaultLockedFailure extends VaeloFailure {
   String toString() => 'VaultLockedFailure: $cause';
 }
 
+/// The database is from an older version and could not be brought to this one.
+class UpgradeFailure extends VaeloFailure {
+  const UpgradeFailure(this.cause);
+  final Object cause;
+
+  @override
+  String toString() => 'UpgradeFailure: $cause';
+}
+
 enum BackupProblem { notJson, notVaelo, newerVersion, corrupted, wrongPassword }
 
 /// What should come back from the trash has been replaced by something new.
 class RestoreConflict extends VaeloFailure {
-  const RestoreConflict();
+  const RestoreConflict(this.kind);
+  final TrashKind kind;
 }
 
 class BackupFailure extends VaeloFailure {

@@ -12,12 +12,12 @@ typedef BackupStep = void Function(TableRows tables);
 /// To change the schema: raise [AppDatabase.currentSchema], add the step here
 /// and in [backupSteps], then run `dart run drift_dev make-migrations` to
 /// snapshot the new schema and refresh the migration tests.
-const Map<int, MigrationStep> migrationSteps = {2: _databaseTo2};
+const Map<int, MigrationStep> migrationSteps = {2: _databaseTo2, 3: _databaseTo3};
 
 /// The same changes for rows that were written by an older version, in a
-/// backup or in the trash. New tables and columns that may be empty need
-/// nothing; everything else has to be filled in here.
-const Map<int, BackupStep> backupSteps = {2: _rowsTo2};
+/// backup or in the trash. New tables and columns that may be empty or have a
+/// default need nothing; everything else has to be filled in here.
+const Map<int, BackupStep> backupSteps = {2: _rowsTo2, 3: _rowsTo3};
 
 Future<void> _databaseTo2(AppDatabase db, Migrator m) async {
   final schema = Schema2(database: db);
@@ -41,6 +41,13 @@ void _rowsTo2(TableRows tables) {
     subscription['kind'] ??= 'expense';
   }
 }
+
+Future<void> _databaseTo3(AppDatabase db, Migrator m) async {
+  final schema = Schema3(database: db);
+  await m.addColumn(schema.habits, schema.habits.unit);
+}
+
+void _rowsTo3(TableRows tables) {}
 
 /// Brings rows of an older schema up to date.
 void upgradeRows(TableRows tables, {required int from}) {

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/domain/failures.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/notifications/reminder_sync.dart';
@@ -17,6 +18,7 @@ import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/vaelo_mark.dart';
 import '../../achievements/presentation/unlock_watcher.dart';
 import '../../settings/domain/app_settings.dart';
+import '../../settings/presentation/backup_flow.dart';
 import '../../settings/presentation/settings_page.dart';
 import '../data/sample_data.dart';
 
@@ -95,6 +97,34 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     }
   }
 
+  /// Goes on where another phone or an earlier installation stopped.
+  Future<void> _restore() async {
+    if (_preparing) return;
+    final l10n = context.l10n;
+    final service = ref.read(backupServiceProvider);
+    final save = ref.read(updateSettingsProvider);
+    final unlocks = ref.read(unlockWatcherProvider);
+    final reminders = ref.read(reminderSyncProvider);
+    String problem;
+    try {
+      final backup = await openBackup(context, ref);
+      if (backup == null || !mounted) return;
+      setState(() => _preparing = true);
+      await service.restore(backup.json, keepCopy: false);
+      unlocks.reset();
+      reminders.invalidate();
+      await save((s) => s.copyWith(onboarded: true, lastBackup: () => backup.summary.day));
+      return;
+    } on BackupFailure catch (failure) {
+      problem = backupProblemText(l10n, failure.problem);
+    } on Object {
+      problem = l10n.dataErrorRead;
+    }
+    if (!mounted) return;
+    setState(() => _preparing = false);
+    Toasts.show(context, problem, icon: VIcon.alert);
+  }
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: _step == 0,
@@ -123,6 +153,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                             _ => _Begin(
                               onFresh: () => _finish(withSamples: false),
                               onSamples: () => _finish(withSamples: true),
+                              onRestore: _restore,
                             ),
                           },
                         ),
@@ -287,10 +318,11 @@ class _Setup extends ConsumerWidget {
 }
 
 class _Begin extends StatelessWidget {
-  const _Begin({required this.onFresh, required this.onSamples});
+  const _Begin({required this.onFresh, required this.onSamples, required this.onRestore});
 
   final VoidCallback onFresh;
   final VoidCallback onSamples;
+  final VoidCallback onRestore;
 
   @override
   Widget build(BuildContext context) {
@@ -311,11 +343,19 @@ class _Begin extends StatelessWidget {
           expand: true,
           onTap: onSamples,
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 12),
         Text(
           l10n.readySampleNote,
           textAlign: TextAlign.center,
           style: context.text.captionFaint,
+        ),
+        const SizedBox(height: 18),
+        VButton(
+          label: l10n.readyRestore,
+          icon: VIcon.download,
+          kind: ButtonKind.quiet,
+          expand: true,
+          onTap: onRestore,
         ),
       ],
     );

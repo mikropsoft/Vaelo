@@ -6,7 +6,7 @@
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
     android:orientation="vertical"
-    android:paddingStart="16dp"
+    android:paddingStart="6dp"
     android:paddingTop="6dp"
     android:paddingEnd="6dp"
     android:paddingBottom="12dp">
@@ -21,6 +21,7 @@
             android:id="@+id/widget_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
@@ -46,49 +47,16 @@
             android:src="@drawable/widget_plus" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_row1"
-        style="@style/WidgetRow"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_row2"
-        style="@style/WidgetRow"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_row3"
-        style="@style/WidgetRow"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_row4"
-        style="@style/WidgetRow"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_row5"
-        style="@style/WidgetRow"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_row6"
-        style="@style/WidgetRow"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_row7"
-        style="@style/WidgetRow"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_row8"
-        style="@style/WidgetRow"
-        android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/widget_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
 
     <TextView
         android:id="@+id/widget_message"
-        style="@style/WidgetRow"
+        style="@style/WidgetText"
+        android:layout_marginStart="10dp"
         android:maxLines="3"
         android:textColor="@color/widget_soft" />
 </LinearLayout>

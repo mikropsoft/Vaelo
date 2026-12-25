@@ -165,6 +165,8 @@ enum VIcon {
   ),
   code('M8.500 7 3.500 12l5 5M15.500 7l5 5-5 5'),
 
+  undo('M8.500 5.500 4.500 9.500l4 4M4.500 9.500H14a5 5 0 0 1 0 10H9.500'),
+  redo('M15.500 5.500l4 4-4 4M19.500 9.500H10a5 5 0 0 0 0 10h4.500'),
   bold(
     'M7.500 5h5a3.400 3.400 0 0 1 0 6.800h-5V5ZM7.500 11.800h5.800a3.600 3.600 0 0 1 0 7.200H7.500v-7.200Z',
     weight: 1.25,
@@ -299,7 +301,7 @@ enum VIcon {
 
   /// Follows the reading direction, so it is mirrored in right-to-left text.
   bool get pointsSideways => switch (this) {
-    back || forward || arrowUpRight || arrowDownLeft || bullets || skip => true,
+    back || forward || arrowUpRight || arrowDownLeft || bullets || skip || undo || redo => true,
     _ => false,
   };
 

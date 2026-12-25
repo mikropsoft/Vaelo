@@ -92,6 +92,7 @@ class LocalNotificationGateway implements NotificationGateway {
     ReminderTopic topic,
     String channelName, {
     Map<ReminderAction, String?> buttons = const {},
+    String? wholeText,
   }) => NotificationDetails(
     android: AndroidNotificationDetails(
       'vaelo_${topic.name}',
@@ -105,6 +106,7 @@ class LocalNotificationGateway implements NotificationGateway {
         _ => AndroidNotificationCategory.reminder,
       },
       visibility: NotificationVisibility.private,
+      styleInformation: wholeText == null ? null : BigTextStyleInformation(wholeText),
       actions: [
         for (final MapEntry(key: action, value: label) in buttons.entries)
           if (label != null) AndroidNotificationAction(action.name, label),
@@ -127,7 +129,9 @@ class LocalNotificationGateway implements NotificationGateway {
         buttons: {
           ReminderAction.done: reminder.doneLabel,
           ReminderAction.snooze: reminder.snoozeLabel,
+          ReminderAction.focusNext: reminder.nextLabel,
         },
+        wholeText: reminder.topic == ReminderTopic.summary ? reminder.body : null,
       ),
       androidScheduleMode: await _mayBeExact()
           ? AndroidScheduleMode.exactAllowWhileIdle
@@ -157,8 +161,9 @@ class LocalNotificationGateway implements NotificationGateway {
     required String channelName,
     required String title,
     required String body,
-    required DateTime endsAt,
+    required DateTime? endsAt,
     required String route,
+    Map<ReminderAction, String> buttons = const {},
   }) => _plugin.show(
     id: id,
     title: title,
@@ -171,18 +176,24 @@ class LocalNotificationGateway implements NotificationGateway {
         importance: Importance.low,
         priority: Priority.low,
         color: _tint,
-        ongoing: true,
+        ongoing: endsAt != null,
         autoCancel: false,
         onlyAlertOnce: true,
-        usesChronometer: true,
-        chronometerCountDown: true,
-        when: endsAt.millisecondsSinceEpoch,
+        usesChronometer: endsAt != null,
+        chronometerCountDown: endsAt != null,
+        showWhen: endsAt != null,
+        when: endsAt?.millisecondsSinceEpoch,
         timeoutAfter: endsAt
-            .difference(DateTime.now())
+            ?.difference(DateTime.now())
             .inMilliseconds
             .clamp(1000, const Duration(hours: 12).inMilliseconds),
         category: AndroidNotificationCategory.stopwatch,
         visibility: NotificationVisibility.private,
+        actions: [
+          for (final MapEntry(key: action, value: label) in buttons.entries)
+            // It is replaced or removed once the button has done its work.
+            AndroidNotificationAction(action.name, label, cancelNotification: false),
+        ],
       ),
     ),
   );

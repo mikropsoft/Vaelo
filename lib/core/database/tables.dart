@@ -138,6 +138,7 @@ class Habits extends Table with _Id {
   TextColumn get icon => text()();
   TextColumn get schedule => text().map(const HabitScheduleConverter())();
   IntColumn get targetCount => integer()();
+  TextColumn get unit => text().withDefault(const Constant(''))();
   IntColumn get goalId =>
       integer().nullable().references(Goals, #id, onDelete: KeyAction.setNull)();
   TextColumn get startDay => text().map(dayConverter)();

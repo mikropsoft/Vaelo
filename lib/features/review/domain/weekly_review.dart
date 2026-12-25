@@ -47,5 +47,7 @@ abstract interface class ReviewRepository {
   });
   Future<void> addIntention(Day weekStart, String title);
   Future<void> setIntentionDone(int id, {required bool done});
-  Future<void> deleteIntention(int id);
+
+  /// Moves the intention to the trash and returns its place there.
+  Future<int?> deleteIntention(int id);
 }

@@ -21,9 +21,7 @@ class DataSnapshot {
     this.tasks = const [],
     this.postponements = const [],
     this.habits = const [],
-    List<HabitLog> habitLogs = const [],
-    List<HabitChange> habitChanges = const [],
-    List<HabitPause> habitPauses = const [],
+    this.habitProgress = const [],
     this.goals = const [],
     this.notes = const [],
     this.entries = const [],
@@ -38,7 +36,7 @@ class DataSnapshot {
     this.unlocks = const [],
     this.focusPlan = const FocusPlan(),
     this.firstWeekday = DateTime.monday,
-  }) : habitProgress = _groupHabits(habits, habitLogs, habitChanges, habitPauses, firstWeekday);
+  });
 
   final Day today;
   final List<TaskItem> tasks;
@@ -71,27 +69,4 @@ class DataSnapshot {
   );
 
   late final LevelProgress level = LevelProgress(xp.fold(0, (sum, e) => sum + e.amount));
-
-  static List<HabitProgress> _groupHabits(
-    List<Habit> habits,
-    List<HabitLog> logs,
-    List<HabitChange> changes,
-    List<HabitPause> pauses,
-    int firstWeekday,
-  ) {
-    final byHabit = <int, List<HabitLog>>{};
-    for (final log in logs) {
-      byHabit.putIfAbsent(log.habitId, () => []).add(log);
-    }
-    return [
-      for (final habit in habits)
-        HabitProgress(
-          habit,
-          byHabit[habit.id] ?? const [],
-          changes: changes,
-          pauses: pauses,
-          firstWeekday: firstWeekday,
-        ),
-    ];
-  }
 }

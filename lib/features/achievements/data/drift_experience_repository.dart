@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/row_memory.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/utils/clock.dart';
 import '../domain/experience.dart';
@@ -12,11 +13,10 @@ class DriftExperienceRepository implements ExperienceRepository {
   final AppDatabase _db;
   final Clock _clock;
   final XpLedger _ledger;
+  late final _events = RowMemory(_db, _db.xpEvents, orderBy: 'id');
 
   @override
-  Stream<List<XpEvent>> watchEvents() => _db.observe([
-    _db.xpEvents,
-  ], () => (_db.select(_db.xpEvents)..orderBy([(e) => OrderingTerm(expression: e.id)])).get());
+  Stream<List<XpEvent>> watchEvents() => _db.observe([_db.xpEvents], _events.load);
 
   @override
   Stream<List<AchievementUnlock>> watchUnlocks() => _db.observe(

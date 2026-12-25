@@ -40,6 +40,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get commonUndo => 'Fortryd';
 
   @override
+  String get commonRedo => 'Gentag';
+
+  @override
   String get commonAdd => 'Tilføj';
 
   @override
@@ -107,6 +110,18 @@ class AppLocalizationsDa extends AppLocalizations {
       'Nøglen, der beskytter dine data, kunne ikke læses. Intet er slettet. Det hjælper ofte at genstarte telefonen.';
 
   @override
+  String get vaultMessageFull =>
+      'Der er ikke mere plads på telefonen. Intet er slettet. Frigør lidt plads, og prøv igen.';
+
+  @override
+  String get vaultMessageUpgrade =>
+      'Dine data kunne ikke gøres klar til denne version af Vaelo. De er der stadig, præcis som de var. Genstart telefonen, og prøv igen.';
+
+  @override
+  String get vaultMessageOther =>
+      'Noget gik galt, da dine data skulle åbnes. Intet er slettet. Det hjælper ofte at genstarte telefonen.';
+
+  @override
   String get vaultRetry => 'Prøv igen';
 
   @override
@@ -121,8 +136,18 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String vaultRestoreAside(int days, String date, String rows) {
+    return 'De data, der ikke kan åbnes, lægges til side i $days dage og erstattes af kopien fra $date ($rows).';
+  }
+
+  @override
   String get vaultResetMessage =>
       'De data, der ikke kan åbnes, slettes for altid, og Vaelo starter tomt.';
+
+  @override
+  String vaultResetAside(int days) {
+    return 'De data, der ikke kan åbnes, lægges til side i $days dage, og Vaelo starter tomt. Under Indstillinger → Data og sikkerhedskopi kan du prøve at åbne dem igen.';
+  }
 
   @override
   String get dayToday => 'I dag';
@@ -142,6 +167,12 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String durationMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min.');
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(seconds, locale: localeName, other: '$seconds sek.');
     return '$_temp0';
   }
 
@@ -501,6 +532,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get notifyBudgetTitle => 'Budgettet er nået';
 
   @override
+  String get notifyBudgetCloseTitle => 'Budgettet er næsten brugt op';
+
+  @override
   String notifyBudgetBody(String name, String spent, String budget) {
     return '$name: $spent af $budget brugt denne måned.';
   }
@@ -557,10 +591,18 @@ class AppLocalizationsDa extends AppLocalizations {
   String get channelBackup => 'Påmindelse om sikkerhedskopi';
 
   @override
+  String get channelGoals => 'Påmindelser om mål';
+
+  @override
+  String get channelSummary => 'Dagens overblik';
+
+  @override
   String get notifyActionDone => 'Færdig';
 
   @override
-  String get notifyActionSnooze => 'Om 1 time';
+  String notifyActionSnooze(String time) {
+    return 'Om $time';
+  }
 
   @override
   String notifyIncomeTitle(String name) {
@@ -589,6 +631,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String notifyBackupLast(String date) {
     return 'Din seneste sikkerhedskopi er fra $date.';
   }
+
+  @override
+  String get notifySummaryTitle => 'Din dag';
 
   @override
   String get tasksTitle => 'Opgaver';
@@ -775,6 +820,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get tasksDeleteTitle => 'Slet denne opgave?';
 
   @override
+  String tasksSkippedToast(String day) {
+    return 'Sprunget over. Næste gang: $day';
+  }
+
+  @override
   String get tasksEmptyTodayTitle => 'Ikke mere for i dag';
 
   @override
@@ -827,10 +877,70 @@ class AppLocalizationsDa extends AppLocalizations {
   String get tasksStartFocus => 'Fokusér på dette';
 
   @override
-  String get tasksFilterTitle => 'Filtrer opgaver';
+  String get tasksFilterTitle => 'Sortér og filtrer';
 
   @override
   String get tasksFilterReset => 'Nulstil filtre';
+
+  @override
+  String get tasksSort => 'Sortér efter';
+
+  @override
+  String get tasksSortOwn => 'Min egen rækkefølge';
+
+  @override
+  String get tasksSortDue => 'Frist';
+
+  @override
+  String get tasksSortPriority => 'Prioritet';
+
+  @override
+  String get tasksSortTitle => 'Titel';
+
+  @override
+  String get tasksSortNewest => 'Nyeste først';
+
+  @override
+  String get tasksSelect => 'Vælg opgaver';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count valgt');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectAll => 'Vælg alle';
+
+  @override
+  String get tasksMove => 'Flyt';
+
+  @override
+  String tasksMovedTo(String day) {
+    return 'Ny dato: $day';
+  }
+
+  @override
+  String tasksDoneMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opgaver klaret',
+      one: '$count opgave klaret',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Slet $count opgaver?',
+      one: 'Slet $count opgave?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksOverdue => 'Forsinket';
@@ -885,6 +995,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get habitsFieldTarget => 'Gange om dagen';
+
+  @override
+  String get habitsFieldUnit => 'Enhed';
+
+  @override
+  String get habitsFieldUnitHint => 'glas, minutter, sider …';
+
+  @override
+  String get habitsReachTarget => 'Fyld op til målet';
 
   @override
   String get habitsFieldStart => 'Startdato';
@@ -998,6 +1117,11 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String habitsMarkCount(String name, String done, String total) {
     return '$name: $done af $total i dag. Tilføj én';
+  }
+
+  @override
+  String habitsOpenCount(String name, String done, String total) {
+    return '$name: $done af $total i dag. Skift antallet';
   }
 
   @override
@@ -1402,6 +1526,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get notesFormatBullets => 'Punktopstilling';
+
+  @override
+  String get notesSaveAs => 'Gem som fil';
 
   @override
   String get notesFormatQuote => 'Citat';
@@ -1815,7 +1942,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get calendarFieldUntil => 'Gentag til og med';
 
   @override
-  String get calendarRepeatDetail => 'Ændringer gælder for alle datoer';
+  String get calendarSaveTitle => 'Hvad skal ændres?';
 
   @override
   String get focusTitle => 'Fokus';
@@ -1900,6 +2027,19 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Dagligt mål';
+
+  @override
+  String get focusAutoStart => 'Fortsæt af sig selv';
+
+  @override
+  String get focusAutoStartDetail =>
+      'Pauser og runder følger efter hinanden uden tryk, så længe Vaelo er åben';
+
+  @override
+  String get focusKeepAwake => 'Hold skærmen tændt';
+
+  @override
+  String get focusKeepAwakeDetail => 'Mens timeren er på skærmen';
 
   @override
   String get focusTask => 'Arbejder på';
@@ -2225,6 +2365,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get reviewIntentionRemove => 'Fjern intention';
+
+  @override
+  String get reviewIntention => 'Intention';
 
   @override
   String get reviewNoIntentions => 'Intet bestemt for denne uge.';
@@ -2896,6 +3039,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dashCreateTitle => 'Hvad har du på hjerte?';
 
   @override
+  String get shareTitle => 'Hvad skal det blive til?';
+
+  @override
   String get spark1 => 'Én færdig ting slår fem påbegyndte.';
 
   @override
@@ -3085,6 +3231,12 @@ class AppLocalizationsDa extends AppLocalizations {
       'Mindre sløring og bevægelse, glattere på ældre telefoner';
 
   @override
+  String get settingsCelebrations => 'Fejringer';
+
+  @override
+  String get settingsCelebrationsDetail => 'Viser en besked for hvert nyt niveau og mærke';
+
+  @override
   String get settingsRegion => 'Sprog og område';
 
   @override
@@ -3137,6 +3289,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsLockMissing => 'Opret først en skærmlås på din telefon.';
 
   @override
+  String get settingsLockAfter => 'Lås efter';
+
+  @override
+  String get settingsLockAtOnce => 'Med det samme';
+
+  @override
   String get settingsHide => 'Skjul i seneste apps';
 
   @override
@@ -3177,7 +3335,22 @@ class AppLocalizationsDa extends AppLocalizations {
   String get notifTopicFocus => 'Fokusrunder og pauser';
 
   @override
-  String get notifTopicBudgets => 'Budgetter, der er brugt op';
+  String get notifTopicBudgets => 'Budgetter, der er ved at slippe op';
+
+  @override
+  String get notifTopicGoals => 'Mål og milepæle';
+
+  @override
+  String get notifSummary => 'Dagens overblik';
+
+  @override
+  String get notifSummaryDetail => 'Hvad der er planlagt, hver dag på dette tidspunkt';
+
+  @override
+  String get notifSnooze => 'Udsæt i';
+
+  @override
+  String get notifSnoozeDetail => 'Når du udsætter en påmindelse';
 
   @override
   String get notifAllDay => 'Tidspunkt for heldagsting';
@@ -3275,6 +3448,94 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dataExportSaved => 'Filen er gemt';
 
   @override
+  String get dataExportPages => 'PDF- eller tekstfiler';
+
+  @override
+  String get exportFormat => 'Gem som';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfDetail => 'Ser godt ud på papir og på alle skærme';
+
+  @override
+  String get exportText => 'Tekstfil';
+
+  @override
+  String get exportTextDetail => 'Kun ordene, kan åbnes overalt';
+
+  @override
+  String get exportNothing => 'Der er ikke noget at gemme endnu.';
+
+  @override
+  String get calendarFileExport => 'Eksportér kalender';
+
+  @override
+  String get calendarFileExportDetail => 'En fil til andre kalenderapps (.ics)';
+
+  @override
+  String get calendarFileImport => 'Importér kalender';
+
+  @override
+  String get calendarFileImportDetail => 'Tilføjer begivenhederne fra en .ics-fil';
+
+  @override
+  String calendarFileTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tilføj $count begivenheder?',
+      one: 'Tilføj $count begivenhed?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileMessage => 'Det, der allerede er i din kalender, bliver, som det er.';
+
+  @override
+  String calendarFileKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count begivenheder er allerede i din kalender og springes over.',
+      one: '$count begivenhed er allerede i din kalender og springes over.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileSimplified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count begivenheder gentages på en måde, som Vaelo ikke kender. Kun deres første datoer tilføjes.',
+      one:
+          '$count begivenhed gentages på en måde, som Vaelo ikke kender. Kun den første dato tilføjes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count begivenheder tilføjet',
+      one: '$count begivenhed tilføjet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileNone => 'Filen har ingen nye begivenheder.';
+
+  @override
+  String get calendarFileError => 'Filen er ikke en kalender.';
+
+  @override
   String get dataReset => 'Begynd forfra';
 
   @override
@@ -3356,6 +3617,40 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get autoBackup => 'Automatisk sikkerhedskopi';
+
+  @override
+  String get autoBackupOff => 'Gemmer en kopi hver dag i en mappe, du vælger';
+
+  @override
+  String autoBackupOn(String folder, int count) {
+    return 'Hver dag i “$folder”. De seneste $count kopier beholdes.';
+  }
+
+  @override
+  String get autoBackupFailed => 'Den seneste kopi kunne ikke gemmes';
+
+  @override
+  String get autoBackupNow => 'Gem en kopi nu';
+
+  @override
+  String get autoBackupChange => 'Skift mappe eller adgangskode';
+
+  @override
+  String get autoBackupStop => 'Slå fra';
+
+  @override
+  String get autoBackupStarted => 'Automatisk sikkerhedskopi er slået til';
+
+  @override
+  String get autoBackupFolderError =>
+      'Vaelo kan ikke gemme noget i denne mappe. Vælg en anden.';
+
+  @override
+  String get autoBackupToast =>
+      'Den automatiske sikkerhedskopi kunne ikke gemmes. Tjek mappen.';
+
+  @override
   String get dataPasswordTitle => 'Denne kopi har en adgangskode';
 
   @override
@@ -3377,6 +3672,23 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get dataUndoRestoreMessage =>
       'Det, der var i Vaelo før gendannelsen, kommer tilbage og erstatter det, der er der nu.';
+
+  @override
+  String get vaultAside => 'Data, der ikke kunne åbnes';
+
+  @override
+  String vaultAsideDetail(String day) {
+    return 'Lagt til side: $day. Tryk for at prøve igen.';
+  }
+
+  @override
+  String get vaultAsideTitle => 'Hent disse data tilbage?';
+
+  @override
+  String get vaultAsideMessage => 'De erstatter alt, hvad der er i Vaelo nu.';
+
+  @override
+  String get vaultAsideFailed => 'Disse data kan stadig ikke åbnes.';
 
   @override
   String get dataSamples => 'Slet eksemplerne';
@@ -3616,14 +3928,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get privacyReminders =>
-      'Notifikationer laves på din enhed og skjuler deres indhold på låseskærmen, hvis du har indstillet Android sådan.';
+      'Notifikationer laves på din enhed og skjuler deres indhold på låseskærmen, hvis du har indstillet Android sådan. Til påmindelser og widgetten gemmes de titler, der vises, også uden for den krypterede database, i en mappe, som andre apps ikke kan læse.';
 
   @override
   String get privacyBackupTitle => 'Du bestemmer over kopier';
 
   @override
   String get privacyBackup =>
-      'Data forlader kun Vaelo, når du selv laver en sikkerhedskopi eller en eksport. Androids automatiske skykopi er slået fra for denne app.';
+      'Data forlader kun Vaelo, når du laver en sikkerhedskopi, vælger en mappe til automatiske kopier eller gemmer noget som fil. Androids automatiske skykopi er slået fra for denne app.';
 
   @override
   String get welcomeTitle => 'Velkommen til Vaelo';
@@ -3678,6 +3990,9 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get readySampleNote =>
       'Du kan altid slette eksemplerne under Indstillinger, Data og sikkerhedskopi.';
+
+  @override
+  String get readyRestore => 'Jeg har en sikkerhedskopi';
 
   @override
   String get readyLoading => 'Gør din dag klar…';

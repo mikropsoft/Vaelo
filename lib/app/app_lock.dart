@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/icons/icon_view.dart';
 import '../core/l10n/l10n.dart';
 import '../core/providers/providers.dart';
+import '../core/system/owner_gate.dart';
 import '../core/system/system_bridge.dart';
 import '../core/widgets/buttons.dart';
 import '../core/widgets/overlays.dart';
@@ -20,17 +21,12 @@ class AppLock extends ConsumerStatefulWidget {
 
   final Widget child;
 
-  /// Leaving the app for less than this, for example to copy something, does
-  /// not lock it.
-  static const grace = Duration(seconds: 30);
-
   @override
   ConsumerState<AppLock> createState() => _AppLockState();
 }
 
 class _AppLockState extends ConsumerState<AppLock> with WidgetsBindingObserver {
   late bool _closed = _wanted;
-  bool _asking = false;
 
   /// Since when the app has not been visible. Asking for the PIN hides it too.
   DateTime? _awaySince;
@@ -65,10 +61,11 @@ class _AppLockState extends ConsumerState<AppLock> with WidgetsBindingObserver {
   void _return() {
     final since = _awaySince;
     _awaySince = null;
-    if (since == null || _asking || !_wanted) return;
+    if (since == null || ref.read(ownerGateProvider).justAsked || !_wanted) return;
     final away = ref.read(clockProvider)().difference(since);
     // The clock of the phone may have been set back.
-    if (!_closed && (away.isNegative || away >= AppLock.grace)) {
+    final grace = Duration(seconds: ref.read(settingsProvider).lockAfterSeconds);
+    if (!_closed && (away.isNegative || away >= grace)) {
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() => _closed = true);
     }
@@ -80,13 +77,13 @@ class _AppLockState extends ConsumerState<AppLock> with WidgetsBindingObserver {
   Future<bool> didPopRoute() async => _closed;
 
   Future<void> _ask() async {
-    if (_asking || !mounted) return;
-    _asking = true;
+    if (!mounted) return;
+    final gate = ref.read(ownerGateProvider);
+    if (gate.asking) return;
     var result = UnlockResult.cancelled;
     try {
-      result = await ref.read(systemBridgeProvider).unlock(context.l10n.lockReason);
+      result = await gate.ask(context.l10n.lockReason);
     } finally {
-      _asking = false;
       _awaySince = null;
     }
     if (!mounted || result == UnlockResult.cancelled) return;

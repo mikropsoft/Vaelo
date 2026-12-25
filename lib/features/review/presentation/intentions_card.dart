@@ -10,6 +10,7 @@ import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/text_field.dart';
+import '../../trash/presentation/trash_actions.dart';
 import '../domain/weekly_review.dart';
 
 /// The intentions of one week, to check off and extend.
@@ -83,7 +84,10 @@ class _IntentionsCardState extends ConsumerState<IntentionsCard> {
                   label: l10n.reviewIntentionRemove,
                   size: 36,
                   quiet: true,
-                  onTap: () => repository.deleteIntention(intention.id),
+                  onTap: () async {
+                    final place = await repository.deleteIntention(intention.id);
+                    if (place != null && context.mounted) offerRestore(context, ref, [place]);
+                  },
                 ),
               ],
             ),

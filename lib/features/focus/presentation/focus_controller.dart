@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/notifications/reminder_planner.dart';
 import '../../../core/providers/providers.dart';
 import '../../settings/domain/app_settings.dart';
@@ -45,11 +46,22 @@ class FocusController {
 
   final Ref _ref;
   Timer? _endTimer;
-  bool _settling = false;
+  Future<void>? _settling;
   bool _starting = false;
 
-  static const endNoticeId = 900000001;
+  static const _focusEndId = 900000001;
   static const liveNoticeId = 900000002;
+  static const _breakEndId = 900000003;
+
+  /// A phase that follows by itself begins only this shortly after the last
+  /// one. Whoever comes back later decides on their own.
+  static const _handover = Duration(minutes: 1);
+
+  /// Breaks have a notice of their own, so that starting one does not take the
+  /// notice about the finished round off the screen.
+  static int endNoticeId(FocusPhase phase) =>
+      phase == FocusPhase.focus ? _focusEndId : _breakEndId;
+
   static const route = '/focus';
 
   FocusRepository get _repository => _ref.read(focusRepositoryProvider);
@@ -77,7 +89,12 @@ class FocusController {
     }
   }
 
-  Future<void> _start(FocusPhase phase, int round, int? taskId) async {
+  Future<void> _start(
+    FocusPhase phase,
+    int round,
+    int? taskId, {
+    bool keepNotices = false,
+  }) async {
     final minutes = _ref.read(settingsProvider).focusPlan.minutesFor(phase);
     final active = ActiveFocus(
       phase: phase,
@@ -90,14 +107,27 @@ class FocusController {
     );
     _ref.read(finishedPhaseProvider.notifier).set(null);
     await _repository.saveActive(active);
-    await _announce(active);
+    await _announce(active, keepNotices: keepNotices);
+  }
+
+  /// Begins what follows the phase that has just ended.
+  Future<void> goOn() async {
+    await settle();
+    if (await _repository.loadActive() != null) return;
+    final finished = _ref.read(finishedPhaseProvider);
+    await start(
+      phase: finished?.next.phase ?? FocusPhase.focus,
+      round: finished?.next.round ?? 1,
+      taskId: finished?.taskId,
+    );
   }
 
   Future<void> pause() async {
     final active = await _repository.loadActive();
     if (active == null || active.isPaused || active.isFinished(_now)) return;
-    await _repository.saveActive(active.paused(_now));
-    await _silence();
+    final paused = active.paused(_now);
+    await _repository.saveActive(paused);
+    await _announce(paused);
   }
 
   Future<void> resume() async {
@@ -117,20 +147,24 @@ class FocusController {
   }
 
   /// Records a phase whose time has run out, whether the app was open or not.
-  Future<void> settle() async {
-    if (_settling) return;
-    _settling = true;
-    try {
-      final active = await _repository.loadActive();
-      if (active == null || active.isPaused) return;
-      if (!active.isFinished(_now)) {
-        follow(active);
-        return;
-      }
-      await _close(active);
-      await _ref.read(notificationGatewayProvider).cancel(liveNoticeId);
-    } finally {
-      _settling = false;
+  Future<void> settle() => _settling ??= _settle().whenComplete(() => _settling = null);
+
+  Future<void> _settle() async {
+    final active = await _repository.loadActive();
+    if (active == null || active.isPaused) return;
+    if (!active.isFinished(_now)) {
+      follow(active);
+      return;
+    }
+    await _close(active);
+    await _ref.read(notificationGatewayProvider).cancel(liveNoticeId);
+    final late = _now.difference(active.endsAt!);
+    final finished = _ref.read(finishedPhaseProvider);
+    if (finished != null &&
+        late < _handover &&
+        _ref.read(settingsProvider).focusPlan.autoStart) {
+      final (:phase, :round) = finished.next;
+      await _start(phase, round, finished.taskId, keepNotices: true);
     }
   }
 
@@ -151,22 +185,40 @@ class FocusController {
         );
   }
 
-  Future<void> _announce(ActiveFocus active) async {
+  Future<void> _announce(ActiveFocus active, {bool keepNotices = false}) async {
     final gateway = _ref.read(notificationGatewayProvider);
-    await _silence();
+    if (!keepNotices) await _silence();
     final muted = _ref.read(settingsProvider).mutedTopics.contains(ReminderTopic.focus);
-    final endsAt = active.endsAt;
-    if (muted || endsAt == null || !await gateway.isAllowed()) return;
-    final l10n = _ref.read(formatsProvider).l10n;
+    if (muted || !await gateway.isAllowed()) return;
+    final formats = _ref.read(formatsProvider);
+    final l10n = formats.l10n;
     final focusing = active.phase == FocusPhase.focus;
+    final endsAt = active.endsAt;
+    final finishLabel = focusing ? l10n.focusFinish : l10n.focusSkipBreak;
+    if (endsAt == null) {
+      return gateway.showCountdown(
+        id: liveNoticeId,
+        channelName: l10n.channelFocusLive,
+        title: l10n.focusPausedState,
+        body: formats.countdown(active.remaining(_now)),
+        endsAt: null,
+        route: route,
+        buttons: {
+          ReminderAction.focusResume: l10n.focusResume,
+          ReminderAction.focusFinish: finishLabel,
+        },
+      );
+    }
+    final plan = _ref.read(settingsProvider).focusPlan;
     await gateway.schedule(
       PlannedReminder(
-        id: endNoticeId,
+        id: endNoticeId(active.phase),
         topic: ReminderTopic.focus,
         when: endsAt.toLocal(),
         title: focusing ? l10n.notifyFocusDoneTitle : l10n.notifyBreakDoneTitle,
         body: focusing ? l10n.notifyFocusDoneBody : l10n.notifyBreakDoneBody,
         route: route,
+        nextLabel: startLabel(l10n, plan.after(active.phase, active.round).phase),
       ),
       channelName: l10n.channelFocus,
     );
@@ -177,15 +229,27 @@ class FocusController {
       body: l10n.notifyFocusLiveBody,
       endsAt: endsAt,
       route: route,
+      buttons: {
+        ReminderAction.focusPause: l10n.focusPause,
+        ReminderAction.focusFinish: finishLabel,
+      },
     );
   }
 
   Future<void> _silence() async {
     final gateway = _ref.read(notificationGatewayProvider);
-    await gateway.cancel(endNoticeId);
+    await gateway.cancel(_focusEndId);
+    await gateway.cancel(_breakEndId);
     await gateway.cancel(liveNoticeId);
   }
 }
+
+/// The button that begins [phase].
+String startLabel(AppLocalizations l10n, FocusPhase phase) => switch (phase) {
+  FocusPhase.focus => l10n.focusStartNext,
+  FocusPhase.shortBreak => l10n.focusStartShortBreak,
+  FocusPhase.longBreak => l10n.focusStartLongBreak,
+};
 
 final focusControllerProvider = Provider<FocusController>((ref) {
   final controller = FocusController(ref);

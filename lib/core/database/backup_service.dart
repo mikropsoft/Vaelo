@@ -65,9 +65,9 @@ class BackupService {
   /// Replaces everything with the content of [raw] and keeps a safety copy of
   /// what was there. If anything is wrong the current data stays exactly as it
   /// was.
-  Future<void> restore(String raw) async {
+  Future<void> restore(String raw, {bool keepCopy = true}) async {
     final backup = _parse(raw);
-    final before = await _db.select(_db.settingRows).get();
+    final before = keepCopy ? await _db.select(_db.settingRows).get() : const <Object>[];
     final copy = before.isEmpty ? null : await export();
     try {
       await _db.transaction(() async {

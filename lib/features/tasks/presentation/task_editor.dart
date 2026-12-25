@@ -30,18 +30,28 @@ Future<int?> showTaskEditor(
   Day? day,
   int? goalId,
   String title = '',
+  String description = '',
 }) => showVSheet(
   context,
-  builder: (context) => TaskEditor(item: item, day: day, goalId: goalId, title: title),
+  builder: (context) =>
+      TaskEditor(item: item, day: day, goalId: goalId, title: title, description: description),
 );
 
 class TaskEditor extends ConsumerStatefulWidget {
-  const TaskEditor({super.key, this.item, this.day, this.goalId, this.title = ''});
+  const TaskEditor({
+    super.key,
+    this.item,
+    this.day,
+    this.goalId,
+    this.title = '',
+    this.description = '',
+  });
 
   final TaskItem? item;
   final Day? day;
   final int? goalId;
   final String title;
+  final String description;
 
   @override
   ConsumerState<TaskEditor> createState() => _TaskEditorState();
@@ -59,7 +69,9 @@ class _StepField {
 class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
   late final Task? _task = widget.item?.task;
   late final _title = TextEditingController(text: _task?.title ?? widget.title);
-  late final _description = TextEditingController(text: _task?.description ?? '');
+  late final _description = TextEditingController(
+    text: _task?.description ?? widget.description,
+  );
   final _newStep = TextEditingController();
   final _newStepFocus = FocusNode();
   late TaskPriority _priority = _task?.priority ?? TaskPriority.none;

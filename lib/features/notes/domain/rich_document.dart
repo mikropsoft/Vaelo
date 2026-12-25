@@ -97,6 +97,13 @@ class RichDocument {
     text = next;
   }
 
+  /// Goes back to an earlier state.
+  void restore(String text, List<int> masks) {
+    assert(text.length == masks.length);
+    this.text = text;
+    this.masks.replaceRange(0, this.masks.length, masks);
+  }
+
   /// Whether every character of the range carries [mark].
   bool isMarked(int start, int end, TextMark mark) {
     if (start >= end) return false;

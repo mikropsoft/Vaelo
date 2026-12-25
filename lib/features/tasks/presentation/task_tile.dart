@@ -16,11 +16,22 @@ import 'task_labels.dart';
 
 /// A task on its own pane. Swipe forward to complete, back to move it on.
 class TaskTile extends ConsumerWidget {
-  const TaskTile({super.key, required this.item, this.showDay = true, this.swipe = true});
+  const TaskTile({
+    super.key,
+    required this.item,
+    this.showDay = true,
+    this.swipe = true,
+    this.selected = false,
+    this.onSelect,
+  });
 
   final TaskItem item;
   final bool showDay;
   final bool swipe;
+
+  /// While several tasks are picked, a tap picks this one instead of opening it.
+  final bool selected;
+  final VoidCallback? onSelect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,15 +45,24 @@ class TaskTile extends ConsumerWidget {
     final tile = GlassPanel(
       radius: 22,
       padding: const EdgeInsetsDirectional.fromSTEB(5, 7, 16, 7),
-      onTap: () => context.push('/tasks/${task.id}'),
+      tint: selected ? colors.accent : null,
+      onTap: onSelect ?? () => context.push('/tasks/${task.id}'),
       child: Row(
         children: [
-          VCheck(
-            value: task.isDone,
-            color: task.priority == TaskPriority.none ? null : priority,
-            label: task.isDone ? l10n.tasksReopen : l10n.tasksComplete,
-            onChanged: (_) => toggleTask(context, ref, task),
-          ),
+          if (onSelect case final select?)
+            VCheck(
+              value: selected,
+              squared: true,
+              label: task.title,
+              onChanged: (_) => select(),
+            )
+          else
+            VCheck(
+              value: task.isDone,
+              color: task.priority == TaskPriority.none ? null : priority,
+              label: task.isDone ? l10n.tasksReopen : l10n.tasksComplete,
+              onChanged: (_) => toggleTask(context, ref, task),
+            ),
           const SizedBox(width: 3),
           Expanded(
             child: Padding(
@@ -77,7 +97,7 @@ class TaskTile extends ConsumerWidget {
       ),
     );
 
-    if (!swipe || task.isDone) return tile;
+    if (!swipe || task.isDone || onSelect != null) return tile;
     return Dismissible(
       key: ValueKey('swipe-${task.id}'),
       confirmDismiss: (direction) async {

@@ -40,6 +40,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get commonUndo => 'Desfazer';
 
   @override
+  String get commonRedo => 'Refazer';
+
+  @override
   String get commonAdd => 'Adicionar';
 
   @override
@@ -107,6 +110,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível ler a chave que protege seus dados. Nada foi excluído. Reiniciar o celular costuma ajudar.';
 
   @override
+  String get vaultMessageFull =>
+      'Não há mais espaço neste celular. Nada foi excluído. Libere um pouco de espaço e tente de novo.';
+
+  @override
+  String get vaultMessageUpgrade =>
+      'Não foi possível preparar seus dados para esta versão do Vaelo. Eles continuam lá, como estavam. Reinicie o celular e tente de novo.';
+
+  @override
+  String get vaultMessageOther =>
+      'Algo deu errado ao abrir seus dados. Nada foi excluído. Reiniciar o celular costuma ajudar.';
+
+  @override
   String get vaultRetry => 'Tentar de novo';
 
   @override
@@ -121,8 +136,18 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String vaultRestoreAside(int days, String date, String rows) {
+    return 'Os dados que não podem ser abertos ficam guardados à parte por $days dias e são substituídos pelo backup de $date ($rows).';
+  }
+
+  @override
   String get vaultResetMessage =>
       'Os dados que não podem ser abertos são excluídos de vez e o Vaelo começa vazio.';
+
+  @override
+  String vaultResetAside(int days) {
+    return 'Os dados que não podem ser abertos ficam guardados à parte por $days dias e o Vaelo começa vazio. Em Ajustes → Dados e backup você pode tentar abri-los de novo.';
+  }
 
   @override
   String get dayToday => 'Hoje';
@@ -142,6 +167,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String durationMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min');
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(seconds, locale: localeName, other: '$seconds s');
     return '$_temp0';
   }
 
@@ -500,6 +531,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notifyBudgetTitle => 'Orçamento atingido';
 
   @override
+  String get notifyBudgetCloseTitle => 'Orçamento quase esgotado';
+
+  @override
   String notifyBudgetBody(String name, String spent, String budget) {
     return '$name: $spent de $budget gastos neste mês.';
   }
@@ -556,10 +590,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get channelBackup => 'Lembrete de backup';
 
   @override
+  String get channelGoals => 'Lembretes de metas';
+
+  @override
+  String get channelSummary => 'Resumo do dia';
+
+  @override
   String get notifyActionDone => 'Feito';
 
   @override
-  String get notifyActionSnooze => 'Em 1 hora';
+  String notifyActionSnooze(String time) {
+    return 'Em $time';
+  }
 
   @override
   String notifyIncomeTitle(String name) {
@@ -588,6 +630,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String notifyBackupLast(String date) {
     return 'Seu último backup é de $date.';
   }
+
+  @override
+  String get notifySummaryTitle => 'O seu dia';
 
   @override
   String get tasksTitle => 'Tarefas';
@@ -786,6 +831,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tasksDeleteTitle => 'Excluir esta tarefa?';
 
   @override
+  String tasksSkippedToast(String day) {
+    return 'Pulada. A próxima: $day';
+  }
+
+  @override
   String get tasksEmptyTodayTitle => 'Nada mais para hoje';
 
   @override
@@ -838,10 +888,75 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tasksStartFocus => 'Focar nisto';
 
   @override
-  String get tasksFilterTitle => 'Filtrar tarefas';
+  String get tasksFilterTitle => 'Ordenar e filtrar';
 
   @override
   String get tasksFilterReset => 'Limpar filtros';
+
+  @override
+  String get tasksSort => 'Ordenar por';
+
+  @override
+  String get tasksSortOwn => 'Minha própria ordem';
+
+  @override
+  String get tasksSortDue => 'Prazo';
+
+  @override
+  String get tasksSortPriority => 'Prioridade';
+
+  @override
+  String get tasksSortTitle => 'Título';
+
+  @override
+  String get tasksSortNewest => 'Mais recentes primeiro';
+
+  @override
+  String get tasksSelect => 'Selecionar tarefas';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selecionadas',
+      one: '$count selecionada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectAll => 'Selecionar tudo';
+
+  @override
+  String get tasksMove => 'Mover';
+
+  @override
+  String tasksMovedTo(String day) {
+    return 'Nova data: $day';
+  }
+
+  @override
+  String tasksDoneMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarefas concluídas',
+      one: '$count tarefa concluída',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Excluir $count tarefas?',
+      one: 'Excluir $count tarefa?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksOverdue => 'Atrasada';
@@ -896,6 +1011,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get habitsFieldTarget => 'Vezes por dia';
+
+  @override
+  String get habitsFieldUnit => 'Unidade';
+
+  @override
+  String get habitsFieldUnitHint => 'copos, minutos, páginas…';
+
+  @override
+  String get habitsReachTarget => 'Completar até a meta';
 
   @override
   String get habitsFieldStart => 'Data de início';
@@ -1013,6 +1137,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String habitsMarkCount(String name, String done, String total) {
     return '$name: $done de $total hoje. Adicionar um';
+  }
+
+  @override
+  String habitsOpenCount(String name, String done, String total) {
+    return '$name: $done de $total hoje. Mudar a quantidade';
   }
 
   @override
@@ -1419,6 +1548,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notesFormatBullets => 'Lista com marcadores';
+
+  @override
+  String get notesSaveAs => 'Salvar como arquivo';
 
   @override
   String get notesFormatQuote => 'Citação';
@@ -1832,7 +1964,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get calendarFieldUntil => 'Repetir até';
 
   @override
-  String get calendarRepeatDetail => 'As mudanças valem para todas as datas';
+  String get calendarSaveTitle => 'O que deve mudar?';
 
   @override
   String get focusTitle => 'Foco';
@@ -1916,6 +2048,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Meta diária';
+
+  @override
+  String get focusAutoStart => 'Continuar sozinho';
+
+  @override
+  String get focusAutoStartDetail =>
+      'Pausas e rodadas se seguem sem nenhum toque enquanto o Vaelo está aberto';
+
+  @override
+  String get focusKeepAwake => 'Manter a tela ligada';
+
+  @override
+  String get focusKeepAwakeDetail => 'Enquanto o timer está à vista';
 
   @override
   String get focusTask => 'Trabalhando em';
@@ -2241,6 +2386,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get reviewIntentionRemove => 'Remover intenção';
+
+  @override
+  String get reviewIntention => 'Intenção';
 
   @override
   String get reviewNoIntentions => 'Nada definido para esta semana.';
@@ -2913,6 +3061,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashCreateTitle => 'O que você tem em mente?';
 
   @override
+  String get shareTitle => 'O que isto deve virar?';
+
+  @override
   String get spark1 => 'Uma coisa pronta vale mais que cinco começadas.';
 
   @override
@@ -3103,6 +3254,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Menos desfoque e movimento, mais fluido em celulares antigos';
 
   @override
+  String get settingsCelebrations => 'Comemorações';
+
+  @override
+  String get settingsCelebrationsDetail => 'Mostra uma mensagem a cada novo nível e medalha';
+
+  @override
   String get settingsRegion => 'Idioma e região';
 
   @override
@@ -3154,6 +3311,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsLockMissing => 'Primeiro configure um bloqueio de tela no celular.';
 
   @override
+  String get settingsLockAfter => 'Bloquear após';
+
+  @override
+  String get settingsLockAtOnce => 'Imediatamente';
+
+  @override
   String get settingsHide => 'Ocultar nos apps recentes';
 
   @override
@@ -3194,7 +3357,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notifTopicFocus => 'Sessões de foco e pausas';
 
   @override
-  String get notifTopicBudgets => 'Orçamentos esgotados';
+  String get notifTopicBudgets => 'Orçamentos quase esgotados';
+
+  @override
+  String get notifTopicGoals => 'Metas e marcos';
+
+  @override
+  String get notifSummary => 'Resumo do dia';
+
+  @override
+  String get notifSummaryDetail => 'O que está planejado, todo dia neste horário';
+
+  @override
+  String get notifSnooze => 'Tempo de adiamento';
+
+  @override
+  String get notifSnoozeDetail => 'Quando você adia um lembrete';
 
   @override
   String get notifAllDay => 'Horário para itens de dia inteiro';
@@ -3292,6 +3470,94 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataExportSaved => 'Arquivo salvo';
 
   @override
+  String get dataExportPages => 'Arquivos PDF ou de texto';
+
+  @override
+  String get exportFormat => 'Salvar como';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfDetail => 'Fica bom no papel e em qualquer tela';
+
+  @override
+  String get exportText => 'Arquivo de texto';
+
+  @override
+  String get exportTextDetail => 'Só as palavras, abre em qualquer lugar';
+
+  @override
+  String get exportNothing => 'Ainda não há nada para salvar.';
+
+  @override
+  String get calendarFileExport => 'Exportar calendário';
+
+  @override
+  String get calendarFileExportDetail => 'Um arquivo para outros apps de calendário (.ics)';
+
+  @override
+  String get calendarFileImport => 'Importar calendário';
+
+  @override
+  String get calendarFileImportDetail => 'Adiciona os eventos de um arquivo .ics';
+
+  @override
+  String calendarFileTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionar $count eventos?',
+      one: 'Adicionar $count evento?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileMessage => 'O que já está no seu calendário fica como está.';
+
+  @override
+  String calendarFileKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos já estão no seu calendário e ficam de fora.',
+      one: '$count evento já está no seu calendário e fica de fora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileSimplified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count eventos se repetem de um jeito que o Vaelo não conhece. Só as primeiras datas são adicionadas.',
+      one:
+          '$count evento se repete de um jeito que o Vaelo não conhece. Só a primeira data é adicionada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos adicionados',
+      one: '$count evento adicionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileNone => 'Este arquivo não tem eventos novos.';
+
+  @override
+  String get calendarFileError => 'Este arquivo não é um calendário.';
+
+  @override
   String get dataReset => 'Começar do zero';
 
   @override
@@ -3375,6 +3641,40 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get autoBackup => 'Backup automático';
+
+  @override
+  String get autoBackupOff => 'Salva uma cópia por dia em uma pasta que você escolher';
+
+  @override
+  String autoBackupOn(String folder, int count) {
+    return 'Todos os dias em “$folder”. As últimas $count cópias são mantidas.';
+  }
+
+  @override
+  String get autoBackupFailed => 'Não foi possível salvar a última cópia';
+
+  @override
+  String get autoBackupNow => 'Salvar uma cópia agora';
+
+  @override
+  String get autoBackupChange => 'Mudar a pasta ou a senha';
+
+  @override
+  String get autoBackupStop => 'Desativar';
+
+  @override
+  String get autoBackupStarted => 'O backup automático está ativado';
+
+  @override
+  String get autoBackupFolderError =>
+      'O Vaelo não consegue salvar nada nesta pasta. Escolha outra.';
+
+  @override
+  String get autoBackupToast =>
+      'Não foi possível salvar o backup automático. Verifique a pasta.';
+
+  @override
   String get dataPasswordTitle => 'Este backup tem uma senha';
 
   @override
@@ -3396,6 +3696,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get dataUndoRestoreMessage =>
       'O que estava no Vaelo antes da restauração volta e substitui o que há agora.';
+
+  @override
+  String get vaultAside => 'Dados que não puderam ser abertos';
+
+  @override
+  String vaultAsideDetail(String day) {
+    return 'Guardados à parte: $day. Toque para tentar de novo.';
+  }
+
+  @override
+  String get vaultAsideTitle => 'Trazer estes dados de volta?';
+
+  @override
+  String get vaultAsideMessage => 'Eles substituem tudo o que está agora no Vaelo.';
+
+  @override
+  String get vaultAsideFailed => 'Estes dados ainda não podem ser abertos.';
 
   @override
   String get dataSamples => 'Excluir os exemplos';
@@ -3636,14 +3953,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyReminders =>
-      'As notificações são criadas no seu aparelho e escondem o conteúdo na tela de bloqueio se o Android estiver configurado assim.';
+      'As notificações são criadas no seu aparelho e escondem o conteúdo na tela de bloqueio se o Android estiver configurado assim. Para os lembretes e o widget, os títulos exibidos também ficam fora do banco de dados criptografado, em uma pasta que outros apps não conseguem ler.';
 
   @override
   String get privacyBackupTitle => 'Você decide sobre as cópias';
 
   @override
   String get privacyBackup =>
-      'Os dados só saem do Vaelo quando você mesmo cria um backup ou uma exportação. O backup automático do Android na nuvem está desligado para este app.';
+      'Os dados só saem do Vaelo quando você cria um backup, escolhe uma pasta para backups automáticos ou salva algo como arquivo. O backup automático do Android na nuvem está desligado para este app.';
 
   @override
   String get welcomeTitle => 'Boas-vindas ao Vaelo';
@@ -3698,6 +4015,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get readySampleNote =>
       'Você pode excluir os exemplos quando quiser em Ajustes, Dados e backup.';
+
+  @override
+  String get readyRestore => 'Tenho um backup';
 
   @override
   String get readyLoading => 'Preparando seu dia…';

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/system/system_bridge.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/buttons.dart';
@@ -30,16 +32,46 @@ class FocusSessionPage extends ConsumerStatefulWidget {
 }
 
 class _FocusSessionPageState extends ConsumerState<FocusSessionPage> {
+  late final SystemBridge _system = ref.read(systemBridgeProvider);
+  bool _awake = false;
+
   @override
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    ref.listenManual(
+      settingsProvider.select((s) => s.focusPlan.keepAwake),
+      (_, _) => _keepAwake(),
+    );
+    ref.listenManual(activeFocusProvider, (before, now) {
+      _keepAwake();
+      if (before?.value != null && now.hasValue && now.value == null) _closeIfEmpty();
+    }, fireImmediately: true);
   }
 
   @override
   void dispose() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    if (_awake) unawaited(_system.keepAwake(on: false));
     super.dispose();
+  }
+
+  void _keepAwake() {
+    final active = ref.read(activeFocusProvider).value;
+    final on =
+        active != null && !active.isPaused && ref.read(settingsProvider).focusPlan.keepAwake;
+    if (on == _awake) return;
+    _awake = on;
+    unawaited(_system.keepAwake(on: on));
+  }
+
+  /// A round that was ended from its notification after a few seconds leaves
+  /// nothing to show.
+  Future<void> _closeIfEmpty() async {
+    await Future<void>.delayed(Motion.slow);
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    if (ref.read(activeFocusProvider).value != null) return;
+    if (ref.read(finishedPhaseProvider) == null) await Navigator.of(context).maybePop();
   }
 
   Future<void> _finish(ActiveFocus active) async {
@@ -269,7 +301,9 @@ class _Running extends ConsumerWidget {
   }
 }
 
-/// Swells and settles slowly, like calm breathing.
+/// Swells and settles slowly, like calm breathing. It moves a few times per
+/// second instead of with every frame: nobody can tell, and a session of hours
+/// costs far less battery.
 class _Breathing extends StatefulWidget {
   const _Breathing({required this.active, required this.child});
 
@@ -280,11 +314,14 @@ class _Breathing extends StatefulWidget {
   State<_Breathing> createState() => _BreathingState();
 }
 
-class _BreathingState extends State<_Breathing> with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 4800),
-  );
+class _BreathingState extends State<_Breathing> {
+  static const _tick = Duration(milliseconds: 150);
+
+  /// Ticks from one end of a breath to the other.
+  static const _ticks = 32;
+
+  final _step = ValueNotifier(0);
+  Timer? _timer;
 
   @override
   void didChangeDependencies() {
@@ -299,44 +336,52 @@ class _BreathingState extends State<_Breathing> with SingleTickerProviderStateMi
   }
 
   void _run() {
-    if (widget.active && !context.stillMotion) {
-      if (!_controller.isAnimating) _controller.repeat(reverse: true);
-    } else {
-      _controller.animateTo(0, duration: Motion.slow);
-    }
+    final moving =
+        widget.active && !context.stillMotion && TickerMode.valuesOf(context).enabled;
+    if (moving == (_timer != null)) return;
+    _timer?.cancel();
+    _timer = moving ? Timer.periodic(_tick, (_) => _step.value++) : null;
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _timer?.cancel();
+    _step.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final glow = context.colors.aura.start;
-    return AnimatedBuilder(
-      animation: _controller,
-      // The glow changes in every frame, the clock on it only with the time.
-      child: RepaintBoundary(child: widget.child),
-      builder: (context, child) {
-        final t = Curves.easeInOut.transform(_controller.value);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: glow.withValues(alpha: 0.10 + 0.12 * t),
-                blurRadius: 60 + 40 * t,
-                spreadRadius: -18 + 14 * t,
-              ),
-            ],
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Positioned.fill(
+        child: RepaintBoundary(
+          child: ValueListenableBuilder(
+            valueListenable: _step,
+            builder: (context, step, _) {
+              final phase = step % (2 * _ticks);
+              final t = Curves.easeInOut.transform(
+                (phase <= _ticks ? phase : 2 * _ticks - phase) / _ticks,
+              );
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: context.colors.aura.start.withValues(alpha: 0.10 + 0.12 * t),
+                      blurRadius: 60 + 40 * t,
+                      spreadRadius: -18 + 14 * t,
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
-          child: child,
-        );
-      },
-    );
-  }
+        ),
+      ),
+      RepaintBoundary(child: widget.child),
+    ],
+  );
 }
 
 class _Finished extends ConsumerWidget {
@@ -399,11 +444,7 @@ class _Finished extends ConsumerWidget {
         const Spacer(flex: 3),
         const SizedBox(height: 20),
         VButton(
-          label: switch (next.phase) {
-            FocusPhase.focus => l10n.focusStartNext,
-            FocusPhase.shortBreak => l10n.focusStartShortBreak,
-            FocusPhase.longBreak => l10n.focusStartLongBreak,
-          },
+          label: startLabel(l10n, next.phase),
           icon: next.phase == FocusPhase.focus ? VIcon.play : VIcon.cup,
           expand: true,
           onTap: () => ref

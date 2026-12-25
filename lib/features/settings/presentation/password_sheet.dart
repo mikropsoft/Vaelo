@@ -10,17 +10,20 @@ import '../../../core/widgets/text_field.dart';
 
 /// How a new backup should be saved. Null after backing out; an empty text
 /// stands for no password.
-Future<String?> choosePassword(BuildContext context) =>
-    showVSheet<String>(context, builder: (context) => const _PasswordSheet(creating: true));
+Future<String?> choosePassword(BuildContext context, {String? title}) => showVSheet<String>(
+  context,
+  builder: (context) => _PasswordSheet(creating: true, title: title),
+);
 
 /// Asks for the password of an existing backup. Null after backing out.
 Future<String?> askPassword(BuildContext context) =>
     showVSheet<String>(context, builder: (context) => const _PasswordSheet(creating: false));
 
 class _PasswordSheet extends StatefulWidget {
-  const _PasswordSheet({required this.creating});
+  const _PasswordSheet({required this.creating, this.title});
 
   final bool creating;
+  final String? title;
 
   @override
   State<_PasswordSheet> createState() => _PasswordSheetState();
@@ -65,7 +68,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return VSheet(
-      title: widget.creating ? l10n.dataBackupCreate : l10n.dataPasswordTitle,
+      title: widget.title ?? (widget.creating ? l10n.dataBackupCreate : l10n.dataPasswordTitle),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

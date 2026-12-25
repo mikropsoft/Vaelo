@@ -46,8 +46,8 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
   late final _title = TextEditingController(text: _event?.title ?? '');
   late final _location = TextEditingController(text: _event?.location ?? '');
   late final _notes = TextEditingController(text: _event?.description ?? '');
-  late Day _startDay = _event?.startDay ?? widget.day ?? ref.read(todayProvider);
-  late Day _endDay = _event?.endDay ?? _startDay;
+  late Day _startDay = widget.date?.startDay ?? widget.day ?? ref.read(todayProvider);
+  late Day _endDay = widget.date?.endDay ?? _startDay;
   late bool _allDay = _event?.isAllDay ?? false;
   late int _start = _event?.startMinutes ?? _nextHour();
   late int _end = _event?.endMinutes ?? (_start + 60).clamp(0, 1439);
@@ -90,47 +90,76 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
   Future<void> _save() async {
     setState(() => _submitted = true);
     if (_title.text.trim().isEmpty || _endInvalid) return;
-    await saveOnce(_store);
+    final date = widget.date;
+    final onlyOne = date != null && date.event.repeats ? await _askOnlyOne(date) : false;
+    if (onlyOne == null) return;
+    await saveOnce(() => _store(onlyOne: onlyOne));
   }
 
-  Future<void> _store() async {
-    await ref
-        .read(eventRepositoryProvider)
-        .save(
-          EventDraft(
-            id: _event?.id,
-            title: _title.text,
-            description: _notes.text,
-            location: _location.text,
-            startDay: _startDay,
-            endDay: _endDay,
-            startMinutes: _allDay ? null : _start,
-            endMinutes: _allDay ? null : _end,
-            hue: _hue,
-            reminderOffset: _reminder,
-            recurrence: _recurrence,
-            untilDay: _until,
-          ),
-        );
+  Future<void> _store({required bool onlyOne}) async {
+    final date = widget.date;
+    final repository = ref.read(eventRepositoryProvider);
+    if (date == null || !date.event.repeats) {
+      await repository.save(_draft(id: _event?.id, first: _startDay));
+    } else if (onlyOne) {
+      await repository.replaceDate(
+        date.event.id,
+        date.startDay,
+        _draft(first: _startDay, repeats: false),
+      );
+    } else {
+      // The form shows one date. Moving it moves the whole series.
+      final moved = _startDay.difference(date.startDay);
+      await repository.save(
+        _draft(id: date.event.id, first: date.event.startDay.addDays(moved)),
+      );
+    }
     if (mounted) Navigator.of(context).pop();
   }
+
+  EventDraft _draft({int? id, required Day first, bool repeats = true}) => EventDraft(
+    id: id,
+    title: _title.text,
+    description: _notes.text,
+    location: _location.text,
+    startDay: first,
+    endDay: first.addDays(_endDay.difference(_startDay)),
+    startMinutes: _allDay ? null : _start,
+    endMinutes: _allDay ? null : _end,
+    hue: _hue,
+    reminderOffset: _reminder,
+    recurrence: repeats ? _recurrence : null,
+    untilDay: repeats ? _until : null,
+  );
+
+  /// Whether a change is meant for this date alone. A new rhythm always
+  /// applies to every date. Null if the question was left open.
+  Future<bool?> _askOnlyOne(EventDate date) async {
+    if (!_changed || _recurrence != _event!.recurrence || _until != _event.untilDay) {
+      return false;
+    }
+    final picked = await _pickScope(date, title: context.l10n.calendarSaveTitle);
+    return mounted ? picked?.value : null;
+  }
+
+  Future<Picked<bool>?> _pickScope(EventDate date, {required String title}) => pickOption<bool>(
+    context,
+    title: title,
+    options: [
+      PickOption(
+        true,
+        context.l10n.calendarDeleteOne(context.fmt.shortDate(date.startDay)),
+        icon: VIcon.calendar,
+      ),
+      PickOption(false, context.l10n.calendarDeleteAll, icon: VIcon.repeat),
+    ],
+  );
 
   Future<void> _delete() async {
     final l10n = context.l10n;
     final date = widget.date!;
     if (date.event.repeats) {
-      final picked = await pickOption<bool>(
-        context,
-        title: l10n.calendarDeleteTitle,
-        options: [
-          PickOption(
-            true,
-            l10n.calendarDeleteOne(context.fmt.shortDate(date.startDay)),
-            icon: VIcon.calendar,
-          ),
-          PickOption(false, l10n.calendarDeleteAll, icon: VIcon.repeat),
-        ],
-      );
+      final picked = await _pickScope(date, title: l10n.calendarDeleteTitle);
       if (picked == null || !mounted) return;
       if (picked.value!) return _deleteOne(date);
     }
@@ -190,6 +219,10 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
     if (picked?.value case final day?) {
       _set(() {
         final length = _endDay.difference(_startDay);
+        // A series that would end before it begins keeps its length instead.
+        if (_until case final until? when until.isBefore(day)) {
+          _until = until.addDays(day.difference(_startDay));
+        }
         _startDay = day;
         _endDay = day.addDays(length < 0 ? 0 : length);
       });
@@ -309,7 +342,6 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
                 FormRow(
                   icon: VIcon.repeat,
                   label: l10n.tasksFieldRepeat,
-                  detail: _event?.repeats ?? false ? l10n.calendarRepeatDetail : null,
                   value: recurrenceLabel(fmt, _recurrence),
                   onTap: _pickRepeat,
                 ),

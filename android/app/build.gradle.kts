@@ -58,6 +58,12 @@ android {
         }
     }
 
+    packaging {
+        // Packed libraries make the download a good deal smaller. Android unpacks
+        // them once when it installs the app.
+        jniLibs.useLegacyPackaging = true
+    }
+
     lint {
         // Flutter writes local.properties, which never leaves the computer.
         disable += "PropertyEscape"
@@ -65,7 +71,7 @@ android {
 }
 
 // Release APKs carry the name and version of the app, for example
-// build/app/outputs/apk/release/Vaelo-v1.1.0.apk, and with --split-per-abi the
+// build/app/outputs/apk/release/Vaelo-v1.2.0.apk, and with --split-per-abi the
 // kind of phone they are for. One that is not signed with the release key says
 // so in its name, so that it is never published by mistake.
 androidComponents {

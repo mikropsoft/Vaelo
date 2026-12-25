@@ -27,6 +27,8 @@ class TrashStore implements TrashRepository {
     TrashKind.subscription: 'subscriptions',
     TrashKind.journal: 'journal_entries',
     TrashKind.focus: 'focus_sessions',
+    TrashKind.intention: 'weekly_intentions',
+    TrashKind.category: 'categories',
   };
 
   /// Tags are kept by name, since unused ones disappear.
@@ -79,12 +81,12 @@ class TrashStore implements TrashRepository {
 
   @override
   Future<void> restore(int id) async {
+    final item = await (_db.select(
+      _db.trashItems,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (item == null) return;
     try {
       await _db.transaction(() async {
-        final item = await (_db.select(
-          _db.trashItems,
-        )..where((t) => t.id.equals(id))).getSingleOrNull();
-        if (item == null) return;
         final content = jsonDecode(item.content) as Map<String, dynamic>;
         final tables = {
           for (final MapEntry(:key, :value)
@@ -116,7 +118,7 @@ class TrashStore implements TrashRepository {
         await _remove(id);
       });
     } on Object catch (error) {
-      throw _isConflict(error) ? const RestoreConflict() : error;
+      throw _isConflict(error) ? RestoreConflict(item.kind) : error;
     }
     _announce();
   }

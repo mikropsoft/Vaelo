@@ -19,7 +19,10 @@ import io.flutter.plugin.common.MethodChannel
 /** Answers lib/core/system/system_bridge.dart. */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
+    private var folder: BackupFolder? = null
+    private var printer: PaperPrinter? = null
     private var entry: String? = null
+    private var text: String? = null
     private var unlocking: MethodChannel.Result? = null
 
     private val preferences
@@ -27,7 +30,10 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (savedInstanceState == null && !fromHistory) entry = intent.getStringExtra(ENTRY)
+        if (savedInstanceState == null && !fromHistory) {
+            entry = intent.getStringExtra(ENTRY)
+            text = intent.getStringExtra(TEXT)
+        }
         super.onCreate(savedInstanceState)
         applyHidden(preferences.getBoolean(HIDDEN, false))
     }
@@ -35,14 +41,23 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(ENTRY)?.let { channel?.invokeMethod("open", it) }
+        intent.getStringExtra(TEXT)?.let { channel?.invokeMethod("share", it) }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vaelo/system").apply {
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        folder = BackupFolder(this, messenger)
+        printer = PaperPrinter(this, messenger)
+        channel = MethodChannel(messenger, "vaelo/system").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "takeEntry" -> result.success(entry.also { entry = null })
+                    "takeText" -> result.success(text.also { text = null })
+                    "keepAwake" -> {
+                        keepAwake(call.arguments as Boolean)
+                        result.success(null)
+                    }
                     "hasScreenLock" -> result.success(hasScreenLock())
                     "unlock" -> unlock(call.arguments as String, result)
                     "hideContent" -> {
@@ -65,6 +80,10 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         channel?.setMethodCallHandler(null)
         channel = null
+        folder?.close()
+        folder = null
+        printer?.close()
+        printer = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -106,8 +125,9 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    @Deprecated("The way to hear from the lock screen before Android 11")
+    @Deprecated("The way to hear from the folder picker, and from the lock screen before Android 11")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (folder?.onPicked(requestCode, resultCode, data) == true) return
         if (requestCode == UNLOCK_REQUEST) {
             finishUnlock(if (resultCode == RESULT_OK) "opened" else "cancelled")
         } else {
@@ -132,6 +152,14 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun keepAwake(on: Boolean) {
+        if (on) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     private fun setShortcuts(labels: Map<String, String>) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
         val shortcuts = shortcutIcons.mapNotNull { (name, icon) ->
@@ -148,6 +176,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val ENTRY = "com.vaelo.app.ENTRY"
+        private const val TEXT = "com.vaelo.app.TEXT"
         private const val HIDDEN = "hidden"
         private const val UNLOCK_REQUEST = 7301
 
@@ -163,6 +192,13 @@ class MainActivity : FlutterActivity() {
             Intent(context, MainActivity::class.java)
                 .setAction("com.vaelo.app.OPEN_$entry")
                 .putExtra(ENTRY, entry)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
+        /** Opens the app with text that another app has shared. */
+        fun shareIntent(context: Context, text: String): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction("com.vaelo.app.SHARE")
+                .putExtra(TEXT, text)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     }
 }

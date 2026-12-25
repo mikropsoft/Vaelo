@@ -40,29 +40,29 @@ Vaelo replaces a folder of separate productivity apps with one place where every
 | Module | What it does |
 | --- | --- |
 | **Today** | A sun that travels across your day, open tasks, habits, focus time, goals, money and mood. Tiles can be hidden and reordered. |
-| **Tasks** | Priorities, categories, tags, steps, due times, reminders, repeating tasks, search, filters, sorting and drag to reorder. One occurrence can move without changing the others. |
-| **Habits** | Daily, chosen weekdays or times per week, measurable targets, streaks, success rates, calendar, notes, your own order, breaks that protect a streak and an archive. |
+| **Tasks** | Priorities, categories, tags, steps, due times, reminders, repeating tasks, search, filters, sorting and drag to reorder. Several tasks can be finished, moved or deleted at once, and one occurrence can move or be skipped without changing the others. |
+| **Habits** | Daily, chosen weekdays or times per week, measurable targets with a unit such as glasses or pages, streaks, success rates, calendar, notes, your own order, breaks that protect a streak and an archive. |
 | **Goals** | Short and long term goals with milestones or numbers that rise or fall, linked tasks and habits, progress over time. |
-| **Notes** | Rich text and checklists that save while you type, colors, tags, search, pins, favorites and an archive. |
+| **Notes** | Rich text and checklists that save while you type, undo and redo, colors, tags, search, pins, favorites and an archive. |
 | **Money** | Income and expenses, regular income, categories, monthly budgets, charts and a searchable history. |
 | **Subscriptions** | Renewal reminders and yearly cost. Every renewal is booked as an expense exactly once. |
-| **Calendar** | Events, also repeating ones, tasks, goals, habits and renewals by month or week. The week starts on the day you choose. |
-| **Focus** | A Pomodoro timer that stays correct in the background and after the app was closed. |
+| **Calendar** | Events, also repeating ones, tasks, goals, habits and renewals by month or week. A single date of a repeating event can be changed, and calendars can be read from and saved to `.ics` files. The week starts on the day you choose. |
+| **Focus** | A Pomodoro timer that stays correct in the background and after the app was closed. It can be paused from its notification, go on by itself and keep the screen on. |
 | **Journal** | Mood, a rating, daily questions and free writing, with a monthly view. |
 | **Weekly review** | A score, what got done, what moved on, and intentions for the week ahead. |
 | **Achievements** | XP, levels and badges. The same action never pays twice. Levels unlock new color moods. |
 | **Life timeline** | Everything you did in order, with filters by kind and period. |
 | **Statistics** | Day, week and month, always computed from the same data as the other screens. |
-| **Search** | One search through tasks, habits, goals, notes, money, subscriptions, events and journal. |
-| **Reminders** | Buttons to finish or postpone right from the notification, and optional reminders for the journal, the weekly review and a backup. |
-| **Home screen** | A widget with your day, and shortcuts for a new task, note, expense or focus session behind a long press on the icon. |
-| **Your data** | App lock, backups with or without a password, CSV export, a trash that keeps deleted entries for 30 days and a full reset. |
+| **Search** | One search through tasks, habits, goals, notes, money, subscriptions, events, journal and weekly reviews. |
+| **Reminders** | Buttons to finish or postpone right from the notification, a notice when a budget runs low, and optional reminders for goals, the journal, the weekly review, a backup and an overview of the day. |
+| **Home screen** | A widget with your day that ticks off tasks and habits, and shortcuts for a new task, note, expense or focus session behind a long press on the icon. |
+| **Your data** | App lock, backups with or without a password, a daily automatic backup in a folder you choose, export as CSV, PDF or text, a trash that keeps deleted entries for 30 days and a full reset. |
 
 Light, dark and system themes, seven color moods and a *Reduce effects* switch for older phones are included. The interface is written from scratch and uses neither Material nor Cupertino widgets.
 
 ## Download
 
-1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.1.0.apk`.
+1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.2.0.apk`.
 2. Open the file. Android may ask you once to allow installs from your browser or file manager.
 3. Start Vaelo and begin with an empty day or with sample data to look around.
 
@@ -131,9 +131,9 @@ A test opens every screen in every language on a small phone, on a common one an
 
 - **Local only.** Everything is stored on the device. There is no account, no server and no analytics.
 - **No internet permission.** Android itself guarantees that Vaelo cannot send anything.
-- **Encrypted at rest.** The database is encrypted with a random key that is protected by the Android Keystore.
+- **Encrypted at rest.** The database is encrypted with a random key that is protected by the Android Keystore. For reminders and the widget, Android needs the titles it has to show. They are kept outside the database, in the app's own folder that other apps cannot read.
 - **Locked if you like.** Vaelo can ask for your fingerprint, your face or the screen lock of the phone, and hide its content in the list of recent apps.
-- **Copies are your decision.** Data leaves the app only when you create a backup or an export. Android's automatic cloud backup is switched off. With a password a backup file is encrypted, and nobody can open it without that password. Without one it is plain JSON that you can always read, so keep it in a safe place.
+- **Copies are your decision.** Data leaves the app only when you create a backup, choose a folder for automatic backups or save something as a file. Android's automatic cloud backup is switched off. With a password a backup file is encrypted, and nobody can open it without that password. Without one it is plain JSON that you can always read, so keep it in a safe place.
 
 ## Offline first
 
@@ -192,9 +192,9 @@ flutter test
 flutter build apk --release
 ```
 
-The result is `build/app/outputs/apk/release/Vaelo-v1.1.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.) Add `--split-per-abi` for a smaller APK for each kind of phone.
+The result is `build/app/outputs/apk/release/Vaelo-v1.2.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.) Add `--split-per-abi` for a smaller APK for each kind of phone.
 
-Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.1.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
+Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.2.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
 
 ```bash
 keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
@@ -204,7 +204,7 @@ keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
 Copy `android/key.properties.example` to `android/key.properties`, fill in your values and build again. Keystores and `key.properties` are ignored by Git. Check the signature with:
 
 ```bash
-apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.1.0.apk
+apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.2.0.apk
 ```
 
 Keep the keystore and its password safe. Android accepts updates only if they are signed with the same key.

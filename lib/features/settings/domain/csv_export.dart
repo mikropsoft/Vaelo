@@ -70,14 +70,14 @@ class CsvExport {
 
   Iterable<List<Object?>> _habits() sync* {
     final l = formats.l10n;
-    yield [l.csvDate, l.csvHabit, l.csvCount, l.csvTarget];
+    yield [l.csvDate, l.csvHabit, l.csvCount, l.csvTarget, l.habitsFieldUnit];
     final rows = [
       for (final habit in data.habitProgress)
         for (final MapEntry(key: day, value: count) in habit.counts.entries)
-          (day, habit.habit.name, count, habit.targetOn(day)),
+          (day, habit.habit, count, habit.targetOn(day)),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
-    for (final (day, name, count, target) in rows) {
-      yield [day.iso, name, count, target];
+    for (final (day, habit, count, target) in rows) {
+      yield [day.iso, habit.name, count, target, habit.unit];
     }
   }
 

@@ -17,8 +17,11 @@ class BadgeCelebration extends Celebration {
 }
 
 class LevelCelebration extends Celebration {
-  const LevelCelebration(this.level);
+  const LevelCelebration(this.level, {required this.from});
   final int level;
+
+  /// The level before.
+  final int from;
 }
 
 class CelebrationQueue extends Notifier<List<Celebration>> {
@@ -69,13 +72,13 @@ class UnlockWatcher {
             .unlock(badge.name, xp: badge.xp);
         if (isNew) fresh.add(badge);
       }
-      final queue = _ref.read(celebrationProvider.notifier);
-      if (fresh.isNotEmpty) queue.add(BadgeCelebration(fresh));
-
       final level = data.level.level;
       final before = _level;
       _level = level;
-      if (before != null && level > before) queue.add(LevelCelebration(level));
+      if (!_ref.read(settingsProvider).celebrations) return;
+      final queue = _ref.read(celebrationProvider.notifier);
+      if (fresh.isNotEmpty) queue.add(BadgeCelebration(fresh));
+      if (before != null && level > before) queue.add(LevelCelebration(level, from: before));
     } finally {
       _running = false;
     }

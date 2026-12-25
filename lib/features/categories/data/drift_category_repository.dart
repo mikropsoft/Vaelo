@@ -1,12 +1,16 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/trash_store.dart';
+import '../../../core/domain/trash.dart';
+import '../../../core/utils/clock.dart';
 import '../domain/category.dart';
 
 class DriftCategoryRepository implements CategoryRepository {
-  const DriftCategoryRepository(this._db);
+  DriftCategoryRepository(this._db, Clock clock) : _trash = TrashStore(_db, clock);
 
   final AppDatabase _db;
+  final TrashStore _trash;
 
   @override
   Stream<List<Category>> watchAll() => _db.observe(
@@ -53,6 +57,6 @@ class DriftCategoryRepository implements CategoryRepository {
   });
 
   @override
-  Future<void> delete(int id) =>
-      (_db.delete(_db.categories)..where((c) => c.id.equals(id))).go();
+  Future<int?> delete(int id, {required String title}) =>
+      _trash.discard(TrashKind.category, id, title: title);
 }

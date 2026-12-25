@@ -40,6 +40,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get commonUndo => 'Kumoa';
 
   @override
+  String get commonRedo => 'Tee uudelleen';
+
+  @override
   String get commonAdd => 'Lisää';
 
   @override
@@ -107,6 +110,18 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tietojasi suojaavaa avainta ei voitu lukea. Mitään ei ole poistettu. Puhelimen käynnistäminen uudelleen auttaa usein.';
 
   @override
+  String get vaultMessageFull =>
+      'Puhelimessa ei ole enää tilaa. Mitään ei ole poistettu. Vapauta hieman tilaa ja yritä uudelleen.';
+
+  @override
+  String get vaultMessageUpgrade =>
+      'Tietojasi ei voitu valmistella tälle Vaelon versiolle. Ne ovat yhä tallessa sellaisina kuin olivat. Käynnistä puhelin uudelleen ja yritä sitten uudelleen.';
+
+  @override
+  String get vaultMessageOther =>
+      'Tietojesi avaamisessa meni jokin vikaan. Mitään ei ole poistettu. Puhelimen käynnistäminen uudelleen auttaa usein.';
+
+  @override
   String get vaultRetry => 'Yritä uudelleen';
 
   @override
@@ -121,8 +136,18 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String vaultRestoreAside(int days, String date, String rows) {
+    return 'Tiedot, joita ei voi avata, siirretään syrjään $days päiväksi ja korvataan kopiolla päivältä $date ($rows).';
+  }
+
+  @override
   String get vaultResetMessage =>
       'Tiedot, joita ei voi avata, poistetaan pysyvästi, ja Vaelo alkaa tyhjänä.';
+
+  @override
+  String vaultResetAside(int days) {
+    return 'Tiedot, joita ei voi avata, siirretään syrjään $days päiväksi, ja Vaelo alkaa tyhjänä. Kohdassa Asetukset → Tiedot ja varmuuskopio voit yrittää avata ne uudelleen.';
+  }
 
   @override
   String get dayToday => 'Tänään';
@@ -142,6 +167,12 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String durationMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min');
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(seconds, locale: localeName, other: '$seconds s');
     return '$_temp0';
   }
 
@@ -499,6 +530,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notifyBudgetTitle => 'Budjetti tuli täyteen';
 
   @override
+  String get notifyBudgetCloseTitle => 'Budjetti on melkein käytetty';
+
+  @override
   String notifyBudgetBody(String name, String spent, String budget) {
     return '$name: $spent / $budget käytetty tässä kuussa.';
   }
@@ -555,10 +589,18 @@ class AppLocalizationsFi extends AppLocalizations {
   String get channelBackup => 'Varmuuskopion muistutus';
 
   @override
+  String get channelGoals => 'Tavoitteiden muistutukset';
+
+  @override
+  String get channelSummary => 'Päivän yleiskatsaus';
+
+  @override
   String get notifyActionDone => 'Valmis';
 
   @override
-  String get notifyActionSnooze => '1 tunnin päästä';
+  String notifyActionSnooze(String time) {
+    return '$time päästä';
+  }
 
   @override
   String notifyIncomeTitle(String name) {
@@ -587,6 +629,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String notifyBackupLast(String date) {
     return 'Viimeisin varmuuskopiosi on päivältä $date.';
   }
+
+  @override
+  String get notifySummaryTitle => 'Päiväsi';
 
   @override
   String get tasksTitle => 'Tehtävät';
@@ -785,6 +830,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tasksDeleteTitle => 'Poistetaanko tämä tehtävä?';
 
   @override
+  String tasksSkippedToast(String day) {
+    return 'Ohitettu. Seuraava kerta: $day';
+  }
+
+  @override
   String get tasksEmptyTodayTitle => 'Tälle päivälle ei ole enää mitään';
 
   @override
@@ -837,10 +887,70 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tasksStartFocus => 'Keskity tähän';
 
   @override
-  String get tasksFilterTitle => 'Suodata tehtäviä';
+  String get tasksFilterTitle => 'Järjestä ja suodata';
 
   @override
   String get tasksFilterReset => 'Nollaa suodattimet';
+
+  @override
+  String get tasksSort => 'Järjestys';
+
+  @override
+  String get tasksSortOwn => 'Oma järjestykseni';
+
+  @override
+  String get tasksSortDue => 'Määräpäivä';
+
+  @override
+  String get tasksSortPriority => 'Tärkeys';
+
+  @override
+  String get tasksSortTitle => 'Otsikko';
+
+  @override
+  String get tasksSortNewest => 'Uusimmat ensin';
+
+  @override
+  String get tasksSelect => 'Valitse tehtäviä';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count valittu');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectAll => 'Valitse kaikki';
+
+  @override
+  String get tasksMove => 'Siirrä';
+
+  @override
+  String tasksMovedTo(String day) {
+    return 'Uusi päivä: $day';
+  }
+
+  @override
+  String tasksDoneMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tehtävää valmiina',
+      one: '$count tehtävä valmis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Poistetaanko $count tehtävää?',
+      one: 'Poistetaanko $count tehtävä?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksOverdue => 'Myöhässä';
@@ -895,6 +1005,15 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get habitsFieldTarget => 'Kertaa päivässä';
+
+  @override
+  String get habitsFieldUnit => 'Yksikkö';
+
+  @override
+  String get habitsFieldUnitHint => 'lasia, minuuttia, sivua…';
+
+  @override
+  String get habitsReachTarget => 'Täytä tavoitteeseen asti';
 
   @override
   String get habitsFieldStart => 'Alkamispäivä';
@@ -1012,6 +1131,11 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String habitsMarkCount(String name, String done, String total) {
     return '$name: $done / $total tänään. Lisää yksi';
+  }
+
+  @override
+  String habitsOpenCount(String name, String done, String total) {
+    return '$name: tänään $done/$total. Muuta määrää';
   }
 
   @override
@@ -1417,6 +1541,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get notesFormatBullets => 'Luettelo';
+
+  @override
+  String get notesSaveAs => 'Tallenna tiedostona';
 
   @override
   String get notesFormatQuote => 'Lainaus';
@@ -1830,7 +1957,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get calendarFieldUntil => 'Toiston viimeinen päivä';
 
   @override
-  String get calendarRepeatDetail => 'Muutokset koskevat kaikkia päiviä';
+  String get calendarSaveTitle => 'Mitä muutetaan?';
 
   @override
   String get focusTitle => 'Keskittyminen';
@@ -1915,6 +2042,19 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Päivätavoite';
+
+  @override
+  String get focusAutoStart => 'Jatka itsestään';
+
+  @override
+  String get focusAutoStartDetail =>
+      'Tauot ja kierrokset seuraavat toisiaan ilman napautusta, kun Vaelo on auki';
+
+  @override
+  String get focusKeepAwake => 'Pidä näyttö päällä';
+
+  @override
+  String get focusKeepAwakeDetail => 'Kun ajastin on esillä näytöllä';
 
   @override
   String get focusTask => 'Työn alla';
@@ -2240,6 +2380,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get reviewIntentionRemove => 'Poista aie';
+
+  @override
+  String get reviewIntention => 'Aie';
 
   @override
   String get reviewNoIntentions => 'Tälle viikolle ei ole asetettu mitään.';
@@ -2910,6 +3053,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get dashCreateTitle => 'Mitä sinulla on mielessä?';
 
   @override
+  String get shareTitle => 'Mikä tästä tehdään?';
+
+  @override
   String get spark1 => 'Yksi valmis asia voittaa viisi aloitettua.';
 
   @override
@@ -3099,6 +3245,13 @@ class AppLocalizationsFi extends AppLocalizations {
       'Vähemmän sumennusta ja liikettä, sujuvampi vanhoilla puhelimilla';
 
   @override
+  String get settingsCelebrations => 'Juhlistukset';
+
+  @override
+  String get settingsCelebrationsDetail =>
+      'Näyttää viestin jokaisesta uudesta tasosta ja merkistä';
+
+  @override
   String get settingsRegion => 'Kieli ja alue';
 
   @override
@@ -3151,6 +3304,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsLockMissing => 'Ota ensin puhelimen näytön lukitus käyttöön.';
 
   @override
+  String get settingsLockAfter => 'Lukituksen viive';
+
+  @override
+  String get settingsLockAtOnce => 'Heti';
+
+  @override
   String get settingsHide => 'Piilota viimeisimmissä';
 
   @override
@@ -3192,7 +3351,22 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notifTopicFocus => 'Keskittymisjaksot ja tauot';
 
   @override
-  String get notifTopicBudgets => 'Loppuun käytetyt budjetit';
+  String get notifTopicBudgets => 'Vähiin käyvät budjetit';
+
+  @override
+  String get notifTopicGoals => 'Tavoitteet ja välietapit';
+
+  @override
+  String get notifSummary => 'Päivän yleiskatsaus';
+
+  @override
+  String get notifSummaryDetail => 'Mitä on suunnitteilla, joka päivä tähän aikaan';
+
+  @override
+  String get notifSnooze => 'Torkkuaika';
+
+  @override
+  String get notifSnoozeDetail => 'Kun siirrät muistutusta myöhemmäksi';
 
   @override
   String get notifAllDay => 'Koko päivän asioiden aika';
@@ -3291,6 +3465,94 @@ class AppLocalizationsFi extends AppLocalizations {
   String get dataExportSaved => 'Tiedosto tallennettu';
 
   @override
+  String get dataExportPages => 'PDF- tai tekstitiedostot';
+
+  @override
+  String get exportFormat => 'Tallennusmuoto';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfDetail => 'Näyttää hyvältä paperilla ja jokaisella näytöllä';
+
+  @override
+  String get exportText => 'Tekstitiedosto';
+
+  @override
+  String get exportTextDetail => 'Pelkät sanat, aukeaa kaikkialla';
+
+  @override
+  String get exportNothing => 'Tallennettavaa ei vielä ole.';
+
+  @override
+  String get calendarFileExport => 'Vie kalenteri';
+
+  @override
+  String get calendarFileExportDetail => 'Tiedosto muille kalenterisovelluksille (.ics)';
+
+  @override
+  String get calendarFileImport => 'Tuo kalenteri';
+
+  @override
+  String get calendarFileImportDetail => 'Lisää .ics-tiedoston tapahtumat';
+
+  @override
+  String calendarFileTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lisätäänkö $count tapahtumaa?',
+      one: 'Lisätäänkö $count tapahtuma?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileMessage => 'Kalenterissasi jo olevat tapahtumat pysyvät ennallaan.';
+
+  @override
+  String calendarFileKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tapahtumaa on jo kalenterissasi, ja ne ohitetaan.',
+      one: '$count tapahtuma on jo kalenterissasi, ja se ohitetaan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileSimplified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tapahtumaa toistuu tavalla, jota Vaelo ei tunne. Vain niiden ensimmäiset päivät lisätään.',
+      one:
+          '$count tapahtuma toistuu tavalla, jota Vaelo ei tunne. Vain sen ensimmäinen päivä lisätään.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tapahtumaa lisätty',
+      one: '$count tapahtuma lisätty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileNone => 'Tiedostossa ei ole uusia tapahtumia.';
+
+  @override
+  String get calendarFileError => 'Tämä tiedosto ei ole kalenteri.';
+
+  @override
   String get dataReset => 'Aloita alusta';
 
   @override
@@ -3373,6 +3635,40 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get autoBackup => 'Automaattinen varmuuskopio';
+
+  @override
+  String get autoBackupOff => 'Tallentaa joka päivä kopion valitsemaasi kansioon';
+
+  @override
+  String autoBackupOn(String folder, int count) {
+    return 'Joka päivä kansioon ”$folder”. Viimeiset $count kopiota säilytetään.';
+  }
+
+  @override
+  String get autoBackupFailed => 'Viimeisintä kopiota ei voitu tallentaa';
+
+  @override
+  String get autoBackupNow => 'Tallenna kopio nyt';
+
+  @override
+  String get autoBackupChange => 'Vaihda kansio tai salasana';
+
+  @override
+  String get autoBackupStop => 'Poista käytöstä';
+
+  @override
+  String get autoBackupStarted => 'Automaattinen varmuuskopio on käytössä';
+
+  @override
+  String get autoBackupFolderError =>
+      'Vaelo ei voi tallentaa mitään tähän kansioon. Valitse toinen.';
+
+  @override
+  String get autoBackupToast =>
+      'Automaattista varmuuskopiota ei voitu tallentaa. Tarkista kansio.';
+
+  @override
   String get dataPasswordTitle => 'Tällä varmuuskopiolla on salasana';
 
   @override
@@ -3394,6 +3690,23 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get dataUndoRestoreMessage =>
       'Se, mitä Vaelossa oli ennen palautusta, tulee takaisin ja korvaa nykyisen sisällön.';
+
+  @override
+  String get vaultAside => 'Tiedot, joita ei voitu avata';
+
+  @override
+  String vaultAsideDetail(String day) {
+    return 'Siirretty syrjään: $day. Yritä uudelleen napauttamalla.';
+  }
+
+  @override
+  String get vaultAsideTitle => 'Palautetaanko nämä tiedot?';
+
+  @override
+  String get vaultAsideMessage => 'Ne korvaavat kaiken, mitä Vaelossa nyt on.';
+
+  @override
+  String get vaultAsideFailed => 'Näitä tietoja ei vieläkään voi avata.';
 
   @override
   String get dataSamples => 'Poista esimerkit';
@@ -3634,14 +3947,14 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get privacyReminders =>
-      'Ilmoitukset luodaan laitteellasi, ja ne piilottavat sisältönsä lukitusnäytöllä, jos Android on asetettu niin.';
+      'Ilmoitukset luodaan laitteellasi, ja ne piilottavat sisältönsä lukitusnäytöllä, jos Android on asetettu niin. Muistutuksia ja widgetiä varten näytettävät otsikot säilytetään myös salatun tietokannan ulkopuolella kansiossa, jota muut sovellukset eivät voi lukea.';
 
   @override
   String get privacyBackupTitle => 'Sinä päätät kopioista';
 
   @override
   String get privacyBackup =>
-      'Tiedot poistuvat Vaelosta vain, kun itse luot varmuuskopion tai viennin. Androidin automaattinen pilvivarmuuskopiointi on pois päältä tässä sovelluksessa.';
+      'Tiedot poistuvat Vaelosta vain, kun luot varmuuskopion, valitset kansion automaattisille kopioille tai tallennat jotain tiedostona. Androidin automaattinen pilvivarmuuskopiointi on pois päältä tässä sovelluksessa.';
 
   @override
   String get welcomeTitle => 'Tervetuloa Vaeloon';
@@ -3696,6 +4009,9 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get readySampleNote =>
       'Voit poistaa esimerkit milloin vain kohdassa Asetukset, Tiedot ja varmuuskopio.';
+
+  @override
+  String get readyRestore => 'Minulla on varmuuskopio';
 
   @override
   String get readyLoading => 'Päivääsi valmistellaan…';

@@ -15,6 +15,7 @@ import '../../features/review/domain/weekly_review.dart';
 import '../../features/tasks/domain/recurrence.dart';
 import '../../features/tasks/domain/task.dart';
 import '../domain/day.dart';
+import '../domain/failures.dart';
 import '../domain/hue.dart';
 import '../domain/trash.dart';
 import 'converters.dart';
@@ -63,7 +64,8 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  static const currentSchema = 2;
+  static const currentSchema = 3;
+  var _opened = false;
 
   @override
   int get schemaVersion => currentSchema;
@@ -74,11 +76,29 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await insertDefaultCategories();
     },
-    onUpgrade: (m, from, to) => runMigrations(this, m, from: from, to: to),
+    onUpgrade: (m, from, to) async {
+      try {
+        await runMigrations(this, m, from: from, to: to);
+      } on Object catch (error, stack) {
+        Error.throwWithStackTrace(UpgradeFailure(error), stack);
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      _opened = true;
     },
   );
+
+  /// What kept a database from opening is reported there. It is no reason for
+  /// closing it to fail as well.
+  @override
+  Future<void> close() async {
+    try {
+      await super.close();
+    } on Object {
+      if (_opened) rethrow;
+    }
+  }
 
   Future<void> insertDefaultCategories() => batch((b) {
     b.insertAll(categories, defaultCategories);

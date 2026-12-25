@@ -27,6 +27,8 @@ import 'trash_actions.dart';
       TrashKind.subscription => (icon: VIcon.repeat, label: l10n.subsTitle),
       TrashKind.journal => (icon: VIcon.journal, label: l10n.moduleJournal),
       TrashKind.focus => (icon: VIcon.focus, label: l10n.moduleFocus),
+      TrashKind.intention => (icon: VIcon.review, label: l10n.reviewIntention),
+      TrashKind.category => (icon: VIcon.tag, label: l10n.categoryField),
     };
 
 /// Everything deleted in the last weeks, ready to come back.

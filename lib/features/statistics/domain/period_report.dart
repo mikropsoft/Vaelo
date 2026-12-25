@@ -64,7 +64,8 @@ class PeriodReport {
 
   HabitTally habitTally(HabitProgress habit) => habit.tally(range, data.today);
 
-  late final HabitTally habits = data.activeHabits.fold(
+  /// Habits that were archived since still count for the days before.
+  late final HabitTally habits = data.habitProgress.fold(
     const HabitTally(0, 0),
     (sum, h) => sum + habitTally(h),
   );

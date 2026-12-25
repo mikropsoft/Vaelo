@@ -5,12 +5,21 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../domain/recurrence.dart';
 import '../domain/task.dart';
+import '../domain/task_filters.dart';
 
 String priorityLabel(AppLocalizations l10n, TaskPriority priority) => switch (priority) {
   TaskPriority.none => l10n.tasksPriorityNone,
   TaskPriority.low => l10n.tasksPriorityLow,
   TaskPriority.medium => l10n.tasksPriorityMedium,
   TaskPriority.high => l10n.tasksPriorityHigh,
+};
+
+String taskOrderLabel(AppLocalizations l10n, TaskOrder order) => switch (order) {
+  TaskOrder.own => l10n.tasksSortOwn,
+  TaskOrder.due => l10n.tasksSortDue,
+  TaskOrder.priority => l10n.tasksSortPriority,
+  TaskOrder.title => l10n.tasksSortTitle,
+  TaskOrder.newest => l10n.tasksSortNewest,
 };
 
 Color priorityColor(VaeloColors colors, TaskPriority priority) => switch (priority) {

@@ -57,6 +57,7 @@ class DriftHabitRepository implements HabitRepository {
       icon: Value(draft.icon),
       schedule: Value(draft.schedule),
       targetCount: Value(draft.targetCount),
+      unit: Value(draft.unit.trim()),
       goalId: Value(draft.goalId),
       startDay: Value(draft.startDay),
       reminderMinutes: Value(draft.reminderMinutes),

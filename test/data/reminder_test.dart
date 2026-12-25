@@ -13,6 +13,7 @@ import 'package:vaelo/core/notifications/reminder_sync.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/system/home_widget.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
+import 'package:vaelo/features/goals/domain/goal.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/journal/domain/journal.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
@@ -291,6 +292,67 @@ void main() {
     expect(PlannedReminder.read(7, '{"topic":"x"}'), isNull);
   });
 
+  test('goals speak up a week before, on their day and for each milestone', () async {
+    final v = TestVault();
+    final id = await v.goals.save(
+      GoalDraft(
+        title: 'Marathon',
+        hue: Hue.leaf,
+        startDay: v.today,
+        endDay: v.today.addDays(20),
+        milestones: [MilestoneDraft(title: 'Half', dueDay: v.today.addDays(10))],
+      ),
+    );
+    await v.goals.save(
+      GoalDraft(title: 'Soon', hue: Hue.leaf, startDay: v.today, endDay: v.today.addDays(3)),
+    );
+    final all = await plan(v);
+    expect(
+      [for (final r in all) (r.title, Day.of(r.when).difference(v.today))],
+      [('Soon', 3), ('Half', 10), ('Marathon', 13), ('Marathon', 20)],
+    );
+    expect(all.last.route, '/goals/$id');
+    expect(all.map((r) => r.id).toSet(), hasLength(4));
+    final muted = quiet.copyWith(mutedTopics: {ReminderTopic.backup, ReminderTopic.goals});
+    expect(await plan(v, muted), isEmpty);
+
+    final planner = ReminderPlanner(now: v.now, settings: quiet, formats: formats);
+    expect(planner.isOpen(all.last, await v.snapshot()), isTrue);
+    await v.goals.setCompleted(id, completed: true);
+    expect(planner.isOpen(all.last, await v.snapshot()), isFalse);
+  });
+
+  test('the morning tells what the day holds', () async {
+    final v = TestVault();
+    final settings = quiet.copyWith(summaryMinutes: () => 480);
+    expect(await plan(v, settings), isEmpty, reason: 'an empty day needs no words');
+    for (var i = 1; i <= 7; i++) {
+      await v.tasks.save(TaskDraft(title: 'Task $i', dueDay: v.today.addDays(1)));
+    }
+    final first = (await plan(v, settings)).first;
+    expect(first.when, v.today.addDays(1).at(480));
+    expect(
+      first.body,
+      'Task 7  ·  Task 6  ·  Task 5  ·  Task 4  ·  Task 3  ·  ${english.reviewMore(2)}',
+    );
+    final hidden = (await plan(v, settings.copyWith(appLock: true))).first;
+    expect(hidden.body, english.widgetOpenCount(7), reason: 'a lock keeps names to itself');
+  });
+
+  test('a reminder comes back after the chosen time', () async {
+    final v = TestVault();
+    await task(v, 'Call Mum');
+    final settings = quiet.copyWith(snoozeMinutes: 15);
+    final reminder = (await plan(v, settings)).single;
+    expect(reminder.snoozeLabel, english.notifyActionSnooze(formats.duration(15)));
+    final again = ReminderPlanner(
+      now: v.now,
+      settings: settings,
+      formats: formats,
+    ).snoozed(reminder);
+    expect(again.when, v.now.add(const Duration(minutes: 15)));
+  });
+
   group('the home screen widget', () {
     Future<Map<String, dynamic>> describe(TestVault v, {bool hidden = false}) async =>
         jsonDecode(
@@ -317,10 +379,64 @@ void main() {
         'title': formats.weekdayDate(v.today),
         'count': '1/2',
         'items': [
-          {'time': '18:00', 'title': 'Call Mum'},
+          {'time': '18:00', 'title': 'Call Mum', 'tap': isNotEmpty, 'last': true},
         ],
       });
-      expect((days[v.today.addDays(1).iso] as Map)['message'], english.widgetFree);
+      final [late] = (days[v.today.addDays(1).iso] as Map)['items'] as List;
+      expect(late, containsPair('late', true), reason: 'it is still open the day after');
+    });
+
+    test('begins with what is overdue and says when nothing is left', () async {
+      final v = TestVault();
+      expect(
+        ((await describe(v))['days'] as Map)[v.today.iso],
+        containsPair('message', english.widgetFree),
+      );
+      await v.tasks.save(TaskDraft(title: 'Today', dueDay: v.today, dueMinutes: 1080));
+      await v.tasks.save(TaskDraft(title: 'Rent', dueDay: v.today.addDays(-3)));
+      final glasses = await habit(v, target: 8);
+      await v.habits.setCount(glasses, v.today, 3);
+      final pages = await habit(v, target: 60);
+      final items =
+          (((await describe(v))['days'] as Map)[v.today.iso] as Map)['items'] as List<dynamic>;
+      expect(items.first, allOf(containsPair('title', 'Rent'), containsPair('late', true)));
+      final counted = items.cast<Map<String, dynamic>>().where(
+        (i) => '${i['title']}'.contains('/'),
+      );
+      expect(counted.map((i) => i['title']), ['Read  3/8', 'Read  0/60']);
+      expect(counted.first['last'], isFalse, reason: 'one glass does not finish it');
+      expect(counted.last, isNot(contains('tap')), reason: 'nobody taps sixty times');
+      expect(pages, isPositive);
+    });
+
+    test('comes back after it was removed and added again', () async {
+      final v = TestVault();
+      await v.tasks.save(TaskDraft(title: 'Call Mum', dueDay: v.today));
+      final folder = Directory.systemTemp.createTempSync('vaelo_widget');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(v.db),
+          clockProvider.overrideWithValue(() => v.now),
+          appFolderProvider.overrideWithValue(() async => folder),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(snapshotProvider, (_, _) {});
+      while (!container.read(snapshotProvider).hasValue) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      final marker = File('${folder.path}/${HomeWidget.markerName}')..createSync();
+      final file = File('${folder.path}/${HomeWidget.fileName}');
+      final widget = container.read(homeWidgetProvider);
+      await widget.run();
+      expect(file.readAsStringSync(), contains('Call Mum'));
+      file.deleteSync();
+      marker
+        ..deleteSync()
+        ..createSync();
+      await widget.run();
+      expect(file.existsSync(), isTrue);
     });
 
     test('names nothing while the app is locked', () async {

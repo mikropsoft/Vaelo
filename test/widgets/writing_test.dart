@@ -1,0 +1,229 @@
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/core/domain/day.dart';
+import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/providers/providers.dart';
+import 'package:vaelo/features/calendar/domain/calendar_event.dart';
+import 'package:vaelo/features/export/domain/paper.dart';
+import 'package:vaelo/features/journal/domain/journal.dart';
+import 'package:vaelo/features/notes/domain/note.dart';
+import 'package:vaelo/features/notes/domain/rich_document.dart';
+
+import '../support/app_harness.dart';
+
+final _now = DateTime(2026, 7, 22, 14, 20);
+final _today = Day(2026, 7, 22);
+
+/// Notes and the journal, and everything that comes in or goes out as a file.
+void main() {
+  setUpAll(loadFonts);
+  Finder label(String text) => find.bySemanticsLabel(text);
+  Finder field(int index) => find.byType(EditableText).hitTestable().at(index);
+
+  Future<void> save(AppHarness app, NoteDraft note) async {
+    await app.tester.runAsync(() => app.container.read(noteRepositoryProvider).save(note));
+    await app.dismissCelebrations();
+  }
+
+  testWidgets('a note can take back what was typed', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await app.go('/notes/new');
+    await tester.enterText(field(1), 'First thought');
+    app.now = app.now.add(const Duration(seconds: 5));
+    await tester.enterText(field(1), '');
+    await app.dismissCelebrations();
+    await app.tap(label('Undo'));
+    expect(find.text('First thought'), findsWidgets);
+    await tester.pump(const Duration(seconds: 1));
+    await app.settle();
+    expect(app.container.read(notesProvider).value!.single.note.plainText, 'First thought');
+    await app.dismissCelebrations();
+    await app.tap(label('Redo'));
+    expect(find.text('First thought'), findsNothing);
+    await app.go('/notes');
+    expect(app.container.read(notesProvider).value, isEmpty, reason: 'nothing is left of it');
+    await app.stop();
+  });
+
+  testWidgets('one note becomes a PDF or a text file', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    final body = RichDocument(text: 'Plan\nBuy bread and milk\n\nLess is more')
+      ..setMark(0, 4, TextMark.heading, on: true)
+      ..setMark(9, 14, TextMark.bold, on: true)
+      ..setMark(25, 37, TextMark.quote, on: true);
+    await save(
+      app,
+      NoteDraft(
+        kind: NoteKind.text,
+        title: 'Weekend',
+        body: body.encode(),
+        plainText: body.text,
+        tags: const ['home'],
+      ),
+    );
+    await app.go('/notes/1');
+    await app.tap(label('More options'));
+    await app.tap(find.text('Save as file'));
+    await app.tap(find.text('PDF'));
+    expect(app.files.saved.keys, ['vaelo-note-2026-07-22.pdf']);
+    expect(app.printer.rightToLeft, isFalse);
+    final blocks = app.printer.printed;
+    expect(
+      [for (final b in blocks) (b.style, b.text)],
+      [
+        (PaperStyle.heading, 'Weekend'),
+        (PaperStyle.detail, 'Jul 22, 2026  ·  #home'),
+        (PaperStyle.label, 'Plan'),
+        (PaperStyle.body, 'Buy bread and milk'),
+        (PaperStyle.body, ''),
+        (PaperStyle.quote, 'Less is more'),
+      ],
+    );
+    expect(blocks[3].spans.single, (start: 4, end: 9, mask: 1 << TextMark.bold.index));
+
+    await app.tap(label('More options'));
+    await app.tap(find.text('Save as file'));
+    await app.tap(find.text('Text file'));
+    final text = utf8.decode(app.files.saved['vaelo-note-2026-07-22.txt']!);
+    expect(text, startsWith('Weekend\nJul 22, 2026'));
+    expect(text, contains('Buy bread and milk\n\nLess is more\n'));
+    await app.stop();
+  });
+
+  testWidgets('all notes and the whole journal can be saved', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await app.go('/settings/data');
+    await app.scrollTo(find.text('Journal'));
+    await app.tap(find.text('Journal'));
+    expect(find.text('There is nothing to save yet.'), findsOneWidget);
+    await save(
+      app,
+      const NoteDraft(
+        kind: NoteKind.checklist,
+        checks: [
+          NoteCheckDraft(content: 'Milk', done: true),
+          NoteCheckDraft(content: 'Tea'),
+          NoteCheckDraft(content: '  '),
+        ],
+      ),
+    );
+    await tester.runAsync(() async {
+      final journal = app.container.read(journalRepositoryProvider);
+      await journal.save(
+        JournalDraft(
+          day: _today,
+          mood: Mood.good,
+          rating: 8,
+          highlight: 'A walk',
+          reflection: 'a\nb',
+        ),
+      );
+      await journal.save(
+        JournalDraft(
+          day: _today.addDays(-3),
+          answers: const {JournalPrompt.learned: 'To wait'},
+        ),
+      );
+    });
+    await app.dismissCelebrations();
+    await app.tap(find.text('Notes'));
+    await app.tap(find.text('PDF'));
+    expect(app.printer.printed.map((b) => b.text).skip(1), ['☑ Milk', '☐ Tea']);
+
+    await app.tap(find.text('Journal'));
+    await app.tap(find.text('Text file'));
+    final text = utf8.decode(app.files.saved['vaelo-journal-2026-07-22.txt']!);
+    expect(text, contains('What did you learn today?\nTo wait'));
+    expect(text, contains('Good  ·  8 of 10'));
+    expect(text.indexOf('To wait'), lessThan(text.indexOf('A walk')), reason: 'oldest first');
+    await app.stop();
+  });
+
+  testWidgets('a calendar file brings its events once', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    List<CalendarEvent> events() => app.container.read(eventsProvider).value!;
+    await app.go('/settings/data');
+    await app.scrollTo(find.text('Import calendar'));
+    app.files.next = utf8.encode('hello');
+    await app.tap(find.text('Import calendar'));
+    expect(find.text('This file is not a calendar.'), findsOneWidget);
+
+    app.files.next = utf8.encode(
+      [
+        'BEGIN:VCALENDAR',
+        'BEGIN:VEVENT',
+        'SUMMARY:Dentist',
+        'DTSTART:20260810T093000',
+        'DTEND:20260810T100000',
+        'END:VEVENT',
+        'BEGIN:VEVENT',
+        'SUMMARY:Club',
+        'DTSTART;VALUE=DATE:20260811',
+        'RRULE:FREQ=MONTHLY;BYDAY=2TU',
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n'),
+    );
+    await app.tap(find.text('Import calendar'));
+    expect(find.text('Add 2 events?'), findsOneWidget);
+    expect(find.textContaining('Only its first date is added'), findsOneWidget);
+    await app.tap(find.text('Add').last);
+    expect(events().map((e) => e.title), ['Dentist', 'Club']);
+    await app.tap(find.text('Import calendar'));
+    expect(find.text('This file has no new events.'), findsOneWidget);
+
+    await tester.runAsync(
+      () => app.container
+          .read(eventRepositoryProvider)
+          .save(EventDraft(title: 'Own', startDay: _today, endDay: _today, hue: Hue.sky)),
+    );
+    await app.settle();
+    await app.tap(find.text('Export calendar'));
+    final file = utf8.decode(app.files.saved['vaelo-calendar-2026-07-22.ics']!);
+    expect('BEGIN:VEVENT'.allMatches(file), hasLength(3));
+    await app.stop();
+  });
+
+  testWidgets('an import can be undone', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await app.go('/settings/data');
+    await app.scrollTo(find.text('Import calendar'));
+    app.files.next = utf8.encode(
+      'BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:A\nDTSTART:20260810T093000\nEND:VEVENT\nEND:VCALENDAR',
+    );
+    await app.tap(find.text('Import calendar'));
+    await app.tap(find.text('Add').last);
+    expect(app.container.read(eventsProvider).value, hasLength(1));
+    await app.tap(find.text('Undo'));
+    expect(app.container.read(eventsProvider).value, isEmpty);
+    expect(app.container.read(trashProvider).value ?? const [], isEmpty);
+    await app.stop();
+  });
+
+  testWidgets('text from another app becomes a task or a note', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    app.system.onShare!('Read this\nhttps://example.org');
+    await app.settle();
+    expect(find.text('What should it become?'), findsOneWidget);
+    await app.tap(find.text('Task').last);
+    expect(find.text('Read this'), findsOneWidget);
+    await app.tap(find.text('Save').last);
+    final task = app.container.read(tasksProvider).value!.single.task;
+    expect((task.title, task.description), ('Read this', 'https://example.org'));
+
+    app.system.onShare!('Recipe\nFlour\nWater');
+    await app.settle();
+    await app.tap(find.text('Note').last);
+    await app.dismissCelebrations();
+    final note = app.container.read(notesProvider).value!.single.note;
+    expect((note.title, note.plainText), ('Recipe', 'Flour\nWater'));
+    expect(label('Undo'), findsOneWidget, reason: 'the note is open');
+
+    app.system.onShare!('   ');
+    await app.settle();
+    expect(find.text('What should it become?'), findsNothing);
+    await app.stop();
+  });
+}

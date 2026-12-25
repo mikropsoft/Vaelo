@@ -130,6 +130,17 @@ abstract interface class EventRepository {
   Stream<List<CalendarEvent>> watchAll();
   Future<int> save(EventDraft draft);
 
+  /// Adds events from elsewhere, each with its skipped days, and returns their
+  /// ids.
+  Future<List<int>> addAll(Iterable<(EventDraft, Set<Day>)> events);
+
+  /// Takes back [addAll] without a trace in the trash.
+  Future<void> removeAll(Iterable<int> ids);
+
+  /// Takes the occurrence that begins on [day] out of a repeating event and
+  /// saves [draft] in its place, as an event of its own.
+  Future<int> replaceDate(int id, Day day, EventDraft draft);
+
   /// Takes the occurrence that begins on [day] out of a repeating event.
   Future<void> skip(int id, Day day);
   Future<void> undoSkip(int id, Day day);

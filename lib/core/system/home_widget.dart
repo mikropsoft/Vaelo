@@ -8,15 +8,19 @@ import 'package:path/path.dart' as p;
 
 import '../../features/calendar/domain/agenda.dart';
 import '../../features/dashboard/domain/today_overview.dart';
+import '../../features/settings/domain/app_settings.dart';
 import '../../features/statistics/domain/data_snapshot.dart';
+import '../../features/tasks/domain/task.dart';
 import '../domain/day.dart';
 import '../l10n/formats.dart';
+import '../notifications/planned_reminder.dart';
 import '../providers/providers.dart';
 
 /// Feeds the widget on the home screen.
 ///
 /// TodayWidget.kt draws it from a small file with the next days, also while
-/// the app is closed. The file only exists while there is a widget.
+/// the app is closed, and ticks things off through the same way as the buttons
+/// on reminders. The file only exists while there is a widget.
 class HomeWidget {
   HomeWidget(this._ref);
 
@@ -29,7 +33,6 @@ class HomeWidget {
 
   final Ref _ref;
   Timer? _debounce;
-  String? _written;
 
   void request() {
     _debounce?.cancel();
@@ -41,10 +44,7 @@ class HomeWidget {
   Future<void> run() async {
     try {
       final folder = await _ref.read(appFolderProvider)();
-      if (!File(p.join(folder.path, markerName)).existsSync()) {
-        _written = null;
-        return;
-      }
+      if (!File(p.join(folder.path, markerName)).existsSync()) return;
       final data = _ref.read(snapshotProvider).value;
       if (data == null) return;
       final content = jsonEncode(
@@ -55,12 +55,13 @@ class HomeWidget {
           hidden: _ref.read(settingsProvider).appLock,
         ),
       );
-      if (content == _written) return;
+      // The widget itself changes the file when something is ticked off in it.
+      final file = File(p.join(folder.path, fileName));
+      if (file.existsSync() && await file.readAsString() == content) return;
       // Moving it into place is what tells the widget to look again.
       final fresh = File(p.join(folder.path, '$fileName.new'));
       await fresh.writeAsString(content, flush: true);
-      await fresh.rename(p.join(folder.path, fileName));
-      _written = content;
+      await fresh.rename(file.path);
     } on Object catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(exception: error, stack: stack, library: 'vaelo widget'),
@@ -79,14 +80,7 @@ class HomeWidget {
     final overview = TodayOverview(data, now);
     Map<String, Object?> page(int offset) {
       final day = data.today.addDays(offset);
-      final open = [
-        for (final item in agendaFor(
-          data,
-          day,
-          kinds: const {AgendaKind.event, AgendaKind.task, AgendaKind.habit},
-        ))
-          if (_isOpen(item, now, today: offset == 0)) item,
-      ];
+      final open = stillToDo(data, day, now);
       return {
         'title': formats.weekdayDate(day),
         if (offset == 0 && overview.plannedCount > 0)
@@ -100,15 +94,7 @@ class HomeWidget {
         else
           'items': [
             for (final item in open.take(_lines))
-              {
-                if (item.minutes case final minutes?) 'time': formats.time(minutes),
-                'title': switch (item) {
-                  EventAgenda(:final event) => event.title,
-                  TaskAgenda(:final item) => item.task.title,
-                  HabitAgenda(:final progress) => progress.habit.name,
-                  GoalAgenda() || RenewalAgenda() => '',
-                },
-              },
+              {..._when(item, day, formats), 'title': _title(item, day), ..._tap(item, day)},
           ],
       };
     }
@@ -123,12 +109,43 @@ class HomeWidget {
     };
   }
 
-  static bool _isOpen(AgendaItem item, DateTime now, {required bool today}) => switch (item) {
-    EventAgenda(:final date) => !today || !date.isOver(now),
-    TaskAgenda(:final item) => !item.task.isDone,
-    HabitAgenda(:final progress) => !today || !progress.isDoneOn(Day.of(now)),
-    _ => false,
+  static Map<String, Object?> _when(AgendaItem item, Day day, Formats formats) {
+    if (item case TaskAgenda(item: TaskItem(:final task)) when task.dueDay != day) {
+      return {'time': formats.relative(task.dueDay!, day), 'late': true};
+    }
+    return {if (item.minutes case final minutes?) 'time': formats.time(minutes)};
+  }
+
+  static String _title(AgendaItem item, Day day) => switch (item) {
+    HabitAgenda(:final progress) when progress.targetOn(day) > 1 =>
+      '${item.title}  ${progress.countOn(day)}/${progress.targetOn(day)}',
+    _ => item.title,
   };
+
+  /// What a tap on the circle tells the app, and whether that finishes it.
+  static Map<String, Object?> _tap(AgendaItem item, Day day) {
+    final (topic, id, last) = switch (item) {
+      TaskAgenda(:final item) => (ReminderTopic.tasks, item.id, true),
+      HabitAgenda(:final progress) when progress.isTapped(day) => (
+        ReminderTopic.habits,
+        progress.habit.id,
+        progress.countOn(day) + 1 >= progress.targetOn(day),
+      ),
+      _ => (null, 0, false),
+    };
+    if (topic == null) return const {};
+    final reminder = PlannedReminder(
+      id: 0,
+      topic: topic,
+      when: day.at(0),
+      title: '',
+      body: '',
+      route: '',
+      sourceId: id,
+      day: day,
+    );
+    return {'tap': reminder.payload, 'last': last};
+  }
 }
 
 final homeWidgetProvider = Provider<HomeWidget>((ref) {

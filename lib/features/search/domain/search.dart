@@ -5,6 +5,7 @@ import '../../goals/domain/goal.dart';
 import '../../habits/domain/habit.dart';
 import '../../journal/domain/journal.dart';
 import '../../notes/domain/note.dart';
+import '../../review/domain/weekly_review.dart';
 import '../../statistics/domain/data_snapshot.dart';
 import '../../tasks/domain/task.dart';
 
@@ -35,7 +36,10 @@ class SearchResults {
       subscriptions = _find(data.subscriptions, search, (s) => [s.name, s.note]),
       journal = search.isEmpty
           ? const []
-          : data.journal.where((j) => j.matches(query)).toList();
+          : data.journal.where((j) => j.matches(query)).toList(),
+      reviews = _find(data.reviews, search, (r) => [r.wins, r.lessons]),
+      intentions = _find(data.intentions, search, (i) => [i.title])
+        ..sort((a, b) => b.weekStart.compareTo(a.weekStart));
 
   final List<TaskItem> tasks;
   final List<Habit> habits;
@@ -45,6 +49,8 @@ class SearchResults {
   final List<LedgerEntry> entries;
   final List<Subscription> subscriptions;
   final List<JournalItem> journal;
+  final List<WeeklyReview> reviews;
+  final List<WeeklyIntention> intentions;
 
   bool get isEmpty =>
       tasks.isEmpty &&
@@ -54,7 +60,9 @@ class SearchResults {
       events.isEmpty &&
       entries.isEmpty &&
       subscriptions.isEmpty &&
-      journal.isEmpty;
+      journal.isEmpty &&
+      reviews.isEmpty &&
+      intentions.isEmpty;
 
   static List<T> _find<T>(
     Iterable<T> items,

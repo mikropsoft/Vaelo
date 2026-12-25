@@ -40,6 +40,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get commonUndo => 'Anulează';
 
   @override
+  String get commonRedo => 'Refă';
+
+  @override
   String get commonAdd => 'Adaugă';
 
   @override
@@ -108,6 +111,18 @@ class AppLocalizationsRo extends AppLocalizations {
       'Cheia care îți protejează datele nu a putut fi citită. Nimic nu a fost șters. De multe ori ajută să repornești telefonul.';
 
   @override
+  String get vaultMessageFull =>
+      'Nu mai este loc pe acest telefon. Nimic nu a fost șters. Eliberează puțin spațiu, apoi încearcă din nou.';
+
+  @override
+  String get vaultMessageUpgrade =>
+      'Datele tale nu au putut fi pregătite pentru această versiune Vaelo. Sunt tot acolo, exact cum erau. Repornește telefonul, apoi încearcă din nou.';
+
+  @override
+  String get vaultMessageOther =>
+      'Ceva nu a mers la deschiderea datelor tale. Nimic nu a fost șters. De multe ori ajută să repornești telefonul.';
+
+  @override
   String get vaultRetry => 'Încearcă din nou';
 
   @override
@@ -122,8 +137,18 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String vaultRestoreAside(int days, String date, String rows) {
+    return 'Datele care nu se pot deschide sunt puse deoparte timp de $days de zile și înlocuite cu copia din $date ($rows).';
+  }
+
+  @override
   String get vaultResetMessage =>
       'Datele care nu se pot deschide sunt șterse definitiv, iar Vaelo pornește de la zero.';
+
+  @override
+  String vaultResetAside(int days) {
+    return 'Datele care nu se pot deschide sunt puse deoparte timp de $days de zile, iar Vaelo pornește de la zero. În Setări → Date și copie poți încerca să le deschizi din nou.';
+  }
 
   @override
   String get dayToday => 'Astăzi';
@@ -143,6 +168,12 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String durationMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min');
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(seconds, locale: localeName, other: '$seconds s');
     return '$_temp0';
   }
 
@@ -503,6 +534,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notifyBudgetTitle => 'Buget atins';
 
   @override
+  String get notifyBudgetCloseTitle => 'Buget aproape epuizat';
+
+  @override
   String notifyBudgetBody(String name, String spent, String budget) {
     return '$name: $spent din $budget cheltuiți luna aceasta.';
   }
@@ -559,10 +593,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get channelBackup => 'Memento pentru copie';
 
   @override
+  String get channelGoals => 'Mementouri pentru obiective';
+
+  @override
+  String get channelSummary => 'Privire asupra zilei';
+
+  @override
   String get notifyActionDone => 'Gata';
 
   @override
-  String get notifyActionSnooze => 'Peste 1 oră';
+  String notifyActionSnooze(String time) {
+    return 'Peste $time';
+  }
 
   @override
   String notifyIncomeTitle(String name) {
@@ -591,6 +633,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String notifyBackupLast(String date) {
     return 'Ultima ta copie este din $date.';
   }
+
+  @override
+  String get notifySummaryTitle => 'Ziua ta';
 
   @override
   String get tasksTitle => 'Sarcini';
@@ -793,6 +838,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get tasksDeleteTitle => 'Ștergi această sarcină?';
 
   @override
+  String tasksSkippedToast(String day) {
+    return 'Sărită. Data următoare: $day';
+  }
+
+  @override
   String get tasksEmptyTodayTitle => 'Nu a mai rămas nimic pe azi';
 
   @override
@@ -844,10 +894,78 @@ class AppLocalizationsRo extends AppLocalizations {
   String get tasksStartFocus => 'Concentrează-te pe asta';
 
   @override
-  String get tasksFilterTitle => 'Filtrează sarcinile';
+  String get tasksFilterTitle => 'Sortează și filtrează';
 
   @override
   String get tasksFilterReset => 'Resetează filtrele';
+
+  @override
+  String get tasksSort => 'Sortează după';
+
+  @override
+  String get tasksSortOwn => 'Ordinea mea';
+
+  @override
+  String get tasksSortDue => 'Termen';
+
+  @override
+  String get tasksSortPriority => 'Prioritate';
+
+  @override
+  String get tasksSortTitle => 'Titlu';
+
+  @override
+  String get tasksSortNewest => 'Cele mai noi întâi';
+
+  @override
+  String get tasksSelect => 'Selectează sarcini';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selectate',
+      few: '$count selectate',
+      one: '$count selectată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectAll => 'Selectează tot';
+
+  @override
+  String get tasksMove => 'Mută';
+
+  @override
+  String tasksMovedTo(String day) {
+    return 'Data nouă: $day';
+  }
+
+  @override
+  String tasksDoneMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de sarcini gata',
+      few: '$count sarcini gata',
+      one: '$count sarcină gata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ștergi $count de sarcini?',
+      few: 'Ștergi $count sarcini?',
+      one: 'Ștergi $count sarcină?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksOverdue => 'Întârziată';
@@ -902,6 +1020,15 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get habitsFieldTarget => 'De câte ori pe zi';
+
+  @override
+  String get habitsFieldUnit => 'Unitate';
+
+  @override
+  String get habitsFieldUnitHint => 'pahare, minute, pagini…';
+
+  @override
+  String get habitsReachTarget => 'Completează până la țintă';
 
   @override
   String get habitsFieldStart => 'Data de început';
@@ -1024,6 +1151,11 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String habitsMarkCount(String name, String done, String total) {
     return '$name: $done din $total azi. Adaugă unul';
+  }
+
+  @override
+  String habitsOpenCount(String name, String done, String total) {
+    return '$name: $done din $total azi. Schimbă numărul';
   }
 
   @override
@@ -1431,6 +1563,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get notesFormatBullets => 'Listă cu puncte';
+
+  @override
+  String get notesSaveAs => 'Salvează ca fișier';
 
   @override
   String get notesFormatQuote => 'Citat';
@@ -1845,7 +1980,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get calendarFieldUntil => 'Repetă până la';
 
   @override
-  String get calendarRepeatDetail => 'Modificările se aplică tuturor datelor';
+  String get calendarSaveTitle => 'Ce vrei să schimbi?';
 
   @override
   String get focusTitle => 'Focus';
@@ -1930,6 +2065,19 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Obiectiv zilnic';
+
+  @override
+  String get focusAutoStart => 'Continuă de la sine';
+
+  @override
+  String get focusAutoStartDetail =>
+      'Pauzele și rundele se succed fără atingere cât timp Vaelo este deschis';
+
+  @override
+  String get focusKeepAwake => 'Ține ecranul aprins';
+
+  @override
+  String get focusKeepAwakeDetail => 'Cât timp cronometrul este pe ecran';
 
   @override
   String get focusTask => 'Lucrezi la';
@@ -2258,6 +2406,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get reviewIntentionRemove => 'Elimină intenția';
+
+  @override
+  String get reviewIntention => 'Intenție';
 
   @override
   String get reviewNoIntentions => 'Nimic stabilit pentru săptămâna aceasta.';
@@ -2934,6 +3085,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dashCreateTitle => 'Ce ai în minte?';
 
   @override
+  String get shareTitle => 'Ce vrei să devină?';
+
+  @override
   String get spark1 => 'Un lucru terminat face cât cinci începute.';
 
   @override
@@ -3127,6 +3281,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Mai puțină estompare și mișcare, mai fluid pe telefoane vechi';
 
   @override
+  String get settingsCelebrations => 'Felicitări';
+
+  @override
+  String get settingsCelebrationsDetail =>
+      'Arată un mesaj la fiecare nivel nou și insignă nouă';
+
+  @override
   String get settingsRegion => 'Limbă și regiune';
 
   @override
@@ -3178,6 +3339,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settingsLockMissing => 'Setează mai întâi o blocare a ecranului pe telefon.';
 
   @override
+  String get settingsLockAfter => 'Blochează după';
+
+  @override
+  String get settingsLockAtOnce => 'Imediat';
+
+  @override
   String get settingsHide => 'Ascunde în aplicațiile recente';
 
   @override
@@ -3218,7 +3385,22 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notifTopicFocus => 'Sesiuni de focus și pauze';
 
   @override
-  String get notifTopicBudgets => 'Bugete epuizate';
+  String get notifTopicBudgets => 'Bugete pe terminate';
+
+  @override
+  String get notifTopicGoals => 'Obiective și etape';
+
+  @override
+  String get notifSummary => 'Privire asupra zilei';
+
+  @override
+  String get notifSummaryDetail => 'Ce este planificat, în fiecare zi la această oră';
+
+  @override
+  String get notifSnooze => 'Durata amânării';
+
+  @override
+  String get notifSnoozeDetail => 'Când amâni un memento';
 
   @override
   String get notifAllDay => 'Ora pentru cele de toată ziua';
@@ -3317,6 +3499,99 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dataExportSaved => 'Fișier salvat';
 
   @override
+  String get dataExportPages => 'Fișiere PDF sau text';
+
+  @override
+  String get exportFormat => 'Salvează ca';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfDetail => 'Arată bine pe hârtie și pe orice ecran';
+
+  @override
+  String get exportText => 'Fișier text';
+
+  @override
+  String get exportTextDetail => 'Doar cuvintele, se deschide oriunde';
+
+  @override
+  String get exportNothing => 'Încă nu este nimic de salvat.';
+
+  @override
+  String get calendarFileExport => 'Exportă calendarul';
+
+  @override
+  String get calendarFileExportDetail => 'Un fișier pentru alte aplicații de calendar (.ics)';
+
+  @override
+  String get calendarFileImport => 'Importă un calendar';
+
+  @override
+  String get calendarFileImportDetail => 'Adaugă evenimentele dintr-un fișier .ics';
+
+  @override
+  String calendarFileTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adaugi $count de evenimente?',
+      few: 'Adaugi $count evenimente?',
+      one: 'Adaugi $count eveniment?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileMessage => 'Ce este deja în calendarul tău rămâne așa cum este.';
+
+  @override
+  String calendarFileKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de evenimente sunt deja în calendarul tău și sunt omise.',
+      few: '$count evenimente sunt deja în calendarul tău și sunt omise.',
+      one: '$count eveniment este deja în calendarul tău și este omis.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileSimplified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count de evenimente se repetă într-un mod pe care Vaelo nu îl cunoaște. Se adaugă doar primele lor date.',
+      few:
+          '$count evenimente se repetă într-un mod pe care Vaelo nu îl cunoaște. Se adaugă doar primele lor date.',
+      one:
+          '$count eveniment se repetă într-un mod pe care Vaelo nu îl cunoaște. Se adaugă doar prima lui dată.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de evenimente adăugate',
+      few: '$count evenimente adăugate',
+      one: '$count eveniment adăugat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileNone => 'Acest fișier nu are evenimente noi.';
+
+  @override
+  String get calendarFileError => 'Acest fișier nu este un calendar.';
+
+  @override
   String get dataReset => 'Ia-o de la capăt';
 
   @override
@@ -3400,6 +3675,38 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get autoBackup => 'Copie automată';
+
+  @override
+  String get autoBackupOff => 'Salvează zilnic o copie într-un dosar ales de tine';
+
+  @override
+  String autoBackupOn(String folder, int count) {
+    return 'În fiecare zi în „$folder”. Se păstrează ultimele $count copii.';
+  }
+
+  @override
+  String get autoBackupFailed => 'Ultima copie nu a putut fi salvată';
+
+  @override
+  String get autoBackupNow => 'Salvează o copie acum';
+
+  @override
+  String get autoBackupChange => 'Schimbă dosarul sau parola';
+
+  @override
+  String get autoBackupStop => 'Dezactivează';
+
+  @override
+  String get autoBackupStarted => 'Copia automată este activată';
+
+  @override
+  String get autoBackupFolderError => 'Vaelo nu poate salva nimic în acest dosar. Alege altul.';
+
+  @override
+  String get autoBackupToast => 'Copia automată nu a putut fi salvată. Verifică dosarul.';
+
+  @override
   String get dataPasswordTitle => 'Această copie are parolă';
 
   @override
@@ -3421,6 +3728,23 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get dataUndoRestoreMessage =>
       'Ce era în Vaelo înainte de restaurare revine și înlocuiește ce este acum.';
+
+  @override
+  String get vaultAside => 'Date care nu s-au putut deschide';
+
+  @override
+  String vaultAsideDetail(String day) {
+    return 'Puse deoparte: $day. Atinge ca să încerci din nou.';
+  }
+
+  @override
+  String get vaultAsideTitle => 'Aduci înapoi aceste date?';
+
+  @override
+  String get vaultAsideMessage => 'Ele înlocuiesc tot ce este acum în Vaelo.';
+
+  @override
+  String get vaultAsideFailed => 'Aceste date tot nu se pot deschide.';
 
   @override
   String get dataSamples => 'Șterge exemplele';
@@ -3664,14 +3988,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get privacyReminders =>
-      'Notificările sunt create pe dispozitivul tău și își ascund conținutul pe ecranul de blocare dacă Android este setat așa.';
+      'Notificările sunt create pe dispozitivul tău și își ascund conținutul pe ecranul de blocare dacă Android este setat așa. Pentru mementouri și widget, titlurile afișate sunt păstrate și în afara bazei de date criptate, într-un dosar pe care alte aplicații nu îl pot citi.';
 
   @override
   String get privacyBackupTitle => 'Tu decizi asupra copiilor';
 
   @override
   String get privacyBackup =>
-      'Datele părăsesc Vaelo doar când creezi tu o copie sau un export. Copia automată în cloud a Android este dezactivată pentru această aplicație.';
+      'Datele părăsesc Vaelo doar când creezi o copie, alegi un dosar pentru copii automate sau salvezi ceva ca fișier. Copia automată în cloud a Android este dezactivată pentru această aplicație.';
 
   @override
   String get welcomeTitle => 'Bun venit în Vaelo';
@@ -3725,6 +4049,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get readySampleNote => 'Poți șterge exemplele oricând din Setări, Date și copie.';
+
+  @override
+  String get readyRestore => 'Am o copie';
 
   @override
   String get readyLoading => 'Îți pregătim ziua…';

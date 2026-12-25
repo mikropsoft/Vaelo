@@ -1,25 +1,111 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/domain/hue.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/utils/clock.dart';
 import '../domain/rich_document.dart';
 
 const _bullet = '• ';
 
-/// A text controller that remembers formatting while the user types.
+/// The document at one moment.
+class _Step {
+  _Step(RichDocument document, this.selection)
+    : text = document.text,
+      masks = Uint8List.fromList(document.masks);
+
+  final String text;
+  final Uint8List masks;
+  final TextSelection selection;
+
+  bool isSameAs(RichDocument document) =>
+      text == document.text && const ListEquality<int>().equals(masks, document.masks);
+}
+
+/// A text controller that remembers formatting while the user types, and what
+/// was there before.
 class RichTextController extends TextEditingController {
-  RichTextController(this.document) : super(text: document.text);
+  RichTextController(this.document, {this._clock = DateTime.now}) : super(text: document.text);
+
+  /// How far back it goes.
+  static const _maxSteps = 100;
+
+  /// Typing without a longer pause is undone in one go.
+  static const _pause = Duration(seconds: 1);
 
   final RichDocument document;
+  final Clock _clock;
+  final _past = <_Step>[];
+  final _future = <_Step>[];
+
+  /// Whether the last edit was typing, and when it was.
+  ({bool longer, DateTime at})? _lastTyped;
+  bool _inOneStep = false;
+
+  bool get canUndo => _past.isNotEmpty;
+  bool get canRedo => _future.isNotEmpty;
 
   /// Marks switched on for the next typed characters, or null to follow the
   /// character before the caret.
   int? _typing;
 
+  void undo() => _travel(_past, _future);
+  void redo() => _travel(_future, _past);
+
+  void _travel(List<_Step> from, List<_Step> to) {
+    if (from.isEmpty) return;
+    to.add(_Step(document, selection));
+    final step = from.removeLast();
+    document.restore(step.text, step.masks);
+    _typing = null;
+    _lastTyped = null;
+    super.value = TextEditingValue(
+      text: step.text,
+      selection: step.selection.isValid
+          ? step.selection
+          : TextSelection.collapsed(offset: step.text.length),
+    );
+    // Nothing else tells about formatting that has changed on its own.
+    notifyListeners();
+  }
+
+  /// Makes everything that [change] does one step.
+  void _asOneStep(VoidCallback change) {
+    final before = _Step(document, selection);
+    _inOneStep = true;
+    change();
+    _inOneStep = false;
+    _lastTyped = null;
+    if (!before.isSameAs(document)) _keep(before);
+  }
+
+  void _keep(_Step step) {
+    _future.clear();
+    _past.add(step);
+    if (_past.length > _maxSteps) _past.removeAt(0);
+  }
+
+  void _keepBeforeTyping(TextEditingValue next) {
+    if (_inOneStep) return;
+    final now = _clock();
+    final longer = next.text.length > document.text.length;
+    final last = _lastTyped;
+    // Pasting and cutting change more than a word at once.
+    final small = (next.text.length - document.text.length).abs() <= 24;
+    final goesOn =
+        small &&
+        last != null &&
+        last.longer == longer &&
+        now.difference(last.at).abs() < _pause;
+    if (!goesOn) _keep(_Step(document, selection));
+    _lastTyped = small ? (longer: longer, at: now) : null;
+  }
+
   @override
   set value(TextEditingValue next) {
     if (next.text != document.text) {
+      _keepBeforeTyping(next);
       document.replaceText(
         next.text,
         insertMask: _typing ?? _maskBefore(selection.start),
@@ -46,7 +132,9 @@ class RichTextController extends TextEditingController {
     return document.isMarked(range.start, range.end, mark);
   }
 
-  void toggle(TextMark mark) {
+  void toggle(TextMark mark) => _asOneStep(() => _toggle(mark));
+
+  void _toggle(TextMark mark) {
     final range = selection.isValid ? selection : TextSelection.collapsed(offset: text.length);
     if (mark == TextMark.heading || mark == TextMark.quote) {
       final lines = document.linesAround(range.start, range.end);
@@ -77,7 +165,9 @@ class RichTextController extends TextEditingController {
   }
 
   /// Adds or removes the bullet of every selected line.
-  void toggleBullets() {
+  void toggleBullets() => _asOneStep(_toggleBullets);
+
+  void _toggleBullets() {
     final range = selection.isValid ? selection : TextSelection.collapsed(offset: text.length);
     final block = document.linesAround(range.start, range.end);
     final lines = text.substring(block.start, block.end).split('\n');

@@ -40,6 +40,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonUndo => 'Urungkan';
 
   @override
+  String get commonRedo => 'Ulangi';
+
+  @override
   String get commonAdd => 'Tambah';
 
   @override
@@ -107,6 +110,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Kunci yang melindungi datamu tidak bisa dibaca. Tidak ada yang dihapus. Memulai ulang ponsel sering membantu.';
 
   @override
+  String get vaultMessageFull =>
+      'Tidak ada ruang lagi di ponsel ini. Tidak ada yang dihapus. Kosongkan sedikit ruang, lalu coba lagi.';
+
+  @override
+  String get vaultMessageUpgrade =>
+      'Datamu tidak bisa disiapkan untuk versi Vaelo ini. Datanya masih ada, persis seperti semula. Mulai ulang ponsel, lalu coba lagi.';
+
+  @override
+  String get vaultMessageOther =>
+      'Ada yang salah saat membuka datamu. Tidak ada yang dihapus. Memulai ulang ponsel sering membantu.';
+
+  @override
   String get vaultRetry => 'Coba lagi';
 
   @override
@@ -121,8 +136,18 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String vaultRestoreAside(int days, String date, String rows) {
+    return 'Data yang tidak bisa dibuka disisihkan selama $days hari dan diganti dengan cadangan dari $date dengan $rows.';
+  }
+
+  @override
   String get vaultResetMessage =>
       'Data yang tidak bisa dibuka akan dihapus selamanya, dan Vaelo mulai dari kosong.';
+
+  @override
+  String vaultResetAside(int days) {
+    return 'Data yang tidak bisa dibuka disisihkan selama $days hari, dan Vaelo mulai dari kosong. Di Setelan → Data dan cadangan kamu bisa mencoba membukanya lagi.';
+  }
 
   @override
   String get dayToday => 'Hari ini';
@@ -142,6 +167,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String durationMinutes(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes mnt');
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(seconds, locale: localeName, other: '$seconds dtk');
     return '$_temp0';
   }
 
@@ -496,6 +527,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get notifyBudgetTitle => 'Anggaran habis';
 
   @override
+  String get notifyBudgetCloseTitle => 'Anggaran hampir habis';
+
+  @override
   String notifyBudgetBody(String name, String spent, String budget) {
     return '$name: $spent dari $budget terpakai bulan ini.';
   }
@@ -552,10 +586,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get channelBackup => 'Pengingat cadangan';
 
   @override
+  String get channelGoals => 'Pengingat tujuan';
+
+  @override
+  String get channelSummary => 'Ringkasan hari ini';
+
+  @override
   String get notifyActionDone => 'Selesai';
 
   @override
-  String get notifyActionSnooze => '1 jam lagi';
+  String notifyActionSnooze(String time) {
+    return '$time lagi';
+  }
 
   @override
   String notifyIncomeTitle(String name) {
@@ -584,6 +626,9 @@ class AppLocalizationsId extends AppLocalizations {
   String notifyBackupLast(String date) {
     return 'Cadangan terakhirmu dari $date.';
   }
+
+  @override
+  String get notifySummaryTitle => 'Harimu';
 
   @override
   String get tasksTitle => 'Tugas';
@@ -782,6 +827,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get tasksDeleteTitle => 'Hapus tugas ini?';
 
   @override
+  String tasksSkippedToast(String day) {
+    return 'Dilewati. Berikutnya: $day';
+  }
+
+  @override
   String get tasksEmptyTodayTitle => 'Tidak ada sisa untuk hari ini';
 
   @override
@@ -833,10 +883,68 @@ class AppLocalizationsId extends AppLocalizations {
   String get tasksStartFocus => 'Fokus pada ini';
 
   @override
-  String get tasksFilterTitle => 'Filter tugas';
+  String get tasksFilterTitle => 'Urutkan dan filter';
 
   @override
   String get tasksFilterReset => 'Atur ulang filter';
+
+  @override
+  String get tasksSort => 'Urutkan menurut';
+
+  @override
+  String get tasksSortOwn => 'Urutanku sendiri';
+
+  @override
+  String get tasksSortDue => 'Tenggat';
+
+  @override
+  String get tasksSortPriority => 'Prioritas';
+
+  @override
+  String get tasksSortTitle => 'Judul';
+
+  @override
+  String get tasksSortNewest => 'Terbaru dulu';
+
+  @override
+  String get tasksSelect => 'Pilih tugas';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count dipilih');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectAll => 'Pilih semua';
+
+  @override
+  String get tasksMove => 'Pindahkan';
+
+  @override
+  String tasksMovedTo(String day) {
+    return 'Tanggal baru: $day';
+  }
+
+  @override
+  String tasksDoneMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tugas selesai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count tugas?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksOverdue => 'Terlambat';
@@ -891,6 +999,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get habitsFieldTarget => 'Kali per hari';
+
+  @override
+  String get habitsFieldUnit => 'Satuan';
+
+  @override
+  String get habitsFieldUnitHint => 'gelas, menit, halaman…';
+
+  @override
+  String get habitsReachTarget => 'Penuhi sampai target';
 
   @override
   String get habitsFieldStart => 'Tanggal mulai';
@@ -1005,6 +1122,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String habitsMarkCount(String name, String done, String total) {
     return '$name: $done dari $total hari ini. Tambah satu';
+  }
+
+  @override
+  String habitsOpenCount(String name, String done, String total) {
+    return '$name: $done dari $total hari ini. Ubah jumlahnya';
   }
 
   @override
@@ -1406,6 +1528,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notesFormatBullets => 'Daftar poin';
+
+  @override
+  String get notesSaveAs => 'Simpan sebagai file';
 
   @override
   String get notesFormatQuote => 'Kutipan';
@@ -1818,7 +1943,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get calendarFieldUntil => 'Ulangi sampai';
 
   @override
-  String get calendarRepeatDetail => 'Perubahan berlaku untuk semua tanggal';
+  String get calendarSaveTitle => 'Apa yang mau diubah?';
 
   @override
   String get focusTitle => 'Fokus';
@@ -1902,6 +2027,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Target harian';
+
+  @override
+  String get focusAutoStart => 'Lanjut sendiri';
+
+  @override
+  String get focusAutoStartDetail =>
+      'Istirahat dan ronde berlanjut tanpa ketukan selama Vaelo terbuka';
+
+  @override
+  String get focusKeepAwake => 'Biarkan layar menyala';
+
+  @override
+  String get focusKeepAwakeDetail => 'Selama timer tampil di layar';
 
   @override
   String get focusTask => 'Mengerjakan';
@@ -2226,6 +2364,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reviewIntentionRemove => 'Hapus niat';
+
+  @override
+  String get reviewIntention => 'Niat';
 
   @override
   String get reviewNoIntentions => 'Belum ada yang ditetapkan untuk minggu ini.';
@@ -2891,6 +3032,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get dashCreateTitle => 'Apa yang ada di pikiranmu?';
 
   @override
+  String get shareTitle => 'Mau dijadikan apa?';
+
+  @override
   String get spark1 => 'Satu hal yang selesai mengalahkan lima yang baru dimulai.';
 
   @override
@@ -3077,6 +3221,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Lebih sedikit blur dan gerakan, lebih lancar di ponsel lama';
 
   @override
+  String get settingsCelebrations => 'Perayaan';
+
+  @override
+  String get settingsCelebrationsDetail =>
+      'Menampilkan pesan untuk setiap level dan lencana baru';
+
+  @override
   String get settingsRegion => 'Bahasa dan wilayah';
 
   @override
@@ -3128,6 +3279,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsLockMissing => 'Atur kunci layar di ponselmu dulu.';
 
   @override
+  String get settingsLockAfter => 'Kunci setelah';
+
+  @override
+  String get settingsLockAtOnce => 'Langsung';
+
+  @override
   String get settingsHide => 'Sembunyikan di aplikasi terbaru';
 
   @override
@@ -3168,7 +3325,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get notifTopicFocus => 'Sesi fokus dan istirahat';
 
   @override
-  String get notifTopicBudgets => 'Anggaran yang habis';
+  String get notifTopicBudgets => 'Anggaran yang hampir habis';
+
+  @override
+  String get notifTopicGoals => 'Tujuan dan tonggak';
+
+  @override
+  String get notifSummary => 'Ringkasan hari ini';
+
+  @override
+  String get notifSummaryDetail => 'Apa yang direncanakan, setiap hari pada jam ini';
+
+  @override
+  String get notifSnooze => 'Lama penundaan';
+
+  @override
+  String get notifSnoozeDetail => 'Saat kamu menunda pengingat';
 
   @override
   String get notifAllDay => 'Waktu untuk item sepanjang hari';
@@ -3262,6 +3434,89 @@ class AppLocalizationsId extends AppLocalizations {
   String get dataExportSaved => 'File disimpan';
 
   @override
+  String get dataExportPages => 'File PDF atau teks';
+
+  @override
+  String get exportFormat => 'Simpan sebagai';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdfDetail => 'Tampak bagus di kertas dan di setiap layar';
+
+  @override
+  String get exportText => 'File teks';
+
+  @override
+  String get exportTextDetail => 'Hanya kata-katanya, bisa dibuka di mana saja';
+
+  @override
+  String get exportNothing => 'Belum ada yang bisa disimpan.';
+
+  @override
+  String get calendarFileExport => 'Ekspor kalender';
+
+  @override
+  String get calendarFileExportDetail => 'File untuk aplikasi kalender lain (.ics)';
+
+  @override
+  String get calendarFileImport => 'Impor kalender';
+
+  @override
+  String get calendarFileImportDetail => 'Menambahkan acara dari file .ics';
+
+  @override
+  String calendarFileTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tambahkan $count acara?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileMessage => 'Yang sudah ada di kalendermu tetap seperti adanya.';
+
+  @override
+  String calendarFileKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acara sudah ada di kalendermu dan dilewati.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileSimplified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count acara berulang dengan cara yang tidak dikenal Vaelo. Hanya tanggal pertamanya yang ditambahkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acara ditambahkan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarFileNone => 'Tidak ada acara baru di file ini.';
+
+  @override
+  String get calendarFileError => 'File ini bukan kalender.';
+
+  @override
   String get dataReset => 'Mulai dari awal';
 
   @override
@@ -3344,6 +3599,39 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get autoBackup => 'Cadangan otomatis';
+
+  @override
+  String get autoBackupOff => 'Menyimpan salinan setiap hari di folder pilihanmu';
+
+  @override
+  String autoBackupOn(String folder, int count) {
+    return 'Setiap hari di “$folder”. $count salinan terakhir disimpan.';
+  }
+
+  @override
+  String get autoBackupFailed => 'Salinan terakhir tidak bisa disimpan';
+
+  @override
+  String get autoBackupNow => 'Simpan salinan sekarang';
+
+  @override
+  String get autoBackupChange => 'Ubah folder atau kata sandi';
+
+  @override
+  String get autoBackupStop => 'Matikan';
+
+  @override
+  String get autoBackupStarted => 'Cadangan otomatis aktif';
+
+  @override
+  String get autoBackupFolderError =>
+      'Vaelo tidak bisa menyimpan apa pun di folder ini. Pilih folder lain.';
+
+  @override
+  String get autoBackupToast => 'Cadangan otomatis tidak bisa disimpan. Periksa foldernya.';
+
+  @override
   String get dataPasswordTitle => 'Cadangan ini punya kata sandi';
 
   @override
@@ -3365,6 +3653,23 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get dataUndoRestoreMessage =>
       'Isi Vaelo sebelum pemulihan akan kembali dan menggantikan isi yang sekarang.';
+
+  @override
+  String get vaultAside => 'Data yang tidak bisa dibuka';
+
+  @override
+  String vaultAsideDetail(String day) {
+    return 'Disisihkan: $day. Ketuk untuk mencoba lagi.';
+  }
+
+  @override
+  String get vaultAsideTitle => 'Kembalikan data ini?';
+
+  @override
+  String get vaultAsideMessage => 'Data ini menggantikan semua yang ada di Vaelo sekarang.';
+
+  @override
+  String get vaultAsideFailed => 'Data ini masih tidak bisa dibuka.';
 
   @override
   String get dataSamples => 'Hapus data contoh';
@@ -3599,14 +3904,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyReminders =>
-      'Notifikasi dibuat di perangkatmu dan menyembunyikan isinya di layar kunci jika Android diatur begitu.';
+      'Notifikasi dibuat di perangkatmu dan menyembunyikan isinya di layar kunci jika Android diatur begitu. Untuk pengingat dan widget, judul yang ditampilkan juga disimpan di luar database terenkripsi, di folder yang tidak bisa dibaca aplikasi lain.';
 
   @override
   String get privacyBackupTitle => 'Kamu yang menentukan salinannya';
 
   @override
   String get privacyBackup =>
-      'Data keluar dari Vaelo hanya saat kamu sendiri membuat cadangan atau ekspor. Pencadangan cloud otomatis Android dimatikan untuk aplikasi ini.';
+      'Data keluar dari Vaelo hanya saat kamu membuat cadangan, memilih folder untuk cadangan otomatis, atau menyimpan sesuatu sebagai file. Pencadangan cloud otomatis Android dimatikan untuk aplikasi ini.';
 
   @override
   String get welcomeTitle => 'Selamat datang di Vaelo';
@@ -3661,6 +3966,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get readySampleNote =>
       'Kamu bisa menghapus data contoh kapan saja di Setelan, Data dan cadangan.';
+
+  @override
+  String get readyRestore => 'Aku punya cadangan';
 
   @override
   String get readyLoading => 'Menyiapkan harimu…';
