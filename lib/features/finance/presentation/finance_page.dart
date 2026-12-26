@@ -39,10 +39,11 @@ class _FinancePageState extends ConsumerState<FinancePage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final today = ref.watch(todayProvider);
-    final month = (_month ?? today).startOfMonth;
+    final current = ref.watch(moneyMonthProvider);
+    final month = _month ?? current;
     final entries = ref.watch(entriesProvider);
     final summary = ref.watch(monthSummaryProvider(month));
-    final budgets = summary.budgetStatuses(ref.watch(budgetsProvider).value ?? const []);
+    final budgets = ref.watch(monthBudgetsProvider(month));
     final isEmpty = entries.hasValue && entries.value!.isEmpty;
 
     return VPage(
@@ -64,7 +65,10 @@ class _FinancePageState extends ConsumerState<FinancePage> {
           top: 2,
           child: MonthSwitcher(
             month: month,
-            last: today,
+            last: current,
+            detail: ref.watch(moneyMonthsProvider).isCalendar
+                ? null
+                : context.fmt.range(summary.range),
             onChanged: (m) => setState(() => _month = m),
           ),
         ),
@@ -84,7 +88,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
               child: _MonthHero(
                 summary: summary,
                 overall: budgets.where((b) => b.budget.categoryId == null).firstOrNull,
-                current: month == today.startOfMonth,
+                current: month == current,
               ),
             ),
           ),

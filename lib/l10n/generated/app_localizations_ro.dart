@@ -111,6 +111,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Cheia care îți protejează datele nu a putut fi citită. Nimic nu a fost șters. De multe ori ajută să repornești telefonul.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Cheia care îți protejează datele nu mai există, așa că nimeni nu le mai poate deschide. Doar o copie de rezervă le poate aduce înapoi.';
+
+  @override
   String get vaultMessageFull =>
       'Nu mai este loc pe acest telefon. Nimic nu a fost șters. Eliberează puțin spațiu, apoi încearcă din nou.';
 
@@ -797,6 +801,26 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': 'prima $name',
+      'second': 'a doua $name',
+      'third': 'a treia $name',
+      'fourth': 'a patra $name',
+      'other': 'ultima $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return 'Ziua $day';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'după finalizare';
+
+  @override
   String get tasksRepeatUnitDay => 'Zi';
 
   @override
@@ -813,6 +837,34 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'În aceste zile';
+
+  @override
+  String get tasksRepeatWhichDay => 'Care zi';
+
+  @override
+  String get tasksRepeatAfterDone => 'Numără de la finalizare';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Următoarea dată depinde de ziua în care termini, nu de cea planificată.';
+
+  @override
+  String get tasksRepeatEndDate => 'Până la o dată';
+
+  @override
+  String get tasksRepeatEndTimes => 'De un număr de ori';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De $count de ori',
+      few: 'De $count ori',
+      one: 'O dată',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Nu repeta';
@@ -1611,6 +1663,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Include $amount rămași de luna trecută';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount peste buget';
   }
@@ -1641,6 +1698,20 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Limitele sunt valabile în fiecare lună. Lasă un câmp gol dacă nu vrei limită.';
+
+  @override
+  String get financeMonthStart => 'Luna începe în';
+
+  @override
+  String get financeMonthStartDetail =>
+      'De exemplu în ziua de salariu. Toate sumele unei luni țin cont de ea.';
+
+  @override
+  String get financeCarryOver => 'Reportează ce rămâne';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Ce a rămas dintr-un buget luna trecută se adaugă la luna aceasta.';
 
   @override
   String financeBudgetField(String name) {
@@ -1971,6 +2042,11 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Doar $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day și după';
   }
 
   @override
@@ -2743,6 +2819,36 @@ class AppLocalizationsRo extends AppLocalizations {
   String get badgeLevelTenInfo => 'Atinge nivelul 10';
 
   @override
+  String get badgeSaveTheDate => 'Dată notată';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Adaugă primul eveniment în calendar';
+
+  @override
+  String get badgeWellPlanned => 'Bine planificat';
+
+  @override
+  String get badgeWellPlannedInfo => 'Adaugă 25 de evenimente în calendar';
+
+  @override
+  String get badgeEveryCoin => 'Fiecare ban contează';
+
+  @override
+  String get badgeEveryCoinInfo => 'Notează primul venit sau prima cheltuială';
+
+  @override
+  String get badgeClearView => 'Imagine clară';
+
+  @override
+  String get badgeClearViewInfo => 'Notează venituri sau cheltuieli în 30 de zile diferite';
+
+  @override
+  String get badgeInThePlus => 'Pe plus';
+
+  @override
+  String get badgeInThePlusInfo => 'Încheie o lună cu venituri mai mari decât cheltuielile';
+
+  @override
   String get timelineTitle => 'Linia vieții';
 
   @override
@@ -2835,6 +2941,20 @@ class AppLocalizationsRo extends AppLocalizations {
   String get statsMonth => 'Lună';
 
   @override
+  String get statsYear => 'An';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Anul tău $year';
+  }
+
+  @override
+  String get statsYearBest => 'Cea mai bună lună';
+
+  @override
+  String get statsYearHabit => 'Cel mai respectat obicei';
+
+  @override
   String get statsScore => 'Productivitate';
 
   @override
@@ -2864,6 +2984,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get statsTasksDone => 'Terminate pe zi';
 
   @override
+  String get statsTasksDoneMonth => 'Terminate pe lună';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$done din $total făcute';
   }
@@ -2884,6 +3007,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Focus pe zi';
+
+  @override
+  String get statsFocusPerMonth => 'Focus pe lună';
 
   @override
   String get statsGoals => 'Progresul obiectivelor';
@@ -3046,6 +3172,33 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dashSpark => 'Un gând pentru azi';
+
+  @override
+  String get dashMemories => 'În această zi';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Acum $count de luni',
+      few: 'Acum $count luni',
+      one: 'Acum 1 lună',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Acum $count de ani',
+      few: 'Acum $count ani',
+      one: 'Acum 1 an',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Personalizează Astăzi';
@@ -3328,6 +3481,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Săptămâna începe';
+
+  @override
+  String get settingsDayHours => 'Ziua mea';
+
+  @override
+  String get settingsDayHoursDetail => 'Arcul din Astăzi merge de la prima la a doua oră.';
+
+  @override
+  String get settingsDayStart => 'Ziua mea începe la';
+
+  @override
+  String get settingsDayEnd => 'Ziua mea se termină la';
 
   @override
   String get settingsLock => 'Blocarea aplicației';
@@ -3681,8 +3846,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get autoBackupOff => 'Salvează zilnic o copie într-un dosar ales de tine';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'În fiecare zi în „$folder”. Se păstrează ultimele $count copii.';
+  String autoBackupOn(String folder) {
+    return 'În fiecare zi în „$folder”. Se păstrează copii din ultimele zile, săptămâni și luni.';
   }
 
   @override
@@ -3705,6 +3870,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'Copia automată nu a putut fi salvată. Verifică dosarul.';
+
+  @override
+  String get autoBackupLost => 'Copia automată s-a oprit. Configureaz-o din nou.';
 
   @override
   String get dataPasswordTitle => 'Această copie are parolă';
@@ -3826,6 +3994,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get trashDayTaken =>
       'Există deja o pagină pentru această zi. Șterge-o mai întâi pe aceea.';
+
+  @override
+  String get trashEventGone =>
+      'Evenimentul de care ține această dată nu mai există. Adu-l înapoi mai întâi.';
 
   @override
   String get trashEmptyAction => 'Golește';

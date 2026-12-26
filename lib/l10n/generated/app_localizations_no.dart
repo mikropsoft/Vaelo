@@ -110,6 +110,10 @@ class AppLocalizationsNo extends AppLocalizations {
       'Nøkkelen som beskytter dataene dine, kunne ikke leses. Ingenting er slettet. Det hjelper ofte å starte telefonen på nytt.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Nøkkelen som beskytter dataene dine, finnes ikke lenger, så ingen kan åpne disse dataene. Bare en sikkerhetskopi kan hente dem tilbake.';
+
+  @override
   String get vaultMessageFull =>
       'Det er ikke mer plass på telefonen. Ingenting er slettet. Frigjør litt plass, og prøv igjen.';
 
@@ -777,6 +781,26 @@ class AppLocalizationsNo extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': 'første $name',
+      'second': 'andre $name',
+      'third': 'tredje $name',
+      'fourth': 'fjerde $name',
+      'other': 'siste $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return 'Den $day.';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'etter fullføring';
+
+  @override
   String get tasksRepeatUnitDay => 'Dag';
 
   @override
@@ -793,6 +817,33 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'På disse dagene';
+
+  @override
+  String get tasksRepeatWhichDay => 'Hvilken dag';
+
+  @override
+  String get tasksRepeatAfterDone => 'Tell fra fullføringen';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Neste dato følger dagen du blir ferdig, ikke den planlagte.';
+
+  @override
+  String get tasksRepeatEndDate => 'Til en dato';
+
+  @override
+  String get tasksRepeatEndTimes => 'Et antall ganger';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ganger',
+      one: 'Én gang',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Ikke gjenta';
@@ -1571,6 +1622,11 @@ class AppLocalizationsNo extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Inkluderer $amount igjen fra forrige måned';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount over budsjett';
   }
@@ -1601,6 +1657,20 @@ class AppLocalizationsNo extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Grensene gjelder hver måned. La et felt stå tomt om du ikke vil ha noen grense.';
+
+  @override
+  String get financeMonthStart => 'Måneden begynner';
+
+  @override
+  String get financeMonthStartDetail =>
+      'For eksempel på lønningsdagen. Alle beløpene i en måned følger den.';
+
+  @override
+  String get financeCarryOver => 'Overfør det som er igjen';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Det som var igjen av et budsjett forrige måned, legges til denne måneden.';
 
   @override
   String financeBudgetField(String name) {
@@ -1931,6 +2001,11 @@ class AppLocalizationsNo extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Bare $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day og senere';
   }
 
   @override
@@ -2699,6 +2774,36 @@ class AppLocalizationsNo extends AppLocalizations {
   String get badgeLevelTenInfo => 'Nå nivå 10';
 
   @override
+  String get badgeSaveTheDate => 'Hold av dagen';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Legg til den første hendelsen i kalenderen';
+
+  @override
+  String get badgeWellPlanned => 'Godt planlagt';
+
+  @override
+  String get badgeWellPlannedInfo => 'Legg til 25 hendelser i kalenderen';
+
+  @override
+  String get badgeEveryCoin => 'Hver krone teller';
+
+  @override
+  String get badgeEveryCoinInfo => 'Noter din første inntekt eller utgift';
+
+  @override
+  String get badgeClearView => 'Klar oversikt';
+
+  @override
+  String get badgeClearViewInfo => 'Noter inntekter eller utgifter på 30 ulike dager';
+
+  @override
+  String get badgeInThePlus => 'I pluss';
+
+  @override
+  String get badgeInThePlusInfo => 'Avslutt en måned med mer inntekter enn utgifter';
+
+  @override
   String get timelineTitle => 'Livslinje';
 
   @override
@@ -2792,6 +2897,20 @@ class AppLocalizationsNo extends AppLocalizations {
   String get statsMonth => 'Måned';
 
   @override
+  String get statsYear => 'År';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Ditt $year';
+  }
+
+  @override
+  String get statsYearBest => 'Sterkeste måned';
+
+  @override
+  String get statsYearHabit => 'Mest holdte vane';
+
+  @override
   String get statsScore => 'Produktivitet';
 
   @override
@@ -2821,6 +2940,9 @@ class AppLocalizationsNo extends AppLocalizations {
   String get statsTasksDone => 'Fullført per dag';
 
   @override
+  String get statsTasksDoneMonth => 'Fullført per måned';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$done av $total gjort';
   }
@@ -2841,6 +2963,9 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Fokus per dag';
+
+  @override
+  String get statsFocusPerMonth => 'Fokus per måned';
 
   @override
   String get statsGoals => 'Framgang i mål';
@@ -3000,6 +3125,31 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get dashSpark => 'En tanke for dagen';
+
+  @override
+  String get dashMemories => 'På denne dagen';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'For $count måneder siden',
+      one: 'For 1 måned siden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'For $count år siden',
+      one: 'For 1 år siden',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Tilpass I dag';
@@ -3276,6 +3426,19 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Uken begynner på';
+
+  @override
+  String get settingsDayHours => 'Dagen min';
+
+  @override
+  String get settingsDayHoursDetail =>
+      'Buen på I dag går fra det første til det andre klokkeslettet.';
+
+  @override
+  String get settingsDayStart => 'Dagen min begynner kl.';
+
+  @override
+  String get settingsDayEnd => 'Dagen min slutter kl.';
 
   @override
   String get settingsLock => 'Applås';
@@ -3621,8 +3784,8 @@ class AppLocalizationsNo extends AppLocalizations {
   String get autoBackupOff => 'Lagrer en kopi hver dag i en mappe du velger';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Hver dag i «$folder». De siste $count kopiene beholdes.';
+  String autoBackupOn(String folder) {
+    return 'Hver dag i «$folder». Kopier fra de siste dagene, ukene og månedene beholdes.';
   }
 
   @override
@@ -3646,6 +3809,10 @@ class AppLocalizationsNo extends AppLocalizations {
   @override
   String get autoBackupToast =>
       'Den automatiske sikkerhetskopien kunne ikke lagres. Sjekk mappen.';
+
+  @override
+  String get autoBackupLost =>
+      'Den automatiske sikkerhetskopieringen har stoppet. Sett den opp på nytt.';
 
   @override
   String get dataPasswordTitle => 'Denne kopien har et passord';
@@ -3764,6 +3931,10 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Det finnes allerede en side for denne dagen. Slett den først.';
+
+  @override
+  String get trashEventGone =>
+      'Hendelsen datoen hører til, finnes ikke lenger. Hent den tilbake først.';
 
   @override
   String get trashEmptyAction => 'Tøm';

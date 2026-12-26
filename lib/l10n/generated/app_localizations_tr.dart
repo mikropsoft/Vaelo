@@ -110,6 +110,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Verilerini koruyan anahtar okunamadı. Hiçbir şey silinmedi. Telefonu yeniden başlatmak çoğu zaman işe yarar.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Verilerini koruyan anahtar artık yok, bu yüzden bu verileri kimse açamaz. Onları yalnızca bir yedek geri getirebilir.';
+
+  @override
   String get vaultMessageFull =>
       'Telefonda yer kalmadı. Hiçbir şey silinmedi. Biraz yer aç, sonra yeniden dene.';
 
@@ -765,6 +769,26 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': 'ilk $name',
+      'second': 'ikinci $name',
+      'third': 'üçüncü $name',
+      'fourth': 'dördüncü $name',
+      'other': 'son $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return 'Ayın $day. günü';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'tamamlandıktan sonra';
+
+  @override
   String get tasksRepeatUnitDay => 'Gün';
 
   @override
@@ -781,6 +805,33 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'Şu günlerde';
+
+  @override
+  String get tasksRepeatWhichDay => 'Hangi gün';
+
+  @override
+  String get tasksRepeatAfterDone => 'Tamamlandığı günden say';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Sonraki tarih, planlanan güne göre değil, bitirdiğin güne göre belirlenir.';
+
+  @override
+  String get tasksRepeatEndDate => 'Bir tarihe kadar';
+
+  @override
+  String get tasksRepeatEndTimes => 'Belirli sayıda';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kez',
+      one: 'Bir kez',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Tekrarlama';
@@ -1557,6 +1608,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Geçen aydan kalan $amount dahil';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return 'Bütçe $amount aşıldı';
   }
@@ -1586,6 +1642,19 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Sınırlar her ay için geçerlidir. Sınır istemiyorsan alanı boş bırak.';
+
+  @override
+  String get financeMonthStart => 'Ayın başladığı gün';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Örneğin maaş günü. Bir aya ait bütün para rakamları buna uyar.';
+
+  @override
+  String get financeCarryOver => 'Kalanı devret';
+
+  @override
+  String get financeCarryOverDetail => 'Bir bütçeden geçen ay ne kaldıysa bu aya eklenir.';
 
   @override
   String financeBudgetField(String name) {
@@ -1915,6 +1984,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Yalnızca $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day ve sonrası';
   }
 
   @override
@@ -2684,6 +2758,36 @@ class AppLocalizationsTr extends AppLocalizations {
   String get badgeLevelTenInfo => '10. seviyeye ulaş';
 
   @override
+  String get badgeSaveTheDate => 'Günü not et';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Takvime ilk etkinliğini ekle';
+
+  @override
+  String get badgeWellPlanned => 'İyi planlanmış';
+
+  @override
+  String get badgeWellPlannedInfo => 'Takvime 25 etkinlik ekle';
+
+  @override
+  String get badgeEveryCoin => 'Her kuruş önemli';
+
+  @override
+  String get badgeEveryCoinInfo => 'İlk gelirini ya da giderini kaydet';
+
+  @override
+  String get badgeClearView => 'Net tablo';
+
+  @override
+  String get badgeClearViewInfo => '30 farklı günde gelir ya da gider kaydet';
+
+  @override
+  String get badgeInThePlus => 'Artıda';
+
+  @override
+  String get badgeInThePlusInfo => 'Bir ayı giderden çok gelirle bitir';
+
+  @override
   String get timelineTitle => 'Yaşam çizgisi';
 
   @override
@@ -2776,6 +2880,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statsMonth => 'Ay';
 
   @override
+  String get statsYear => 'Yıl';
+
+  @override
+  String statsYearTitle(String year) {
+    return '$year yılın';
+  }
+
+  @override
+  String get statsYearBest => 'En güçlü ay';
+
+  @override
+  String get statsYearHabit => 'En çok sürdürülen alışkanlık';
+
+  @override
   String get statsScore => 'Verimlilik puanı';
 
   @override
@@ -2805,6 +2923,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statsTasksDone => 'Günlük tamamlanan';
 
   @override
+  String get statsTasksDoneMonth => 'Aylık tamamlanan';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$done/$total tamamlandı';
   }
@@ -2825,6 +2946,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Günlük odak';
+
+  @override
+  String get statsFocusPerMonth => 'Aylık odak';
 
   @override
   String get statsGoals => 'Hedeflerde ilerleme';
@@ -2978,6 +3102,31 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dashSpark => 'Bugün için bir düşünce';
+
+  @override
+  String get dashMemories => 'Bugün geçmişte';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ay önce',
+      one: '1 ay önce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl önce',
+      one: '1 yıl önce',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Bugün sayfasını düzenle';
@@ -3254,6 +3403,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Haftanın ilk günü';
+
+  @override
+  String get settingsDayHours => 'Günüm';
+
+  @override
+  String get settingsDayHoursDetail =>
+      'Bugün sayfasındaki yay, ilk saatten ikinci saate kadar ilerler.';
+
+  @override
+  String get settingsDayStart => 'Günüm şu saatte başlar';
+
+  @override
+  String get settingsDayEnd => 'Günüm şu saatte biter';
 
   @override
   String get settingsLock => 'Uygulama kilidi';
@@ -3591,8 +3753,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get autoBackupOff => 'Seçtiğin klasöre her gün bir kopya kaydeder';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Her gün “$folder” klasörüne. Son $count kopya saklanır.';
+  String autoBackupOn(String folder) {
+    return 'Her gün “$folder” klasörüne. Son günlerin, haftaların ve ayların kopyaları saklanır.';
   }
 
   @override
@@ -3616,6 +3778,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'Otomatik yedek kaydedilemedi. Lütfen klasörü kontrol et.';
+
+  @override
+  String get autoBackupLost => 'Otomatik yedekleme durdu. Lütfen yeniden kur.';
 
   @override
   String get dataPasswordTitle => 'Bu yedeğin parolası var';
@@ -3734,6 +3899,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Bu gün için zaten bir kayıt var. Önce onu sil.';
+
+  @override
+  String get trashEventGone => 'Bu günün ait olduğu etkinlik artık yok. Önce onu geri getir.';
 
   @override
   String get trashEmptyAction => 'Boşalt';

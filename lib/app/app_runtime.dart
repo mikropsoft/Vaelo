@@ -6,12 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/domain/day.dart';
 import '../core/icons/icon_view.dart';
 import '../core/l10n/l10n.dart';
-import '../core/notifications/budget_watch.dart';
 import '../core/notifications/planned_reminder.dart';
-import '../core/notifications/reminder_actions.dart';
 import '../core/notifications/reminder_sync.dart';
 import '../core/providers/providers.dart';
-import '../core/system/home_widget.dart';
 import '../core/system/system_bridge.dart';
 import '../core/widgets/overlays.dart';
 import '../features/achievements/presentation/unlock_watcher.dart';
@@ -19,6 +16,9 @@ import '../features/dashboard/presentation/create_sheet.dart';
 import '../features/dashboard/presentation/shared_text.dart';
 import '../features/focus/presentation/focus_controller.dart';
 import '../features/settings/data/auto_backup.dart';
+import 'budget_watch.dart';
+import 'home_widget.dart';
+import 'reminder_actions.dart';
 import 'router.dart';
 
 /// Keeps the background helpers alive and tells them when the app returns to
@@ -64,10 +64,14 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     super.dispose();
   }
 
+  /// Leaves it if the app has closed or been replaced in the meantime, because
+  /// its database is gone then as well.
   Future<void> _guard(String what, Future<void> Function() action) async {
+    if (!mounted) return;
     try {
       await action();
     } on Object catch (error, stack) {
+      if (!mounted) return;
       FlutterError.reportError(
         FlutterErrorDetails(
           exception: error,
@@ -81,7 +85,9 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
 
   Future<void> _start() async {
     await _guard('starting notifications', () async {
-      await ref.read(notificationGatewayProvider).initialize(onOpen: _open);
+      await ref
+          .read(notificationGatewayProvider)
+          .initialize(onOpen: _open, onButton: onReminderAction);
     });
     if (!mounted) return;
     setState(() => _notificationsReady = true);
@@ -117,9 +123,10 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     // Once a day is enough to be told that it does not work.
     if (result != AutoBackupResult.failed || before.failedDay == today || !mounted) return;
     final page = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
-    if (page != null && page.mounted) {
-      Toasts.show(page, context.l10n.autoBackupToast, icon: VIcon.alert);
-    }
+    if (page == null || !page.mounted) return;
+    final lost = ref.read(autoBackupProvider).value?.lost ?? false;
+    final l10n = context.l10n;
+    Toasts.show(page, lost ? l10n.autoBackupLost : l10n.autoBackupToast, icon: VIcon.alert);
   }
 
   void _open(String route) {
@@ -134,7 +141,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     final router = ref.read(routerProvider);
     final page = router.routerDelegate.navigatorKey.currentContext;
     if (page == null) return;
-    if (entry == AppEntry.today) return router.go('/');
+    if (!entry.starts) return router.go(entry == AppEntry.habits ? '/habits' : '/');
     quickEntry(entry, context.l10n).run(page);
   }
 
@@ -185,6 +192,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
       ..invalidate(formatsProvider);
     ref.read(homeWidgetProvider).request();
     await _guard('looking for changes', _reloadIfChanged);
+    if (!mounted) return;
     await _guard('settling the focus timer', ref.read(focusControllerProvider).settle);
     _backUpSoon();
     if (!mounted || !_notificationsReady) return;
@@ -199,7 +207,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
       final l10n = ref.read(formatsProvider).l10n;
       await ref.read(systemBridgeProvider).setShortcuts({
         for (final entry in AppEntry.values)
-          if (entry != AppEntry.today) entry: quickEntry(entry, l10n).label,
+          if (entry.starts) entry: quickEntry(entry, l10n).label,
       });
     }),
   );

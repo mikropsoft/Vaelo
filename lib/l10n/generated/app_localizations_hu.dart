@@ -110,6 +110,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az adataidat védő kulcsot nem sikerült beolvasni. Semmi sem törlődött. Sokszor segít, ha újraindítod a telefont.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Az adataidat védő kulcs már nem létezik, ezért ezeket az adatokat senki sem tudja megnyitni. Csak egy biztonsági mentés hozhatja vissza őket.';
+
+  @override
   String get vaultMessageFull =>
       'Nincs több hely ezen a telefonon. Semmi sem törlődött. Szabadíts fel egy kis helyet, majd próbáld újra.';
 
@@ -770,6 +774,26 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': 'első $name',
+      'second': 'második $name',
+      'third': 'harmadik $name',
+      'fourth': 'negyedik $name',
+      'other': 'utolsó $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day. nap';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'az elvégzéstől';
+
+  @override
   String get tasksRepeatUnitDay => 'Nap';
 
   @override
@@ -786,6 +810,33 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'Ezeken a napokon';
+
+  @override
+  String get tasksRepeatWhichDay => 'Melyik nap';
+
+  @override
+  String get tasksRepeatAfterDone => 'Számolás az elvégzéstől';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'A következő dátum az elvégzés napjához igazodik, nem a tervezetthez.';
+
+  @override
+  String get tasksRepeatEndDate => 'Egy dátumig';
+
+  @override
+  String get tasksRepeatEndTimes => 'Adott számú alkalom';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alkalom',
+      one: 'Egyszer',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Ne ismétlődjön';
@@ -1564,6 +1615,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Ebből $amount a múlt hónapból maradt';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount a kereten felül';
   }
@@ -1594,6 +1650,20 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'A korlátok minden hónapra érvényesek. Hagyd üresen a mezőt, ha nem kell korlát.';
+
+  @override
+  String get financeMonthStart => 'A hónap kezdete';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Például fizetésnapon. A hónap minden pénzösszege ehhez igazodik.';
+
+  @override
+  String get financeCarryOver => 'Maradék átvitele';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Ami a múlt hónapban megmaradt egy keretből, hozzáadódik ehhez a hónaphoz.';
 
   @override
   String financeBudgetField(String name) {
@@ -1924,6 +1994,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Csak ez: $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day és utána';
   }
 
   @override
@@ -2691,6 +2766,36 @@ class AppLocalizationsHu extends AppLocalizations {
   String get badgeLevelTenInfo => 'Érd el a 10. szintet';
 
   @override
+  String get badgeSaveTheDate => 'Beírva a naptárba';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Vedd fel az első eseményt a naptárba';
+
+  @override
+  String get badgeWellPlanned => 'Jól megtervezve';
+
+  @override
+  String get badgeWellPlannedInfo => 'Vegyél fel 25 eseményt a naptárba';
+
+  @override
+  String get badgeEveryCoin => 'Minden fillér számít';
+
+  @override
+  String get badgeEveryCoinInfo => 'Jegyezd fel az első bevételed vagy kiadásod';
+
+  @override
+  String get badgeClearView => 'Tiszta kép';
+
+  @override
+  String get badgeClearViewInfo => 'Jegyezz fel bevételt vagy kiadást 30 különböző napon';
+
+  @override
+  String get badgeInThePlus => 'Pluszban';
+
+  @override
+  String get badgeInThePlusInfo => 'Zárj egy hónapot több bevétellel, mint kiadással';
+
+  @override
   String get timelineTitle => 'Életvonal';
 
   @override
@@ -2783,6 +2888,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String get statsMonth => 'Hónap';
 
   @override
+  String get statsYear => 'Év';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'A te $year éved';
+  }
+
+  @override
+  String get statsYearBest => 'Legerősebb hónap';
+
+  @override
+  String get statsYearHabit => 'Legkitartóbb szokás';
+
+  @override
   String get statsScore => 'Hatékonyság';
 
   @override
@@ -2812,6 +2931,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get statsTasksDone => 'Elvégezve naponta';
 
   @override
+  String get statsTasksDoneMonth => 'Elvégezve havonta';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$done / $total kész';
   }
@@ -2832,6 +2954,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Fókusz naponta';
+
+  @override
+  String get statsFocusPerMonth => 'Fókusz havonta';
 
   @override
   String get statsGoals => 'Célok haladása';
@@ -2990,6 +3115,31 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dashSpark => 'Egy gondolat mára';
+
+  @override
+  String get dashMemories => 'Ezen a napon';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hónapja',
+      one: '1 hónapja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éve',
+      one: '1 éve',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'A Ma testreszabása';
@@ -3268,6 +3418,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'A hét kezdőnapja';
+
+  @override
+  String get settingsDayHours => 'A napom';
+
+  @override
+  String get settingsDayHoursDetail => 'A Ma oldal íve az első időponttól a másodikig tart.';
+
+  @override
+  String get settingsDayStart => 'A napom kezdete';
+
+  @override
+  String get settingsDayEnd => 'A napom vége';
 
   @override
   String get settingsLock => 'Alkalmazászár';
@@ -3605,8 +3767,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get autoBackupOff => 'Minden nap elment egy másolatot az általad választott mappába';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Minden nap ide: „$folder”. Az utolsó $count másolat marad meg.';
+  String autoBackupOn(String folder) {
+    return 'Minden nap ide: „$folder”. Az utolsó napok, hetek és hónapok másolatai megmaradnak.';
   }
 
   @override
@@ -3630,6 +3792,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'Az automatikus mentés nem sikerült. Ellenőrizd a mappát.';
+
+  @override
+  String get autoBackupLost => 'Az automatikus mentés leállt. Állítsd be újra.';
 
   @override
   String get dataPasswordTitle => 'Ennek a mentésnek jelszava van';
@@ -3744,6 +3909,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Ehhez a naphoz már van bejegyzés. Előbb azt töröld.';
+
+  @override
+  String get trashEventGone =>
+      'Az esemény, amelyhez ez a dátum tartozik, már nincs meg. Előbb azt hozd vissza.';
 
   @override
   String get trashEmptyAction => 'Ürítés';

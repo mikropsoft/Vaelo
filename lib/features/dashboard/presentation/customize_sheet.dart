@@ -25,6 +25,7 @@ Future<void> showCustomizeSheet(BuildContext context) =>
       DashboardTile.money => (label: l10n.dashMoney, icon: VIcon.wallet),
       DashboardTile.mood => (label: l10n.dashMood, icon: VIcon.journal),
       DashboardTile.intentions => (label: l10n.dashIntentions, icon: VIcon.review),
+      DashboardTile.memories => (label: l10n.dashMemories, icon: VIcon.timeline),
       DashboardTile.spark => (label: l10n.dashSpark, icon: VIcon.spark),
     };
 

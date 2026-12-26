@@ -110,6 +110,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không đọc được khóa bảo vệ dữ liệu của bạn. Chưa có gì bị xóa. Khởi động lại điện thoại thường sẽ giúp được.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Khóa bảo vệ dữ liệu của bạn không còn nữa nên không ai mở được dữ liệu này. Chỉ một bản sao lưu mới có thể đưa chúng trở lại.';
+
+  @override
   String get vaultMessageFull =>
       'Điện thoại này đã hết chỗ trống. Chưa có gì bị xóa. Hãy giải phóng một ít dung lượng rồi thử lại.';
 
@@ -762,6 +766,26 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': '$name đầu tiên',
+      'second': '$name lần 2',
+      'third': '$name lần 3',
+      'fourth': '$name lần 4',
+      'other': '$name cuối cùng',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return 'Ngày $day';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'sau khi hoàn thành';
+
+  @override
   String get tasksRepeatUnitDay => 'Ngày';
 
   @override
@@ -778,6 +802,33 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'Vào những ngày này';
+
+  @override
+  String get tasksRepeatWhichDay => 'Ngày nào';
+
+  @override
+  String get tasksRepeatAfterDone => 'Tính từ lúc hoàn thành';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Ngày tiếp theo tính từ ngày bạn làm xong, không phải ngày đã định.';
+
+  @override
+  String get tasksRepeatEndDate => 'Đến một ngày';
+
+  @override
+  String get tasksRepeatEndTimes => 'Một số lần';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lần',
+      one: 'Một lần',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Không lặp lại';
@@ -1543,6 +1594,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Gồm $amount còn lại từ tháng trước';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return 'Vượt ngân sách $amount';
   }
@@ -1572,6 +1628,20 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Giới hạn áp dụng cho mọi tháng. Để trống nếu không cần giới hạn.';
+
+  @override
+  String get financeMonthStart => 'Tháng bắt đầu vào';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Ví dụ ngày nhận lương. Mọi số tiền trong tháng đều tính theo ngày đó.';
+
+  @override
+  String get financeCarryOver => 'Chuyển phần còn lại';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Phần ngân sách còn lại của tháng trước được cộng vào tháng này.';
 
   @override
   String financeBudgetField(String name) {
@@ -1898,6 +1968,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Chỉ $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day trở đi';
   }
 
   @override
@@ -2666,6 +2741,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get badgeLevelTenInfo => 'Đạt cấp 10';
 
   @override
+  String get badgeSaveTheDate => 'Đã ghi ngày';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Thêm sự kiện đầu tiên vào lịch';
+
+  @override
+  String get badgeWellPlanned => 'Kế hoạch chu đáo';
+
+  @override
+  String get badgeWellPlannedInfo => 'Thêm 25 sự kiện vào lịch';
+
+  @override
+  String get badgeEveryCoin => 'Từng đồng đều đáng giá';
+
+  @override
+  String get badgeEveryCoinInfo => 'Ghi khoản thu hoặc chi đầu tiên';
+
+  @override
+  String get badgeClearView => 'Nhìn rõ';
+
+  @override
+  String get badgeClearViewInfo => 'Ghi thu hoặc chi trong 30 ngày khác nhau';
+
+  @override
+  String get badgeInThePlus => 'Có dư';
+
+  @override
+  String get badgeInThePlusInfo => 'Kết thúc một tháng thu nhiều hơn chi';
+
+  @override
   String get timelineTitle => 'Dòng thời gian';
 
   @override
@@ -2753,6 +2858,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statsMonth => 'Tháng';
 
   @override
+  String get statsYear => 'Năm';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Năm $year của bạn';
+  }
+
+  @override
+  String get statsYearBest => 'Tháng tốt nhất';
+
+  @override
+  String get statsYearHabit => 'Thói quen bền nhất';
+
+  @override
   String get statsScore => 'Điểm năng suất';
 
   @override
@@ -2782,6 +2901,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statsTasksDone => 'Số việc xong mỗi ngày';
 
   @override
+  String get statsTasksDoneMonth => 'Số việc xong mỗi tháng';
+
+  @override
   String statsDoneOf(String done, String total) {
     return 'Đã xong $done trên $total';
   }
@@ -2802,6 +2924,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Tập trung mỗi ngày';
+
+  @override
+  String get statsFocusPerMonth => 'Tập trung mỗi tháng';
 
   @override
   String get statsGoals => 'Tiến độ mục tiêu';
@@ -2959,6 +3084,31 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dashSpark => 'Một suy nghĩ cho hôm nay';
+
+  @override
+  String get dashMemories => 'Ngày này trước đây';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tháng trước',
+      one: '1 tháng trước',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count năm trước',
+      one: '1 năm trước',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Tùy chỉnh Hôm nay';
@@ -3232,6 +3382,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Tuần bắt đầu vào';
+
+  @override
+  String get settingsDayHours => 'Ngày của tôi';
+
+  @override
+  String get settingsDayHoursDetail =>
+      'Vòng cung ở Hôm nay chạy từ giờ thứ nhất đến giờ thứ hai.';
+
+  @override
+  String get settingsDayStart => 'Ngày của tôi bắt đầu lúc';
+
+  @override
+  String get settingsDayEnd => 'Ngày của tôi kết thúc lúc';
 
   @override
   String get settingsLock => 'Khóa ứng dụng';
@@ -3568,8 +3731,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get autoBackupOff => 'Mỗi ngày lưu một bản sao vào thư mục bạn chọn';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Mỗi ngày vào “$folder”. Giữ lại $count bản gần nhất.';
+  String autoBackupOn(String folder) {
+    return 'Mỗi ngày vào “$folder”. Giữ lại các bản của những ngày, tuần và tháng gần đây.';
   }
 
   @override
@@ -3593,6 +3756,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'Không lưu được bản sao lưu tự động. Hãy kiểm tra thư mục.';
+
+  @override
+  String get autoBackupLost => 'Sao lưu tự động đã dừng. Hãy thiết lập lại.';
 
   @override
   String get dataPasswordTitle => 'Bản sao lưu này có mật khẩu';
@@ -3710,6 +3876,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Ngày này đã có một mục. Hãy xóa mục đó trước.';
+
+  @override
+  String get trashEventGone =>
+      'Sự kiện chứa ngày này không còn nữa. Hãy khôi phục sự kiện đó trước.';
 
   @override
   String get trashEmptyAction => 'Dọn sạch';

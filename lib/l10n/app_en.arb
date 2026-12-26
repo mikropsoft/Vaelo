@@ -132,6 +132,10 @@
   "@vaultMessage": {
     "description": "Shared words and actions"
   },
+  "vaultMessageKeyGone": "The key that protects your data is gone, so nobody can open this data any more. Only a backup can bring it back.",
+  "@vaultMessageKeyGone": {
+    "description": "Shown when the encrypted data cannot be opened because its key no longer exists"
+  },
   "vaultMessageFull": "There is no space left on this phone. Nothing has been deleted. Free some space, then try again.",
   "@vaultMessageFull": {
     "description": "Shown when there is no space left to open the database"
@@ -1055,6 +1059,34 @@
       }
     }
   },
+  "tasksRepeatNth": "{nth, select, first{first {name}} second{second {name}} third{third {name}} fourth{fourth {name}} other{last {name}}}",
+  "@tasksRepeatNth": {
+    "description": "A day of the month, for example: second Tuesday. Stands inside a sentence. nth is first, second, third, fourth or last; day is mon, tue, wed, thu, fri, sat or sun, for languages that bend the number; name is the name of the weekday",
+    "placeholders": {
+      "nth": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksRepeatMonthDay": "Day {day}",
+  "@tasksRepeatMonthDay": {
+    "description": "The same day of every month, for example: Day 15",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksRepeatFromDone": "after completion",
+  "@tasksRepeatFromDone": {
+    "description": "Behind a rule and a comma, for example: Every 3 days, after completion"
+  },
   "tasksRepeatUnitDay": "Day",
   "@tasksRepeatUnitDay": {
     "description": "Tasks"
@@ -1078,6 +1110,35 @@
   "tasksRepeatWeekdays": "On these days",
   "@tasksRepeatWeekdays": {
     "description": "Tasks"
+  },
+  "tasksRepeatWhichDay": "Which day",
+  "@tasksRepeatWhichDay": {
+    "description": "Tasks: repeating"
+  },
+  "tasksRepeatAfterDone": "Count from completion",
+  "@tasksRepeatAfterDone": {
+    "description": "Tasks: repeating"
+  },
+  "tasksRepeatAfterDoneDetail": "The next date follows the day you finish it, not the planned one.",
+  "@tasksRepeatAfterDoneDetail": {
+    "description": "Tasks: repeating"
+  },
+  "tasksRepeatEndDate": "Until a date",
+  "@tasksRepeatEndDate": {
+    "description": "Tasks: repeating, a way to end it"
+  },
+  "tasksRepeatEndTimes": "A number of times",
+  "@tasksRepeatEndTimes": {
+    "description": "Tasks: repeating, a way to end it"
+  },
+  "tasksRepeatTimes": "{count, plural, =1{Once} other{{count} times}}",
+  "@tasksRepeatTimes": {
+    "description": "Tasks: repeating, how often it is still due",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "tasksRepeatStop": "Do not repeat",
   "@tasksRepeatStop": {
@@ -2158,6 +2219,15 @@
       }
     }
   },
+  "financeBudgetCarried": "Includes {amount} left from last month",
+  "@financeBudgetCarried": {
+    "description": "Below a budget: how much of it was left last month",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "financeBudgetOver": "{amount} over budget",
   "@financeBudgetOver": {
     "description": "Money",
@@ -2210,6 +2280,22 @@
   "financeBudgetsIntro": "Limits apply to every month. Leave a field empty for no limit.",
   "@financeBudgetsIntro": {
     "description": "Money"
+  },
+  "financeMonthStart": "Month begins on",
+  "@financeMonthStart": {
+    "description": "Budgets: the day on which the month for money begins"
+  },
+  "financeMonthStartDetail": "On payday, for example. Every money figure of a month follows it.",
+  "@financeMonthStartDetail": {
+    "description": "Budgets"
+  },
+  "financeCarryOver": "Carry over what is left",
+  "@financeCarryOver": {
+    "description": "Budgets"
+  },
+  "financeCarryOverDetail": "What was left of a budget last month is added to this month.",
+  "@financeCarryOverDetail": {
+    "description": "Budgets"
   },
   "financeBudgetField": "Monthly limit for {name}",
   "@financeBudgetField": {
@@ -2650,6 +2736,15 @@
   "calendarDeleteOne": "Only {day}",
   "@calendarDeleteOne": {
     "description": "Calendar: removes one date of a repeating event",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarDeleteFollowing": "{day} and later",
+  "@calendarDeleteFollowing": {
+    "description": "Which dates of a series are changed or deleted: this one and all after it",
     "placeholders": {
       "day": {
         "type": "String"
@@ -3719,6 +3814,46 @@
   "@badgeLevelTenInfo": {
     "description": "Badge names and what they ask for"
   },
+  "badgeSaveTheDate": "Save the date",
+  "@badgeSaveTheDate": {
+    "description": "Badge name"
+  },
+  "badgeSaveTheDateInfo": "Add your first event to the calendar",
+  "@badgeSaveTheDateInfo": {
+    "description": "Badge requirement"
+  },
+  "badgeWellPlanned": "Well planned",
+  "@badgeWellPlanned": {
+    "description": "Badge name"
+  },
+  "badgeWellPlannedInfo": "Add 25 events to the calendar",
+  "@badgeWellPlannedInfo": {
+    "description": "Badge requirement"
+  },
+  "badgeEveryCoin": "Every coin counts",
+  "@badgeEveryCoin": {
+    "description": "Badge name"
+  },
+  "badgeEveryCoinInfo": "Record your first income or expense",
+  "@badgeEveryCoinInfo": {
+    "description": "Badge requirement"
+  },
+  "badgeClearView": "Clear view",
+  "@badgeClearView": {
+    "description": "Badge name"
+  },
+  "badgeClearViewInfo": "Record income or expenses on 30 different days",
+  "@badgeClearViewInfo": {
+    "description": "Badge requirement"
+  },
+  "badgeInThePlus": "In the black",
+  "@badgeInThePlus": {
+    "description": "Badge name"
+  },
+  "badgeInThePlusInfo": "Finish a month with more income than expenses",
+  "@badgeInThePlusInfo": {
+    "description": "Badge requirement"
+  },
   "timelineTitle": "Life timeline",
   "@timelineTitle": {
     "description": "Life timeline"
@@ -3843,6 +3978,27 @@
   "@statsMonth": {
     "description": "Statistics"
   },
+  "statsYear": "Year",
+  "@statsYear": {
+    "description": "Statistics: the span shown"
+  },
+  "statsYearTitle": "Your {year}",
+  "@statsYearTitle": {
+    "description": "Statistics: title of the summary of a year, for example: Your 2026",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsYearBest": "Strongest month",
+  "@statsYearBest": {
+    "description": "Statistics: the month with the highest score"
+  },
+  "statsYearHabit": "Most kept habit",
+  "@statsYearHabit": {
+    "description": "Statistics: the habit done on the most days"
+  },
   "statsScore": "Productivity score",
   "@statsScore": {
     "description": "Statistics"
@@ -3877,6 +4033,10 @@
   },
   "statsTasksDone": "Completed per day",
   "@statsTasksDone": {
+    "description": "Statistics"
+  },
+  "statsTasksDoneMonth": "Completed per month",
+  "@statsTasksDoneMonth": {
     "description": "Statistics"
   },
   "statsDoneOf": "{done} of {total} done",
@@ -3917,6 +4077,10 @@
   },
   "statsFocusPerDay": "Focused per day",
   "@statsFocusPerDay": {
+    "description": "Statistics"
+  },
+  "statsFocusPerMonth": "Focused per month",
+  "@statsFocusPerMonth": {
     "description": "Statistics"
   },
   "statsGoals": "Goal progress",
@@ -4141,6 +4305,28 @@
   "dashSpark": "A thought for today",
   "@dashSpark": {
     "description": "Dashboard"
+  },
+  "dashMemories": "On this day",
+  "@dashMemories": {
+    "description": "Today: what was written and reached on the same day in the past"
+  },
+  "dashMonthsAgo": "{count, plural, =1{1 month ago} other{{count} months ago}}",
+  "@dashMonthsAgo": {
+    "description": "Today: count is 1 or 6",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashYearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
+  "@dashYearsAgo": {
+    "description": "Today",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "dashCustomize": "Customize Today",
   "@dashCustomize": {
@@ -4488,6 +4674,22 @@
   },
   "settingsFirstWeekday": "Weeks begin on",
   "@settingsFirstWeekday": {
+    "description": "Settings"
+  },
+  "settingsDayHours": "My day",
+  "@settingsDayHours": {
+    "description": "Settings: when the day of the user begins and ends"
+  },
+  "settingsDayHoursDetail": "The arc on Today runs from the first to the second time.",
+  "@settingsDayHoursDetail": {
+    "description": "Settings"
+  },
+  "settingsDayStart": "My day begins at",
+  "@settingsDayStart": {
+    "description": "Settings"
+  },
+  "settingsDayEnd": "My day ends at",
+  "@settingsDayEnd": {
     "description": "Settings"
   },
   "settingsLock": "App lock",
@@ -4921,15 +5123,12 @@
   "@autoBackupOff": {
     "description": "Data settings: automatic backup"
   },
-  "autoBackupOn": "Every day in “{folder}”. The last {count} copies are kept.",
+  "autoBackupOn": "Every day in “{folder}”. Copies of the last days, weeks and months are kept.",
   "@autoBackupOn": {
     "description": "Data settings: automatic backup",
     "placeholders": {
       "folder": {
         "type": "String"
-      },
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -4959,6 +5158,10 @@
   },
   "autoBackupToast": "The automatic backup could not be saved. Please check the folder.",
   "@autoBackupToast": {
+    "description": "Data settings: automatic backup"
+  },
+  "autoBackupLost": "The automatic backup has stopped. Please set it up again.",
+  "@autoBackupLost": {
     "description": "Data settings: automatic backup"
   },
   "dataPasswordTitle": "This backup has a password",
@@ -5117,6 +5320,10 @@
   "trashDayTaken": "There is already an entry for this day. Delete that one first.",
   "@trashDayTaken": {
     "description": "Recently deleted"
+  },
+  "trashEventGone": "The event this date belongs to is gone. Bring that one back first.",
+  "@trashEventGone": {
+    "description": "Recently deleted: a single date cannot come back without its series"
   },
   "trashEmptyAction": "Empty",
   "@trashEmptyAction": {

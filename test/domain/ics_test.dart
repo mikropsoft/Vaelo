@@ -38,7 +38,9 @@ void main() {
   String file(List<String> lines) =>
       ['BEGIN:VCALENDAR', 'VERSION:2.0', ...lines, 'END:VCALENDAR'].join('\r\n');
   List<String> entry(List<String> lines) => ['BEGIN:VEVENT', ...lines, 'END:VEVENT'];
-  List<IcsEvent> read(List<String> lines) => readIcs(file(lines), clock: clockOfZone)!;
+  const morning = 9 * 60;
+  List<IcsEvent> read(List<String> lines) =>
+      readIcs(file(lines), clock: clockOfZone, allDayMinutes: morning)!;
 
   /// The days on which something from a file takes place.
   List<Day> datesOf(IcsEvent found, DayRange range) => event(
@@ -61,6 +63,25 @@ void main() {
         reminder: 15,
       ),
       event(from: Day(2026, 7, 1), to: Day(2026, 7, 3)),
+      for (final reminder in [0, 1440, 10080]) event(from: Day(2026, 7, 4), reminder: reminder),
+      event(
+        from: Day(2026, 3, 10),
+        rule: const Recurrence(
+          unit: RecurrenceUnit.monthly,
+          monthWeekday: MonthWeekday(2, DateTime.tuesday),
+        ),
+      ),
+      event(
+        from: Day(2026, 3, 27),
+        startMinutes: 600,
+        endMinutes: 660,
+        rule: const Recurrence(
+          unit: RecurrenceUnit.monthly,
+          interval: 2,
+          monthWeekday: MonthWeekday(MonthWeekday.last, DateTime.friday),
+        ),
+        skipped: {Day(2026, 5, 29)},
+      ),
       event(
         startMinutes: 600,
         endMinutes: 660,
@@ -78,9 +99,9 @@ void main() {
       ),
       event(rule: const Recurrence(unit: RecurrenceUnit.daily, interval: 3)),
     ];
-    final raw = writeIcs(events, now: DateTime.utc(2026, 3, 9, 8));
+    final raw = writeIcs(events, now: DateTime.utc(2026, 3, 9, 8), allDayMinutes: morning);
     expect(raw.split('\r\n').map((line) => line.length), everyElement(lessThanOrEqualTo(75)));
-    final back = readIcs(raw, clock: clockOfZone)!;
+    final back = readIcs(raw, clock: clockOfZone, allDayMinutes: morning)!;
     expect(back, hasLength(events.length));
     for (final (i, before) in events.indexed) {
       final after = back[i].draft;
@@ -98,13 +119,58 @@ void main() {
   });
 
   test('the last day of short months is written the way other calendars read it', () {
-    final raw = writeIcs([
-      event(
-        from: Day(2026, 1, 31),
-        rule: const Recurrence(unit: RecurrenceUnit.monthly),
-      ),
-    ], now: DateTime.utc(2026));
+    final raw = writeIcs(
+      [
+        event(
+          from: Day(2026, 1, 31),
+          rule: const Recurrence(unit: RecurrenceUnit.monthly),
+        ),
+      ],
+      now: DateTime.utc(2026),
+      allDayMinutes: morning,
+    );
     expect(raw, contains('RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1\r\n'));
+  });
+
+  test('all-day events remind at the same moment in other calendars', () {
+    String alarm(int reminder) => writeIcs(
+      [event(reminder: reminder)],
+      now: DateTime.utc(2026),
+      allDayMinutes: morning,
+    ).split('\r\n').firstWhere((line) => line.startsWith('TRIGGER'));
+    // They count from midnight, and Vaelo reminds at nine.
+    expect(alarm(0), 'TRIGGER:PT540M');
+    expect(alarm(1440), 'TRIGGER:-PT900M');
+
+    int? reminder(String trigger) => read(
+      entry([
+        'SUMMARY:A',
+        'DTSTART;VALUE=DATE:20260309',
+        'BEGIN:VALARM',
+        'TRIGGER:$trigger',
+        'END:VALARM',
+      ]),
+    ).single.draft.reminderOffset;
+    expect(reminder('PT9H'), 0);
+    expect(reminder('-PT15H'), 1440);
+    expect(reminder('PT12H'), 0, reason: 'later on the day is as good as at nine');
+    expect(reminder('P2D'), isNull, reason: 'long after it');
+  });
+
+  test('weekdays counted within a month are understood', () {
+    Recurrence? rule(String date, String text) =>
+        read(entry(['SUMMARY:A', 'DTSTART:${date}T100000', 'RRULE:$text']))
+            .single
+            .draft
+            .recurrence;
+    expect(
+      rule('20260310', 'FREQ=MONTHLY;BYDAY=2TU')!.monthWeekday,
+      const MonthWeekday(2, DateTime.tuesday),
+    );
+    expect(
+      rule('20260327', 'FREQ=MONTHLY;INTERVAL=3;BYDAY=-1FR')!.monthWeekday,
+      const MonthWeekday(MonthWeekday.last, DateTime.friday),
+    );
   });
 
   test('times in other zones show what the clock of the phone will show', () {
@@ -175,6 +241,7 @@ void main() {
   test('what Vaelo cannot repeat keeps its first date and says so', () {
     for (final rule in [
       'FREQ=MONTHLY;BYDAY=2TU',
+      'FREQ=MONTHLY;BYDAY=2MO,4MO',
       'FREQ=HOURLY',
       'FREQ=YEARLY;BYMONTH=1,7',
       'FREQ=WEEKLY;BYDAY=XX',
@@ -190,8 +257,10 @@ void main() {
   });
 
   test('damaged entries are left out and other files are refused', () {
-    expect(readIcs('{"app": "vaelo"}', clock: clockOfZone), isNull);
-    expect(readIcs('', clock: clockOfZone), isNull);
+    IcsEvent? none(String raw) =>
+        readIcs(raw, clock: clockOfZone, allDayMinutes: morning)?.firstOrNull;
+    expect(none('{"app": "vaelo"}'), isNull);
+    expect(none(''), isNull);
     final found = read([
       ...entry(['SUMMARY:No start']),
       ...entry(['DTSTART:20260309T100000']),

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Vaelo</string>
+    <!-- The names of the widgets in the list of the launcher. -->
+    <string name="widget_habits">Habits</string>
+    <string name="widget_quick_add">Quick add</string>
 </resources>

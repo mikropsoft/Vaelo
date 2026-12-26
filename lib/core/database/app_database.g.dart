@@ -1380,6 +1380,23 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         requiredDuringInsert: false,
       ).withConverter<Recurrence?>($TasksTable.$converterrecurrencen);
   @override
+  late final GeneratedColumnWithTypeConverter<Day?, String> untilDay = GeneratedColumn<String>(
+    'until_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Day?>($TasksTable.$converteruntilDayn);
+  static const VerificationMeta _timesLeftMeta = const VerificationMeta('timesLeft');
+  @override
+  late final GeneratedColumn<int> timesLeft = GeneratedColumn<int>(
+    'times_left',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
   late final GeneratedColumnWithTypeConverter<Day?, String> seriesDay = GeneratedColumn<String>(
     'series_day',
     aliasedName,
@@ -1456,6 +1473,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     dueMinutes,
     reminderOffset,
     recurrence,
+    untilDay,
+    timesLeft,
     seriesDay,
     completedAt,
     completedDay,
@@ -1508,6 +1527,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       context.handle(
         _reminderOffsetMeta,
         reminderOffset.isAcceptableOrUnknown(data['reminder_offset']!, _reminderOffsetMeta),
+      );
+    }
+    if (data.containsKey('times_left')) {
+      context.handle(
+        _timesLeftMeta,
+        timesLeft.isAcceptableOrUnknown(data['times_left']!, _timesLeftMeta),
       );
     }
     if (data.containsKey('completed_at')) {
@@ -1598,6 +1623,16 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           data['${effectivePrefix}recurrence'],
         ),
       ),
+      untilDay: $TasksTable.$converteruntilDayn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}until_day'],
+        ),
+      ),
+      timesLeft: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}times_left'],
+      ),
       seriesDay: $TasksTable.$converterseriesDayn.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -1647,6 +1682,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   static TypeConverter<Recurrence, String> $converterrecurrence = const RecurrenceConverter();
   static TypeConverter<Recurrence?, String?> $converterrecurrencen =
       NullAwareTypeConverter.wrap($converterrecurrence);
+  static TypeConverter<Day, String> $converteruntilDay = dayConverter;
+  static TypeConverter<Day?, String?> $converteruntilDayn = NullAwareTypeConverter.wrap(
+    $converteruntilDay,
+  );
   static TypeConverter<Day, String> $converterseriesDay = dayConverter;
   static TypeConverter<Day?, String?> $converterseriesDayn = NullAwareTypeConverter.wrap(
     $converterseriesDay,
@@ -1668,6 +1707,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<int?> dueMinutes;
   final Value<int?> reminderOffset;
   final Value<Recurrence?> recurrence;
+  final Value<Day?> untilDay;
+  final Value<int?> timesLeft;
   final Value<Day?> seriesDay;
   final Value<DateTime?> completedAt;
   final Value<Day?> completedDay;
@@ -1686,6 +1727,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.dueMinutes = const Value.absent(),
     this.reminderOffset = const Value.absent(),
     this.recurrence = const Value.absent(),
+    this.untilDay = const Value.absent(),
+    this.timesLeft = const Value.absent(),
     this.seriesDay = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.completedDay = const Value.absent(),
@@ -1705,6 +1748,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.dueMinutes = const Value.absent(),
     this.reminderOffset = const Value.absent(),
     this.recurrence = const Value.absent(),
+    this.untilDay = const Value.absent(),
+    this.timesLeft = const Value.absent(),
     this.seriesDay = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.completedDay = const Value.absent(),
@@ -1729,6 +1774,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<int>? dueMinutes,
     Expression<int>? reminderOffset,
     Expression<String>? recurrence,
+    Expression<String>? untilDay,
+    Expression<int>? timesLeft,
     Expression<String>? seriesDay,
     Expression<DateTime>? completedAt,
     Expression<String>? completedDay,
@@ -1748,6 +1795,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (dueMinutes != null) 'due_minutes': dueMinutes,
       if (reminderOffset != null) 'reminder_offset': reminderOffset,
       if (recurrence != null) 'recurrence': recurrence,
+      if (untilDay != null) 'until_day': untilDay,
+      if (timesLeft != null) 'times_left': timesLeft,
       if (seriesDay != null) 'series_day': seriesDay,
       if (completedAt != null) 'completed_at': completedAt,
       if (completedDay != null) 'completed_day': completedDay,
@@ -1769,6 +1818,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<int?>? dueMinutes,
     Value<int?>? reminderOffset,
     Value<Recurrence?>? recurrence,
+    Value<Day?>? untilDay,
+    Value<int?>? timesLeft,
     Value<Day?>? seriesDay,
     Value<DateTime?>? completedAt,
     Value<Day?>? completedDay,
@@ -1788,6 +1839,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       dueMinutes: dueMinutes ?? this.dueMinutes,
       reminderOffset: reminderOffset ?? this.reminderOffset,
       recurrence: recurrence ?? this.recurrence,
+      untilDay: untilDay ?? this.untilDay,
+      timesLeft: timesLeft ?? this.timesLeft,
       seriesDay: seriesDay ?? this.seriesDay,
       completedAt: completedAt ?? this.completedAt,
       completedDay: completedDay ?? this.completedDay,
@@ -1833,6 +1886,14 @@ class TasksCompanion extends UpdateCompanion<Task> {
         $TasksTable.$converterrecurrencen.toSql(recurrence.value),
       );
     }
+    if (untilDay.present) {
+      map['until_day'] = Variable<String>(
+        $TasksTable.$converteruntilDayn.toSql(untilDay.value),
+      );
+    }
+    if (timesLeft.present) {
+      map['times_left'] = Variable<int>(timesLeft.value);
+    }
     if (seriesDay.present) {
       map['series_day'] = Variable<String>(
         $TasksTable.$converterseriesDayn.toSql(seriesDay.value),
@@ -1874,6 +1935,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('dueMinutes: $dueMinutes, ')
           ..write('reminderOffset: $reminderOffset, ')
           ..write('recurrence: $recurrence, ')
+          ..write('untilDay: $untilDay, ')
+          ..write('timesLeft: $timesLeft, ')
           ..write('seriesDay: $seriesDay, ')
           ..write('completedAt: $completedAt, ')
           ..write('completedDay: $completedDay, ')
@@ -11492,6 +11555,8 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<int?> dueMinutes,
   Value<int?> reminderOffset,
   Value<Recurrence?> recurrence,
+  Value<Day?> untilDay,
+  Value<int?> timesLeft,
   Value<Day?> seriesDay,
   Value<DateTime?> completedAt,
   Value<Day?> completedDay,
@@ -11511,6 +11576,8 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<int?> dueMinutes,
   Value<int?> reminderOffset,
   Value<Recurrence?> recurrence,
+  Value<Day?> untilDay,
+  Value<int?> timesLeft,
   Value<Day?> seriesDay,
   Value<DateTime?> completedAt,
   Value<Day?> completedDay,
@@ -11690,6 +11757,14 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
         column: $table.recurrence,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnWithTypeConverterFilters<Day?, Day, String> get untilDay => $composableBuilder(
+    column: $table.untilDay,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get timesLeft =>
+      $composableBuilder(column: $table.timesLeft, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<Day?, Day, String> get seriesDay => $composableBuilder(
     column: $table.seriesDay,
@@ -11914,6 +11989,14 @@ class $$TasksTableOrderingComposer extends Composer<_$AppDatabase, $TasksTable> 
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get untilDay =>
+      $composableBuilder(column: $table.untilDay, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get timesLeft => $composableBuilder(
+    column: $table.timesLeft,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get seriesDay => $composableBuilder(
     column: $table.seriesDay,
     builder: (column) => ColumnOrderings(column),
@@ -12033,6 +12116,12 @@ class $$TasksTableAnnotationComposer extends Composer<_$AppDatabase, $TasksTable
 
   GeneratedColumnWithTypeConverter<Recurrence?, String> get recurrence =>
       $composableBuilder(column: $table.recurrence, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Day?, String> get untilDay =>
+      $composableBuilder(column: $table.untilDay, builder: (column) => column);
+
+  GeneratedColumn<int> get timesLeft =>
+      $composableBuilder(column: $table.timesLeft, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<Day?, String> get seriesDay =>
       $composableBuilder(column: $table.seriesDay, builder: (column) => column);
@@ -12260,6 +12349,8 @@ class $$TasksTableTableManager
                 Value<int?> dueMinutes = const Value.absent(),
                 Value<int?> reminderOffset = const Value.absent(),
                 Value<Recurrence?> recurrence = const Value.absent(),
+                Value<Day?> untilDay = const Value.absent(),
+                Value<int?> timesLeft = const Value.absent(),
                 Value<Day?> seriesDay = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<Day?> completedDay = const Value.absent(),
@@ -12278,6 +12369,8 @@ class $$TasksTableTableManager
                 dueMinutes: dueMinutes,
                 reminderOffset: reminderOffset,
                 recurrence: recurrence,
+                untilDay: untilDay,
+                timesLeft: timesLeft,
                 seriesDay: seriesDay,
                 completedAt: completedAt,
                 completedDay: completedDay,
@@ -12298,6 +12391,8 @@ class $$TasksTableTableManager
                 Value<int?> dueMinutes = const Value.absent(),
                 Value<int?> reminderOffset = const Value.absent(),
                 Value<Recurrence?> recurrence = const Value.absent(),
+                Value<Day?> untilDay = const Value.absent(),
+                Value<int?> timesLeft = const Value.absent(),
                 Value<Day?> seriesDay = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<Day?> completedDay = const Value.absent(),
@@ -12316,6 +12411,8 @@ class $$TasksTableTableManager
                 dueMinutes: dueMinutes,
                 reminderOffset: reminderOffset,
                 recurrence: recurrence,
+                untilDay: untilDay,
+                timesLeft: timesLeft,
                 seriesDay: seriesDay,
                 completedAt: completedAt,
                 completedDay: completedDay,

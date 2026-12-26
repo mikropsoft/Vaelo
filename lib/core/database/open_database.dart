@@ -1,16 +1,14 @@
 import 'dart:io';
-import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../domain/failures.dart';
+import 'key_store.dart';
 
-const _keyName = 'vaelo_vault_key';
 const vaultFileName = 'vaelo.db';
 
 /// Opens the encrypted database.
@@ -22,8 +20,9 @@ QueryExecutor openVault([
   Future<Directory> Function() folder = getApplicationSupportDirectory,
   String name = vaultFileName,
 ]) => LazyDatabase(() async {
-  final file = File(p.join((await folder()).path, name));
-  final key = await _loadKey(databaseExists: file.existsSync());
+  final place = await folder();
+  final file = File(p.join(place.path, name));
+  final key = await loadVaultKey(roomOf(place, name), databaseExists: file.existsSync());
   return NativeDatabase.createInBackground(file, setup: _setup(key));
 });
 
@@ -46,37 +45,16 @@ void configureVault(Database db, String key) {
   db.execute('PRAGMA journal_mode = WAL');
 }
 
-/// SQLite keeps some of a database in files next to it.
-const vaultSuffixes = ['', '-wal', '-shm', '-journal'];
+/// SQLite keeps some of a database in files next to it, and Vaelo the room of
+/// its key.
+const vaultSuffixes = ['', '-wal', '-shm', '-journal', roomSuffix];
 
 /// Deletes a database whose key is gone, and what is left of the key.
 Future<void> deleteVault(Directory folder) async {
+  final room = roomOf(folder, vaultFileName);
   for (final suffix in vaultSuffixes) {
     final file = File(p.join(folder.path, '$vaultFileName$suffix'));
     if (file.existsSync()) await file.delete();
   }
-  // Clears the storage if the key in it is what cannot be read.
-  const storage = FlutterSecureStorage(aOptions: AndroidOptions(resetOnError: true));
-  await storage.delete(key: _keyName);
-}
-
-Future<String> _loadKey({required bool databaseExists}) async {
-  const storage = FlutterSecureStorage(aOptions: AndroidOptions(resetOnError: false));
-  try {
-    final stored = await storage.read(key: _keyName);
-    if (stored != null) return stored;
-    if (databaseExists) {
-      throw const VaultLockedFailure('The key for the existing database is missing');
-    }
-    final random = Random.secure();
-    final key = [
-      for (var i = 0; i < 32; i++) random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ].join();
-    await storage.write(key: _keyName, value: key);
-    return key;
-  } on VaultLockedFailure {
-    rethrow;
-  } on Object catch (error) {
-    throw VaultLockedFailure(error);
-  }
+  await deleteVaultKey(room);
 }

@@ -1,15 +1,22 @@
+import 'dart:math';
+
 import '../../../core/domain/day.dart';
 import 'finance.dart';
+import 'money_months.dart';
 
 enum BudgetLevel { calm, close, over }
 
 class BudgetStatus {
-  const BudgetStatus({required this.budget, required this.spent});
+  const BudgetStatus({required this.budget, required this.spent, this.carried = 0});
   final Budget budget;
   final int spent;
 
-  double get ratio => budget.amount == 0 ? 0 : spent / budget.amount;
-  int get remaining => budget.amount - spent;
+  /// What the month before left over.
+  final int carried;
+
+  int get limit => budget.amount + carried;
+  double get ratio => limit == 0 ? 0 : spent / limit;
+  int get remaining => limit - spent;
 
   BudgetLevel get level => switch (ratio) {
     > 1 => BudgetLevel.over,
@@ -68,15 +75,31 @@ class FinanceSummary {
   int get net => income - expense;
   int get projectedExpense => expense + upcomingRenewals;
 
-  int expenseOn(Day day) => entries
-      .where((e) => e.kind == EntryKind.expense && e.day == day)
-      .fold(0, (sum, e) => sum + e.amount);
+  int _spentOn(Budget budget) =>
+      budget.categoryId == null ? expense : expenseByCategory[budget.categoryId] ?? 0;
+}
 
-  List<BudgetStatus> budgetStatuses(Iterable<Budget> budgets) => [
+/// How the budgets stand in the [month] called so. A month without a single
+/// entry was not kept track of, so it leaves nothing over.
+List<BudgetStatus> budgetStatuses(
+  FinanceSummary month, {
+  required Iterable<Budget> budgets,
+  required Iterable<LedgerEntry> entries,
+  required MoneyMonths months,
+}) {
+  final before = !months.carryOver
+      ? null
+      : FinanceSummary(
+          range: months.of(months.monthOf(month.range.start.addDays(-1))),
+          entries: entries,
+        );
+  final carries = before != null && before.entries.isNotEmpty;
+  return [
     for (final budget in budgets)
       BudgetStatus(
         budget: budget,
-        spent: budget.categoryId == null ? expense : expenseByCategory[budget.categoryId] ?? 0,
+        spent: month._spentOn(budget),
+        carried: carries ? max(0, budget.amount - before._spentOn(budget)) : 0,
       ),
   ];
 }

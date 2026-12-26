@@ -22,6 +22,7 @@ import 'package:vaelo/features/export/data/paper_printer.dart';
 import 'package:vaelo/features/onboarding/data/sample_data.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 
+import 'app_version.dart';
 import 'fake_gateway.dart';
 import 'fake_printer.dart';
 import 'fake_system.dart';
@@ -58,11 +59,12 @@ class AppHarness {
     bool shadows = false,
   }) async {
     debugDisableShadows = !shadows;
+    final (:version, :build) = appVersion();
     PackageInfo.setMockInitialValues(
       appName: 'Vaelo',
       packageName: 'com.vaelo.app',
-      version: '1.2.0',
-      buildNumber: '3',
+      version: version,
+      buildNumber: build,
       buildSignature: '',
     );
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -181,6 +183,12 @@ class AppHarness {
     await settle();
   }
 
+  /// Longer than any message stays on the screen.
+  Future<void> waitForMessages() async {
+    await tester.pump(const Duration(seconds: 9));
+    await settle(4);
+  }
+
   /// Badges earned along the way open on top; closes them like a user would.
   Future<void> dismissCelebrations() async {
     await settle();
@@ -225,7 +233,7 @@ class AppHarness {
     container.dispose();
     await tester.runAsync(db.close);
     // Long enough for the last message to have gone.
-    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 9));
   }
 }
 

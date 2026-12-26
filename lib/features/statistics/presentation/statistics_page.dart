@@ -22,22 +22,26 @@ import '../../journal/domain/journal.dart';
 import '../../journal/presentation/mood_face.dart';
 import '../domain/data_snapshot.dart';
 import '../domain/period_report.dart';
+import '../domain/year_summary.dart';
 
 enum StatsSpan {
   day,
   week,
-  month;
+  month,
+  year;
 
   DayRange around(Day day, Formats fmt) => switch (this) {
     StatsSpan.day => DayRange.single(day),
     StatsSpan.week => fmt.week(day),
     StatsSpan.month => DayRange.month(day),
+    StatsSpan.year => DayRange(Day(day.year, 1, 1), Day(day.year, 12, 31)),
   };
 
   Day step(Day day, int by) => switch (this) {
     StatsSpan.day => day.addDays(by),
     StatsSpan.week => day.addDays(7 * by),
     StatsSpan.month => day.startOfMonth.addMonths(by),
+    StatsSpan.year => day.startOfMonth.addMonths(12 * by),
   };
 }
 
@@ -56,6 +60,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
     StatsSpan.day => fmt.relative(range.start, today),
     StatsSpan.week => fmt.range(range),
     StatsSpan.month => fmt.monthYear(range.start),
+    StatsSpan.year => fmt.year(range.start),
   };
 
   @override
@@ -81,6 +86,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
               Segment(StatsSpan.day, l10n.statsDay),
               Segment(StatsSpan.week, l10n.statsWeek),
               Segment(StatsSpan.month, l10n.statsMonth),
+              Segment(StatsSpan.year, l10n.statsYear),
             ],
           ),
         ),
@@ -132,6 +138,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
     final before = PeriodReport(data, _span.around(_span.step(_anchor, -1), context.fmt));
     final cards = <Widget>[
       _ScoreCard(report: report, before: before),
+      if (_span == StatsSpan.year && !report.isEmpty) _YearCard(year: YearSummary(report)),
       _Growth(data: data, span: _span, anchor: _anchor),
       if (report.isEmpty)
         EmptyState(icon: VIcon.chart, title: l10n.statsNoData, message: l10n.statsNoDataMessage)
@@ -155,12 +162,28 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
   }
 }
 
-/// Values per day of the report's range, thinned labels for months.
-List<ChartPoint> dailyPoints(
+extension on PeriodReport {
+  /// Longer than any month, so that its charts go by month.
+  bool get isYear => range.length > 31;
+}
+
+/// Values per day of the report's range, or per month of a year. Labels are
+/// thinned for months.
+List<ChartPoint> _points(
   Formats fmt,
   PeriodReport report,
-  double Function(PeriodReport day) value,
+  double Function(PeriodReport part) value,
 ) {
+  if (report.isYear) {
+    return [
+      for (final month in YearSummary(report).months)
+        ChartPoint(
+          fmt.narrowMonth(month.range.start),
+          value(month),
+          detail: fmt.monthYear(month.range.start),
+        ),
+    ];
+  }
   final long = report.range.length > 7;
   return [
     for (final day in report.range.days)
@@ -254,6 +277,91 @@ class _ScoreCard extends StatelessWidget {
   }
 }
 
+/// The figures of a year and what stood out in it.
+class _YearCard extends StatelessWidget {
+  const _YearCard({required this.year});
+
+  final YearSummary year;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final fmt = context.fmt;
+    final report = year.report;
+    final figures = [
+      (l10n.navTasks, fmt.number(report.completedTasks.length)),
+      (l10n.habitsStatTotal, fmt.number(year.checkIns)),
+      (l10n.moduleFocus, fmt.duration(report.focusMinutes)),
+      (l10n.moduleGoals, fmt.number(year.goalsReached)),
+      (l10n.moduleJournal, fmt.number(report.journal.length)),
+      (l10n.moduleNotes, fmt.number(year.notesWritten)),
+      (l10n.timelineBadges, fmt.number(year.badges)),
+    ];
+    Widget line(VIcon icon, String label, String value) => Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Row(
+        children: [
+          VIconView(icon, size: 19, color: context.colors.accent),
+          const SizedBox(width: 11),
+          Expanded(
+            child: SplitRow(
+              lineGap: 1,
+              start: FitText(label, maxLines: null, style: context.text.labelSoft),
+              end: FitText.words(value, maxLines: 2, style: context.text.label),
+            ),
+          ),
+        ],
+      ),
+    );
+    return _Card(
+      title: l10n.statsYearTitle(fmt.year(report.range.start)),
+      children: [
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, box) {
+            const gap = 12.0;
+            final columns = box.maxWidth < MediaQuery.textScalerOf(context).scale(250) ? 2 : 3;
+            final width = (box.maxWidth - gap * (columns - 1)) / columns;
+            return Wrap(
+              spacing: gap,
+              runSpacing: 16,
+              children: [
+                for (final (label, value) in figures)
+                  SizedBox(
+                    width: width - 0.01,
+                    child: MergeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FitText(
+                            value,
+                            style: context.text.figure.copyWith(
+                              fontSize: 22,
+                              color: context.colors.accent,
+                            ),
+                          ),
+                          FitText(label, style: context.text.caption),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        if (year.bestMonth case final month?)
+          line(VIcon.sun, l10n.statsYearBest, fmt.monthYear(month.range.start)),
+        if (year.keptHabit case (:final habit, :final days)?)
+          line(
+            VIcon.parse(habit.icon),
+            l10n.statsYearHabit,
+            '${habit.name}  ·  ${l10n.habitsStreakDays(days)}',
+          ),
+      ],
+    );
+  }
+}
+
 class _Growth extends StatelessWidget {
   const _Growth({required this.data, required this.span, required this.anchor});
 
@@ -264,11 +372,19 @@ class _Growth extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = context.fmt;
-    final count = span == StatsSpan.month ? 6 : 8;
-    final reports = [
-      for (var i = count - 1; i >= 0; i--)
-        PeriodReport(data, span.around(span.step(anchor, -i), fmt)),
-    ];
+    final byMonth = span == StatsSpan.month || span == StatsSpan.year;
+    final count = byMonth ? 6 : 8;
+    final reports = span == StatsSpan.year
+        ? [
+            for (final month in YearSummary(
+              PeriodReport(data, span.around(anchor, fmt)),
+            ).months)
+              if (!month.range.start.isAfter(data.today)) month,
+          ]
+        : [
+            for (var i = count - 1; i >= 0; i--)
+              PeriodReport(data, span.around(span.step(anchor, -i), fmt)),
+          ];
     // Periods before the first use have no score and are not drawn as zero.
     final scored = reports.skipWhile((r) => r.score == null).toList();
     if (scored.length < 2) return const SizedBox.shrink();
@@ -281,15 +397,15 @@ class _Growth extends StatelessWidget {
           points: [
             for (final (i, report) in scored.indexed)
               ChartPoint(
-                span == StatsSpan.month
+                span == StatsSpan.year
+                    ? fmt.narrowMonth(report.range.start)
+                    : byMonth
                     ? fmt.shortMonth(report.range.start)
                     : i.isEven == scored.length.isOdd
                     ? fmt.shortDate(report.range.start)
                     : '',
                 (report.score ?? 0).toDouble(),
-                detail: span == StatsSpan.month
-                    ? fmt.monthYear(report.range.start)
-                    : fmt.range(report.range),
+                detail: byMonth ? fmt.monthYear(report.range.start) : fmt.range(report.range),
               ),
           ],
           format: (v) => context.l10n.statsPoints(fmt.number(v.round())),
@@ -310,6 +426,7 @@ class _TasksCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final fmt = context.fmt;
+    final perPart = report.isYear ? l10n.statsTasksDoneMonth : l10n.statsTasksDone;
     return _Card(
       title: l10n.statsTasks,
       figure: fmt.percent(report.taskRate!),
@@ -323,13 +440,13 @@ class _TasksCard extends StatelessWidget {
         ProgressBar(value: report.taskRate!, semanticLabel: l10n.statsTaskRate),
         if (report.range.length > 1) ...[
           const SizedBox(height: 22),
-          Text(l10n.statsTasksDone, style: context.text.labelSoft),
+          Text(perPart, style: context.text.labelSoft),
           const SizedBox(height: 14),
           BarChart(
             height: 140,
-            points: dailyPoints(fmt, report, (d) => d.completedTasks.length.toDouble()),
+            points: _points(fmt, report, (part) => part.completedTasks.length.toDouble()),
             format: (v) => fmt.number(v.round()),
-            semanticLabel: l10n.statsTasksDone,
+            semanticLabel: perPart,
           ),
         ],
       ],
@@ -419,14 +536,16 @@ class _FocusCard extends StatelessWidget {
           BarChart(
             height: 150,
             color: context.colors.hue(Hue.iris),
-            points: dailyPoints(fmt, report, (d) => d.focusMinutes.toDouble()),
-            goal: ChartGoal(
-              report.data.focusPlan.dailyGoalMinutes.toDouble(),
-              l10n.focusGoalLine,
-            ),
+            points: _points(fmt, report, (part) => part.focusMinutes.toDouble()),
+            goal: report.isYear
+                ? null
+                : ChartGoal(
+                    report.data.focusPlan.dailyGoalMinutes.toDouble(),
+                    l10n.focusGoalLine,
+                  ),
             format: (v) => fmt.duration(v.round()),
             axisFormat: (v) => fmt.number(v.round()),
-            semanticLabel: l10n.statsFocusPerDay,
+            semanticLabel: report.isYear ? l10n.statsFocusPerMonth : l10n.statsFocusPerDay,
           ),
         ],
       ],
@@ -495,6 +614,7 @@ class _MoneyCard extends StatelessWidget {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final finance = report.finance;
+    final perPart = report.isYear ? l10n.financeTrend : l10n.statsMoneyPerDay;
     Widget figure(String label, int amount) => Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,19 +638,15 @@ class _MoneyCard extends StatelessWidget {
         ),
         if (report.range.length > 1 && finance.expense > 0) ...[
           const SizedBox(height: 22),
-          Text(l10n.statsMoneyPerDay, style: context.text.labelSoft),
+          Text(perPart, style: context.text.labelSoft),
           const SizedBox(height: 14),
           BarChart(
             height: 140,
             color: context.colors.hue(Hue.leaf),
-            points: dailyPoints(
-              fmt,
-              report,
-              (d) => finance.expenseOn(d.range.start).toDouble(),
-            ),
+            points: _points(fmt, report, (part) => part.finance.expense.toDouble()),
             format: (v) => fmt.money(v.round()),
             axisFormat: (v) => fmt.compactMoney(v.round()),
-            semanticLabel: l10n.statsMoneyPerDay,
+            semanticLabel: perPart,
           ),
         ],
       ],

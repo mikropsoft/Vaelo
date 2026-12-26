@@ -44,6 +44,10 @@ class RichDocument {
   String text;
   final List<int> masks;
 
+  /// How often the text or its marks have changed.
+  int get changes => _changes;
+  int _changes = 0;
+
   String encode() => jsonEncode({
     'text': text,
     'spans': [
@@ -76,6 +80,7 @@ class RichDocument {
   /// it settles where a repeated character was typed.
   void replaceText(String next, {required int insertMask, int? caret}) {
     if (next == text) return;
+    _changes++;
     final shorter = text.length < next.length ? text.length : next.length;
     var suffix = 0;
     final maxSuffix = caret == null || caret < 0 ? shorter : next.length - caret;
@@ -100,6 +105,7 @@ class RichDocument {
   /// Goes back to an earlier state.
   void restore(String text, List<int> masks) {
     assert(text.length == masks.length);
+    _changes++;
     this.text = text;
     this.masks.replaceRange(0, this.masks.length, masks);
   }
@@ -115,9 +121,13 @@ class RichDocument {
 
   void setMark(int start, int end, TextMark mark, {required bool on}) {
     final bit = 1 << mark.index;
+    var changed = false;
     for (var i = start; i < end; i++) {
-      masks[i] = on ? masks[i] | bit : masks[i] & ~bit;
+      final next = on ? masks[i] | bit : masks[i] & ~bit;
+      changed = changed || next != masks[i];
+      masks[i] = next;
     }
+    if (changed) _changes++;
   }
 
   /// Grows a range to whole lines, for headings, quotes and lists.

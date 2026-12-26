@@ -37,11 +37,16 @@ Future<void> pickLanguage(BuildContext context, WidgetRef ref) async {
 }
 
 Future<void> pickCurrency(BuildContext context, WidgetRef ref) async {
+  final current = ref.read(settingsProvider).currency;
+  final likely = suggestedCurrency(View.of(context).platformDispatcher.locales);
   final picked = await pickOption<String>(
     context,
     title: context.l10n.settingsCurrency,
-    selected: ref.read(settingsProvider).currency,
-    options: [for (final code in Formats.currencies) PickOption(code, currencyLabel(code))],
+    selected: current,
+    options: [
+      for (final code in {current, likely, ...Formats.currencies})
+        PickOption(code, currencyLabel(code)),
+    ],
   );
   if (picked?.value case final code?) {
     await ref.read(updateSettingsProvider)((s) => s.copyWith(currency: code));
@@ -67,6 +72,21 @@ Future<void> _pickFirstWeekday(BuildContext context, WidgetRef ref) async {
   }
 }
 
+Future<void> _pickDayHours(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final update = ref.read(updateSettingsProvider);
+  final hours = ref.read(settingsProvider).dayHours;
+  final start = await pickTime(context, initial: hours.start, title: l10n.settingsDayStart);
+  if (start?.value == null || !context.mounted) return;
+  final end = await pickTime(context, initial: hours.end, title: l10n.settingsDayEnd);
+  if (end?.value == null) return;
+  await update(
+    (s) => s.copyWith(
+      dayHours: DayHours(start: start!.value!, end: end!.value!),
+    ),
+  );
+}
+
 Future<void> _setAppLock(BuildContext context, WidgetRef ref, bool on) async {
   final l10n = context.l10n;
   final gate = ref.read(ownerGateProvider);
@@ -82,6 +102,12 @@ Future<void> _setAppLock(BuildContext context, WidgetRef ref, bool on) async {
     return;
   }
   await update((s) => s.copyWith(appLock: on, hideContent: on ? true : null));
+}
+
+Future<void> _setHideContent(WidgetRef ref, bool on) async {
+  final update = ref.read(updateSettingsProvider);
+  if (!on && !await ownerAgrees(ref)) return;
+  await update((s) => s.copyWith(hideContent: on));
 }
 
 String _lockDelay(Formats fmt, int seconds) => switch (seconds) {
@@ -197,6 +223,15 @@ class SettingsPage extends ConsumerWidget {
                 value: context.fmt.weekday(Day(2024, 1, settings.firstWeekday)),
                 onTap: () => _pickFirstWeekday(context, ref),
               ),
+              FormRow(
+                icon: VIcon.sun,
+                label: l10n.settingsDayHours,
+                detail: l10n.settingsDayHoursDetail,
+                value:
+                    '${context.fmt.time(settings.dayHours.start)} – '
+                    '${context.fmt.time(settings.dayHours.end)}',
+                onTap: () => _pickDayHours(context, ref),
+              ),
             ],
           ),
         ),
@@ -250,7 +285,7 @@ class SettingsPage extends ConsumerWidget {
                 trailing: VSwitch(
                   value: settings.hideContent,
                   label: l10n.settingsHide,
-                  onChanged: (v) => update((s) => s.copyWith(hideContent: v)),
+                  onChanged: (v) => _setHideContent(ref, v),
                 ),
               ),
               FormRow(

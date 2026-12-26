@@ -49,7 +49,10 @@ void main() {
     await turnOn(app, 'Copies');
     expect(find.text('Automatic backup is on'), findsOneWidget);
     expect(copies(), contains('vaelo-auto-2026-07-22.json'));
-    expect(find.text('Every day in “Copies”. The last 7 copies are kept.'), findsOneWidget);
+    expect(
+      find.text('Every day in “Copies”. Copies of the last days, weeks and months are kept.'),
+      findsOneWidget,
+    );
     expect(app.container.read(settingsProvider).lastBackup, Day(2026, 7, 22));
 
     for (var i = 0; i < 9; i++) {
@@ -127,6 +130,22 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('a lost folder says so until it is chosen again', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await turnOn(app, 'Copies');
+    File('${app.folder.path}/${AutoBackup.fileName}').writeAsStringSync('{"folder":"cont');
+    await app.restart(after: const Duration(days: 1));
+    await tester.pump(const Duration(seconds: 5));
+    await app.settle(4);
+    await app.go('/settings/data');
+    const lost = 'The automatic backup has stopped. Please set it up again.';
+    expect(find.text(lost), findsOneWidget);
+    await turnOn(app, 'Other');
+    expect(find.text(lost), findsNothing);
+    expect(app.folders.folders['content://Other'], hasLength(1));
+    await app.stop();
+  });
+
   testWidgets('erasing everything also stops the copies', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     await addTask(app, 'First');
@@ -150,9 +169,30 @@ void main() {
       samples: true,
       settings: const AppSettings(onboarded: true, appLock: true),
     );
+    await turnOn(app, 'Kept');
     app.folders.next = (folder: 'content://Copies', name: 'Copies');
-    await app.go('/settings/data');
+    app.files.next = File('test/fixtures/backup_v2.json').readAsBytesSync();
+    await app.waitForMessages();
     app.system.answer = UnlockResult.cancelled;
+
+    // Whoever holds the phone could otherwise replace or stop everything.
+    final tasks = app.container.read(tasksProvider).value!.length;
+    await app.tap(find.text('Restore backup'));
+    await app.tap(find.text('Restore').last);
+    expect(app.container.read(tasksProvider).value, hasLength(tasks));
+    await app.tap(find.text('Automatic backup'));
+    await app.tap(find.text('Turn off'));
+    expect(app.container.read(autoBackupProvider).value!.name, 'Kept');
+    await app.tap(find.text('Automatic backup'));
+    await app.tap(find.text('Change folder or password'));
+    expect(find.byType(EditableText), findsNothing);
+    await app.tap(find.text('Automatic backup'));
+    app.system.answer = UnlockResult.opened;
+    await app.tap(find.text('Turn off'));
+    expect(app.container.read(autoBackupProvider).value, isNull);
+    app.folders.folders.clear();
+    app.system.answer = UnlockResult.cancelled;
+
     for (final action in [
       'Create backup',
       'Automatic backup',

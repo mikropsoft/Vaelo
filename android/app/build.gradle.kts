@@ -64,6 +64,10 @@ android {
         jniLibs.useLegacyPackaging = true
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     lint {
         // Flutter writes local.properties, which never leaves the computer.
         disable += "PropertyEscape"
@@ -71,7 +75,7 @@ android {
 }
 
 // Release APKs carry the name and version of the app, for example
-// build/app/outputs/apk/release/Vaelo-v1.2.0.apk, and with --split-per-abi the
+// build/app/outputs/apk/release/Vaelo-v1.3.0.apk, and with --split-per-abi the
 // kind of phone they are for. One that is not signed with the release key says
 // so in its name, so that it is never published by mistake.
 androidComponents {
@@ -95,6 +99,11 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    testImplementation("junit:junit:4.13.2")
+    // Android has this on board, but not for tests on the computer.
+    testImplementation("org.json:json:20180813")
+    // Imitates the home screen and the alarms of a phone.
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 flutter {

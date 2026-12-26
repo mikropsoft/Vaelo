@@ -97,7 +97,7 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    final amount = parseAmount(_amount.text);
+    final amount = context.fmt.readAmount(_amount.text);
     if (_name.text.trim().isEmpty || amount == null || amount <= 0) return;
     await saveOnce(() => _store(amount));
   }
@@ -172,7 +172,7 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final amount = parseAmount(_amount.text);
+    final amount = context.fmt.readAmount(_amount.text);
     final today = ref.watch(todayProvider);
     return UnsavedGuard(
       dirty: () => _changed,

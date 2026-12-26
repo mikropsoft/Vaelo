@@ -96,6 +96,81 @@ void main() {
     expect(open.length, 1);
   });
 
+  test('undoing keeps a follower that somebody has begun', () async {
+    final v = TestVault();
+    final id = await v.tasks.save(
+      TaskDraft(
+        title: 'Clean',
+        dueDay: v.today,
+        recurrence: const Recurrence(unit: RecurrenceUnit.daily),
+        subtasks: const [SubtaskDraft(title: 'Kitchen')],
+      ),
+    );
+    await v.tasks.setDone(id, done: true);
+    final next = (await v.tasks.watchAll().first).singleWhere((t) => !t.task.isDone);
+    await v.tasks.setSubtaskDone(next.subtasks.single.id, done: true);
+    await v.tasks.setDone(id, done: false);
+    expect(await v.tasks.watchAll().first, hasLength(2), reason: 'a step of it is done');
+  });
+
+  group('a repeating task can end', () {
+    Future<Task?> open(TestVault v) async =>
+        (await v.tasks.watchAll().first).where((t) => !t.task.isDone).singleOrNull?.task;
+
+    test('after a number of times, and skipping one counts as well', () async {
+      final v = TestVault();
+      await v.tasks.save(
+        TaskDraft(
+          title: 'Antibiotics',
+          dueDay: v.today,
+          recurrence: const Recurrence(unit: RecurrenceUnit.daily),
+          timesLeft: 3,
+        ),
+      );
+      await v.tasks.setDone((await open(v))!.id, done: true);
+      expect((await open(v))!.timesLeft, 2);
+      final move = await v.tasks.skip((await open(v))!.id);
+      expect((await open(v))!.timesLeft, 1);
+      expect(await v.tasks.skip((await open(v))!.id), isNull, reason: 'none would follow');
+      await v.tasks.undoReschedule([move!]);
+      expect((await open(v))!.timesLeft, 2);
+      await v.tasks.setDone((await open(v))!.id, done: true);
+      await v.tasks.setDone((await open(v))!.id, done: true);
+      expect(await open(v), isNull);
+      expect(await v.tasks.watchAll().first, hasLength(3));
+    });
+
+    test('on a day', () async {
+      final v = TestVault();
+      await v.tasks.save(
+        TaskDraft(
+          title: 'Course',
+          dueDay: v.today,
+          recurrence: const Recurrence(unit: RecurrenceUnit.weekly),
+          untilDay: v.today.addDays(13),
+        ),
+      );
+      await v.tasks.setDone((await open(v))!.id, done: true);
+      expect((await open(v))!.dueDay, v.today.addDays(7));
+      await v.tasks.setDone((await open(v))!.id, done: true);
+      expect(await open(v), isNull);
+    });
+  });
+
+  test('a task that counts from its completion follows the day it was done', () async {
+    final v = TestVault();
+    final id = await v.tasks.save(
+      TaskDraft(
+        title: 'Haircut',
+        dueDay: v.today.addDays(3),
+        recurrence: const Recurrence(unit: RecurrenceUnit.weekly, interval: 5, afterDone: true),
+      ),
+    );
+    await v.tasks.setDone(id, done: true);
+    final next = (await v.tasks.watchAll().first).singleWhere((t) => !t.task.isDone);
+    expect(next.task.dueDay, v.today.addDays(35));
+  });
+
   test('only moving a task to a later day counts as postponed', () async {
     final v = TestVault();
     final id = await v.tasks.save(TaskDraft(title: 'Call', dueDay: v.today));
@@ -139,6 +214,7 @@ void main() {
     expect(names(const TaskFilter(view: TaskView.overdue)), {'Late', 'Earlier today'});
     expect(names(const TaskFilter(view: TaskView.upcoming)), {'Soon'});
     expect(names(const TaskFilter(view: TaskView.all, query: 'DEEP')), {'Now'});
+    expect(names(const TaskFilter(view: TaskView.all, query: 'work now')), {'Now'});
   });
 
   test('deleting a task removes its parts but keeps its focus sessions', () async {

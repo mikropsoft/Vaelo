@@ -77,6 +77,7 @@ Future<bool> _restore(BuildContext context, TrashRepository trash, int place) as
     if (context.mounted) {
       Toasts.show(context, switch (error) {
         RestoreConflict(kind: TrashKind.journal) => l10n.trashDayTaken,
+        RestoreConflict(kind: TrashKind.eventDate) => l10n.trashEventGone,
         _ => l10n.errorTitle,
       }, icon: VIcon.alert);
     }

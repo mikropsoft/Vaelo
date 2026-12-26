@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../theme/theme.dart';
+import '../utils/typed_text.dart';
+
 /// Grows the height of a control with one line of text. It has room to spare for
 /// large text, but not for the largest.
 extension TextRoom on BuildContext {
@@ -23,6 +26,7 @@ class FitText extends StatelessWidget {
     this.smallest = 8,
     this.textAlign = TextAlign.start,
     this.textScaler,
+    this.search,
   }) : _wordsOnly = false;
 
   /// For titles people typed: only long words shrink them, long texts are cut.
@@ -35,7 +39,8 @@ class FitText extends StatelessWidget {
     this.textAlign = TextAlign.start,
   }) : _wordsOnly = true,
        strutStyle = null,
-       textScaler = null;
+       textScaler = null,
+       search = null;
 
   final String text;
   final TextStyle? style;
@@ -48,7 +53,28 @@ class FitText extends StatelessWidget {
   final double smallest;
   final TextAlign textAlign;
   final TextScaler? textScaler;
+
+  /// Its words stand out where they are found.
+  final TextSearch? search;
   final bool _wordsOnly;
+
+  static List<TextSpan> _marked(BuildContext context, String text, TextSearch search) {
+    final colors = context.colors;
+    final style = TextStyle(
+      color: colors.ink,
+      fontWeight: FontWeight.w700,
+      backgroundColor: colors.accent.withValues(alpha: 0.22),
+    );
+    final parts = <TextSpan>[];
+    var at = 0;
+    for (final (:start, :end) in search.marksIn(text)) {
+      parts
+        ..add(TextSpan(text: text.substring(at, start)))
+        ..add(TextSpan(text: text.substring(start, end), style: style));
+      at = end;
+    }
+    return parts..add(TextSpan(text: text.substring(at)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +88,11 @@ class FitText extends StatelessWidget {
         TextAlign.end || TextAlign.right => AlignmentDirectional.topEnd,
         _ => AlignmentDirectional.topStart,
       }.resolve(Directionality.of(context)),
-      child: Text(
-        text,
+      child: Text.rich(
+        TextSpan(
+          text: search == null ? text : null,
+          children: search == null ? null : _marked(context, text, search!),
+        ),
         style: style,
         strutStyle: strutStyle,
         maxLines: maxLines,

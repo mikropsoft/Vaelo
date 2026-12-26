@@ -23,7 +23,8 @@ import 'today_tiles.dart';
 
 final todayOverviewProvider = Provider<AsyncValue<TodayOverview>>((ref) {
   final now = ref.watch(nowProvider);
-  return ref.watch(snapshotProvider).whenData((data) => TodayOverview(data, now));
+  final hours = ref.watch(settingsProvider.select((s) => s.dayHours));
+  return ref.watch(snapshotProvider).whenData((data) => TodayOverview(data, now, hours: hours));
 });
 
 class TodayPage extends ConsumerWidget {
@@ -105,6 +106,7 @@ Widget? buildTile(BuildContext context, DashboardTile tile, TodayOverview view) 
       DashboardTile.money => MoneyCard(view: view),
       DashboardTile.mood => MoodCard(view: view),
       DashboardTile.intentions => IntentionsTile(view: view),
+      DashboardTile.memories => view.memories.isEmpty ? null : MemoriesCard(view: view),
       DashboardTile.spark => SparkCard(day: view.today),
     };
 

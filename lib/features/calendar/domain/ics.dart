@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
@@ -12,19 +13,25 @@ import 'calendar_event.dart';
 
 const _weekdays = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
-String writeIcs(Iterable<CalendarEvent> events, {required DateTime now}) {
+/// [allDayMinutes] is when all-day events remind on their day. Other apps count
+/// from midnight, so the files have to as well.
+String writeIcs(
+  Iterable<CalendarEvent> events, {
+  required DateTime now,
+  required int allDayMinutes,
+}) {
   final lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Vaelo//Vaelo//EN',
     'CALSCALE:GREGORIAN',
-    for (final event in events) ..._event(event, _utc(now)),
+    for (final event in events) ..._event(event, _utc(now), allDayMinutes),
     'END:VCALENDAR',
   ];
   return lines.map((line) => '${_fold(line)}\r\n').join();
 }
 
-Iterable<String> _event(CalendarEvent event, String stamp) sync* {
+Iterable<String> _event(CalendarEvent event, String stamp, int allDayMinutes) sync* {
   String at(Day day, int minutes) =>
       '${_date(day)}T${_two(minutes ~/ 60)}${_two(minutes % 60)}00';
   yield 'BEGIN:VEVENT';
@@ -53,10 +60,11 @@ Iterable<String> _event(CalendarEvent event, String stamp) sync* {
   if (event.description.isNotEmpty) yield 'DESCRIPTION:${_escape(event.description)}';
   if (event.location.isNotEmpty) yield 'LOCATION:${_escape(event.location)}';
   if (event.reminderOffset case final offset?) {
+    final after = (start == null ? allDayMinutes : 0) - offset;
     yield 'BEGIN:VALARM';
     yield 'ACTION:DISPLAY';
     yield 'DESCRIPTION:${_escape(event.title)}';
-    yield 'TRIGGER:${offset < 0 ? '' : '-'}PT${offset.abs()}M';
+    yield 'TRIGGER:${after > 0 ? '' : '-'}PT${after.abs()}M';
     yield 'END:VALARM';
   }
   yield 'END:VEVENT';
@@ -73,6 +81,9 @@ String _rule(Recurrence rule, Day start) {
     ...switch (rule.unit) {
       RecurrenceUnit.weekly when rule.weekdays.isNotEmpty => [
         'BYDAY=${(rule.weekdays.toList()..sort()).map((d) => _weekdays[d - 1]).join(',')}',
+      ],
+      RecurrenceUnit.monthly when rule.monthWeekday != null => [
+        'BYDAY=${rule.monthWeekday!.nth}${_weekdays[rule.monthWeekday!.weekday - 1]}',
       ],
       RecurrenceUnit.monthly when anchor > 28 => ['BYMONTHDAY=$lateDay', 'BYSETPOS=-1'],
       RecurrenceUnit.monthly => ['BYMONTHDAY=$anchor'],
@@ -133,8 +144,13 @@ class IcsEvent {
 typedef ZoneClock = DateTime? Function(DateTime time, String zone);
 
 /// Reads the events of [raw]. Null if it is not a calendar file; entries that
-/// make no sense are left out.
-List<IcsEvent>? readIcs(String raw, {required ZoneClock clock, Hue hue = Hue.sky}) {
+/// make no sense are left out. [allDayMinutes] is the same as in [writeIcs].
+List<IcsEvent>? readIcs(
+  String raw, {
+  required ZoneClock clock,
+  required int allDayMinutes,
+  Hue hue = Hue.sky,
+}) {
   final lines = raw
       .replaceAll(RegExp(r'\r\n|\r'), '\n')
       .replaceAll(RegExp(r'\n[ \t]'), '')
@@ -168,7 +184,7 @@ List<IcsEvent>? readIcs(String raw, {required ZoneClock clock, Hue hue = Hue.sky
   return [
     for (final entry in entries)
       if (entry['STATUS']?.value.trim().toUpperCase() != 'CANCELLED')
-        ?entry.read(clock, hue, changed[entry.id] ?? const {}),
+        ?entry.read(clock, hue, allDayMinutes, changed[entry.id] ?? const {}),
   ];
 }
 
@@ -252,7 +268,7 @@ class _Entry {
   static const _longestText = 2000;
   static const _longestTitle = 120;
 
-  IcsEvent? read(ZoneClock clock, Hue hue, Set<Day> changed) {
+  IcsEvent? read(ZoneClock clock, Hue hue, int allDayMinutes, Set<Day> changed) {
     final startField = this['DTSTART'];
     final start = startField == null ? null : _Moment.parse(startField, clock);
     final title = _cut(this['SUMMARY']?.text ?? '', _longestTitle);
@@ -273,7 +289,7 @@ class _Entry {
         startMinutes: start.minutes,
         endMinutes: start.minutes == null ? null : endMinutes,
         hue: hue,
-        reminderOffset: _reminder(),
+        reminderOffset: _reminder(start.minutes == null ? allDayMinutes : null),
         recurrence: rule?.recurrence,
         untilDay: rule?.until,
       ),
@@ -310,12 +326,15 @@ class _Entry {
     return (end.day, end.minutes);
   }
 
-  /// Minutes before the start. Alarms after it are not kept.
-  int? _reminder() {
+  /// Minutes before the start, or before [allDayMinutes] on the first day.
+  /// Alarms later than that are not kept, except on the day of an all-day event.
+  int? _reminder(int? allDayMinutes) {
     final trigger = alarm;
     if (trigger == null || trigger.options['RELATED'] == 'END') return null;
     final minutes = _minutesOf(trigger.value);
-    return minutes == null || minutes > 0 ? null : -minutes;
+    if (minutes == null) return null;
+    if (allDayMinutes == null) return minutes > 0 ? null : -minutes;
+    return minutes >= 1440 ? null : math.max(0, allDayMinutes - minutes);
   }
 
   static final _duration = RegExp(
@@ -375,6 +394,16 @@ class _Rule {
     return _Rule(recurrence, until);
   }
 
+  /// `2TU` or, with its number on its own, `TU` and `2`. -1 is the last one.
+  static MonthWeekday? _monthWeekday(String day, String? position) {
+    final match = RegExp(r'^([+-]?\d)?([A-Z]{2})$').firstMatch(day);
+    if (match == null || (match[1] == null) == (position == null)) return null;
+    final nth = int.tryParse(match[1] ?? position!);
+    final weekday = _weekdays.indexOf(match[2]!) + 1;
+    if (weekday == 0 || nth == null || nth != -1 && (nth < 1 || nth > 4)) return null;
+    return MonthWeekday(nth, weekday);
+  }
+
   static Recurrence? _recurrence(
     RecurrenceUnit unit,
     int interval,
@@ -404,7 +433,14 @@ class _Rule {
           ? _recurrence(RecurrenceUnit.weekly, 1, {'BYDAY': parts['BYDAY']!}, start)
           : null;
     }
-    if (days != null) return null;
+    if (days != null) {
+      final weekday = unit == RecurrenceUnit.monthly && monthDays == null && days.length == 1
+          ? _monthWeekday(days.single, parts['BYSETPOS'])
+          : null;
+      return weekday == null || !MonthWeekday.of(start).contains(weekday)
+          ? null
+          : Recurrence(unit: unit, interval: interval, monthWeekday: weekday);
+    }
     final int anchor;
     if (monthDays == null) {
       if (parts.containsKey('BYSETPOS')) return null;

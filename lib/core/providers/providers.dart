@@ -305,8 +305,8 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
   final xp = read(ref.watch(xpProvider));
   final unlocks = read(ref.watch(unlocksProvider));
   final today = ref.watch(todayProvider);
-  final (plan, firstWeekday) = ref.watch(
-    settingsProvider.select((s) => (s.focusPlan, s.firstWeekday)),
+  final (plan, firstWeekday, moneyMonths) = ref.watch(
+    settingsProvider.select((s) => (s.focusPlan, s.firstWeekday, s.moneyMonths)),
   );
 
   for (final source in sources) {
@@ -336,6 +336,7 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
       unlocks: unlocks!,
       focusPlan: plan,
       firstWeekday: firstWeekday,
+      moneyMonths: moneyMonths,
     ),
   );
 });

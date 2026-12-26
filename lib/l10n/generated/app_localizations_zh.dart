@@ -109,6 +109,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultMessage => '无法读取保护数据的密钥。没有任何内容被删除。重启手机通常就能解决。';
 
   @override
+  String get vaultMessageKeyGone => '保护数据的密钥已不存在，因此再也没有人能打开这些数据。只有备份才能找回。';
+
+  @override
   String get vaultMessageFull => '手机没有剩余空间了。没有任何内容被删除。请腾出一些空间，然后重试。';
 
   @override
@@ -750,6 +753,26 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': '第一个$name',
+      'second': '第二个$name',
+      'third': '第三个$name',
+      'fourth': '第四个$name',
+      'other': '最后一个$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day 日';
+  }
+
+  @override
+  String get tasksRepeatFromDone => '从完成时算起';
+
+  @override
   String get tasksRepeatUnitDay => '天';
 
   @override
@@ -766,6 +789,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => '在这些日子';
+
+  @override
+  String get tasksRepeatWhichDay => '哪一天';
+
+  @override
+  String get tasksRepeatAfterDone => '从完成时算起';
+
+  @override
+  String get tasksRepeatAfterDoneDetail => '下一个日期按你完成的那天计算，而不是按计划的日期。';
+
+  @override
+  String get tasksRepeatEndDate => '到某个日期';
+
+  @override
+  String get tasksRepeatEndTimes => '指定次数';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次',
+      one: '一次',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => '不再重复';
@@ -1516,6 +1565,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return '包含上月剩余的 $amount';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '超出预算 $amount';
   }
@@ -1544,6 +1598,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get financeBudgetsIntro => '上限每个月都适用。留空表示不设上限。';
+
+  @override
+  String get financeMonthStart => '每月开始于';
+
+  @override
+  String get financeMonthStartDetail => '例如发薪日。当月的所有金额都按这一天计算。';
+
+  @override
+  String get financeCarryOver => '结转剩余';
+
+  @override
+  String get financeCarryOverDetail => '上个月预算剩下的部分会加到这个月。';
 
   @override
   String financeBudgetField(String name) {
@@ -1869,6 +1935,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return '仅 $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day 及以后';
   }
 
   @override
@@ -2621,6 +2692,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get badgeLevelTenInfo => '达到 10 级';
 
   @override
+  String get badgeSaveTheDate => '记下日子';
+
+  @override
+  String get badgeSaveTheDateInfo => '在日历中添加第一个日程';
+
+  @override
+  String get badgeWellPlanned => '井井有条';
+
+  @override
+  String get badgeWellPlannedInfo => '在日历中添加 25 个日程';
+
+  @override
+  String get badgeEveryCoin => '一分不差';
+
+  @override
+  String get badgeEveryCoinInfo => '记录第一笔收入或支出';
+
+  @override
+  String get badgeClearView => '心中有数';
+
+  @override
+  String get badgeClearViewInfo => '在 30 个不同的日子记录收支';
+
+  @override
+  String get badgeInThePlus => '有结余';
+
+  @override
+  String get badgeInThePlusInfo => '完成一个收入大于支出的月份';
+
+  @override
   String get timelineTitle => '人生时间线';
 
   @override
@@ -2708,6 +2809,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statsMonth => '月';
 
   @override
+  String get statsYear => '年';
+
+  @override
+  String statsYearTitle(String year) {
+    return '你的 $year';
+  }
+
+  @override
+  String get statsYearBest => '最佳月份';
+
+  @override
+  String get statsYearHabit => '坚持最多的习惯';
+
+  @override
   String get statsScore => '效率得分';
 
   @override
@@ -2736,6 +2851,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statsTasksDone => '每日完成数';
 
   @override
+  String get statsTasksDoneMonth => '每月完成数';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '已完成 $done / $total';
   }
@@ -2756,6 +2874,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => '每日专注';
+
+  @override
+  String get statsFocusPerMonth => '每月专注';
 
   @override
   String get statsGoals => '目标进度';
@@ -2905,6 +3026,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashSpark => '今日一思';
+
+  @override
+  String get dashMemories => '往日今天';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个月前',
+      one: '1 个月前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 年前',
+      one: '1 年前',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => '自定义“今天”';
@@ -3176,6 +3322,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => '每周开始于';
+
+  @override
+  String get settingsDayHours => '我的一天';
+
+  @override
+  String get settingsDayHoursDetail => '“今天”里的弧线从第一个时间走到第二个时间。';
+
+  @override
+  String get settingsDayStart => '我的一天开始于';
+
+  @override
+  String get settingsDayEnd => '我的一天结束于';
 
   @override
   String get settingsLock => '应用锁';
@@ -3498,8 +3656,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoBackupOff => '每天在你选择的文件夹中保存一份副本';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return '每天保存到“$folder”，保留最近 $count 份。';
+  String autoBackupOn(String folder) {
+    return '每天保存到“$folder”，保留最近几天、几周和几个月的备份。';
   }
 
   @override
@@ -3522,6 +3680,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoBackupToast => '自动备份未能保存。请检查文件夹。';
+
+  @override
+  String get autoBackupLost => '自动备份已停止。请重新设置。';
 
   @override
   String get dataPasswordTitle => '此备份有密码';
@@ -3632,6 +3793,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trashDayTaken => '这一天已经有日记了，请先删除那一篇。';
+
+  @override
+  String get trashEventGone => '这个日期所属的日程已经不在了。请先恢复那个日程。';
 
   @override
   String get trashEmptyAction => '清空';
@@ -4333,6 +4497,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get vaultMessage => '無法讀取保護資料的金鑰。沒有任何內容被刪除。重新啟動手機通常就能解決。';
 
   @override
+  String get vaultMessageKeyGone => '保護資料的金鑰已不存在，因此再也沒有人能開啟這些資料。只有備份才能找回。';
+
+  @override
   String get vaultMessageFull => '手機沒有剩餘空間了。沒有任何內容被刪除。請騰出一些空間，然後重試。';
 
   @override
@@ -4974,6 +5141,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': '第一個$name',
+      'second': '第二個$name',
+      'third': '第三個$name',
+      'fourth': '第四個$name',
+      'other': '最後一個$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day 日';
+  }
+
+  @override
+  String get tasksRepeatFromDone => '從完成時算起';
+
+  @override
   String get tasksRepeatUnitDay => '天';
 
   @override
@@ -4990,6 +5177,32 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tasksRepeatWeekdays => '在這些日子';
+
+  @override
+  String get tasksRepeatWhichDay => '哪一天';
+
+  @override
+  String get tasksRepeatAfterDone => '從完成時算起';
+
+  @override
+  String get tasksRepeatAfterDoneDetail => '下一個日期按你完成的那天計算，而不是按計畫的日期。';
+
+  @override
+  String get tasksRepeatEndDate => '到某個日期';
+
+  @override
+  String get tasksRepeatEndTimes => '指定次數';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次',
+      one: '一次',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => '不再重複';
@@ -5740,6 +5953,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return '包含上月剩餘的 $amount';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '超出預算 $amount';
   }
@@ -5768,6 +5986,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get financeBudgetsIntro => '上限每個月都適用。留空表示不設上限。';
+
+  @override
+  String get financeMonthStart => '每月開始於';
+
+  @override
+  String get financeMonthStartDetail => '例如發薪日。當月的所有金額都按這一天計算。';
+
+  @override
+  String get financeCarryOver => '結轉剩餘';
+
+  @override
+  String get financeCarryOverDetail => '上個月預算剩下的部分會加到這個月。';
 
   @override
   String financeBudgetField(String name) {
@@ -6093,6 +6323,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String calendarDeleteOne(String day) {
     return '僅 $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day 及以後';
   }
 
   @override
@@ -6845,6 +7080,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get badgeLevelTenInfo => '達到 10 級';
 
   @override
+  String get badgeSaveTheDate => '記下日子';
+
+  @override
+  String get badgeSaveTheDateInfo => '在行事曆中新增第一個行程';
+
+  @override
+  String get badgeWellPlanned => '井井有條';
+
+  @override
+  String get badgeWellPlannedInfo => '在行事曆中新增 25 個行程';
+
+  @override
+  String get badgeEveryCoin => '一分不差';
+
+  @override
+  String get badgeEveryCoinInfo => '記錄第一筆收入或支出';
+
+  @override
+  String get badgeClearView => '心中有數';
+
+  @override
+  String get badgeClearViewInfo => '在 30 個不同的日子記錄收支';
+
+  @override
+  String get badgeInThePlus => '有結餘';
+
+  @override
+  String get badgeInThePlusInfo => '完成一個收入大於支出的月份';
+
+  @override
   String get timelineTitle => '人生時間軸';
 
   @override
@@ -6932,6 +7197,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get statsMonth => '月';
 
   @override
+  String get statsYear => '年';
+
+  @override
+  String statsYearTitle(String year) {
+    return '你的 $year';
+  }
+
+  @override
+  String get statsYearBest => '最佳月份';
+
+  @override
+  String get statsYearHabit => '堅持最多的習慣';
+
+  @override
   String get statsScore => '生產力得分';
 
   @override
@@ -6960,6 +7239,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get statsTasksDone => '每日完成數';
 
   @override
+  String get statsTasksDoneMonth => '每月完成數';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '已完成 $done / $total';
   }
@@ -6980,6 +7262,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get statsFocusPerDay => '每日專注';
+
+  @override
+  String get statsFocusPerMonth => '每月專注';
 
   @override
   String get statsGoals => '目標進度';
@@ -7129,6 +7414,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dashSpark => '今日一思';
+
+  @override
+  String get dashMemories => '往日今天';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個月前',
+      one: '1 個月前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 年前',
+      one: '1 年前',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => '自訂「今天」';
@@ -7400,6 +7710,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsFirstWeekday => '每週開始於';
+
+  @override
+  String get settingsDayHours => '我的一天';
+
+  @override
+  String get settingsDayHoursDetail => '「今天」裡的弧線從第一個時間走到第二個時間。';
+
+  @override
+  String get settingsDayStart => '我的一天開始於';
+
+  @override
+  String get settingsDayEnd => '我的一天結束於';
 
   @override
   String get settingsLock => '應用程式鎖';
@@ -7722,8 +8044,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get autoBackupOff => '每天在你選擇的資料夾中儲存一份副本';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return '每天儲存到「$folder」，保留最近 $count 份。';
+  String autoBackupOn(String folder) {
+    return '每天儲存到「$folder」，保留最近幾天、幾週和幾個月的備份。';
   }
 
   @override
@@ -7746,6 +8068,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get autoBackupToast => '自動備份未能儲存。請檢查資料夾。';
+
+  @override
+  String get autoBackupLost => '自動備份已停止。請重新設定。';
 
   @override
   String get dataPasswordTitle => '此備份有密碼';
@@ -7856,6 +8181,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get trashDayTaken => '這一天已經有日記了，請先刪除那一篇。';
+
+  @override
+  String get trashEventGone => '這個日期所屬的行程已經不在了。請先還原那個行程。';
 
   @override
   String get trashEmptyAction => '清空';

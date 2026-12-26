@@ -2,6 +2,7 @@ import '../../../core/domain/day.dart';
 import '../../achievements/domain/experience.dart';
 import '../../calendar/domain/calendar_event.dart';
 import '../../finance/domain/finance.dart';
+import '../../finance/domain/money_months.dart';
 import '../../focus/domain/focus.dart';
 import '../../goals/domain/goal.dart';
 import '../../habits/domain/habit.dart';
@@ -36,6 +37,7 @@ class DataSnapshot {
     this.unlocks = const [],
     this.focusPlan = const FocusPlan(),
     this.firstWeekday = DateTime.monday,
+    this.moneyMonths = const MoneyMonths(),
   });
 
   final Day today;
@@ -61,6 +63,7 @@ class DataSnapshot {
 
   /// The day weeks begin on.
   final int firstWeekday;
+  final MoneyMonths moneyMonths;
 
   DayRange week(Day day) => DayRange.week(day, firstWeekday);
 

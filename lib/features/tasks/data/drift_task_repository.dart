@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
@@ -82,6 +84,14 @@ class DriftTaskRepository implements TaskRepository {
       dueMinutes: Value(dueDay == null ? null : draft.dueMinutes),
       reminderOffset: Value(dueDay == null ? null : draft.reminderOffset),
       recurrence: Value(_anchor(draft.recurrence, dueDay, existing)),
+      untilDay: Value(switch (draft.untilDay) {
+        final until? when draft.recurrence != null => Day.max(until, dueDay!),
+        _ => null,
+      }),
+      timesLeft: Value(switch (draft.timesLeft) {
+        final times? when draft.recurrence != null && draft.untilDay == null => max(1, times),
+        _ => null,
+      }),
       seriesDay: Value(
         _keepsSeries(draft.recurrence, dueDay, existing) ? existing!.seriesDay : null,
       ),
@@ -169,6 +179,7 @@ class DriftTaskRepository implements TaskRepository {
           taskId: id,
           dueDay: task.dueDay,
           seriesDay: task.seriesDay,
+          timesLeft: task.timesLeft,
           postponementId: await _notePostponement(task, day, now),
         ),
       );
@@ -179,24 +190,27 @@ class DriftTaskRepository implements TaskRepository {
   @override
   Future<TaskMove?> skip(int id) => _db.transaction(() async {
     final task = await _find(id);
-    final (rule, due) = (task?.recurrence, task?.dueDay);
-    if (task == null || rule == null || due == null || task.isDone) return null;
+    final due = task?.dueDay;
+    if (task == null || due == null || task.isDone) return null;
     final now = _clock();
+    final next = task.nextDue(Day.max(due, Day.of(now)));
+    if (next == null) return null;
     final steps = await _subtasksOf(id);
     final move = TaskMove(
       taskId: id,
       dueDay: due,
       seriesDay: task.seriesDay,
+      timesLeft: task.timesLeft,
       doneSteps: [
         for (final step in steps)
           if (step.done) step.id,
       ],
     );
-    final next = rule.nextAfterCompletion(due: due, today: Day.of(now), series: task.seriesDay);
     await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
       TasksCompanion(
         dueDay: Value(next),
         seriesDay: const Value(null),
+        timesLeft: Value(_oneLess(task.timesLeft)),
         updatedAt: Value(now.toUtc()),
       ),
     );
@@ -213,6 +227,7 @@ class DriftTaskRepository implements TaskRepository {
         TasksCompanion(
           dueDay: Value(move.dueDay),
           seriesDay: Value(move.seriesDay),
+          timesLeft: Value(move.timesLeft),
           updatedAt: Value(_clock().toUtc()),
         ),
       );
@@ -278,16 +293,25 @@ class DriftTaskRepository implements TaskRepository {
         interval: recurrence.interval,
         weekdays: recurrence.weekdays,
         anchorDay: existing!.recurrence!.anchorDay,
+        monthWeekday: recurrence.monthWeekday,
+        afterDone: recurrence.afterDone,
       );
     }
     return recurrence.anchoredTo(dueDay);
   }
 
-  static bool _keepsSeries(Recurrence? recurrence, Day? dueDay, Task? existing) =>
-      recurrence != null &&
-      dueDay != null &&
-      existing?.recurrence?.unit == recurrence.unit &&
-      existing!.dueDay == dueDay;
+  static bool _keepsSeries(Recurrence? recurrence, Day? dueDay, Task? existing) {
+    final before = existing?.recurrence;
+    return recurrence != null &&
+        dueDay != null &&
+        before != null &&
+        before.unit == recurrence.unit &&
+        before.afterDone == recurrence.afterDone &&
+        (before.monthWeekday == null) == (recurrence.monthWeekday == null) &&
+        existing!.dueDay == dueDay;
+  }
+
+  static int? _oneLess(int? times) => times == null ? null : times - 1;
 
   Future<int?> _notePostponement(Task before, Day? newDay, DateTime now) async {
     final old = before.dueDay;
@@ -328,9 +352,8 @@ class DriftTaskRepository implements TaskRepository {
   }
 
   Future<void> _spawnNext(Task task, List<Subtask> subtasks, DateTime now) async {
-    final recurrence = task.recurrence;
-    final due = task.dueDay;
-    if (recurrence == null || due == null) return;
+    final next = task.nextDue(Day.of(now));
+    if (next == null) return;
     final alreadySpawned = await (_db.select(
       _db.tasks,
     )..where((t) => t.spawnedFromId.equals(task.id))).get();
@@ -345,16 +368,12 @@ class DriftTaskRepository implements TaskRepository {
             priority: task.priority,
             categoryId: Value(task.categoryId),
             goalId: Value(task.goalId),
-            dueDay: Value(
-              recurrence.nextAfterCompletion(
-                due: due,
-                today: Day.of(now),
-                series: task.seriesDay,
-              ),
-            ),
+            dueDay: Value(next),
             dueMinutes: Value(task.dueMinutes),
             reminderOffset: Value(task.reminderOffset),
-            recurrence: Value(recurrence),
+            recurrence: Value(task.recurrence),
+            untilDay: Value(task.untilDay),
+            timesLeft: Value(_oneLess(task.timesLeft)),
             spawnedFromId: Value(task.id),
             sortOrder: task.sortOrder,
             createdAt: now.toUtc(),
@@ -388,9 +407,21 @@ class DriftTaskRepository implements TaskRepository {
       _db.tasks,
     )..where((t) => t.spawnedFromId.equals(id))).get();
     for (final task in spawned) {
-      if (!task.isDone && task.updatedAt == task.createdAt) {
-        await (_db.delete(_db.tasks)..where((t) => t.id.equals(task.id))).go();
+      if (task.isDone || task.updatedAt != task.createdAt || await _isStarted(task.id)) {
+        continue;
       }
+      await (_db.delete(_db.tasks)..where((t) => t.id.equals(task.id))).go();
     }
+  }
+
+  /// Whether some of it has been done already, in steps or in focused time.
+  Future<bool> _isStarted(int id) async {
+    final steps = await _subtasksOf(id);
+    if (steps.any((step) => step.done)) return true;
+    final sessions = await (_db.select(
+      _db.focusSessions,
+    )..where((s) => s.taskId.equals(id))).get();
+    final active = await _db.select(_db.activeFocusRows).get();
+    return sessions.isNotEmpty || active.any((row) => row.taskId == id);
   }
 }

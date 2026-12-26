@@ -37,20 +37,33 @@ class BackupService {
       if (!_skipped.contains(table.actualTableName)) table,
   ];
 
+  /// The text is put together piece by piece, between the answers of the
+  /// database. Years of data make many megabytes, and the screen stays smooth.
   Future<String> export() => _db.transaction(() async {
-    final tables = {
-      for (final table in _tables)
-        table.actualTableName: await _db.rowsOf(table.actualTableName),
-    };
     final sequences = await _db.rowsOf('sqlite_sequence');
-    return const JsonEncoder.withIndent('  ').convert({
+    final head = jsonEncode({
       'app': 'vaelo',
       'format': formatVersion,
       'schema': _db.schemaVersion,
       'createdAt': _clock().toUtc().toIso8601String(),
       'sequences': {for (final row in sequences) row['name']! as String: row['seq']},
-      'tables': tables,
     });
+    final text = StringBuffer(head.substring(0, head.length - 1))..write(',"tables":{');
+    var separator = '';
+    for (final table in _tables) {
+      text.write('$separator\n"${table.actualTableName}":[');
+      separator = '';
+      await _db.eachPageOf(table.actualTableName, (rows) {
+        for (final row in rows) {
+          text.write('$separator\n${jsonEncode(row)}');
+          separator = ',';
+        }
+      });
+      text.write(']');
+      separator = ',';
+    }
+    text.write('}}');
+    return text.toString();
   });
 
   /// Checks that [raw] is a backup this version can read.
@@ -64,7 +77,7 @@ class BackupService {
 
   /// Replaces everything with the content of [raw] and keeps a safety copy of
   /// what was there. If anything is wrong the current data stays exactly as it
-  /// was.
+  /// was. The app lock and what belongs to it never get weaker than they are.
   Future<void> restore(String raw, {bool keepCopy = true}) async {
     final backup = _parse(raw);
     final before = keepCopy ? await _db.select(_db.settingRows).get() : const <Object>[];
@@ -72,6 +85,7 @@ class BackupService {
     try {
       await _db.transaction(() async {
         await _db.customStatement('PRAGMA defer_foreign_keys = ON');
+        final protection = await _protection();
         await _clear();
         for (final table in _tables) {
           await _insertRows(table, backup.tables[table.actualTableName] ?? const []);
@@ -84,6 +98,11 @@ class BackupService {
           throw const BackupFailure(BackupProblem.corrupted, 'broken references');
         }
         await _verifyReadable();
+        for (final MapEntry(:key, :value) in protection.entries) {
+          await _db
+              .into(_db.settingRows)
+              .insertOnConflictUpdate(SettingRowsCompanion.insert(key: key, value: value));
+        }
         if (copy != null) await _keepCopy(copy);
       });
     } on BackupFailure {
@@ -92,6 +111,20 @@ class BackupService {
       throw BackupFailure(BackupProblem.corrupted, '$error');
     }
     _db.markTablesUpdated(_db.allTables);
+  }
+
+  /// The settings of this phone that a backup must not loosen.
+  Future<Map<String, String>> _protection() async {
+    final settings = {
+      for (final row in await _db.select(_db.settingRows).get()) row.key: row.value,
+    };
+    return {
+      if (settings['appLock'] == 'true') ...{
+        'appLock': 'true',
+        'lockAfterSeconds': ?settings['lockAfterSeconds'],
+      },
+      if (settings['hideContent'] == 'true') 'hideContent': 'true',
+    };
   }
 
   /// When the data was replaced by a backup, as long as that can be undone.

@@ -8,15 +8,15 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
-import '../../features/focus/presentation/focus_controller.dart';
-import '../../features/settings/domain/app_settings.dart';
-import '../../features/statistics/domain/data_snapshot.dart';
-import '../database/app_database.dart';
-import '../database/open_database.dart';
-import '../providers/providers.dart';
-import '../system/home_widget.dart';
-import 'planned_reminder.dart';
-import 'reminder_sync.dart';
+import '../core/database/app_database.dart';
+import '../core/database/open_database.dart';
+import '../core/notifications/planned_reminder.dart';
+import '../core/notifications/reminder_sync.dart';
+import '../core/providers/providers.dart';
+import '../features/focus/presentation/focus_controller.dart';
+import '../features/settings/domain/app_settings.dart';
+import '../features/statistics/domain/data_snapshot.dart';
+import 'home_widget.dart';
 
 /// Carries out what the buttons on a reminder promise.
 class ReminderActions {
@@ -39,8 +39,13 @@ class ReminderActions {
       case ReminderAction.focusFinish:
         await focus().finish();
       case ReminderAction.focusNext:
-        await focus().goOn();
+        await focus().goOn(promised: reminder?.nextStep, taskId: reminder?.sourceId);
+      case ReminderAction.focusEnd:
+        await focus().settle();
       case ReminderAction.refresh:
+        if (await _ref.read(notificationGatewayProvider).refreshTimeZone()) {
+          _ref.read(reminderSyncProvider).invalidate();
+        }
         await _ref.read(homeWidgetProvider).run();
     }
   }

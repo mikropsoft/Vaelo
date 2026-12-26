@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../../core/domain/day.dart';
+import '../../finance/domain/finance.dart';
 import '../../statistics/domain/data_snapshot.dart';
 import '../../tasks/domain/task.dart';
 import 'achievement.dart';
@@ -38,7 +39,28 @@ ActivityMetrics measureActivity(DataSnapshot data) {
         .where((r) => r.wins.isNotEmpty || r.lessons.isNotEmpty)
         .length,
     level: data.level.level,
+    eventsPlanned: data.events.length,
+    moneyDays: {
+      for (final entry in data.entries)
+        if (entry.subscriptionDue == null) entry.day,
+    }.length,
+    monthsInPlus: _monthsInPlus(data),
   );
+}
+
+int _monthsInPlus(DataSnapshot data) {
+  final current = data.moneyMonths.monthOf(data.today);
+  final totals = <Day, ({int income, int net})>{};
+  for (final entry in data.entries) {
+    final month = data.moneyMonths.monthOf(entry.day);
+    if (!month.isBefore(current)) continue;
+    final (:income, :net) = totals[month] ?? (income: 0, net: 0);
+    totals[month] = (
+      income: income + (entry.kind == EntryKind.income ? entry.amount : 0),
+      net: net + entry.signedAmount,
+    );
+  }
+  return totals.values.where((month) => month.income > 0 && month.net > 0).length;
 }
 
 /// Length of the longest unbroken run of days.

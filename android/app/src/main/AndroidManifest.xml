@@ -51,7 +51,7 @@
             </intent-filter>
         </activity>
 
-        <!-- The day on the home screen, and what is ticked off there. -->
+        <!-- The widgets on the home screen, and what is ticked off there. -->
         <receiver
             android:name=".WidgetTapReceiver"
             android:exported="false" />
@@ -65,6 +65,45 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/today_widget" />
+        </receiver>
+        <receiver
+            android:name=".HabitsWidget"
+            android:exported="false"
+            android:label="@string/widget_habits">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/habits_widget" />
+        </receiver>
+        <receiver
+            android:name=".QuickAddWidget"
+            android:exported="false"
+            android:label="@string/widget_quick_add">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_widget" />
+        </receiver>
+
+        <!-- The end of a focus phase that the next one follows by itself. -->
+        <receiver
+            android:name=".FocusAlarm"
+            android:exported="false" />
+
+        <!-- Reminders follow the clock and the language of the phone. -->
+        <receiver
+            android:name=".ChangeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
         </receiver>
 
         <!-- The buttons on reminders. -->

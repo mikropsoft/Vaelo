@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -27,18 +28,35 @@ class SearchPage extends ConsumerStatefulWidget {
 }
 
 class _SearchPageState extends ConsumerState<SearchPage> {
+  /// How long the typing has to rest. Going through everything after each
+  /// letter would make the keyboard wait on slow phones.
+  static const _rest = Duration(milliseconds: 160);
+
   final _query = TextEditingController();
+  Timer? _waiting;
+
+  /// What is shown now. It follows the field after a short rest.
+  String _asked = '';
 
   @override
   void initState() {
     super.initState();
-    _query.addListener(_refresh);
+    _query.addListener(_onTyped);
   }
 
-  void _refresh() => setState(() {});
+  void _onTyped() {
+    final query = _query.text.trim();
+    _waiting?.cancel();
+    if (query == _asked) return;
+    if (query.isEmpty) return _ask();
+    _waiting = Timer(_rest, _ask);
+  }
+
+  void _ask() => setState(() => _asked = _query.text.trim());
 
   @override
   void dispose() {
+    _waiting?.cancel();
     _query.dispose();
     super.dispose();
   }
@@ -47,7 +65,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final data = ref.watch(snapshotProvider);
-    final asked = _query.text.trim().isNotEmpty;
+    final nameOf = ref.watch(categoryNamesProvider(l10n));
     return VPage(
       title: l10n.commonSearch,
       slivers: [
@@ -66,14 +84,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           child: AsyncBody(
             value: data,
             builder: (context, snapshot) {
-              if (!asked) {
+              if (_asked.isEmpty) {
                 return EmptyState(
                   icon: VIcon.search,
                   title: l10n.searchIdleTitle,
                   message: l10n.searchIdleMessage,
                 );
               }
-              final found = SearchResults(snapshot, _query.text);
+              final found = SearchResults(snapshot, _asked, categoryName: nameOf);
               if (found.isEmpty) {
                 return EmptyState(
                   icon: VIcon.search,
@@ -81,7 +99,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   message: l10n.searchNothingMessage,
                 );
               }
-              return _Results(key: ValueKey(_query.text), found: found);
+              return _Results(key: ValueKey(_asked), found: found);
             },
           ),
         ),
@@ -114,6 +132,18 @@ class _ResultsState extends ConsumerState<_Results> {
     final today = ref.watch(todayProvider);
     void go(String route) => context.push(route);
 
+    final search = found.search;
+    final nameOf = ref.watch(categoryNamesProvider(l10n));
+
+    /// Shows [detail], unless the words are only in the other [texts] or in the
+    /// name of the category. Then it is the part around them.
+    String? detailOf(String label, String? detail, List<String> texts, int? categoryId) {
+      bool has(String text) => search.marksIn(text).isNotEmpty;
+      if (has(label) || has(detail ?? '')) return detail;
+      final other = [...texts, nameOf(categoryId)].map(search.excerpt).nonNulls.firstOrNull;
+      return other ?? detail;
+    }
+
     Widget row(
       VIcon icon,
       Hue? hue,
@@ -121,14 +151,20 @@ class _ResultsState extends ConsumerState<_Results> {
       String? detail,
       VoidCallback onTap, {
       String? value,
-    }) => FormRow(
-      icon: icon,
-      iconColor: hue == null ? null : colors.hueInk(hue),
-      label: label,
-      detail: detail == null || detail.isEmpty ? null : detail,
-      value: value,
-      onTap: onTap,
-    );
+      List<String> texts = const [],
+      int? categoryId,
+    }) {
+      final shown = detailOf(label, detail, texts, categoryId);
+      return FormRow(
+        icon: icon,
+        iconColor: hue == null ? null : colors.hueInk(hue),
+        label: label,
+        detail: shown == null || shown.isEmpty ? null : shown,
+        value: value,
+        onTap: onTap,
+        search: search,
+      );
+    }
 
     Widget area<T>(String title, List<T> items, Widget Function(T item) row) {
       if (items.isEmpty) return const SizedBox.shrink();
@@ -164,6 +200,8 @@ class _ResultsState extends ConsumerState<_Results> {
               final day => fmt.relative(day, today),
             },
             () => go('/tasks/${item.id}'),
+            texts: item.texts,
+            categoryId: item.task.categoryId,
           ),
         ),
         area(
@@ -175,6 +213,7 @@ class _ResultsState extends ConsumerState<_Results> {
             habit.name,
             habit.description,
             () => go('/habits/${habit.id}'),
+            categoryId: habit.categoryId,
           ),
         ),
         area(
@@ -186,6 +225,8 @@ class _ResultsState extends ConsumerState<_Results> {
             item.goal.title,
             item.goal.description,
             () => go('/goals/${item.goal.id}'),
+            texts: SearchResults.textsOfGoal(item),
+            categoryId: item.goal.categoryId,
           ),
         ),
         area(
@@ -197,6 +238,8 @@ class _ResultsState extends ConsumerState<_Results> {
             item.label.isEmpty ? l10n.notesUntitled : item.label,
             item.note.title.isEmpty ? null : item.note.plainText.split('\n').first,
             () => go('/notes/${item.id}'),
+            texts: item.texts,
+            categoryId: item.note.categoryId,
           ),
         ),
         area(
@@ -211,6 +254,7 @@ class _ResultsState extends ConsumerState<_Results> {
               if (event.location.isNotEmpty) event.location,
             ].join('  ·  '),
             () => go('/calendar?day=${event.startDay.iso}'),
+            texts: SearchResults.textsOfEvent(event),
           ),
         ),
         area(
@@ -237,6 +281,7 @@ class _ResultsState extends ConsumerState<_Results> {
             sub.name,
             sub.note,
             () => showSubscriptionEditor(context, subscription: sub),
+            categoryId: sub.categoryId,
             value: fmt.money(sub.amount),
           ),
         ),
@@ -249,6 +294,7 @@ class _ResultsState extends ConsumerState<_Results> {
             fmt.fullDate(item.entry.day),
             item.entry.highlight.isEmpty ? item.entry.reflection : item.entry.highlight,
             () => go('/journal/${item.entry.day.iso}'),
+            texts: item.texts,
           ),
         ),
         area(
@@ -260,6 +306,7 @@ class _ResultsState extends ConsumerState<_Results> {
             l10n.hubReview(fmt.date(review.weekStart)),
             review.wins.isEmpty ? review.lessons : review.wins,
             () => go('/review?week=${review.weekStart.iso}'),
+            texts: SearchResults.textsOfReview(review),
           ),
         ),
         area(

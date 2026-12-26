@@ -12,12 +12,16 @@ typedef BackupStep = void Function(TableRows tables);
 /// To change the schema: raise [AppDatabase.currentSchema], add the step here
 /// and in [backupSteps], then run `dart run drift_dev make-migrations` to
 /// snapshot the new schema and refresh the migration tests.
-const Map<int, MigrationStep> migrationSteps = {2: _databaseTo2, 3: _databaseTo3};
+const Map<int, MigrationStep> migrationSteps = {
+  2: _databaseTo2,
+  3: _databaseTo3,
+  4: _databaseTo4,
+};
 
 /// The same changes for rows that were written by an older version, in a
 /// backup or in the trash. New tables and columns that may be empty or have a
 /// default need nothing; everything else has to be filled in here.
-const Map<int, BackupStep> backupSteps = {2: _rowsTo2, 3: _rowsTo3};
+const Map<int, BackupStep> backupSteps = {2: _rowsTo2, 3: _rowsTo3, 4: _rowsTo4};
 
 Future<void> _databaseTo2(AppDatabase db, Migrator m) async {
   final schema = Schema2(database: db);
@@ -48,6 +52,27 @@ Future<void> _databaseTo3(AppDatabase db, Migrator m) async {
 }
 
 void _rowsTo3(TableRows tables) {}
+
+/// Amounts were kept in hundredths, which is not enough for currencies such as
+/// the Kuwaiti dinar.
+const _amountTables = ['ledger_entries', 'subscriptions', 'budgets'];
+
+Future<void> _databaseTo4(AppDatabase db, Migrator m) async {
+  final schema = Schema4(database: db);
+  await m.addColumn(schema.tasks, schema.tasks.untilDay);
+  await m.addColumn(schema.tasks, schema.tasks.timesLeft);
+  for (final table in _amountTables) {
+    await db.customStatement('UPDATE "$table" SET amount = amount * 10');
+  }
+}
+
+void _rowsTo4(TableRows tables) {
+  for (final table in _amountTables) {
+    for (final row in tables[table] ?? const <TableRow>[]) {
+      row['amount'] = (row['amount']! as int) * 10;
+    }
+  }
+}
 
 /// Brings rows of an older schema up to date.
 void upgradeRows(TableRows tables, {required int from}) {

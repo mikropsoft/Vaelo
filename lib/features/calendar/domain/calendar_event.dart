@@ -46,6 +46,27 @@ class CalendarEvent {
   bool get isAllDay => startMinutes == null;
   bool get repeats => recurrence != null;
 
+  /// The same event as if it had only begun on its date [day].
+  CalendarEvent from(Day day) => CalendarEvent(
+    id: id,
+    title: title,
+    description: description,
+    location: location,
+    startDay: day,
+    endDay: day.addDays(endDay.difference(startDay)),
+    startMinutes: startMinutes,
+    endMinutes: endMinutes,
+    hue: hue,
+    reminderOffset: reminderOffset,
+    recurrence: recurrence,
+    untilDay: untilDay,
+    skippedDays: {
+      for (final skipped in skippedDays)
+        if (!skipped.isBefore(day)) skipped,
+    },
+    createdAt: createdAt,
+  );
+
   bool startsOn(Day day) => switch (recurrence) {
     null => day == startDay,
     final rule =>
@@ -128,7 +149,17 @@ class EventDraft {
 
 abstract interface class EventRepository {
   Stream<List<CalendarEvent>> watchAll();
+
+  /// Saves a new event, or one that did not repeat before.
   Future<int> save(EventDraft draft);
+
+  /// Changes every date of a repeating event. [draft] describes the one that
+  /// began on [from]. If it was moved, all others move along.
+  Future<void> saveSeries(EventDraft draft, {required Day from});
+
+  /// The same for the date that began on [from] and all later ones, which
+  /// become an event of their own. Returns its id.
+  Future<int> saveFollowing(EventDraft draft, {required Day from});
 
   /// Adds events from elsewhere, each with its skipped days, and returns their
   /// ids.
@@ -141,10 +172,10 @@ abstract interface class EventRepository {
   /// saves [draft] in its place, as an event of its own.
   Future<int> replaceDate(int id, Day day, EventDraft draft);
 
-  /// Takes the occurrence that begins on [day] out of a repeating event.
-  Future<void> skip(int id, Day day);
-  Future<void> undoSkip(int id, Day day);
-
   /// Moves the event to the trash and returns its place there.
   Future<int?> delete(int id);
+
+  /// The same for the occurrence that begins on [day] alone, or with
+  /// [following] for this and all later ones.
+  Future<int?> deleteDate(int id, Day day, {bool following = false});
 }

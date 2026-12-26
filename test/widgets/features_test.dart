@@ -1,13 +1,18 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/app/router.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/system/system_bridge.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
+import 'package:vaelo/features/categories/domain/category.dart';
+import 'package:vaelo/features/goals/domain/goal.dart';
+import 'package:vaelo/features/journal/domain/journal.dart';
 import 'package:vaelo/features/search/presentation/search_page.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 import 'package:vaelo/features/tasks/domain/recurrence.dart';
+import 'package:vaelo/features/tasks/domain/task.dart';
 
 import '../support/app_harness.dart';
 
@@ -31,6 +36,100 @@ void main() {
     await app.tap(find.text(task.title).first);
     expect(find.text('Task'), findsWidgets);
     expect(find.byType(EditableText).hitTestable(), findsNothing);
+    await app.stop();
+  });
+
+  testWidgets('the search knows categories and marks what it found', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await tester.runAsync(() async {
+      final categories = await app.container.read(categoryRepositoryProvider).watchAll().first;
+      final errands = categories.firstWhere(
+        (c) => c.module == CategoryModule.task && c.presetKey == 'errands',
+      );
+      final tasks = app.container.read(taskRepositoryProvider);
+      await tasks.save(
+        TaskDraft(
+          title: 'Call the doctor',
+          description: '${'Bring all the papers. ' * 8}Ask about the vaccination for Kenya.',
+          categoryId: errands.id,
+        ),
+      );
+      await tasks.save(const TaskDraft(title: 'Call Mum'));
+    });
+    await app.tap(label('Search'));
+    Future<void> search(String text) async {
+      await tester.enterText(field(0), text);
+      await app.settle();
+    }
+
+    await search('call');
+    expect(find.text('Call the doctor'), findsOneWidget);
+    expect(find.text('Call Mum'), findsOneWidget);
+    await search('errands call');
+    expect(find.text('Call the doctor'), findsOneWidget);
+    expect(find.text('Call Mum'), findsNothing);
+    await search('kenya');
+    final excerpt = find.textContaining('vaccination for Kenya');
+    expect(excerpt, findsOneWidget, reason: 'shows where the word is');
+    final marked = <String>[];
+    tester.widget<Text>(excerpt).textSpan!.visitChildren((span) {
+      if (span is TextSpan && span.style?.backgroundColor != null) marked.add(span.text!);
+      return true;
+    });
+    expect(marked, ['Kenya']);
+    await app.stop();
+  });
+
+  testWidgets('today looks back at the same day of the past', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await tester.runAsync(
+      () => app.container
+          .read(journalRepositoryProvider)
+          .save(JournalDraft(day: Day(2025, 7, 22), highlight: 'We moved to the sea')),
+    );
+    await app.dismissCelebrations();
+    await app.scrollTo(find.text('On this day'));
+    expect(find.textContaining('1 year ago'), findsOneWidget);
+    await app.tap(find.text('We moved to the sea'));
+    expect(app.container.read(routerProvider).state.uri.path, '/journal/2025-07-22');
+    await app.stop();
+  });
+
+  testWidgets('the statistics sum up a whole year', (tester) async {
+    final app = await AppHarness.start(tester, now: _now, samples: true);
+    await app.go('/statistics');
+    await app.tap(find.text('Year'));
+    expect(find.text('2026'), findsOneWidget);
+    expect(find.text('Your 2026'), findsOneWidget);
+    expect(find.text('Strongest month'), findsOneWidget);
+    await app.stop();
+  });
+
+  testWidgets('a value of a goal can be added for an earlier day', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    final today = Day.of(_now);
+    await tester.runAsync(
+      () => app.container
+          .read(goalRepositoryProvider)
+          .save(
+            GoalDraft(
+              title: 'Run',
+              hue: Hue.leaf,
+              startDay: today.addDays(-10),
+              tracking: GoalTracking.value,
+              targetValue: 100,
+            ),
+          ),
+    );
+    await app.settle();
+    GoalItem goal() => app.container.read(goalsProvider).value!.single;
+    await app.go('/goals/${goal().id}');
+    await app.tap(find.text('Today').last);
+    await app.tap(find.text('20').last);
+    await tester.enterText(field(0), '30');
+    await app.tap(find.text('Update value').last);
+    expect(goal().values.single.day, today.addDays(-2));
+    expect(goal().values.single.value, 30);
     await app.stop();
   });
 
@@ -98,7 +197,7 @@ void main() {
         ),
       ),
     );
-    await app.settle();
+    await app.dismissCelebrations();
     CalendarEvent event() => app.container.read(eventsProvider).value!.single;
     await app.go('/calendar');
     await app.scrollTo(find.text('Choir').first);

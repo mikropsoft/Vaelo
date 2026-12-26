@@ -110,6 +110,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपके डेटा की सुरक्षा करने वाली कुंजी नहीं पढ़ी जा सकी। कुछ भी मिटाया नहीं गया है। फ़ोन को फिर से चालू करने से अक्सर मदद मिलती है।';
 
   @override
+  String get vaultMessageKeyGone =>
+      'आपके डेटा की सुरक्षा करने वाली कुंजी अब नहीं है, इसलिए इस डेटा को अब कोई नहीं खोल सकता। इसे केवल बैकअप वापस ला सकता है।';
+
+  @override
   String get vaultMessageFull =>
       'इस फ़ोन में जगह नहीं बची है। कुछ भी मिटाया नहीं गया है। थोड़ी जगह खाली करें, फिर दोबारा कोशिश करें।';
 
@@ -793,6 +797,26 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': 'पहला $name',
+      'second': 'दूसरा $name',
+      'third': 'तीसरा $name',
+      'fourth': 'चौथा $name',
+      'other': 'आख़िरी $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day तारीख';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'पूरा होने के बाद';
+
+  @override
   String get tasksRepeatUnitDay => 'दिन';
 
   @override
@@ -809,6 +833,33 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'इन दिनों पर';
+
+  @override
+  String get tasksRepeatWhichDay => 'कौन सा दिन';
+
+  @override
+  String get tasksRepeatAfterDone => 'पूरा होने के दिन से गिनें';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'अगली तारीख उस दिन से तय होती है जब आप पूरा करते हैं, तय दिन से नहीं।';
+
+  @override
+  String get tasksRepeatEndDate => 'किसी तारीख तक';
+
+  @override
+  String get tasksRepeatEndTimes => 'कुछ बार';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बार',
+      one: 'एक बार',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'न दोहराएँ';
@@ -1584,6 +1635,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'इसमें पिछले महीने के बचे $amount शामिल हैं';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return 'बजट से $amount ज़्यादा';
   }
@@ -1613,6 +1669,19 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'सीमाएँ हर महीने लागू होती हैं। सीमा न चाहिए तो खाली छोड़ दें।';
+
+  @override
+  String get financeMonthStart => 'महीने की शुरुआत';
+
+  @override
+  String get financeMonthStartDetail =>
+      'जैसे वेतन के दिन। महीने की सारी रकम इसी से गिनी जाती है।';
+
+  @override
+  String get financeCarryOver => 'बचा हुआ आगे ले जाएँ';
+
+  @override
+  String get financeCarryOverDetail => 'पिछले महीने बजट में जो बचा, वह इस महीने में जुड़ता है।';
 
   @override
   String financeBudgetField(String name) {
@@ -1942,6 +2011,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'केवल $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day और उसके बाद';
   }
 
   @override
@@ -2704,6 +2778,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get badgeLevelTenInfo => 'स्तर 10 तक पहुँचें';
 
   @override
+  String get badgeSaveTheDate => 'तारीख पक्की';
+
+  @override
+  String get badgeSaveTheDateInfo => 'कैलेंडर में अपना पहला कार्यक्रम जोड़ें';
+
+  @override
+  String get badgeWellPlanned => 'बढ़िया योजना';
+
+  @override
+  String get badgeWellPlannedInfo => 'कैलेंडर में 25 कार्यक्रम जोड़ें';
+
+  @override
+  String get badgeEveryCoin => 'हर पैसा मायने रखता है';
+
+  @override
+  String get badgeEveryCoinInfo => 'अपनी पहली आय या खर्च लिखें';
+
+  @override
+  String get badgeClearView => 'साफ़ तस्वीर';
+
+  @override
+  String get badgeClearViewInfo => '30 अलग-अलग दिन आय या खर्च लिखें';
+
+  @override
+  String get badgeInThePlus => 'बचत में';
+
+  @override
+  String get badgeInThePlusInfo => 'ऐसा महीना पूरा करें जिसमें आय खर्च से ज़्यादा हो';
+
+  @override
   String get timelineTitle => 'जीवन रेखा';
 
   @override
@@ -2795,6 +2899,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statsMonth => 'महीना';
 
   @override
+  String get statsYear => 'साल';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'आपका $year';
+  }
+
+  @override
+  String get statsYearBest => 'सबसे अच्छा महीना';
+
+  @override
+  String get statsYearHabit => 'सबसे ज़्यादा निभाई आदत';
+
+  @override
   String get statsScore => 'उत्पादकता स्कोर';
 
   @override
@@ -2823,6 +2941,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statsTasksDone => 'हर दिन पूरे हुए';
 
   @override
+  String get statsTasksDoneMonth => 'हर महीने पूरे हुए';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$total में से $done पूरे';
   }
@@ -2843,6 +2964,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'हर दिन का फ़ोकस';
+
+  @override
+  String get statsFocusPerMonth => 'हर महीने का फ़ोकस';
 
   @override
   String get statsGoals => 'लक्ष्यों की प्रगति';
@@ -3001,6 +3125,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dashSpark => 'आज का विचार';
+
+  @override
+  String get dashMemories => 'आज के दिन';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महीने पहले',
+      one: '1 महीना पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count साल पहले',
+      one: '1 साल पहले',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'आज का पेज बदलें';
@@ -3276,6 +3425,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'हफ़्ते का पहला दिन';
+
+  @override
+  String get settingsDayHours => 'मेरा दिन';
+
+  @override
+  String get settingsDayHoursDetail => 'आज के पेज का चाप पहले समय से दूसरे समय तक चलता है।';
+
+  @override
+  String get settingsDayStart => 'मेरा दिन शुरू होता है';
+
+  @override
+  String get settingsDayEnd => 'मेरा दिन ख़त्म होता है';
 
   @override
   String get settingsLock => 'ऐप लॉक';
@@ -3610,8 +3771,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get autoBackupOff => 'आपके चुने फ़ोल्डर में हर दिन एक कॉपी सहेजता है';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'हर दिन “$folder” में। पिछली $count कॉपी रखी जाती हैं।';
+  String autoBackupOn(String folder) {
+    return 'हर दिन “$folder” में। पिछले दिनों, हफ़्तों और महीनों की कॉपी रखी जाती हैं।';
   }
 
   @override
@@ -3635,6 +3796,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'अपने आप बैकअप सहेजा नहीं जा सका। कृपया फ़ोल्डर देखें।';
+
+  @override
+  String get autoBackupLost => 'अपने आप बैकअप रुक गया है। कृपया इसे फिर से सेट करें।';
 
   @override
   String get dataPasswordTitle => 'इस बैकअप में पासवर्ड है';
@@ -3748,6 +3912,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'इस दिन की एंट्री पहले से है। पहले उसे मिटाएँ।';
+
+  @override
+  String get trashEventGone =>
+      'जिस कार्यक्रम की यह तारीख है, वह अब नहीं है। पहले उसे वापस लाएँ।';
 
   @override
   String get trashEmptyAction => 'खाली करें';

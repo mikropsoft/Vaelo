@@ -13,7 +13,7 @@ import 'package:vaelo/features/statistics/domain/data_snapshot.dart';
 
 import '../support/test_vault.dart';
 
-/// The files in test/fixtures were written by Vaelo 1.0.0 and 1.1.0.
+/// The files in test/fixtures were written by Vaelo 1.0.0, 1.1.0 and 1.2.0.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final backup = File('test/fixtures/backup_v1.json').readAsStringSync();
@@ -25,10 +25,13 @@ void main() {
       key: (value as List<dynamic>).length,
   };
 
-  void expectOldData(DataSnapshot data) {
+  void expectOldData(DataSnapshot data, {List<String> income = const []}) {
     expect(data.tasks.length, greaterThan(50));
     expect(data.subscriptions, isNotEmpty);
-    expect(data.subscriptions.every((s) => s.kind == EntryKind.expense), isTrue);
+    expect(
+      data.subscriptions.where((s) => s.kind == EntryKind.income).map((s) => s.name),
+      income,
+    );
     final weight = data.goals.singleWhere((g) => g.goal.title == 'Weigh 80 kg');
     expect(weight.goal.tracking, GoalTracking.value);
     expect(weight.values.last.value, 95);
@@ -114,6 +117,74 @@ void main() {
       await expectEverything(v);
       await v.db.close();
     });
+  });
+
+  group('data of version 1.2.0', () {
+    final backup3 = File('test/fixtures/backup_v3.json').readAsStringSync();
+
+    Future<void> expectEverything(TestVault v) async {
+      expectOldData(await v.snapshot(), income: ['Salary']);
+      for (final item in await v.trash.watchAll().first) {
+        await v.trash.restore(item.id);
+      }
+      final data = await v.snapshot();
+      // It counted in cents, and now everything is in thousandths.
+      int amount(String text) => data.entries.singleWhere((e) => e.description == text).amount;
+      expect(amount('Lamp'), 12990);
+      expect(amount('Lost receipt'), 4500, reason: 'also what was in the trash');
+      final salary = data.subscriptions.singleWhere((s) => s.name == 'Salary');
+      expect((salary.kind, salary.amount), (EntryKind.income, 2500000));
+      expect(data.budgets.singleWhere((b) => b.categoryId == null).amount, 900000);
+      final choir = data.events.singleWhere((e) => e.title == 'Choir');
+      expect(choir.skippedDays, {Day(2026, 3, 19)});
+      final rent = data.tasks.singleWhere((t) => t.task.title == 'Rent').task;
+      expect(rent.recurrence!.next(rent.dueDay!), Day(2026, 4, 30));
+      expect((rent.untilDay, rent.timesLeft), (null, null));
+    }
+
+    test('is restored completely from a backup', () async {
+      final v = TestVault();
+      await v.backup.restore(backup3);
+      final restored = rowsOf(await v.backup.export());
+      for (final MapEntry(key: table, value: rows) in rowsOf(backup3).entries) {
+        expect(restored[table], rows, reason: table);
+      }
+      await expectEverything(v);
+    });
+
+    test('is brought up to date in place', () async {
+      final folder = Directory.systemTemp.createTempSync('vaelo_upgrade');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final file = File('test/fixtures/vaelo_v3.bin').copySync('${folder.path}/vaelo.db');
+      final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
+      final counts = rowsOf(await v.backup.export());
+      for (final MapEntry(key: table, value: rows) in rowsOf(backup3).entries) {
+        expect(counts[table], rows, reason: table);
+      }
+      await expectEverything(v);
+      await v.db.close();
+    });
+  });
+
+  test('a restore never makes the lock weaker', () async {
+    final v = TestVault();
+    final open = await v.backup.export();
+    await v.settings.save(
+      (await v.settings.load()).copyWith(appLock: true, lockAfterSeconds: 0, hideContent: true),
+    );
+    await v.backup.restore(open);
+    var settings = await v.settings.load();
+    expect(
+      (settings.appLock, settings.lockAfterSeconds, settings.hideContent),
+      (true, 0, true),
+    );
+
+    // A locked backup locks an open app, as it always did.
+    final locked = await v.backup.export();
+    await v.settings.save(settings.copyWith(appLock: false, hideContent: false));
+    await v.backup.restore(locked);
+    settings = await v.settings.load();
+    expect(settings.appLock, isTrue);
   });
 
   test('numbers of deleted things are not given out again after a restore', () async {

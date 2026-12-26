@@ -8,8 +8,11 @@ import '../domain/failures.dart';
 
 /// Why the database does not open.
 enum VaultTrouble {
-  /// Its key is missing or cannot be read. Nobody can open it any more.
-  key,
+  /// Its key is missing. Nobody can open it any more.
+  keyGone,
+
+  /// Its key is there but cannot be read. That may pass.
+  keyLocked,
 
   /// The phone has no space left.
   full,
@@ -19,7 +22,8 @@ enum VaultTrouble {
   other;
 
   factory VaultTrouble.of(Object? error) => switch (error) {
-    VaultLockedFailure() => key,
+    VaultLockedFailure(keyGone: true) => keyGone,
+    VaultLockedFailure() => keyLocked,
     SqliteException(resultCode: 13) => full,
     FileSystemException(osError: OSError(errorCode: 28)) => full,
     UpgradeFailure(:final cause) => VaultTrouble.of(cause) == full ? full : upgrade,

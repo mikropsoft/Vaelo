@@ -105,7 +105,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
   late List<String> _tags = [for (final t in widget.item?.tags ?? const <Tag>[]) t.name];
 
   late final _saver = AutoSave(capture: _capture, onChanged: _onSaveState);
-  late String _lastFingerprint;
+  late Object _lastState;
   bool _toldFailure = false;
   bool _deleted = false;
 
@@ -113,7 +113,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
   void initState() {
     super.initState();
     _repository = ref.read(noteRepositoryProvider);
-    _lastFingerprint = _fingerprint;
+    _lastState = _state;
     WidgetsBinding.instance.addObserver(this);
     _title.addListener(_onEdited);
     _body.addListener(_onEdited);
@@ -163,23 +163,22 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
     checks: [for (final c in _checks) NoteCheckDraft(content: c.controller.text, done: c.done)],
   );
 
-  String get _fingerprint {
-    final d = _draft;
-    return [
-      d.title,
-      d.body,
-      d.categoryId,
-      d.hue?.name,
-      d.tags.join('\u0001'),
-      for (final c in d.checks) '${c.done}${c.content}',
-    ].join('\u0000');
-  }
+  /// What tells whether something has changed. The body counts its changes on
+  /// its own, since writing out a long text with every letter would be slow.
+  Object get _state => (
+    _title.text,
+    _body.document.changes,
+    _categoryId,
+    _hue,
+    _tags.join('\u0001'),
+    [for (final check in _checks) '${check.done}${check.controller.text}'].join('\u0000'),
+  );
 
   void _onEdited() {
     // Moving the cursor reaches this as well.
-    final fingerprint = _fingerprint;
-    if (fingerprint == _lastFingerprint) return;
-    _lastFingerprint = fingerprint;
+    final state = _state;
+    if (state == _lastState) return;
+    _lastState = state;
     final wasPending = _saver.pending;
     _saver.touch();
     if (!wasPending) setState(() {});

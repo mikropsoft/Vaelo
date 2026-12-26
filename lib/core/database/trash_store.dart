@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:sqlite3/common.dart' show SqliteException;
 
+import '../domain/day.dart';
 import '../domain/failures.dart';
 import '../domain/trash.dart';
 import '../utils/clock.dart';
@@ -88,6 +89,10 @@ class TrashStore implements TrashRepository {
     try {
       await _db.transaction(() async {
         final content = jsonDecode(item.content) as Map<String, dynamic>;
+        if (item.kind == TrashKind.eventDate) {
+          await _restoreDate(EventCut.fromJson(content));
+          return _remove(id);
+        }
         final tables = {
           for (final MapEntry(:key, :value)
               in (content['tables'] as Map<String, dynamic>).entries)
@@ -117,10 +122,55 @@ class TrashStore implements TrashRepository {
         if (item.kind == TrashKind.note) await _tags.setNoteTags(own, tags);
         await _remove(id);
       });
+    } on RestoreConflict {
+      rethrow;
     } on Object catch (error) {
       throw _isConflict(error) ? RestoreConflict(item.kind) : error;
     }
     _announce();
+  }
+
+  /// Keeps what was cut out of the repeating event [title] and returns its
+  /// place in the trash.
+  Future<int> discardDate(EventCut cut, {required String title}) => _db
+      .into(_db.trashItems)
+      .insert(
+        TrashItemsCompanion.insert(
+          kind: TrashKind.eventDate,
+          title: title,
+          content: jsonEncode(cut.toJson()),
+          schema: AppDatabase.currentSchema,
+          deletedAt: _clock().toUtc(),
+        ),
+      );
+
+  /// The dates of an event have moved, and those in the trash go along.
+  Future<void> moveDates(int event, Day Function(Day day) place) async {
+    final items = await (_db.select(
+      _db.trashItems,
+    )..where((t) => t.kind.equalsValue(TrashKind.eventDate))).get();
+    for (final item in items) {
+      final cut = EventCut.fromJson(jsonDecode(item.content) as Map<String, dynamic>);
+      if (cut.event != event) continue;
+      await (_db.update(_db.trashItems)..where((t) => t.id.equals(item.id))).write(
+        TrashItemsCompanion(content: Value(jsonEncode(cut.movedTo(place(cut.day)).toJson()))),
+      );
+    }
+  }
+
+  Future<void> _restoreDate(EventCut cut) async {
+    final event = await (_db.select(
+      _db.calendarEvents,
+    )..where((e) => e.id.equals(cut.event))).getSingleOrNull();
+    // The event may have been deleted as well, or may not repeat any more.
+    if (event == null || !event.repeats) throw const RestoreConflict(TrashKind.eventDate);
+    await (_db.update(_db.calendarEvents)..where((e) => e.id.equals(cut.event))).write(
+      cut.following
+          ? CalendarEventsCompanion(untilDay: Value(cut.until))
+          : CalendarEventsCompanion(
+              skippedDays: Value(event.skippedDays.where((day) => day != cut.day).toSet()),
+            ),
+    );
   }
 
   @override

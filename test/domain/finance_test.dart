@@ -3,6 +3,7 @@ import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/finance/domain/finance_summary.dart';
+import 'package:vaelo/features/finance/domain/money_months.dart';
 
 import '../support/test_vault.dart';
 
@@ -39,29 +40,108 @@ void main() {
   });
 
   test('typed amounts are read in many spellings', () {
-    expect(parseAmount('12.50'), 1250);
-    expect(parseAmount('12,5'), 1250);
-    expect(parseAmount('1,234.56'), 123456);
-    expect(parseAmount('1.234,56'), 123456);
-    expect(parseAmount('abc'), isNull);
+    final formats = Formats(l10n: english, currency: 'USD', use24Hour: false);
+    expect(formats.readAmount('12.50'), 12500);
+    expect(formats.readAmount('12,5'), 12500);
+    expect(formats.readAmount('1,234.56'), 1234560);
+    expect(formats.readAmount('1.234,56'), 1234560);
+    expect(formats.readAmount('0,500'), 500);
+    expect(formats.readAmount('abc'), isNull);
+  });
+
+  test('a mark with three digits behind it is read as the currency needs it', () {
+    Formats of(String code, String currency) => Formats(
+      l10n: lookupAppLocalizations(parseLocale(code)),
+      currency: currency,
+      use24Hour: true,
+    );
+    expect(of('en', 'KWD').readAmount('1.250'), 1250, reason: 'fils are thousandths');
+    expect(of('en', 'KWD').money(1250), contains('1.250'));
+    expect(of('en', 'USD').readAmount('1.250'), 1250000);
+    expect(of('tr', 'TRY').readAmount('1.250'), 1250000);
   });
 
   test('money is written for the language and currency', () {
     final formats = Formats(l10n: english, currency: 'USD', use24Hour: false);
-    expect(formats.money(123456), r'$1,234.56');
-    expect(formats.money(-500), r'−$5.00');
+    expect(formats.money(1234560), r'$1,234.56');
+    expect(formats.money(-5000), r'−$5.00');
     expect(formats.compactMoney(0), r'$0');
-    expect(formats.compactMoney(150000), r'$1.5K');
+    expect(formats.compactMoney(1500000), r'$1.5K');
   });
 
   test('an amount can be edited in the way it was typed', () {
     for (final code in ['en', 'de', 'ar', 'hi', 'zh_Hant']) {
-      final formats = Formats(
-        l10n: lookupAppLocalizations(parseLocale(code)),
-        currency: 'EUR',
-        use24Hour: true,
-      );
-      expect(parseAmount(formats.amountInput(123450)), 123450, reason: code);
+      for (final (currency, amount) in [('EUR', 1234500), ('JPY', 1234000), ('KWD', 1234567)]) {
+        final formats = Formats(
+          l10n: lookupAppLocalizations(parseLocale(code)),
+          currency: currency,
+          use24Hour: true,
+        );
+        final written = formats.amountInput(amount);
+        expect(formats.readAmount(written), amount, reason: '$code: $written');
+      }
     }
+  });
+
+  group('a month that begins on payday', () {
+    test('is named after the calendar month most of it lies in', () {
+      const late = MoneyMonths(startDay: 25);
+      expect(late.of(Day(2026, 3, 1)), DayRange(Day(2026, 2, 25), Day(2026, 3, 24)));
+      expect(late.monthOf(Day(2026, 3, 24)), Day(2026, 3, 1));
+      expect(late.monthOf(Day(2026, 3, 25)), Day(2026, 4, 1));
+      const early = MoneyMonths(startDay: 10);
+      expect(early.of(Day(2026, 3, 1)), DayRange(Day(2026, 3, 10), Day(2026, 4, 9)));
+      expect(early.monthOf(Day(2026, 3, 9)), Day(2026, 2, 1));
+    });
+
+    test('leaves no day out and counts none twice', () {
+      for (var start = 1; start <= 31; start++) {
+        final months = MoneyMonths(startDay: start);
+        var month = Day(2027, 12, 1);
+        for (var i = 0; i < 5; i++) {
+          final range = months.of(month);
+          final next = months.of(month.addMonths(1));
+          expect(next.start, range.end.addDays(1), reason: 'start $start');
+          for (final day in range.days) {
+            expect(months.monthOf(day), month, reason: 'start $start, ${day.iso}');
+          }
+          month = month.addMonths(1);
+        }
+      }
+    });
+  });
+
+  test('what is left of a budget can go to the next month', () {
+    var id = 0;
+    LedgerEntry spent(Day day, int amount) => LedgerEntry(
+      id: ++id,
+      kind: EntryKind.expense,
+      amount: amount,
+      categoryId: null,
+      description: '',
+      day: day,
+      starred: false,
+      subscriptionId: null,
+      subscriptionDue: null,
+      createdAt: DateTime.utc(2026),
+    );
+    BudgetStatus march(List<LedgerEntry> entries, {bool carryOver = true}) {
+      final months = MoneyMonths(carryOver: carryOver);
+      final range = months.of(Day(2026, 3, 1));
+      return budgetStatuses(
+        FinanceSummary(range: range, entries: entries),
+        budgets: const [Budget(id: 1, categoryId: null, amount: 100000)],
+        entries: entries,
+        months: months,
+      ).single;
+    }
+
+    final frugal = [spent(Day(2026, 2, 3), 70000), spent(Day(2026, 3, 2), 110000)];
+    expect(march(frugal).carried, 30000);
+    expect(march(frugal).level, BudgetLevel.calm);
+    expect(march(frugal, carryOver: false).level, BudgetLevel.over);
+    final wasteful = [spent(Day(2026, 2, 3), 150000), spent(Day(2026, 3, 2), 10000)];
+    expect(march(wasteful).limit, 100000, reason: 'debts are not carried over');
+    expect(march([spent(Day(2026, 3, 2), 10000)]).carried, 0, reason: 'nothing was kept');
   });
 }

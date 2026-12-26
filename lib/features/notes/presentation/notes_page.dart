@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/category_lookup.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/utils/typed_text.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/entrance.dart';
@@ -46,18 +47,22 @@ class _NotesPageState extends ConsumerState<NotesPage> {
     super.dispose();
   }
 
-  List<NoteItem> _filter(List<NoteItem> notes) => [
-    for (final item in notes)
-      if (switch (_view) {
-            _NoteView.active => !item.note.isArchived,
-            _NoteView.favorites => item.note.favorite && !item.note.isArchived,
-            _NoteView.archived => item.note.isArchived,
-          } &&
-          (_categoryId == null || item.note.categoryId == _categoryId) &&
-          (_tagId == null || item.tags.any((t) => t.id == _tagId)) &&
-          item.matches(_search.text))
-        item,
-  ];
+  List<NoteItem> _filter(List<NoteItem> notes) {
+    final search = TextSearch(_search.text);
+    final nameOf = ref.watch(categoryNamesProvider(context.l10n));
+    return [
+      for (final item in notes)
+        if (switch (_view) {
+              _NoteView.active => !item.note.isArchived,
+              _NoteView.favorites => item.note.favorite && !item.note.isArchived,
+              _NoteView.archived => item.note.isArchived,
+            } &&
+            (_categoryId == null || item.note.categoryId == _categoryId) &&
+            (_tagId == null || item.tags.any((t) => t.id == _tagId)) &&
+            search.finds(item, () => item.texts, more: nameOf(item.note.categoryId)))
+          item,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {

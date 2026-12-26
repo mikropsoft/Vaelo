@@ -60,9 +60,18 @@ class DriftFocusRepository implements FocusRepository {
             startedAt: active.startedAt.toUtc(),
             accumulatedMs: active.accumulatedMs,
             resumedAt: Value(active.resumedAt?.toUtc()),
-            taskId: Value(active.taskId),
+            taskId: Value(await _existing(active.taskId)),
           ),
         );
+  }
+
+  /// A notification may offer to go on with a task that is gone by now.
+  Future<int?> _existing(int? taskId) async {
+    if (taskId == null) return null;
+    final task = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+    return task?.id;
   }
 
   @override

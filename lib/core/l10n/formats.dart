@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../domain/day.dart';
+import '../domain/money.dart';
 import '../utils/typed_text.dart';
 import 'locales.dart';
 
@@ -38,10 +39,14 @@ class Formats {
   List<int> get weekdays => [for (var i = 0; i < 7; i++) (firstWeekday - 1 + i) % 7 + 1];
 
   static const currencies = [
-    'USD', 'EUR', 'GBP', 'TRY', 'JPY', 'CNY', 'INR', 'CAD', 'AUD', 'CHF', //
-    'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF', 'RON', 'BRL', 'MXN', 'KRW',
-    'SAR', 'AED', 'EGP', 'ZAR', 'NZD', 'SGD', 'UAH', 'RUB', 'AZN', 'IDR',
-    'VND', 'TWD', 'HKD',
+    'AED', 'ALL', 'AMD', 'ARS', 'AUD', 'AZN', 'BAM', 'BDT', 'BHD', 'BOB', //
+    'BRL', 'BYN', 'CAD', 'CHF', 'CLP', 'CNY', 'COP', 'CRC', 'CZK', 'DKK',
+    'DOP', 'DZD', 'EGP', 'EUR', 'GBP', 'GEL', 'GHS', 'GTQ', 'HKD', 'HUF',
+    'IDR', 'ILS', 'INR', 'IQD', 'ISK', 'JOD', 'JPY', 'KES', 'KRW', 'KWD',
+    'KZT', 'LBP', 'LKR', 'LYD', 'MAD', 'MDL', 'MKD', 'MXN', 'MYR', 'NGN',
+    'NOK', 'NPR', 'NZD', 'OMR', 'PEN', 'PHP', 'PKR', 'PLN', 'PYG', 'QAR',
+    'RON', 'RSD', 'RUB', 'SAR', 'SEK', 'SGD', 'THB', 'TND', 'TRY', 'TWD',
+    'UAH', 'USD', 'UYU', 'UZS', 'VND', 'ZAR',
   ];
 
   /// Whether the language is written from right to left.
@@ -62,11 +67,14 @@ class Formats {
 
   String get currencySymbol => _money.currencySymbol;
 
-  /// [hundredths] is how amounts are stored, whatever the currency.
-  String money(int hundredths, {bool signed = false}) {
-    final text = _money.format((hundredths / 100).abs());
-    if (hundredths < 0) return _signed('−', text);
-    return signed && hundredths > 0 ? _signed('+', text) : text;
+  /// Decimal places of the currency.
+  late final int _places = _money.decimalDigits ?? 2;
+
+  /// [amount] counts in parts of [amountUnit].
+  String money(int amount, {bool signed = false}) {
+    final text = _money.format((amount / amountUnit).abs());
+    if (amount < 0) return _signed('−', text);
+    return signed && amount > 0 ? _signed('+', text) : text;
   }
 
   /// In right-to-left text a sign would drift to the far end of the number, so
@@ -76,32 +84,45 @@ class Formats {
       : '$sign$text';
 
   /// Without cents, for headlines.
-  String wholeMoney(int hundredths) {
-    final text = _wholeMoney.format((hundredths / 100).abs());
-    return hundredths < 0 ? _signed('−', text) : text;
+  String wholeMoney(int amount) {
+    final text = _wholeMoney.format((amount / amountUnit).abs());
+    return amount < 0 ? _signed('−', text) : text;
   }
 
   /// For chart labels: whole amounts, shortened from one thousand.
-  String compactMoney(int hundredths) => hundredths.abs() < 100000
-      ? wholeMoney(hundredths)
-      : _compactMoney.format(hundredths / 100);
+  String compactMoney(int amount) => amount.abs() < 1000 * amountUnit
+      ? wholeMoney(amount)
+      : _compactMoney.format(amount / amountUnit);
 
   String number(num value) => _decimal.format(value);
 
   /// An amount as plain text for an input field, with this language's mark.
-  String amountInput(int hundredths) => _plain(
-    (hundredths / 100).toStringAsFixed(
-      NumberFormat.simpleCurrency(name: currency).decimalDigits ?? 2,
-    ),
-  );
+  String amountInput(int amount) => _plain((amount / amountUnit).toStringAsFixed(_places));
+
+  /// Reads what [amountInput] wrote or someone typed in its place. Three digits
+  /// after a mark are decimals only where the currency has as many.
+  int? readAmount(String raw) {
+    final value = parseDecimal(raw, decimalMark: _places == 3 ? _mark : null);
+    if (value == null || value > 9999999999) return null;
+    return (double.parse(value.toStringAsFixed(_places)) * amountUnit).round();
+  }
+
+  /// An amount as spreadsheets of this language read it.
+  String amountCell(int amount) =>
+      (amount / amountUnit).toStringAsFixed(_places).replaceFirst('.', _mark);
 
   /// The same for numbers that are not money.
   String numberInput(double value) =>
       _plain(value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value');
 
   /// Reads what [numberInput] wrote or someone typed in its place.
-  double? readNumber(String raw) =>
-      parseDecimal(raw, decimalMark: asciiDigits(_decimal.symbols.DECIMAL_SEP));
+  double? readNumber(String raw) => parseDecimal(raw, decimalMark: _mark);
+
+  /// The decimal mark in ASCII, a dot or a comma.
+  late final String _mark = asciiDigits(_decimal.symbols.DECIMAL_SEP);
+
+  /// What splits the columns of spreadsheet files where the language is spoken.
+  String get columnMark => _mark == ',' ? ';' : ',';
 
   String _plain(String text) => text.replaceFirst('.', _decimal.symbols.DECIMAL_SEP);
   String percent(double ratio) => _percent.format(ratio);
@@ -129,12 +150,16 @@ class Formats {
   String _title(String pattern, Day day) =>
       toBeginningOfSentenceCase(_day(pattern, day), locale);
 
+  /// [text] as it begins a line of its own.
+  String sentence(String text) => toBeginningOfSentenceCase(text, locale);
+
   String fullDate(Day day) => _title('yMMMMEEEEd', day);
   String weekdayDate(Day day) => _title('MMMEd', day);
   String longDay(Day day) => _title('MMMMEEEEd', day);
   String shortDate(Day day) => _day('MMMd', day);
   String date(Day day) => _day('yMMMd', day);
   String monthYear(Day day) => _title('yMMMM', day);
+  String year(Day day) => _day('y', day);
 
   /// The month as it stands inside a sentence. Slavic languages and Greek bend
   /// it there. Finnish texts add their own ending to the plain name.
@@ -144,9 +169,14 @@ class Formats {
   }
 
   String shortMonth(Day day) => _day('MMM', day);
+  String narrowMonth(Day day) => _day('MMMMM', day);
   String weekday(Day day) => _title('EEEE', day);
   String shortWeekday(Day day) => _day('E', day);
   String weekdayName(int weekday) => shortWeekday(Day(2024, 1, weekday));
+
+  /// The whole name on its own, not bent and not made to begin a line.
+  String plainWeekday(int weekday) =>
+      DateFormat.EEEE(locale).dateSymbols.STANDALONEWEEKDAYS[weekday % 7];
   String narrowWeekday(int weekday) => _day('EEEEE', Day(2024, 1, weekday));
 
   String range(DayRange range) => range.start == range.end
@@ -214,10 +244,4 @@ class Formats {
 String currencyLabel(String code) {
   final symbol = NumberFormat.simpleCurrency(name: code).currencySymbol;
   return symbol == code ? code : '$code ($symbol)';
-}
-
-/// Reads an amount typed with either a dot or a comma as decimal mark.
-int? parseAmount(String raw) {
-  final value = parseDecimal(raw);
-  return value == null || value > 9999999999 ? null : (value * 100).round();
 }

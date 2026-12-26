@@ -78,7 +78,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    final amount = parseAmount(_amount.text);
+    final amount = context.fmt.readAmount(_amount.text);
     if (amount == null || amount <= 0) return;
     await saveOnce(() => _store(amount));
   }
@@ -117,7 +117,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
     final navigator = Navigator.of(context);
     final template = LedgerDraft(
       kind: _kind,
-      amount: parseAmount(_amount.text) ?? 0,
+      amount: context.fmt.readAmount(_amount.text) ?? 0,
       categoryId: _categoryId,
       description: _description.text,
       day: _day,
@@ -130,7 +130,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final today = ref.watch(todayProvider);
-    final amount = parseAmount(_amount.text);
+    final amount = context.fmt.readAmount(_amount.text);
     final booked = _entry?.subscriptionDue != null;
     final categories = ref.watch(
       categoriesOfProvider(

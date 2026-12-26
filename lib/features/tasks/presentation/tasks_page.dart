@@ -117,7 +117,12 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     final now = ref.watch(nowProvider);
     final order = ref.watch(settingsProvider.select((s) => s.taskOrder));
     ref.listen(tasksProvider, (_, _) => _pendingOrder = null);
-    final visible = filter.apply(tasks.value ?? const [], now, order: order);
+    final visible = filter.apply(
+      tasks.value ?? const [],
+      now,
+      order: order,
+      categoryName: ref.watch(categoryNamesProvider(l10n)),
+    );
     final picked = _picked;
     final chosen = [
       for (final item in visible)

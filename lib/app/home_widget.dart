@@ -1,30 +1,33 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
-import '../../features/calendar/domain/agenda.dart';
-import '../../features/dashboard/domain/today_overview.dart';
-import '../../features/settings/domain/app_settings.dart';
-import '../../features/statistics/domain/data_snapshot.dart';
-import '../../features/tasks/domain/task.dart';
-import '../domain/day.dart';
-import '../l10n/formats.dart';
-import '../notifications/planned_reminder.dart';
-import '../providers/providers.dart';
+import '../core/domain/day.dart';
+import '../core/l10n/formats.dart';
+import '../core/notifications/planned_reminder.dart';
+import '../core/providers/providers.dart';
+import '../core/system/system_bridge.dart';
+import '../features/calendar/domain/agenda.dart';
+import '../features/dashboard/domain/today_overview.dart';
+import '../features/dashboard/presentation/create_sheet.dart' show quickEntry;
+import '../features/settings/domain/app_settings.dart';
+import '../features/statistics/domain/data_snapshot.dart';
+import '../features/tasks/domain/task.dart';
 
-/// Feeds the widget on the home screen.
+/// Feeds the widgets on the home screen.
 ///
-/// TodayWidget.kt draws it from a small file with the next days, also while
+/// VaeloWidget.kt draws them from a small file with the next days, also while
 /// the app is closed, and ticks things off through the same way as the buttons
 /// on reminders. The file only exists while there is a widget.
 class HomeWidget {
   HomeWidget(this._ref);
 
-  /// Shared with TodayWidget.kt.
+  /// Shared with WidgetFile.kt.
   static const fileName = 'home_widget.json';
   static const markerName = 'home_widget.on';
 
@@ -96,16 +99,55 @@ class HomeWidget {
             for (final item in open.take(_lines))
               {..._when(item, day, formats), 'title': _title(item, day), ..._tap(item, day)},
           ],
+        'habits': _habits(data, day, formats, hidden: hidden),
       };
     }
 
     return {
-      'add': l10n.tasksNew,
+      'entries': {
+        for (final entry in AppEntry.values)
+          if (entry.starts) entry.name: quickEntry(entry, l10n).label,
+      },
       'stale': l10n.widgetStale,
       'days': {
         for (var offset = 0; offset < _days; offset++)
           data.today.addDays(offset).iso: page(offset),
       },
+    };
+  }
+
+  /// The widget with the habits keeps showing those that are done, below what
+  /// is still open.
+  static Map<String, Object?> _habits(
+    DataSnapshot data,
+    Day day,
+    Formats formats, {
+    required bool hidden,
+  }) {
+    final l10n = formats.l10n;
+    final habits = agendaFor(
+      data,
+      day,
+      kinds: const {AgendaKind.habit},
+    ).whereType<HabitAgenda>().toList();
+    final (done, open) = (
+      [...habits.where((item) => item.progress.isDoneOn(day))],
+      [...habits.where((item) => !item.progress.isDoneOn(day))],
+    );
+    return {
+      'title': l10n.navHabits,
+      if (habits.isNotEmpty) 'count': '${done.length}/${habits.length}',
+      if (habits.isEmpty)
+        'message': l10n.widgetFree
+      else if (hidden)
+        'message': open.isEmpty ? l10n.widgetAllDone : l10n.widgetOpenCount(open.length)
+      else
+        'items': [
+          for (final item in open.take(_lines))
+            {'title': _title(item, day), ..._tap(item, day)},
+          for (final item in done.take(max(0, _lines - open.length)))
+            {'title': _title(item, day), 'done': true},
+        ],
     };
   }
 

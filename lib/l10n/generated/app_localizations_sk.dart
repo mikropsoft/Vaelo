@@ -110,6 +110,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Kľúč, ktorý chráni vaše dáta, sa nepodarilo prečítať. Nič nebolo odstránené. Často pomôže reštartovať telefón.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Kľúč, ktorý chráni vaše dáta, už neexistuje, takže ich nikto nemôže otvoriť. Vrátiť ich môže len záloha.';
+
+  @override
   String get vaultMessageFull =>
       'V telefóne už nie je miesto. Nič nebolo odstránené. Uvoľnite trochu miesta a skúste to znova.';
 
@@ -806,6 +810,56 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'wed': 'prvá',
+      'sat': 'prvá',
+      'sun': 'prvá',
+      'other': 'prvý',
+    });
+    String _temp1 = intl.Intl.selectLogic(day, {
+      'wed': 'druhá',
+      'sat': 'druhá',
+      'sun': 'druhá',
+      'other': 'druhý',
+    });
+    String _temp2 = intl.Intl.selectLogic(day, {
+      'wed': 'tretia',
+      'sat': 'tretia',
+      'sun': 'tretia',
+      'other': 'tretí',
+    });
+    String _temp3 = intl.Intl.selectLogic(day, {
+      'wed': 'štvrtá',
+      'sat': 'štvrtá',
+      'sun': 'štvrtá',
+      'other': 'štvrtý',
+    });
+    String _temp4 = intl.Intl.selectLogic(day, {
+      'wed': 'posledná',
+      'sat': 'posledná',
+      'sun': 'posledná',
+      'other': 'posledný',
+    });
+    String _temp5 = intl.Intl.selectLogic(nth, {
+      'first': '$_temp0 $name',
+      'second': '$_temp1 $name',
+      'third': '$_temp2 $name',
+      'fourth': '$_temp3 $name',
+      'other': '$_temp4 $name',
+    });
+    return '$_temp5';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day. deň';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'po dokončení';
+
+  @override
   String get tasksRepeatUnitDay => 'Deň';
 
   @override
@@ -822,6 +876,35 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'V tieto dni';
+
+  @override
+  String get tasksRepeatWhichDay => 'Ktorý deň';
+
+  @override
+  String get tasksRepeatAfterDone => 'Počítať od dokončenia';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Ďalší termín sa riadi dňom dokončenia, nie plánovaným dňom.';
+
+  @override
+  String get tasksRepeatEndDate => 'Do určitého dátumu';
+
+  @override
+  String get tasksRepeatEndTimes => 'Určitý počet';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-krát',
+      many: '$count-krát',
+      few: '$count-krát',
+      one: 'Raz',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Neopakovať';
@@ -1624,6 +1707,11 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Vrátane $amount z minulého mesiaca';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount nad rozpočet';
   }
@@ -1654,6 +1742,20 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Limity platia pre každý mesiac. Ak limit nechcete, nechajte pole prázdne.';
+
+  @override
+  String get financeMonthStart => 'Mesiac sa začína';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Napríklad v deň výplaty. Riadia sa tým všetky sumy mesiaca.';
+
+  @override
+  String get financeCarryOver => 'Prenášať zvyšok';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Čo z rozpočtu minulý mesiac zostalo, pripočíta sa k tomuto mesiacu.';
 
   @override
   String financeBudgetField(String name) {
@@ -1987,6 +2089,11 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Len $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day a neskôr';
   }
 
   @override
@@ -2766,6 +2873,36 @@ class AppLocalizationsSk extends AppLocalizations {
   String get badgeLevelTenInfo => 'Dosiahnite úroveň 10';
 
   @override
+  String get badgeSaveTheDate => 'Dátum v diári';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Pridajte do kalendára prvú udalosť';
+
+  @override
+  String get badgeWellPlanned => 'Dobre naplánované';
+
+  @override
+  String get badgeWellPlannedInfo => 'Pridajte do kalendára 25 udalostí';
+
+  @override
+  String get badgeEveryCoin => 'Každý cent sa počíta';
+
+  @override
+  String get badgeEveryCoinInfo => 'Zapíšte prvý príjem alebo výdavok';
+
+  @override
+  String get badgeClearView => 'Jasný prehľad';
+
+  @override
+  String get badgeClearViewInfo => 'Zapíšte príjmy alebo výdavky v 30 rôznych dňoch';
+
+  @override
+  String get badgeInThePlus => 'V pluse';
+
+  @override
+  String get badgeInThePlusInfo => 'Ukončite mesiac s vyššími príjmami ako výdavkami';
+
+  @override
   String get timelineTitle => 'Línia života';
 
   @override
@@ -2859,6 +2996,20 @@ class AppLocalizationsSk extends AppLocalizations {
   String get statsMonth => 'Mesiac';
 
   @override
+  String get statsYear => 'Rok';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Váš rok $year';
+  }
+
+  @override
+  String get statsYearBest => 'Najsilnejší mesiac';
+
+  @override
+  String get statsYearHabit => 'Najvernejší návyk';
+
+  @override
   String get statsScore => 'Produktivita';
 
   @override
@@ -2888,6 +3039,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get statsTasksDone => 'Dokončené za deň';
 
   @override
+  String get statsTasksDoneMonth => 'Dokončené za mesiac';
+
+  @override
   String statsDoneOf(String done, String total) {
     return 'Hotovo $done z $total';
   }
@@ -2908,6 +3062,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Sústredenie za deň';
+
+  @override
+  String get statsFocusPerMonth => 'Sústredenie za mesiac';
 
   @override
   String get statsGoals => 'Pokrok cieľov';
@@ -3071,6 +3228,35 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dashSpark => 'Myšlienka na dnes';
+
+  @override
+  String get dashMemories => 'V tento deň';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pred $count mesiacmi',
+      many: 'Pred $count mesiacmi',
+      few: 'Pred $count mesiacmi',
+      one: 'Pred 1 mesiacom',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pred $count rokmi',
+      many: 'Pred $count rokmi',
+      few: 'Pred $count rokmi',
+      one: 'Pred 1 rokom',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Prispôsobiť Dnes';
@@ -3355,6 +3541,18 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Týždeň sa začína';
+
+  @override
+  String get settingsDayHours => 'Môj deň';
+
+  @override
+  String get settingsDayHoursDetail => 'Oblúk na stránke Dnes vedie od prvého času k druhému.';
+
+  @override
+  String get settingsDayStart => 'Môj deň sa začína o';
+
+  @override
+  String get settingsDayEnd => 'Môj deň sa končí o';
 
   @override
   String get settingsLock => 'Zámok aplikácie';
@@ -3714,8 +3912,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get autoBackupOff => 'Každý deň uloží kópiu do priečinka, ktorý vyberiete';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Každý deň do „$folder“. Uchováva sa posledných $count kópií.';
+  String autoBackupOn(String folder) {
+    return 'Každý deň do „$folder“. Uchovávajú sa kópie z posledných dní, týždňov a mesiacov.';
   }
 
   @override
@@ -3740,6 +3938,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get autoBackupToast =>
       'Automatickú zálohu sa nepodarilo uložiť. Skontrolujte prosím priečinok.';
+
+  @override
+  String get autoBackupLost =>
+      'Automatické zálohovanie sa zastavilo. Nastavte ho prosím znova.';
 
   @override
   String get dataPasswordTitle => 'Táto záloha má heslo';
@@ -3861,6 +4063,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Pre tento deň už záznam existuje. Najprv odstráňte ten.';
+
+  @override
+  String get trashEventGone =>
+      'Udalosť, ku ktorej tento termín patrí, už neexistuje. Najprv obnovte ju.';
 
   @override
   String get trashEmptyAction => 'Vysypať';

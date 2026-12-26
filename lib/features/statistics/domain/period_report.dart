@@ -120,7 +120,7 @@ class PeriodReport {
       journal.isEmpty;
 
   /// 0 to 100, a weighted mean of tasks (40), habits (30), focus (20) and
-  /// journal (10). Areas the user does not use are left out of the mean.
+  /// journal (10). Areas the user does not use at that time are left out.
   late final int? score = () {
     if (elapsedDays == 0) return null;
     var weight = 0.0;
@@ -133,16 +133,24 @@ class PeriodReport {
 
     add(taskRate, 40);
     add(habitRate, 30);
-    if (_usedBefore(data.sessions.map((s) => s.day))) {
-      add(focusMinutes / (data.focusPlan.dailyGoalMinutes * elapsedDays), 20);
+    if (_daysInUse(data.sessions.map((s) => s.day)) case final days?) {
+      add(focusMinutes / (data.focusPlan.dailyGoalMinutes * days), 20);
     }
-    if (_usedBefore(data.journal.map((j) => j.entry.day))) {
-      add(journal.length / elapsedDays, 10);
+    if (_daysInUse(data.journal.map((j) => j.entry.day)) case final days?) {
+      add(journal.length / days, 10);
     }
     return weight == 0 ? null : (total / weight * 100).round();
   }();
 
-  bool _usedBefore(Iterable<Day> days) => days.any((d) => !d.isAfter(range.end));
+  /// How many days so far something was in use that was done on [days]. Those
+  /// before the first time do not count as missed. Null if it was neither done
+  /// in the range nor in the four weeks before, because trying it out once must
+  /// not lower every score from then on.
+  int? _daysInUse(Iterable<Day> days) {
+    final from = range.start.addDays(-28);
+    if (!days.any((day) => !day.isBefore(from) && !day.isAfter(_end))) return null;
+    return _end.difference(Day.max(range.start, days.reduce(Day.min))) + 1;
+  }
 
   PeriodReport on(Day day) => PeriodReport(data, DayRange.single(day));
 }

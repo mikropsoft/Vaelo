@@ -1,3 +1,5 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    show NotificationResponse;
 import 'package:vaelo/core/notifications/notification_gateway.dart';
 import 'package:vaelo/core/notifications/reminder_planner.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
@@ -18,7 +20,10 @@ class FakeNotificationGateway implements NotificationGateway {
   final List<({int id, String title, String body, String route})> shown = [];
 
   @override
-  Future<void> initialize({required void Function(String route) onOpen}) async {
+  Future<void> initialize({
+    required void Function(String route) onOpen,
+    required void Function(NotificationResponse response) onButton,
+  }) async {
     this.onOpen = onOpen;
   }
 

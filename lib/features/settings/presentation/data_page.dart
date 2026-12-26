@@ -108,7 +108,7 @@ class _DataPageState extends ConsumerState<DataPage> {
     final backup = ref.read(autoBackupProvider.notifier);
     final state = await ref.read(autoBackupProvider.future);
     if (!mounted) return;
-    if (state == null) return _chooseAutoBackup();
+    if (state == null || state.lost) return _chooseAutoBackup();
     final choice = await pickOption<_AutoChoice>(
       context,
       title: l10n.autoBackup,
@@ -134,7 +134,7 @@ class _DataPageState extends ConsumerState<DataPage> {
       case _AutoChoice.change:
         await _chooseAutoBackup();
       case _AutoChoice.stop:
-        await backup.turnOff();
+        if (await ownerAgrees(ref)) await backup.turnOff();
     }
   });
 
@@ -173,7 +173,7 @@ class _DataPageState extends ConsumerState<DataPage> {
       confirmLabel: l10n.dataRestoreConfirm,
       icon: VIcon.download,
     );
-    if (!ok) return;
+    if (!ok || !await ownerAgrees(ref)) return;
     await _replacing(() async {
       await service.restore(backup.json);
       await update((s) => s.copyWith(lastBackup: () => day));
@@ -191,7 +191,7 @@ class _DataPageState extends ConsumerState<DataPage> {
       confirmLabel: l10n.dataRestoreConfirm,
       icon: VIcon.repeat,
     );
-    if (!ok) return;
+    if (!ok || !await ownerAgrees(ref)) return;
     await _replacing(service.undoRestore);
     if (mounted) Toasts.show(context, l10n.dataRestored, icon: VIcon.shield);
   });
@@ -211,7 +211,7 @@ class _DataPageState extends ConsumerState<DataPage> {
       confirmLabel: l10n.dataRestoreConfirm,
       icon: VIcon.repeat,
     );
-    if (!ok) return;
+    if (!ok || !await ownerAgrees(ref)) return;
     final old = AppDatabase(asides.open(since));
     final String json;
     try {
@@ -289,7 +289,11 @@ class _DataPageState extends ConsumerState<DataPage> {
     final files = ref.read(fileStoreProvider);
     final events = ref.read(eventsProvider).value ?? const [];
     if (events.isEmpty) return Toasts.show(context, l10n.exportNothing, icon: VIcon.info);
-    final file = writeIcs(events, now: ref.read(clockProvider)());
+    final file = writeIcs(
+      events,
+      now: ref.read(clockProvider)(),
+      allDayMinutes: ref.read(settingsProvider).allDayReminderMinutes,
+    );
     final name = 'vaelo-calendar-${ref.read(todayProvider).iso}.ics';
     if (!await ownerAgrees(ref)) return;
     final saved = await files.save(name, utf8.encode(file), mimeType: 'text/calendar');
@@ -302,7 +306,11 @@ class _DataPageState extends ConsumerState<DataPage> {
     final before = ref.read(eventsProvider).value ?? const [];
     final bytes = await ref.read(fileStoreProvider).open();
     if (bytes == null || !mounted) return;
-    final found = readIcs(utf8.decode(bytes, allowMalformed: true), clock: clockOfZone);
+    final found = readIcs(
+      utf8.decode(bytes, allowMalformed: true),
+      clock: clockOfZone,
+      allDayMinutes: ref.read(settingsProvider).allDayReminderMinutes,
+    );
     if (found == null) {
       return Toasts.show(context, l10n.calendarFileError, icon: VIcon.alert);
     }
@@ -404,8 +412,9 @@ class _DataPageState extends ConsumerState<DataPage> {
                 label: l10n.autoBackup,
                 detail: switch (auto) {
                   null => l10n.autoBackupOff,
+                  AutoBackupState(lost: true) => l10n.autoBackupLost,
                   AutoBackupState(failedDay: _?) => l10n.autoBackupFailed,
-                  AutoBackupState(:final name) => l10n.autoBackupOn(name, AutoBackup.keep),
+                  AutoBackupState(:final name) => l10n.autoBackupOn(name),
                 },
                 value: auto == null
                     ? l10n.settingsNotificationsOff

@@ -110,6 +110,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Ключът, който пази данните ви, не можа да се прочете. Нищо не е изтрито. Често помага рестартиране на телефона.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Ключът, който пази данните ви, вече го няма, затова никой не може да ги отвори. Само резервно копие може да ги върне.';
+
+  @override
   String get vaultMessageFull =>
       'На телефона няма повече място. Нищо не е изтрито. Освободете малко място и опитайте отново.';
 
@@ -790,6 +794,56 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'wed': 'първа',
+      'sat': 'първа',
+      'sun': 'първа',
+      'other': 'първи',
+    });
+    String _temp1 = intl.Intl.selectLogic(day, {
+      'wed': 'втора',
+      'sat': 'втора',
+      'sun': 'втора',
+      'other': 'втори',
+    });
+    String _temp2 = intl.Intl.selectLogic(day, {
+      'wed': 'трета',
+      'sat': 'трета',
+      'sun': 'трета',
+      'other': 'трети',
+    });
+    String _temp3 = intl.Intl.selectLogic(day, {
+      'wed': 'четвърта',
+      'sat': 'четвърта',
+      'sun': 'четвърта',
+      'other': 'четвърти',
+    });
+    String _temp4 = intl.Intl.selectLogic(day, {
+      'wed': 'последна',
+      'sat': 'последна',
+      'sun': 'последна',
+      'other': 'последен',
+    });
+    String _temp5 = intl.Intl.selectLogic(nth, {
+      'first': '$_temp0 $name',
+      'second': '$_temp1 $name',
+      'third': '$_temp2 $name',
+      'fourth': '$_temp3 $name',
+      'other': '$_temp4 $name',
+    });
+    return '$_temp5';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return 'Ден $day';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'след изпълнението';
+
+  @override
   String get tasksRepeatUnitDay => 'Ден';
 
   @override
@@ -806,6 +860,33 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'В тези дни';
+
+  @override
+  String get tasksRepeatWhichDay => 'Кой ден';
+
+  @override
+  String get tasksRepeatAfterDone => 'Брой от изпълнението';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Следващата дата зависи от деня, в който приключите, а не от планирания.';
+
+  @override
+  String get tasksRepeatEndDate => 'До дата';
+
+  @override
+  String get tasksRepeatEndTimes => 'Определен брой пъти';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пъти',
+      one: 'Веднъж',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Не повтаряй';
@@ -1592,6 +1673,11 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Включва $amount, останали от миналия месец';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount над бюджета';
   }
@@ -1622,6 +1708,20 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Лимитите важат за всеки месец. Оставете полето празно, ако не искате лимит.';
+
+  @override
+  String get financeMonthStart => 'Месецът започва на';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Например в деня на заплатата. Всички суми за месеца се броят от него.';
+
+  @override
+  String get financeCarryOver => 'Прехвърляй остатъка';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Каквото е останало от бюджета миналия месец, се добавя към този.';
 
   @override
   String financeBudgetField(String name) {
@@ -1951,6 +2051,11 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Само $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day и по-късно';
   }
 
   @override
@@ -2719,6 +2824,36 @@ class AppLocalizationsBg extends AppLocalizations {
   String get badgeLevelTenInfo => 'Стигнете ниво 10';
 
   @override
+  String get badgeSaveTheDate => 'Запазена дата';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Добавете първото си събитие в календара';
+
+  @override
+  String get badgeWellPlanned => 'Добре планирано';
+
+  @override
+  String get badgeWellPlannedInfo => 'Добавете 25 събития в календара';
+
+  @override
+  String get badgeEveryCoin => 'Всяка стотинка е важна';
+
+  @override
+  String get badgeEveryCoinInfo => 'Запишете първия си приход или разход';
+
+  @override
+  String get badgeClearView => 'Ясна картина';
+
+  @override
+  String get badgeClearViewInfo => 'Записвайте приходи или разходи в 30 различни дни';
+
+  @override
+  String get badgeInThePlus => 'На плюс';
+
+  @override
+  String get badgeInThePlusInfo => 'Завършете месец с повече приходи, отколкото разходи';
+
+  @override
   String get timelineTitle => 'Линия на живота';
 
   @override
@@ -2811,6 +2946,20 @@ class AppLocalizationsBg extends AppLocalizations {
   String get statsMonth => 'Месец';
 
   @override
+  String get statsYear => 'Година';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Вашата $year';
+  }
+
+  @override
+  String get statsYearBest => 'Най-силен месец';
+
+  @override
+  String get statsYearHabit => 'Най-спазван навик';
+
+  @override
   String get statsScore => 'Продуктивност';
 
   @override
@@ -2840,6 +2989,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get statsTasksDone => 'Завършени на ден';
 
   @override
+  String get statsTasksDoneMonth => 'Завършени на месец';
+
+  @override
   String statsDoneOf(String done, String total) {
     return 'Готови $done от $total';
   }
@@ -2860,6 +3012,9 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Фокус на ден';
+
+  @override
+  String get statsFocusPerMonth => 'Фокус на месец';
 
   @override
   String get statsGoals => 'Напредък на целите';
@@ -3019,6 +3174,31 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get dashSpark => 'Мисъл за днес';
+
+  @override
+  String get dashMemories => 'На този ден';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Преди $count месеца',
+      one: 'Преди 1 месец',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Преди $count години',
+      one: 'Преди 1 година',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Персонализирай Днес';
@@ -3296,6 +3476,18 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Седмицата започва в';
+
+  @override
+  String get settingsDayHours => 'Моят ден';
+
+  @override
+  String get settingsDayHoursDetail => 'Дъгата в Днес върви от първия до втория час.';
+
+  @override
+  String get settingsDayStart => 'Денят ми започва в';
+
+  @override
+  String get settingsDayEnd => 'Денят ми свършва в';
 
   @override
   String get settingsLock => 'Заключване на приложението';
@@ -3643,8 +3835,8 @@ class AppLocalizationsBg extends AppLocalizations {
   String get autoBackupOff => 'Запазва всеки ден копие в избрана от вас папка';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Всеки ден в „$folder“. Пазят се последните $count копия.';
+  String autoBackupOn(String folder) {
+    return 'Всеки ден в „$folder“. Пазят се копия от последните дни, седмици и месеци.';
   }
 
   @override
@@ -3669,6 +3861,9 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get autoBackupToast =>
       'Автоматичното копие не можа да се запази. Моля, проверете папката.';
+
+  @override
+  String get autoBackupLost => 'Автоматичното копие спря. Моля, настройте го отново.';
 
   @override
   String get dataPasswordTitle => 'Това копие има парола';
@@ -3788,6 +3983,10 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'За този ден вече има запис. Първо изтрийте него.';
+
+  @override
+  String get trashEventGone =>
+      'Събитието, към което принадлежи тази дата, вече го няма. Първо върнете него.';
 
   @override
   String get trashEmptyAction => 'Изпразни';

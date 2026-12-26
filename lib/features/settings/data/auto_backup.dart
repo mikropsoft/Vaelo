@@ -1,16 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
-import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/database/key_store.dart';
+import '../../../core/database/open_database.dart';
 import '../../../core/database/sealed_backup.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/files/folder_store.dart';
 import '../../../core/providers/providers.dart';
+import '../domain/backup_history.dart';
 
 /// Where the automatic backup goes and how it went the last time.
 class AutoBackupState {
@@ -20,7 +21,11 @@ class AutoBackupState {
     required this.sealed,
     this.lastDay,
     this.failedDay,
+    this.lost = false,
   });
+
+  /// It was on, but nobody knows any more where the copies went.
+  const AutoBackupState.lost() : this(folder: '', name: '', sealed: false, lost: true);
 
   factory AutoBackupState.fromJson(Map<String, dynamic> json) => AutoBackupState(
     folder: json['folder'] as String,
@@ -28,6 +33,7 @@ class AutoBackupState {
     sealed: json['sealed'] as bool,
     lastDay: Day.tryParse(json['lastDay'] as String? ?? ''),
     failedDay: Day.tryParse(json['failedDay'] as String? ?? ''),
+    lost: json['lost'] == true,
   );
 
   final String folder;
@@ -40,12 +46,17 @@ class AutoBackupState {
   /// Set while the last try has failed.
   final Day? failedDay;
 
-  AutoBackupState after({Day? saved, Day? failed}) => AutoBackupState(
+  /// Whether the folder or the password got lost, so that only the user can get
+  /// it going again.
+  final bool lost;
+
+  AutoBackupState after({Day? saved, Day? failed, bool lost = false}) => AutoBackupState(
     folder: folder,
     name: name,
     sealed: sealed,
     lastDay: saved ?? lastDay,
     failedDay: failed,
+    lost: lost,
   );
 
   Map<String, Object?> toJson() => {
@@ -54,6 +65,7 @@ class AutoBackupState {
     'sealed': sealed,
     'lastDay': ?lastDay?.iso,
     'failedDay': ?failedDay?.iso,
+    if (lost) 'lost': true,
   };
 }
 
@@ -66,11 +78,6 @@ enum AutoBackupResult { saved, notNeeded, failed }
 class AutoBackup extends AsyncNotifier<AutoBackupState?> {
   static const fileName = 'auto_backup.json';
   static const _passwordKey = 'vaelo_auto_backup_password';
-  static const _storage = FlutterSecureStorage();
-
-  /// How many copies stay in the folder.
-  static const keep = 7;
-  static final _ownName = RegExp(r'^vaelo-auto-\d{4}-\d{2}-\d{2}\.(json|vaelo)$');
 
   bool _running = false;
 
@@ -83,17 +90,24 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
         jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
       );
     } on Object {
-      return null;
+      return const AutoBackupState.lost();
     }
   }
 
   Future<File> _file() async =>
       File(p.join((await ref.read(appFolderProvider)()).path, fileName));
 
+  /// The password lies where the key of the database is.
+  Future<FlutterSecureStorage> _secrets() async =>
+      secretStorage(roomOf(await ref.read(appFolderProvider)(), vaultFileName));
+
   Future<void> _store(AutoBackupState? next) async {
     final file = await _file();
     if (next != null) {
-      file.writeAsStringSync(jsonEncode(next.toJson()), flush: true);
+      // Half a file would look as if the backup had never been turned on.
+      (File(
+        '${file.path}.new',
+      )..writeAsStringSync(jsonEncode(next.toJson()), flush: true)).renameSync(file.path);
     } else if (file.existsSync()) {
       file.deleteSync();
     }
@@ -117,10 +131,11 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
       if (picked.folder != before?.folder) await _release(picked.folder);
       return false;
     }
+    final secrets = await _secrets();
     if (next.sealed) {
-      await _storage.write(key: _passwordKey, value: password);
+      await secrets.write(key: _passwordKey, value: password);
     } else {
-      await _storage.delete(key: _passwordKey);
+      await secrets.delete(key: _passwordKey);
     }
     await _store(next);
     if (before != null && before.folder != next.folder) await _release(before.folder);
@@ -133,11 +148,16 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
     final before = await future;
     if (before == null) return;
     await _store(null);
-    await _storage.delete(key: _passwordKey);
     await _release(before.folder);
+    try {
+      await (await _secrets()).delete(key: _passwordKey);
+    } on Object {
+      // Nothing uses it any more.
+    }
   }
 
   Future<void> _release(String folder) async {
+    if (folder.isEmpty) return;
     try {
       await ref.read(folderStoreProvider).release(folder);
     } on Object {
@@ -152,10 +172,17 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
     if (before == null || _running || !force && before.lastDay == today) {
       return AutoBackupResult.notNeeded;
     }
+    if (before.lost) {
+      await _store(before.after(failed: today, lost: true));
+      return AutoBackupResult.failed;
+    }
     _running = true;
     try {
-      final password = before.sealed ? await _storage.read(key: _passwordKey) : '';
-      if (password == null) throw StateError('The password of the backup is gone');
+      final password = before.sealed ? await (await _secrets()).read(key: _passwordKey) : '';
+      if (password == null) {
+        await _store(before.after(failed: today, lost: true));
+        return AutoBackupResult.failed;
+      }
       await _save(before, today, password);
       await _store(before.after(saved: today));
     } on Object {
@@ -176,14 +203,13 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
     final json = await ref.read(backupServiceProvider).export();
     await folders.write(
       target.folder,
-      'vaelo-auto-${today.iso}.${target.sealed ? SealedBackup.extension : 'json'}',
+      BackupHistory.nameFor(today, target.sealed ? SealedBackup.extension : 'json'),
       target.sealed
           ? await SealedBackup.seal(json, password, await ref.read(scratchFolderProvider)())
           : utf8.encode(json),
       mimeType: target.sealed ? 'application/octet-stream' : 'application/json',
     );
-    final own = (await folders.names(target.folder)).where(_ownName.hasMatch).sorted();
-    for (final name in own.take(max(0, own.length - keep))) {
+    for (final name in BackupHistory.outdated(await folders.names(target.folder))) {
       await folders.delete(target.folder, name);
     }
   }

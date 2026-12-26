@@ -6,8 +6,14 @@ sealed class VaeloFailure implements Exception {
 }
 
 class VaultLockedFailure extends VaeloFailure {
-  const VaultLockedFailure(this.cause);
+  const VaultLockedFailure(this.cause) : keyGone = false;
+  const VaultLockedFailure.keyGone(this.cause) : keyGone = true;
+
   final Object cause;
+
+  /// Whether there is no key at all, as opposed to one that cannot be read at
+  /// the moment.
+  final bool keyGone;
 
   @override
   String toString() => 'VaultLockedFailure: $cause';

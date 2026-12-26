@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
+import 'package:vaelo/core/domain/failures.dart';
 import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/core/l10n/formats.dart';
 import 'package:vaelo/features/achievements/domain/experience.dart';
@@ -90,12 +91,96 @@ void main() {
       final v = TestVault();
       final id = await v.events.save(lesson(v));
       final second = v.today.addDays(7);
-      await v.events.skip(id, second);
+      final cut = await v.events.deleteDate(id, second);
       expect(await days(v), hasLength(5));
       expect(await days(v), isNot(contains(second)));
-      await v.events.save(lesson(v, id: id));
+      await v.events.saveSeries(lesson(v, id: id), from: v.today);
       expect(await days(v), isNot(contains(second)), reason: 'also after an edit');
-      await v.events.undoSkip(id, second);
+      await v.trash.restore(cut!);
+      expect(await days(v), hasLength(6));
+      expect(await v.trash.watchAll().first, isEmpty);
+    });
+
+    test('keeps its deleted dates when the whole series moves', () async {
+      final v = TestVault();
+      final id = await v.events.save(lesson(v, until: v.today.addDays(28)));
+      final cut = await v.events.deleteDate(id, v.today.addDays(7));
+      final there = v.today.addDays(1);
+      // The third date is dragged to the next day, and all others follow.
+      await v.events.saveSeries(
+        EventDraft(
+          id: id,
+          title: 'Lesson',
+          startDay: v.today.addDays(15),
+          endDay: v.today.addDays(15),
+          startMinutes: 600,
+          endMinutes: 660,
+          hue: Hue.sky,
+          recurrence: const Recurrence(unit: RecurrenceUnit.weekly),
+          untilDay: v.today.addDays(28),
+        ),
+        from: v.today.addDays(14),
+      );
+      expect(await days(v), [
+        for (final week in [0, 2, 3, 4]) there.addDays(week * 7),
+      ]);
+      await v.trash.restore(cut!);
+      expect(await days(v), contains(there.addDays(7)), reason: 'where the others are now');
+    });
+
+    test('can change from one of its dates on', () async {
+      final v = TestVault();
+      final id = await v.events.save(lesson(v));
+      await v.events.deleteDate(id, v.today.addDays(28));
+      final third = v.today.addDays(14);
+      final next = await v.events.saveFollowing(
+        EventDraft(
+          id: id,
+          title: 'New room',
+          startDay: third.addDays(1),
+          endDay: third.addDays(1),
+          hue: Hue.sky,
+          recurrence: const Recurrence(unit: RecurrenceUnit.weekly),
+        ),
+        from: third,
+      );
+      expect(next, isNot(id));
+      final events = await v.events.watchAll().first;
+      List<Day> of(int id) => [
+        for (final date
+            in events
+                .firstWhere((e) => e.id == id)
+                .within(DayRange(v.today, v.today.addDays(36))))
+          date.startDay,
+      ];
+      expect(of(id), [v.today, v.today.addDays(7)]);
+      expect(of(next), [
+        for (final days in [15, 22, 36]) v.today.addDays(days),
+      ]);
+    });
+
+    test('can end before one of its dates and go on again', () async {
+      final v = TestVault();
+      final id = await v.events.save(lesson(v, until: v.today.addDays(21)));
+      final cut = await v.events.deleteDate(id, v.today.addDays(14), following: true);
+      expect(await days(v), [v.today, v.today.addDays(7)]);
+      await v.trash.restore(cut!);
+      expect(await days(v), hasLength(4), reason: 'and it still ends where it did');
+      // From the first date on is all of it.
+      final all = await v.events.deleteDate(id, v.today, following: true);
+      expect(await v.events.watchAll().first, isEmpty);
+      await v.trash.restore(all!);
+      expect(await days(v), hasLength(4));
+    });
+
+    test('leaves its deleted dates in the trash when it is gone itself', () async {
+      final v = TestVault();
+      final id = await v.events.save(lesson(v));
+      final cut = await v.events.deleteDate(id, v.today.addDays(7));
+      final whole = await v.events.delete(id);
+      await expectLater(v.trash.restore(cut!), throwsA(isA<RestoreConflict>()));
+      await v.trash.restore(whole!);
+      await v.trash.restore(cut);
       expect(await days(v), hasLength(6));
     });
 

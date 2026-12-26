@@ -387,7 +387,17 @@ abstract final class Toasts {
     );
     _entry = entry;
     overlay.insert(entry);
-    _timer = Timer(Duration(milliseconds: onAction == null ? 2600 : 4600), dismiss);
+    _timer = Timer(_timeFor(context, message, canAct: onAction != null), dismiss);
+  }
+
+  /// Something that can be undone stays longer. People who use a screen reader
+  /// or a switch need time to get there, so for them it is much longer.
+  static Duration _timeFor(BuildContext context, String message, {required bool canAct}) {
+    final slow = MediaQuery.accessibleNavigationOf(context);
+    if (canAct) return Duration(seconds: slow ? 60 : 8);
+    // A line takes a moment to read, a longer one takes more.
+    final reading = 2600 + 30 * math.max<int>(0, message.length - 40);
+    return Duration(milliseconds: slow ? 2 * reading : reading);
   }
 
   static void dismiss() {
@@ -434,6 +444,7 @@ class _Toast extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 480),
             child: Semantics(
               liveRegion: true,
+              onDismiss: Toasts.dismiss,
               child: GlassPanel(
                 blur: true,
                 fill: colors.sheet,

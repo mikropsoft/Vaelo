@@ -350,6 +350,12 @@ abstract class AppLocalizations {
   /// **'The key that protects your data could not be read. Nothing has been deleted. Restarting your phone often helps.'**
   String get vaultMessage;
 
+  /// Shown when the encrypted data cannot be opened because its key no longer exists
+  ///
+  /// In en, this message translates to:
+  /// **'The key that protects your data is gone, so nobody can open this data any more. Only a backup can bring it back.'**
+  String get vaultMessageKeyGone;
+
   /// Shown when there is no space left to open the database
   ///
   /// In en, this message translates to:
@@ -1484,6 +1490,24 @@ abstract class AppLocalizations {
   /// **'{rule} on {days}'**
   String tasksRepeatOnDays(String rule, String days);
 
+  /// A day of the month, for example: second Tuesday. Stands inside a sentence. nth is first, second, third, fourth or last; day is mon, tue, wed, thu, fri, sat or sun, for languages that bend the number; name is the name of the weekday
+  ///
+  /// In en, this message translates to:
+  /// **'{nth, select, first{first {name}} second{second {name}} third{third {name}} fourth{fourth {name}} other{last {name}}}'**
+  String tasksRepeatNth(String nth, String day, String name);
+
+  /// The same day of every month, for example: Day 15
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String tasksRepeatMonthDay(String day);
+
+  /// Behind a rule and a comma, for example: Every 3 days, after completion
+  ///
+  /// In en, this message translates to:
+  /// **'after completion'**
+  String get tasksRepeatFromDone;
+
   /// Tasks
   ///
   /// In en, this message translates to:
@@ -1519,6 +1543,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On these days'**
   String get tasksRepeatWeekdays;
+
+  /// Tasks: repeating
+  ///
+  /// In en, this message translates to:
+  /// **'Which day'**
+  String get tasksRepeatWhichDay;
+
+  /// Tasks: repeating
+  ///
+  /// In en, this message translates to:
+  /// **'Count from completion'**
+  String get tasksRepeatAfterDone;
+
+  /// Tasks: repeating
+  ///
+  /// In en, this message translates to:
+  /// **'The next date follows the day you finish it, not the planned one.'**
+  String get tasksRepeatAfterDoneDetail;
+
+  /// Tasks: repeating, a way to end it
+  ///
+  /// In en, this message translates to:
+  /// **'Until a date'**
+  String get tasksRepeatEndDate;
+
+  /// Tasks: repeating, a way to end it
+  ///
+  /// In en, this message translates to:
+  /// **'A number of times'**
+  String get tasksRepeatEndTimes;
+
+  /// Tasks: repeating, how often it is still due
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once} other{{count} times}}'**
+  String tasksRepeatTimes(int count);
 
   /// Tasks
   ///
@@ -2840,6 +2900,12 @@ abstract class AppLocalizations {
   /// **'{amount} left'**
   String financeBudgetLeft(String amount);
 
+  /// Below a budget: how much of it was left last month
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} left from last month'**
+  String financeBudgetCarried(String amount);
+
   /// Money
   ///
   /// In en, this message translates to:
@@ -2887,6 +2953,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Limits apply to every month. Leave a field empty for no limit.'**
   String get financeBudgetsIntro;
+
+  /// Budgets: the day on which the month for money begins
+  ///
+  /// In en, this message translates to:
+  /// **'Month begins on'**
+  String get financeMonthStart;
+
+  /// Budgets
+  ///
+  /// In en, this message translates to:
+  /// **'On payday, for example. Every money figure of a month follows it.'**
+  String get financeMonthStartDetail;
+
+  /// Budgets
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over what is left'**
+  String get financeCarryOver;
+
+  /// Budgets
+  ///
+  /// In en, this message translates to:
+  /// **'What was left of a budget last month is added to this month.'**
+  String get financeCarryOverDetail;
 
   /// Money
   ///
@@ -3475,6 +3565,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only {day}'**
   String calendarDeleteOne(String day);
+
+  /// Which dates of a series are changed or deleted: this one and all after it
+  ///
+  /// In en, this message translates to:
+  /// **'{day} and later'**
+  String calendarDeleteFollowing(String day);
 
   /// Calendar: removes all dates of a repeating event
   ///
@@ -4856,6 +4952,66 @@ abstract class AppLocalizations {
   /// **'Reach level 10'**
   String get badgeLevelTenInfo;
 
+  /// Badge name
+  ///
+  /// In en, this message translates to:
+  /// **'Save the date'**
+  String get badgeSaveTheDate;
+
+  /// Badge requirement
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first event to the calendar'**
+  String get badgeSaveTheDateInfo;
+
+  /// Badge name
+  ///
+  /// In en, this message translates to:
+  /// **'Well planned'**
+  String get badgeWellPlanned;
+
+  /// Badge requirement
+  ///
+  /// In en, this message translates to:
+  /// **'Add 25 events to the calendar'**
+  String get badgeWellPlannedInfo;
+
+  /// Badge name
+  ///
+  /// In en, this message translates to:
+  /// **'Every coin counts'**
+  String get badgeEveryCoin;
+
+  /// Badge requirement
+  ///
+  /// In en, this message translates to:
+  /// **'Record your first income or expense'**
+  String get badgeEveryCoinInfo;
+
+  /// Badge name
+  ///
+  /// In en, this message translates to:
+  /// **'Clear view'**
+  String get badgeClearView;
+
+  /// Badge requirement
+  ///
+  /// In en, this message translates to:
+  /// **'Record income or expenses on 30 different days'**
+  String get badgeClearViewInfo;
+
+  /// Badge name
+  ///
+  /// In en, this message translates to:
+  /// **'In the black'**
+  String get badgeInThePlus;
+
+  /// Badge requirement
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a month with more income than expenses'**
+  String get badgeInThePlusInfo;
+
   /// Life timeline
   ///
   /// In en, this message translates to:
@@ -5012,6 +5168,30 @@ abstract class AppLocalizations {
   /// **'Month'**
   String get statsMonth;
 
+  /// Statistics: the span shown
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get statsYear;
+
+  /// Statistics: title of the summary of a year, for example: Your 2026
+  ///
+  /// In en, this message translates to:
+  /// **'Your {year}'**
+  String statsYearTitle(String year);
+
+  /// Statistics: the month with the highest score
+  ///
+  /// In en, this message translates to:
+  /// **'Strongest month'**
+  String get statsYearBest;
+
+  /// Statistics: the habit done on the most days
+  ///
+  /// In en, this message translates to:
+  /// **'Most kept habit'**
+  String get statsYearHabit;
+
   /// Statistics
   ///
   /// In en, this message translates to:
@@ -5069,6 +5249,12 @@ abstract class AppLocalizations {
   /// Statistics
   ///
   /// In en, this message translates to:
+  /// **'Completed per month'**
+  String get statsTasksDoneMonth;
+
+  /// Statistics
+  ///
+  /// In en, this message translates to:
   /// **'{done} of {total} done'**
   String statsDoneOf(String done, String total);
 
@@ -5101,6 +5287,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Focused per day'**
   String get statsFocusPerDay;
+
+  /// Statistics
+  ///
+  /// In en, this message translates to:
+  /// **'Focused per month'**
+  String get statsFocusPerMonth;
 
   /// Statistics
   ///
@@ -5359,6 +5551,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A thought for today'**
   String get dashSpark;
+
+  /// Today: what was written and reached on the same day in the past
+  ///
+  /// In en, this message translates to:
+  /// **'On this day'**
+  String get dashMemories;
+
+  /// Today: count is 1 or 6
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month ago} other{{count} months ago}}'**
+  String dashMonthsAgo(int count);
+
+  /// Today
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year ago} other{{count} years ago}}'**
+  String dashYearsAgo(int count);
 
   /// Dashboard
   ///
@@ -5821,6 +6031,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weeks begin on'**
   String get settingsFirstWeekday;
+
+  /// Settings: when the day of the user begins and ends
+  ///
+  /// In en, this message translates to:
+  /// **'My day'**
+  String get settingsDayHours;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'The arc on Today runs from the first to the second time.'**
+  String get settingsDayHoursDetail;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'My day begins at'**
+  String get settingsDayStart;
+
+  /// Settings
+  ///
+  /// In en, this message translates to:
+  /// **'My day ends at'**
+  String get settingsDayEnd;
 
   /// Settings
   ///
@@ -6407,8 +6641,8 @@ abstract class AppLocalizations {
   /// Data settings: automatic backup
   ///
   /// In en, this message translates to:
-  /// **'Every day in “{folder}”. The last {count} copies are kept.'**
-  String autoBackupOn(String folder, int count);
+  /// **'Every day in “{folder}”. Copies of the last days, weeks and months are kept.'**
+  String autoBackupOn(String folder);
 
   /// Data settings: automatic backup
   ///
@@ -6451,6 +6685,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The automatic backup could not be saved. Please check the folder.'**
   String get autoBackupToast;
+
+  /// Data settings: automatic backup
+  ///
+  /// In en, this message translates to:
+  /// **'The automatic backup has stopped. Please set it up again.'**
+  String get autoBackupLost;
 
   /// Data and backup
   ///
@@ -6649,6 +6889,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is already an entry for this day. Delete that one first.'**
   String get trashDayTaken;
+
+  /// Recently deleted: a single date cannot come back without its series
+  ///
+  /// In en, this message translates to:
+  /// **'The event this date belongs to is gone. Bring that one back first.'**
+  String get trashEventGone;
 
   /// Recently deleted: button that deletes everything in it for good
   ///

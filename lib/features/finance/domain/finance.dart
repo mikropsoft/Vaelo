@@ -1,9 +1,10 @@
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
+import '../../../core/domain/money.dart';
 
 enum EntryKind { income, expense }
 
-/// One movement of money. Amounts are integers in hundredths of the currency.
+/// One movement of money. Its amount counts in parts of [amountUnit].
 class LedgerEntry {
   const LedgerEntry({
     required this.id,

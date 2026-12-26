@@ -110,6 +110,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η ανάγνωση του κλειδιού που προστατεύει τα δεδομένα σου. Τίποτα δεν διαγράφηκε. Συχνά βοηθά μια επανεκκίνηση του τηλεφώνου.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Το κλειδί που προστατεύει τα δεδομένα σου δεν υπάρχει πια, οπότε κανείς δεν μπορεί να τα ανοίξει. Μόνο ένα αντίγραφο ασφαλείας μπορεί να τα φέρει πίσω.';
+
+  @override
   String get vaultMessageFull =>
       'Δεν υπάρχει άλλος χώρος στο τηλέφωνο. Τίποτα δεν διαγράφηκε. Ελευθέρωσε λίγο χώρο και δοκίμασε ξανά.';
 
@@ -794,6 +798,31 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(day, {'sat': 'πρώτο', 'other': 'πρώτη'});
+    String _temp1 = intl.Intl.selectLogic(day, {'sat': 'δεύτερο', 'other': 'δεύτερη'});
+    String _temp2 = intl.Intl.selectLogic(day, {'sat': 'τρίτο', 'other': 'τρίτη'});
+    String _temp3 = intl.Intl.selectLogic(day, {'sat': 'τέταρτο', 'other': 'τέταρτη'});
+    String _temp4 = intl.Intl.selectLogic(day, {'sat': 'τελευταίο', 'other': 'τελευταία'});
+    String _temp5 = intl.Intl.selectLogic(nth, {
+      'first': '$_temp0 $name',
+      'second': '$_temp1 $name',
+      'third': '$_temp2 $name',
+      'fourth': '$_temp3 $name',
+      'other': '$_temp4 $name',
+    });
+    return '$_temp5';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return 'Ημέρα $day';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'μετά την ολοκλήρωση';
+
+  @override
   String get tasksRepeatUnitDay => 'Μέρα';
 
   @override
@@ -810,6 +839,33 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'Αυτές τις μέρες';
+
+  @override
+  String get tasksRepeatWhichDay => 'Ποια μέρα';
+
+  @override
+  String get tasksRepeatAfterDone => 'Μέτρηση από την ολοκλήρωση';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Η επόμενη ημερομηνία εξαρτάται από τη μέρα που τελειώνεις, όχι από την προγραμματισμένη.';
+
+  @override
+  String get tasksRepeatEndDate => 'Μέχρι μια ημερομηνία';
+
+  @override
+  String get tasksRepeatEndTimes => 'Ορισμένες φορές';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count φορές',
+      one: 'Μία φορά',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Χωρίς επανάληψη';
@@ -1607,6 +1663,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Μαζί με $amount από τον προηγούμενο μήνα';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount πάνω από τον προϋπολογισμό';
   }
@@ -1637,6 +1698,20 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Τα όρια ισχύουν κάθε μήνα. Άφησε ένα πεδίο κενό για να μην έχει όριο.';
+
+  @override
+  String get financeMonthStart => 'Ο μήνας αρχίζει';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Για παράδειγμα, τη μέρα της πληρωμής. Όλα τα ποσά του μήνα την ακολουθούν.';
+
+  @override
+  String get financeCarryOver => 'Μεταφορά υπολοίπου';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Ό,τι έμεινε από έναν προϋπολογισμό τον προηγούμενο μήνα προστίθεται σε αυτόν.';
 
   @override
   String financeBudgetField(String name) {
@@ -1966,6 +2041,11 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Μόνο $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day και μετά';
   }
 
   @override
@@ -2735,6 +2815,36 @@ class AppLocalizationsEl extends AppLocalizations {
   String get badgeLevelTenInfo => 'Φτάσε στο επίπεδο 10';
 
   @override
+  String get badgeSaveTheDate => 'Σημειωμένη μέρα';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Πρόσθεσε το πρώτο σου συμβάν στο ημερολόγιο';
+
+  @override
+  String get badgeWellPlanned => 'Καλός σχεδιασμός';
+
+  @override
+  String get badgeWellPlannedInfo => 'Πρόσθεσε 25 συμβάντα στο ημερολόγιο';
+
+  @override
+  String get badgeEveryCoin => 'Κάθε λεπτό μετράει';
+
+  @override
+  String get badgeEveryCoinInfo => 'Κατάγραψε το πρώτο σου έσοδο ή έξοδο';
+
+  @override
+  String get badgeClearView => 'Καθαρή εικόνα';
+
+  @override
+  String get badgeClearViewInfo => 'Κατάγραψε έσοδα ή έξοδα σε 30 διαφορετικές μέρες';
+
+  @override
+  String get badgeInThePlus => 'Στα συν';
+
+  @override
+  String get badgeInThePlusInfo => 'Κλείσε έναν μήνα με περισσότερα έσοδα από έξοδα';
+
+  @override
   String get timelineTitle => 'Γραμμή ζωής';
 
   @override
@@ -2823,6 +2933,20 @@ class AppLocalizationsEl extends AppLocalizations {
   String get statsMonth => 'Μήνας';
 
   @override
+  String get statsYear => 'Έτος';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Το δικό σου $year';
+  }
+
+  @override
+  String get statsYearBest => 'Πιο δυνατός μήνας';
+
+  @override
+  String get statsYearHabit => 'Πιο σταθερή συνήθεια';
+
+  @override
   String get statsScore => 'Παραγωγικότητα';
 
   @override
@@ -2852,6 +2976,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get statsTasksDone => 'Έτοιμες ανά μέρα';
 
   @override
+  String get statsTasksDoneMonth => 'Έτοιμες ανά μήνα';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$done από $total έτοιμες';
   }
@@ -2872,6 +2999,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Εστίαση ανά μέρα';
+
+  @override
+  String get statsFocusPerMonth => 'Εστίαση ανά μήνα';
 
   @override
   String get statsGoals => 'Πρόοδος στόχων';
@@ -3031,6 +3161,31 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get dashSpark => 'Μια σκέψη για σήμερα';
+
+  @override
+  String get dashMemories => 'Σαν σήμερα';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Πριν από $count μήνες',
+      one: 'Πριν από 1 μήνα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Πριν από $count χρόνια',
+      one: 'Πριν από 1 χρόνο',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Προσαρμογή του Σήμερα';
@@ -3308,6 +3463,19 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Η εβδομάδα αρχίζει';
+
+  @override
+  String get settingsDayHours => 'Η μέρα μου';
+
+  @override
+  String get settingsDayHoursDetail =>
+      'Το τόξο στο Σήμερα πηγαίνει από την πρώτη στη δεύτερη ώρα.';
+
+  @override
+  String get settingsDayStart => 'Η μέρα μου αρχίζει στις';
+
+  @override
+  String get settingsDayEnd => 'Η μέρα μου τελειώνει στις';
 
   @override
   String get settingsLock => 'Κλείδωμα εφαρμογής';
@@ -3656,8 +3824,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get autoBackupOff => 'Αποθηκεύει κάθε μέρα ένα αντίγραφο σε φάκελο που επιλέγεις';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Κάθε μέρα στο «$folder». Κρατιούνται τα τελευταία $count αντίγραφα.';
+  String autoBackupOn(String folder) {
+    return 'Κάθε μέρα στο «$folder». Κρατιούνται αντίγραφα των τελευταίων ημερών, εβδομάδων και μηνών.';
   }
 
   @override
@@ -3681,6 +3849,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'Το αυτόματο αντίγραφο δεν αποθηκεύτηκε. Έλεγξε τον φάκελο.';
+
+  @override
+  String get autoBackupLost => 'Το αυτόματο αντίγραφο σταμάτησε. Ρύθμισέ το ξανά.';
 
   @override
   String get dataPasswordTitle => 'Αυτό το αντίγραφο έχει κωδικό';
@@ -3800,6 +3971,10 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Υπάρχει ήδη καταχώριση για αυτή τη μέρα. Διάγραψε πρώτα εκείνη.';
+
+  @override
+  String get trashEventGone =>
+      'Το συμβάν στο οποίο ανήκει αυτή η ημερομηνία δεν υπάρχει πια. Φέρε πρώτα εκείνο πίσω.';
 
   @override
   String get trashEmptyAction => 'Άδειασμα';

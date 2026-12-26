@@ -2,6 +2,9 @@ import '../../../core/domain/day.dart';
 
 enum FocusPhase { focus, shortBreak, longBreak }
 
+/// A phase and the round it belongs to.
+typedef FocusStep = ({FocusPhase phase, int round});
+
 class FocusSession {
   const FocusSession({
     required this.id,
@@ -128,7 +131,7 @@ class FocusPlan {
   };
 
   /// What follows a finished phase.
-  ({FocusPhase phase, int round}) after(FocusPhase phase, int round) {
+  FocusStep after(FocusPhase phase, int round) {
     if (phase == FocusPhase.focus) {
       return round >= rounds
           ? (phase: FocusPhase.longBreak, round: round)

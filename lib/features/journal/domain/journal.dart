@@ -1,5 +1,4 @@
 import '../../../core/domain/day.dart';
-import '../../../core/utils/typed_text.dart';
 
 enum Mood { rough, low, steady, good, radiant }
 
@@ -65,13 +64,11 @@ class JournalItem {
   final JournalEntry entry;
   final List<JournalAnswer> answers;
 
-  bool matches(String query) {
-    final search = TextSearch(query);
-    return search.isEmpty ||
-        search.matches(entry.highlight) ||
-        search.matches(entry.reflection) ||
-        answers.any((a) => search.matches(a.answer));
-  }
+  List<String> get texts => [
+    entry.highlight,
+    entry.reflection,
+    for (final answer in answers) answer.answer,
+  ];
 }
 
 class JournalDraft {

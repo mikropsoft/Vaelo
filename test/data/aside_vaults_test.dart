@@ -86,7 +86,7 @@ void main() {
     } on Object catch (e) {
       error = e;
     }
-    expect(VaultTrouble.of(error), VaultTrouble.key);
+    expect(VaultTrouble.of(error), VaultTrouble.keyGone);
     await app.read(replaceVaultProvider)(null, keepOld: false);
     expect(await titles(), isEmpty);
     expect(await app.read(asideVaultsProvider).all(), isEmpty);
@@ -113,7 +113,8 @@ void main() {
       VaultTrouble.of(const FileSystemException('', '', OSError('no space', 28))),
       VaultTrouble.full,
     );
-    expect(VaultTrouble.of(const VaultLockedFailure('gone')), VaultTrouble.key);
+    expect(VaultTrouble.of(const VaultLockedFailure('later')), VaultTrouble.keyLocked);
+    expect(VaultTrouble.of(const VaultLockedFailure.keyGone('gone')), VaultTrouble.keyGone);
     expect(VaultTrouble.of(null), VaultTrouble.other);
   });
 }

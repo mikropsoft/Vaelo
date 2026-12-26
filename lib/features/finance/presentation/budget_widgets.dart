@@ -72,9 +72,17 @@ class BudgetBar extends StatelessWidget {
           color: budgetColor(colors, status.level),
           semanticLabel: l10n.financeBudgetSpent(
             fmt.money(status.spent),
-            fmt.money(status.budget.amount),
+            fmt.money(status.limit),
           ),
         ),
+        if (status.carried > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l10n.financeBudgetCarried(fmt.money(status.carried)),
+              style: context.text.caption,
+            ),
+          ),
       ],
     );
   }

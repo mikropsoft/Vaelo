@@ -109,6 +109,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultMessage => '데이터를 보호하는 키를 읽지 못했어요. 삭제된 것은 없어요. 휴대전화를 다시 시작하면 해결되는 경우가 많아요.';
 
   @override
+  String get vaultMessageKeyGone => '데이터를 보호하는 키가 사라져서 이제 아무도 이 데이터를 열 수 없어요. 백업으로만 되돌릴 수 있어요.';
+
+  @override
   String get vaultMessageFull => '휴대전화에 남은 공간이 없어요. 삭제된 것은 없어요. 공간을 조금 비운 뒤 다시 시도해 주세요.';
 
   @override
@@ -752,6 +755,26 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': '첫째 $name',
+      'second': '둘째 $name',
+      'third': '셋째 $name',
+      'fourth': '넷째 $name',
+      'other': '마지막 $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day일';
+  }
+
+  @override
+  String get tasksRepeatFromDone => '완료한 날부터';
+
+  @override
   String get tasksRepeatUnitDay => '일';
 
   @override
@@ -768,6 +791,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => '반복 요일';
+
+  @override
+  String get tasksRepeatWhichDay => '어느 날';
+
+  @override
+  String get tasksRepeatAfterDone => '완료한 날부터 세기';
+
+  @override
+  String get tasksRepeatAfterDoneDetail => '다음 날짜는 예정일이 아니라 끝낸 날을 기준으로 정해져요.';
+
+  @override
+  String get tasksRepeatEndDate => '날짜까지';
+
+  @override
+  String get tasksRepeatEndTimes => '횟수 정하기';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count번',
+      one: '한 번',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => '반복 안 함';
@@ -1522,6 +1571,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return '지난달에 남은 $amount 포함';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '예산 $amount 초과';
   }
@@ -1550,6 +1604,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeBudgetsIntro => '한도는 매달 적용돼요. 한도가 필요 없으면 비워 두세요.';
+
+  @override
+  String get financeMonthStart => '한 달의 시작일';
+
+  @override
+  String get financeMonthStartDetail => '예를 들어 월급날이에요. 그달의 모든 금액이 이날을 기준으로 계산돼요.';
+
+  @override
+  String get financeCarryOver => '남은 금액 이월';
+
+  @override
+  String get financeCarryOverDetail => '지난달 예산에서 남은 금액을 이번 달에 더해요.';
 
   @override
   String financeBudgetField(String name) {
@@ -1875,6 +1941,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return '$day만';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day 이후 모두';
   }
 
   @override
@@ -2627,6 +2698,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get badgeLevelTenInfo => '레벨 10에 도달하기';
 
   @override
+  String get badgeSaveTheDate => '날짜 찜';
+
+  @override
+  String get badgeSaveTheDateInfo => '캘린더에 첫 일정 추가하기';
+
+  @override
+  String get badgeWellPlanned => '계획의 달인';
+
+  @override
+  String get badgeWellPlannedInfo => '캘린더에 일정 25개 추가하기';
+
+  @override
+  String get badgeEveryCoin => '한 푼도 소중히';
+
+  @override
+  String get badgeEveryCoinInfo => '첫 수입이나 지출 기록하기';
+
+  @override
+  String get badgeClearView => '한눈에 보이는 돈';
+
+  @override
+  String get badgeClearViewInfo => '서로 다른 30일 동안 수입이나 지출 기록하기';
+
+  @override
+  String get badgeInThePlus => '흑자';
+
+  @override
+  String get badgeInThePlusInfo => '수입이 지출보다 많은 달 만들기';
+
+  @override
   String get timelineTitle => '인생 타임라인';
 
   @override
@@ -2714,6 +2815,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statsMonth => '월';
 
   @override
+  String get statsYear => '년';
+
+  @override
+  String statsYearTitle(String year) {
+    return '나의 $year';
+  }
+
+  @override
+  String get statsYearBest => '가장 좋았던 달';
+
+  @override
+  String get statsYearHabit => '가장 잘 지킨 습관';
+
+  @override
   String get statsScore => '생산성 점수';
 
   @override
@@ -2742,6 +2857,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statsTasksDone => '하루 완료 수';
 
   @override
+  String get statsTasksDoneMonth => '한 달 완료 수';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$total개 중 $done개 완료';
   }
@@ -2762,6 +2880,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => '하루 집중 시간';
+
+  @override
+  String get statsFocusPerMonth => '한 달 집중 시간';
 
   @override
   String get statsGoals => '목표 진행';
@@ -2911,6 +3032,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dashSpark => '오늘의 한마디';
+
+  @override
+  String get dashMemories => '지난날의 오늘';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개월 전',
+      one: '1개월 전',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count년 전',
+      one: '1년 전',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => '오늘 화면 꾸미기';
@@ -3182,6 +3328,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => '한 주의 시작';
+
+  @override
+  String get settingsDayHours => '나의 하루';
+
+  @override
+  String get settingsDayHoursDetail => '오늘 화면의 호는 첫 번째 시각부터 두 번째 시각까지 채워져요.';
+
+  @override
+  String get settingsDayStart => '하루 시작 시각';
+
+  @override
+  String get settingsDayEnd => '하루 끝 시각';
 
   @override
   String get settingsLock => '앱 잠금';
@@ -3512,8 +3670,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get autoBackupOff => '선택한 폴더에 매일 사본을 저장해요';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return '매일 “$folder”에 저장하고 최근 사본 $count개를 보관해요.';
+  String autoBackupOn(String folder) {
+    return '매일 “$folder”에 저장하고 최근 며칠, 몇 주, 몇 달의 사본을 보관해요.';
   }
 
   @override
@@ -3536,6 +3694,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoBackupToast => '자동 백업을 저장하지 못했어요. 폴더를 확인해 주세요.';
+
+  @override
+  String get autoBackupLost => '자동 백업이 멈췄어요. 다시 설정해 주세요.';
 
   @override
   String get dataPasswordTitle => '비밀번호가 있는 백업이에요';
@@ -3646,6 +3807,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trashDayTaken => '이 날짜에는 이미 기록이 있어요. 먼저 그 기록을 삭제하세요.';
+
+  @override
+  String get trashEventGone => '이 날짜가 속한 일정이 더 이상 없어요. 먼저 그 일정을 되돌리세요.';
 
   @override
   String get trashEmptyAction => '비우기';

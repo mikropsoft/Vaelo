@@ -15,6 +15,8 @@ class Task {
     required this.dueMinutes,
     required this.reminderOffset,
     required this.recurrence,
+    this.untilDay,
+    this.timesLeft,
     required this.seriesDay,
     required this.completedAt,
     required this.completedDay,
@@ -39,6 +41,12 @@ class Task {
   final int? reminderOffset;
   final Recurrence? recurrence;
 
+  /// The last day on which a repeating task may be due.
+  final Day? untilDay;
+
+  /// How often a repeating task still comes, this time included.
+  final int? timesLeft;
+
   /// The day of the series this occurrence stands for after it was moved, so
   /// that moving one occurrence leaves the others where they are.
   final Day? seriesDay;
@@ -52,6 +60,16 @@ class Task {
   final DateTime updatedAt;
 
   bool get isDone => completedAt != null;
+
+  /// The date that follows once this one is done or left out on [today], or
+  /// null if there is none.
+  Day? nextDue(Day today) {
+    final (rule, due) = (recurrence, dueDay);
+    if (rule == null || due == null || (timesLeft ?? 2) <= 1) return null;
+    final next = rule.nextAfterCompletion(due: due, today: today, series: seriesDay);
+    final last = untilDay;
+    return last != null && next.isAfter(last) ? null : next;
+  }
 
   bool isOverdue(DateTime now) {
     if (isDone || dueDay == null) return false;
@@ -93,6 +111,13 @@ class TaskItem {
 
   int get id => task.id;
   int get subtasksDone => subtasks.where((s) => s.done).length;
+
+  List<String> get texts => [
+    task.title,
+    task.description,
+    for (final step in subtasks) step.title,
+    for (final tag in tags) tag.name,
+  ];
 }
 
 /// A due date that was moved to a later day.
@@ -120,6 +145,7 @@ class TaskMove {
     required this.taskId,
     required this.dueDay,
     required this.seriesDay,
+    this.timesLeft,
     this.postponementId,
     this.doneSteps = const [],
   });
@@ -127,6 +153,7 @@ class TaskMove {
   final int taskId;
   final Day? dueDay;
   final Day? seriesDay;
+  final int? timesLeft;
   final int? postponementId;
 
   /// Steps that were ticked off and start afresh on the next date.
@@ -152,6 +179,8 @@ class TaskDraft {
     this.dueMinutes,
     this.reminderOffset,
     this.recurrence,
+    this.untilDay,
+    this.timesLeft,
     this.subtasks = const [],
     this.tags = const [],
   });
@@ -166,6 +195,8 @@ class TaskDraft {
   final int? dueMinutes;
   final int? reminderOffset;
   final Recurrence? recurrence;
+  final Day? untilDay;
+  final int? timesLeft;
   final List<SubtaskDraft> subtasks;
   final List<String> tags;
 }
@@ -185,7 +216,7 @@ abstract interface class TaskRepository {
   Future<List<TaskMove>> reschedule(Iterable<int> ids, Day day);
 
   /// Leaves out this date of a repeating task and moves it on to the next one.
-  /// Returns null if the task does not repeat.
+  /// Returns null if there is no next one.
   Future<TaskMove?> skip(int id);
 
   /// Takes [reschedule] or [skip] back.

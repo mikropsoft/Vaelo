@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
@@ -18,10 +19,7 @@ Future<void> toggleTask(BuildContext context, WidgetRef ref, Task task) async {
   final done = !task.isDone;
   await repository.setDone(task.id, done: done);
   if (!done || !context.mounted) return;
-  final recurrence = task.recurrence;
-  final next = recurrence == null || task.dueDay == null
-      ? null
-      : recurrence.nextAfterCompletion(due: task.dueDay!, today: today, series: task.seriesDay);
+  final next = task.nextDue(today);
   Toasts.show(
     context,
     next == null
@@ -51,7 +49,7 @@ Future<void> postponeTask(BuildContext context, WidgetRef ref, Task task) async 
 /// the task itself is gone.
 Future<bool> deleteTask(BuildContext context, WidgetRef ref, Task task) async {
   final l10n = context.l10n;
-  if (task.recurrence != null && !task.isDone && task.dueDay != null) {
+  if (!task.isDone && _nextAfterSkip(task, ref.read(todayProvider)) != null) {
     final picked = await pickOption<bool>(
       context,
       title: l10n.tasksDeleteTitle,
@@ -78,18 +76,19 @@ Future<bool> deleteTask(BuildContext context, WidgetRef ref, Task task) async {
   );
 }
 
+Day? _nextAfterSkip(Task task, Day today) => switch (task.dueDay) {
+  null => null,
+  final due => task.nextDue(Day.max(due, today)),
+};
+
 Future<void> _skipTask(BuildContext context, WidgetRef ref, Task task) async {
   final repository = ref.read(taskRepositoryProvider);
   final l10n = context.l10n;
   final fmt = context.fmt;
   final today = ref.read(todayProvider);
-  final next = task.recurrence!.nextAfterCompletion(
-    due: task.dueDay!,
-    today: today,
-    series: task.seriesDay,
-  );
+  final next = _nextAfterSkip(task, today);
   final move = await repository.skip(task.id);
-  if (move == null || !context.mounted) return;
+  if (move == null || next == null || !context.mounted) return;
   Toasts.show(
     context,
     l10n.tasksSkippedToast(fmt.relative(next, today)),

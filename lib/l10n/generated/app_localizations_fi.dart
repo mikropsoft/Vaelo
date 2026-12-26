@@ -110,6 +110,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tietojasi suojaavaa avainta ei voitu lukea. Mitään ei ole poistettu. Puhelimen käynnistäminen uudelleen auttaa usein.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Tietojasi suojaavaa avainta ei enää ole, joten kukaan ei voi avata näitä tietoja. Vain varmuuskopio voi tuoda ne takaisin.';
+
+  @override
   String get vaultMessageFull =>
       'Puhelimessa ei ole enää tilaa. Mitään ei ole poistettu. Vapauta hieman tilaa ja yritä uudelleen.';
 
@@ -789,6 +793,26 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': 'ensimmäinen $name',
+      'second': 'toinen $name',
+      'third': 'kolmas $name',
+      'fourth': 'neljäs $name',
+      'other': 'viimeinen $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day. päivä';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'valmistumisesta';
+
+  @override
   String get tasksRepeatUnitDay => 'Päivä';
 
   @override
@@ -805,6 +829,33 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'Näinä päivinä';
+
+  @override
+  String get tasksRepeatWhichDay => 'Mikä päivä';
+
+  @override
+  String get tasksRepeatAfterDone => 'Laske valmistumisesta';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Seuraava päivä riippuu siitä, milloin saat tehtävän valmiiksi, ei suunnitellusta päivästä.';
+
+  @override
+  String get tasksRepeatEndDate => 'Tiettyyn päivään asti';
+
+  @override
+  String get tasksRepeatEndTimes => 'Tietty määrä kertoja';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kertaa',
+      one: 'Kerran',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Älä toista';
@@ -1589,6 +1640,11 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Sisältää $amount viime kuulta';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount yli budjetin';
   }
@@ -1619,6 +1675,20 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Rajat koskevat jokaista kuukautta. Jätä kenttä tyhjäksi, jos et halua rajaa.';
+
+  @override
+  String get financeMonthStart => 'Kuukausi alkaa';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Esimerkiksi palkkapäivänä. Kaikki kuukauden rahasummat lasketaan siitä.';
+
+  @override
+  String get financeCarryOver => 'Siirrä ylijäämä';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Mitä budjetista jäi viime kuussa, lisätään tähän kuuhun.';
 
   @override
   String financeBudgetField(String name) {
@@ -1948,6 +2018,11 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Vain $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day ja myöhemmät';
   }
 
   @override
@@ -2716,6 +2791,36 @@ class AppLocalizationsFi extends AppLocalizations {
   String get badgeLevelTenInfo => 'Saavuta taso 10';
 
   @override
+  String get badgeSaveTheDate => 'Päivä varattu';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Lisää ensimmäinen tapahtuma kalenteriin';
+
+  @override
+  String get badgeWellPlanned => 'Hyvin suunniteltu';
+
+  @override
+  String get badgeWellPlannedInfo => 'Lisää 25 tapahtumaa kalenteriin';
+
+  @override
+  String get badgeEveryCoin => 'Jokainen sentti ratkaisee';
+
+  @override
+  String get badgeEveryCoinInfo => 'Kirjaa ensimmäinen tulo tai meno';
+
+  @override
+  String get badgeClearView => 'Selkeä kuva';
+
+  @override
+  String get badgeClearViewInfo => 'Kirjaa tuloja tai menoja 30 eri päivänä';
+
+  @override
+  String get badgeInThePlus => 'Plussalla';
+
+  @override
+  String get badgeInThePlusInfo => 'Päätä kuukausi, jossa tuloja on enemmän kuin menoja';
+
+  @override
   String get timelineTitle => 'Elämän aikajana';
 
   @override
@@ -2808,6 +2913,20 @@ class AppLocalizationsFi extends AppLocalizations {
   String get statsMonth => 'Kuukausi';
 
   @override
+  String get statsYear => 'Vuosi';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Vuotesi $year';
+  }
+
+  @override
+  String get statsYearBest => 'Vahvin kuukausi';
+
+  @override
+  String get statsYearHabit => 'Pidetyin tapa';
+
+  @override
   String get statsScore => 'Tuottavuus';
 
   @override
@@ -2836,6 +2955,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get statsTasksDone => 'Valmistunut päivässä';
 
   @override
+  String get statsTasksDoneMonth => 'Valmistunut kuukaudessa';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$done / $total tehty';
   }
@@ -2856,6 +2978,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Keskittymistä päivässä';
+
+  @override
+  String get statsFocusPerMonth => 'Keskittymistä kuukaudessa';
 
   @override
   String get statsGoals => 'Tavoitteiden edistyminen';
@@ -3015,6 +3140,31 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get dashSpark => 'Ajatus tälle päivälle';
+
+  @override
+  String get dashMemories => 'Tänä päivänä ennen';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kuukautta sitten',
+      one: '1 kuukausi sitten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vuotta sitten',
+      one: '1 vuosi sitten',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Mukauta Tänään';
@@ -3292,6 +3442,19 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Viikon ensimmäinen päivä';
+
+  @override
+  String get settingsDayHours => 'Päiväni';
+
+  @override
+  String get settingsDayHoursDetail =>
+      'Tänään-sivun kaari kulkee ensimmäisestä kellonajasta toiseen.';
+
+  @override
+  String get settingsDayStart => 'Päiväni alkaa';
+
+  @override
+  String get settingsDayEnd => 'Päiväni päättyy';
 
   @override
   String get settingsLock => 'Sovelluslukko';
@@ -3641,8 +3804,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get autoBackupOff => 'Tallentaa joka päivä kopion valitsemaasi kansioon';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Joka päivä kansioon ”$folder”. Viimeiset $count kopiota säilytetään.';
+  String autoBackupOn(String folder) {
+    return 'Joka päivä kansioon ”$folder”. Viime päivien, viikkojen ja kuukausien kopiot säilytetään.';
   }
 
   @override
@@ -3667,6 +3830,10 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get autoBackupToast =>
       'Automaattista varmuuskopiota ei voitu tallentaa. Tarkista kansio.';
+
+  @override
+  String get autoBackupLost =>
+      'Automaattinen varmuuskopiointi on pysähtynyt. Ota se uudelleen käyttöön.';
 
   @override
   String get dataPasswordTitle => 'Tällä varmuuskopiolla on salasana';
@@ -3786,6 +3953,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Tälle päivälle on jo merkintä. Poista ensin se.';
+
+  @override
+  String get trashEventGone =>
+      'Tapahtumaa, johon tämä päivä kuuluu, ei enää ole. Palauta ensin se.';
 
   @override
   String get trashEmptyAction => 'Tyhjennä';

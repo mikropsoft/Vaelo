@@ -95,6 +95,7 @@ void main() {
       '26-finance-light': at('/finance'),
       '27-statistics-light': at('/statistics'),
       '28-calendar-light': at('/calendar'),
+      '35-statistics-year': item('/statistics', 'Year'),
     });
   });
 

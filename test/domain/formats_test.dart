@@ -22,8 +22,11 @@ void main() {
         formats.narrowWeekday(1),
         formats.time(13 * 60 + 5),
         formats.hour(13),
-        formats.money(123456),
-        formats.compactMoney(12345600),
+        formats.money(1234560),
+        formats.compactMoney(123456000),
+        formats.year(day),
+        formats.narrowMonth(day),
+        formats.plainWeekday(5),
         formats.percentGain(0.12),
         formats.duration(95),
       ]) {
@@ -54,12 +57,20 @@ void main() {
 
   test('a sign stays beside its number in right-to-left text', () {
     expect(_formats('ar').percentGain(0.12), contains('\u200E+1'));
-    expect(_formats('de').money(-500), startsWith('−'));
+    expect(_formats('de').money(-5000), startsWith('−'));
   });
 
   test('currencies without cents show none', () {
-    expect(_formats('ja', currency: 'JPY').money(120000), isNot(contains('.')));
-    expect(_formats('ja', currency: 'JPY').amountInput(120000), '1200');
+    expect(_formats('ja', currency: 'JPY').money(1200000), isNot(contains('.')));
+    expect(_formats('ja', currency: 'JPY').amountInput(1200000), '1200');
+  });
+
+  test('spreadsheets get the marks they expect in each language', () {
+    expect(_formats('en').columnMark, ',');
+    expect(_formats('en').amountCell(1234500), '1234.50');
+    expect(_formats('de').columnMark, ';');
+    expect(_formats('de').amountCell(1234500), '1234,50');
+    expect(_formats('tr').columnMark, ';');
   });
 
   test('lists use the comma of their script', () {

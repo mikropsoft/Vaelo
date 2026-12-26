@@ -81,6 +81,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
   late int? _dueMinutes = _task?.dueMinutes;
   late int? _reminder = _task?.reminderOffset;
   late Recurrence? _recurrence = _task?.recurrence;
+  late RepeatEnd _repeatEnd = (until: _task?.untilDay, times: _task?.timesLeft);
   late List<String> _tags = [for (final t in widget.item?.tags ?? const <Tag>[]) t.name];
   late final List<_StepField> _steps = [
     for (final s in widget.item?.subtasks ?? const <Subtask>[])
@@ -148,6 +149,8 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
             dueMinutes: _dueMinutes,
             reminderOffset: _reminder,
             recurrence: _recurrence,
+            untilDay: _repeatEnd.until,
+            timesLeft: _repeatEnd.times,
             tags: _tags,
             subtasks: [
               for (final step in _steps)
@@ -181,6 +184,17 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
   Future<void> _pickTime() async {
     final picked = await pickTime(context, initial: _dueMinutes, clearable: true);
     if (picked != null) _set(() => _dueMinutes = picked.value);
+  }
+
+  Future<void> _pickRepeatEnd() async {
+    final Day today = ref.read(todayProvider);
+    final picked = await pickRepeatEnd(
+      context,
+      initial: _repeatEnd,
+      first: _dueDay ?? today,
+      today: today,
+    );
+    if (picked != null) _set(() => _repeatEnd = picked);
   }
 
   Future<void> _pickRepeat() async {
@@ -251,6 +265,17 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
                   value: recurrenceLabel(fmt, _recurrence),
                   onTap: _pickRepeat,
                 ),
+                if (_recurrence != null)
+                  FormRow(
+                    icon: VIcon.flag,
+                    label: l10n.calendarFieldUntil,
+                    value: repeatEndLabel(
+                      fmt,
+                      until: _repeatEnd.until,
+                      times: _repeatEnd.times,
+                    ),
+                    onTap: _pickRepeatEnd,
+                  ),
               ],
             ),
             const SizedBox(height: 18),

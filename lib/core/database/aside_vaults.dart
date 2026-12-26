@@ -4,11 +4,11 @@ import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:path/path.dart' as p;
 
 import '../utils/clock.dart';
+import 'key_store.dart';
 import 'open_database.dart';
 
 /// Databases that could not be opened and were replaced. They stay for a
 /// while, as a later version or a second try may still be able to read them.
-/// Their key is the one of the current database.
 class AsideVaults {
   AsideVaults(this._folder, this._clock);
 
@@ -20,14 +20,22 @@ class AsideVaults {
 
   static String _name(DateTime since) => 'vaelo-aside-${since.millisecondsSinceEpoch}.db';
 
-  /// Moves the current database, which must be closed, out of the way.
-  Future<void> add() async {
-    final folder = (await _folder()).path;
+  /// Moves the current database, which must be closed, out of the way. With
+  /// [newRoom] the next one gets a key of its own, for when the one of this
+  /// cannot be read.
+  Future<void> add({bool newRoom = false}) async {
+    final place = await _folder();
+    final folder = place.path;
     final name = _name(_clock());
     // The file itself goes last. Without it, the rest means nothing.
     for (final suffix in vaultSuffixes.reversed) {
       final file = File(p.join(folder, '$vaultFileName$suffix'));
       if (file.existsSync()) await file.rename(p.join(folder, '$name$suffix'));
+    }
+    if (newRoom) {
+      openNewRoom(place, vaultFileName, _clock());
+    } else if (roomOf(place, name) case final room?) {
+      File(p.join(folder, '$vaultFileName$roomSuffix')).writeAsStringSync(room, flush: true);
     }
   }
 
@@ -41,10 +49,21 @@ class AsideVaults {
   QueryExecutor open(DateTime since) => openVault(_folder, _name(since));
 
   Future<void> delete(DateTime since) async {
-    final folder = (await _folder()).path;
+    final folder = await _folder();
+    final room = roomOf(folder, _name(since));
     for (final suffix in vaultSuffixes) {
-      final file = File(p.join(folder, '${_name(since)}$suffix'));
+      final file = File(p.join(folder.path, '${_name(since)}$suffix'));
       if (file.existsSync()) await file.delete();
+    }
+    final used = {
+      roomOf(folder, vaultFileName),
+      for (final other in await all()) roomOf(folder, _name(other)),
+    };
+    if (used.contains(room)) return;
+    try {
+      await deleteVaultKey(room);
+    } on Object {
+      // A key that cannot be read cannot always be deleted, and opens nothing.
     }
   }
 

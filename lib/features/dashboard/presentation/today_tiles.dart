@@ -32,6 +32,8 @@ import '../../tasks/domain/task.dart';
 import '../../tasks/presentation/task_actions.dart';
 import '../../tasks/presentation/task_editor.dart';
 import '../../tasks/presentation/task_labels.dart';
+import '../../timeline/domain/timeline.dart';
+import '../../timeline/presentation/moment_labels.dart';
 import '../domain/today_overview.dart';
 import 'sparks.dart';
 
@@ -540,8 +542,7 @@ class MoneyCard extends ConsumerWidget {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final month = view.month;
-    final budgets = month.budgetStatuses(view.data.budgets)
-      ..sort((a, b) => b.ratio.compareTo(a.ratio));
+    final budgets = view.budgets;
     final overall = budgets.where((b) => b.budget.categoryId == null).firstOrNull;
     final tight = budgets
         .where((b) => b.budget.categoryId != null && b.level != BudgetLevel.calm)
@@ -552,7 +553,7 @@ class MoneyCard extends ConsumerWidget {
         title: l10n.dashMoney,
         onTap: () => context.push('/finance'),
         child: _Invite(
-          text: l10n.dashMoneyEmpty(fmt.month(view.today)),
+          text: l10n.dashMoneyEmpty(fmt.month(view.moneyMonth)),
           onTap: () => showEntryEditor(context),
         ),
       );
@@ -571,7 +572,7 @@ class MoneyCard extends ConsumerWidget {
                   style: context.text.figure.copyWith(fontFeatures: tabularFigures),
                 ),
                 TextSpan(
-                  text: '  ${l10n.dashMoneySpent(fmt.month(view.today))}',
+                  text: '  ${l10n.dashMoneySpent(fmt.month(view.moneyMonth))}',
                   style: context.text.caption,
                 ),
               ],
@@ -697,6 +698,74 @@ class IntentionsTile extends ConsumerWidget {
               ],
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// What was written and reached on this day in the past.
+class MemoriesCard extends StatelessWidget {
+  const MemoriesCard({super.key, required this.view});
+
+  final TodayOverview view;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final fmt = context.fmt;
+    return _Tile(
+      title: l10n.dashMemories,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, memory) in view.memories.indexed) ...[
+            if (i > 0) const SizedBox(height: 14),
+            Text(
+              [
+                memory.monthsAgo < 12
+                    ? l10n.dashMonthsAgo(memory.monthsAgo)
+                    : l10n.dashYearsAgo(memory.monthsAgo ~/ 12),
+                fmt.date(memory.day),
+              ].join('  ·  '),
+              style: context.text.caption,
+            ),
+            for (final moment in memory.moments) _MemoryLine(moment: moment),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MemoryLine extends StatelessWidget {
+  const _MemoryLine({required this.moment});
+
+  final TimelineMoment moment;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = kindStyle(context.l10n, moment.kind);
+    final (:what, :title) = momentText(context.fmt, moment);
+    return Pressable(
+      onTap: () => context.push(momentRoute(moment)),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          children: [
+            IconBadge(icon: style.icon, color: context.colors.hue(style.hue), size: 36),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (title.isNotEmpty)
+                    FitText.words(title, maxLines: 3, style: context.text.label),
+                  Text(what, style: context.text.caption),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -161,7 +161,7 @@ void main() {
         'BEGIN:VEVENT',
         'SUMMARY:Club',
         'DTSTART;VALUE=DATE:20260811',
-        'RRULE:FREQ=MONTHLY;BYDAY=2TU',
+        'RRULE:FREQ=MONTHLY;BYDAY=2TU,4TU',
         'END:VEVENT',
         'END:VCALENDAR',
       ].join('\r\n'),
@@ -171,6 +171,7 @@ void main() {
     expect(find.textContaining('Only its first date is added'), findsOneWidget);
     await app.tap(find.text('Add').last);
     expect(events().map((e) => e.title), ['Dentist', 'Club']);
+    await app.dismissCelebrations();
     await app.tap(find.text('Import calendar'));
     expect(find.text('This file has no new events.'), findsOneWidget);
 

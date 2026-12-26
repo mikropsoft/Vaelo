@@ -4,8 +4,9 @@ import android.app.Application
 import android.os.FileObserver
 
 /**
- * Redraws the widgets whenever Dart has put a new file in place. A button on a
- * reminder does that without any window, so nobody else could pass it on.
+ * Redraws the widgets and sets the alarm of the focus timer whenever Dart has
+ * put a new file in place. A button on a reminder does that without any window,
+ * so nobody else could pass it on.
  */
 class VaeloApplication : Application() {
     private lateinit var observer: FileObserver
@@ -15,7 +16,10 @@ class VaeloApplication : Application() {
         @Suppress("DEPRECATION")
         observer = object : FileObserver(filesDir.path, MOVED_TO) {
             override fun onEvent(event: Int, path: String?) {
-                if (path == TodayWidget.FILE) TodayWidget.redrawAll(this@VaeloApplication)
+                when (path) {
+                    WidgetFile.NAME -> VaeloWidget.redrawAll(this@VaeloApplication)
+                    FocusAlarm.FILE -> FocusAlarm.set(this@VaeloApplication)
+                }
             }
         }
         observer.startWatching()

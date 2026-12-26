@@ -140,10 +140,19 @@ class _DaySheetState extends State<_DaySheet> {
 
 /// The month name between two arrows.
 class MonthSwitcher extends StatelessWidget {
-  const MonthSwitcher({super.key, required this.month, required this.onChanged, this.last});
+  const MonthSwitcher({
+    super.key,
+    required this.month,
+    required this.onChanged,
+    this.last,
+    this.detail,
+  });
 
   final Day month;
   final ValueChanged<Day> onChanged;
+
+  /// Which days belong to it, if they are not those of the calendar month.
+  final String? detail;
 
   /// Latest month that can be shown.
   final Day? last;
@@ -161,10 +170,16 @@ class MonthSwitcher extends StatelessWidget {
           onTap: () => onChanged(month.addMonths(-1)),
         ),
         Expanded(
-          child: Text(
-            context.fmt.monthYear(month),
-            textAlign: TextAlign.center,
-            style: context.text.heading,
+          child: Column(
+            children: [
+              Text(
+                context.fmt.monthYear(month),
+                textAlign: TextAlign.center,
+                style: context.text.heading,
+              ),
+              if (detail != null)
+                Text(detail!, textAlign: TextAlign.center, style: context.text.caption),
+            ],
           ),
         ),
         Opacity(

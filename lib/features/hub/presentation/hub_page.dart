@@ -37,7 +37,7 @@ class HubPage extends ConsumerWidget {
     final notes = ref.watch(notesProvider).value ?? const <NoteItem>[];
     final sessions = ref.watch(sessionsProvider).value ?? const <FocusSession>[];
     final journal = ref.watch(journalProvider).value ?? const <JournalItem>[];
-    final spent = ref.watch(monthSummaryProvider(today.startOfMonth)).expense;
+    final spent = ref.watch(monthSummaryProvider(ref.watch(moneyMonthProvider))).expense;
     final running = ref.watch(activeFocusProvider).value != null;
     final level = ref.watch(snapshotProvider).value?.level.level ?? 1;
     final moments = ref.watch(timelineProvider).value?.length ?? 0;

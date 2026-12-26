@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/notifications/reminder_planner.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/system/focus_alarm.dart';
 import '../../settings/domain/app_settings.dart';
 import '../domain/focus.dart';
 
@@ -18,7 +20,7 @@ class FinishedPhase {
   });
 
   final FocusPhase phase;
-  final ({FocusPhase phase, int round}) next;
+  final FocusStep next;
   final int? taskId;
 
   /// What was recorded, or null after breaks.
@@ -107,26 +109,47 @@ class FocusController {
     );
     _ref.read(finishedPhaseProvider.notifier).set(null);
     await _repository.saveActive(active);
+    await _wakeFor(active);
     await _announce(active, keepNotices: keepNotices);
   }
 
-  /// Begins what follows the phase that has just ended.
-  Future<void> goOn() async {
+  /// Begins what follows the phase that has just ended. After a restart only
+  /// the notice still knows what that was.
+  Future<void> goOn({FocusStep? promised, int? taskId}) async {
     await settle();
     if (await _repository.loadActive() != null) return;
     final finished = _ref.read(finishedPhaseProvider);
+    final next = finished?.next ?? promised;
     await start(
-      phase: finished?.next.phase ?? FocusPhase.focus,
-      round: finished?.next.round ?? 1,
-      taskId: finished?.taskId,
+      phase: next?.phase ?? FocusPhase.focus,
+      round: next?.round ?? 1,
+      taskId: finished == null ? taskId : finished.taskId,
     );
   }
+
+  /// Only a phase that is followed by another one on its own needs the app at
+  /// its end. Everything else is told by the notice.
+  Future<void> _wakeFor(ActiveFocus? active) async {
+    final follows = _ref.read(settingsProvider).focusPlan.autoStart;
+    try {
+      await _ref.read(focusAlarmProvider).set(follows ? active?.endsAt : null);
+    } on Object catch (error, stack) {
+      // The timer itself does not depend on it.
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stack, library: 'vaelo focus'),
+      );
+    }
+  }
+
+  /// The choice whether phases follow each other has changed.
+  Future<void> renewAlarm() async => _wakeFor(await _repository.loadActive());
 
   Future<void> pause() async {
     final active = await _repository.loadActive();
     if (active == null || active.isPaused || active.isFinished(_now)) return;
     final paused = active.paused(_now);
     await _repository.saveActive(paused);
+    await _wakeFor(paused);
     await _announce(paused);
   }
 
@@ -135,6 +158,7 @@ class FocusController {
     if (active == null || !active.isPaused) return;
     final resumed = active.resumed(_now);
     await _repository.saveActive(resumed);
+    await _wakeFor(resumed);
     await _announce(resumed);
   }
 
@@ -143,6 +167,7 @@ class FocusController {
     final active = await _repository.loadActive();
     if (active == null) return;
     await _close(active);
+    await _wakeFor(null);
     await _silence();
   }
 
@@ -209,7 +234,7 @@ class FocusController {
         },
       );
     }
-    final plan = _ref.read(settingsProvider).focusPlan;
+    final next = _ref.read(settingsProvider).focusPlan.after(active.phase, active.round);
     await gateway.schedule(
       PlannedReminder(
         id: endNoticeId(active.phase),
@@ -218,7 +243,9 @@ class FocusController {
         title: focusing ? l10n.notifyFocusDoneTitle : l10n.notifyBreakDoneTitle,
         body: focusing ? l10n.notifyFocusDoneBody : l10n.notifyBreakDoneBody,
         route: route,
-        nextLabel: startLabel(l10n, plan.after(active.phase, active.round).phase),
+        sourceId: active.taskId,
+        nextLabel: startLabel(l10n, next.phase),
+        nextStep: next,
       ),
       channelName: l10n.channelFocus,
     );
@@ -258,6 +285,10 @@ final focusControllerProvider = Provider<FocusController>((ref) {
     activeFocusProvider,
     (_, next) => controller.follow(next.value),
     fireImmediately: true,
+  );
+  ref.listen(
+    settingsProvider.select((s) => s.focusPlan.autoStart),
+    (_, _) => controller.renewAlarm(),
   );
   return controller;
 });

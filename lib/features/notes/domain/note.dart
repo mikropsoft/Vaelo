@@ -1,5 +1,5 @@
 import '../../../core/domain/hue.dart';
-import '../../../core/utils/typed_text.dart';
+
 import '../../tasks/domain/task.dart' show Tag;
 
 enum NoteKind { text, checklist }
@@ -77,14 +77,12 @@ class NoteItem {
       ? note.plainText.split('\n').first
       : checks.firstOrNull?.content ?? '';
 
-  bool matches(String query) {
-    final search = TextSearch(query);
-    return search.isEmpty ||
-        search.matches(note.title) ||
-        search.matches(note.plainText) ||
-        checks.any((c) => search.matches(c.content)) ||
-        tags.any((t) => search.matches(t.name));
-  }
+  List<String> get texts => [
+    note.title,
+    note.plainText,
+    for (final check in checks) check.content,
+    for (final tag in tags) tag.name,
+  ];
 }
 
 class NoteCheckDraft {

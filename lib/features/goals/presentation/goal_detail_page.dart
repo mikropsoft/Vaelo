@@ -17,6 +17,7 @@ import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../habits/domain/habit_math.dart';
@@ -255,6 +256,9 @@ class _ValueEditorState extends ConsumerState<_ValueEditor> {
   );
   bool _invalid = false;
 
+  /// A past day the number belongs to, or null for today.
+  Day? _day;
+
   @override
   void dispose() {
     _value.dispose();
@@ -266,7 +270,21 @@ class _ValueEditorState extends ConsumerState<_ValueEditor> {
     setState(() => _invalid = value == null);
     if (_invalid) return;
     FocusScope.of(context).unfocus();
-    await ref.read(goalRepositoryProvider).setValue(widget.item.id, value!);
+    await ref.read(goalRepositoryProvider).setValue(widget.item.id, value!, day: _day);
+    if (mounted) setState(() => _day = null);
+  }
+
+  Future<void> _pickDay() async {
+    final Day today = ref.read(todayProvider);
+    final picked = await pickDay(
+      context,
+      today: today,
+      initial: _day ?? today,
+      first: Day.min(widget.item.goal.startDay, today),
+      last: today,
+    );
+    final day = picked?.value;
+    if (day != null && mounted) setState(() => _day = day == today ? null : day);
   }
 
   @override
@@ -296,6 +314,19 @@ class _ValueEditorState extends ConsumerState<_ValueEditor> {
                     padding: const EdgeInsetsDirectional.only(end: 7),
                     child: VButton(label: l10n.goalsUpdateValue, compact: true, onTap: _save),
                   ),
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: VChip(
+              icon: VIcon.calendar,
+              label: context.fmt.relative(
+                _day ?? ref.watch(todayProvider),
+                ref.watch(todayProvider),
+              ),
+              selected: _day != null,
+              onTap: _pickDay,
+            ),
           ),
           if (below) ...[
             const SizedBox(height: 10),

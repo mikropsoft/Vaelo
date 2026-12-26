@@ -124,6 +124,100 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('a task can come on a weekday of the month and end some time', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    // The 22nd of July 2026 is the fourth Wednesday, and not the last one.
+    await add(app, [TaskDraft(title: 'Book club', dueDay: _today)]);
+    await app.go('/tasks/${stored(app).single.id}');
+    await app.tap(label('Edit'));
+    await app.tap(find.text('Repeat').last);
+    await app.tap(find.text('Month'));
+    await app.tap(find.text('Which day'));
+    expect(find.text('Last Wednesday'), findsNothing);
+    await app.tap(find.text('Fourth Wednesday'));
+    await app.tap(find.text('Done').last);
+    await app.tap(find.text('Repeat until'));
+    await app.tap(find.text('A number of times'));
+    await app.tap(label('Decrease').last);
+    await app.tap(find.text('Done').last);
+    await app.tap(find.text('Save').last);
+    final task = stored(app).single;
+    expect(task.recurrence!.monthWeekday, const MonthWeekday(4, DateTime.wednesday));
+    expect(task.timesLeft, 9);
+    expect(task.nextDue(_today), Day(2026, 8, 26));
+
+    await app.tap(label('Edit'));
+    await app.tap(find.text('Repeat').last);
+    await app.tap(label('Count from completion').last);
+    await app.tap(find.text('Done').last);
+    await app.tap(find.text('Save').last);
+    expect(stored(app).single.recurrence!.afterDone, isTrue);
+    await app.stop();
+  });
+
+  testWidgets('a message with a way back stays long enough', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [TaskDraft(title: 'Call', dueDay: _today)]);
+    Future<void> delete() async {
+      await app.go('/tasks/${stored(app).single.id}');
+      await app.tap(label('Delete'));
+      await app.tap(find.text('Delete').last);
+      expect(find.text('Undo'), findsOneWidget);
+    }
+
+    await delete();
+    await tester.pump(const Duration(seconds: 5));
+    await app.tap(find.text('Undo'));
+    expect(stored(app), hasLength(1));
+
+    // Screen readers and switches need far more time to get there.
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      accessibleNavigation: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await app.settle();
+    await delete();
+    await tester.pump(const Duration(seconds: 40));
+    await app.tap(find.text('Undo'));
+    expect(stored(app), hasLength(1));
+    await app.stop();
+  });
+
+  testWidgets('an event can change from one of its dates on', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await tester.runAsync(
+      () => app.container
+          .read(eventRepositoryProvider)
+          .save(
+            EventDraft(
+              title: 'Course',
+              startDay: _today.addDays(-7),
+              endDay: _today.addDays(-7),
+              hue: Hue.sky,
+              recurrence: const Recurrence(unit: RecurrenceUnit.weekly),
+            ),
+          ),
+    );
+    await app.dismissCelebrations();
+    List<CalendarEvent> events() =>
+        [...app.container.read(eventsProvider).value!]
+          ..sort((a, b) => a.startDay.compareTo(b.startDay));
+    await app.go('/calendar?day=${_today.iso}');
+    await app.tap(find.text('Course').first);
+    await tester.enterText(field(0), 'New course');
+    await app.tap(find.text('Save').last);
+    await app.tap(find.text('Jul 22 and later'));
+    final [before, after] = events();
+    expect((before.title, before.untilDay), ('Course', _today.addDays(-1)));
+    expect((after.title, after.startDay, after.repeats), ('New course', _today, true));
+
+    // On the first date of the new one, that would be the same as all of them.
+    await app.tap(find.text('New course').first);
+    await app.tap(label('Delete'));
+    expect(find.text('Jul 22 and later'), findsNothing);
+    await app.stop();
+  });
+
   testWidgets('one date of a repeating event can be changed on its own', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     await tester.runAsync(
@@ -141,7 +235,7 @@ void main() {
             ),
           ),
     );
-    await app.settle();
+    await app.dismissCelebrations();
     List<CalendarEvent> events() => app.container.read(eventsProvider).value!;
     await app.go('/calendar?day=${_today.iso}');
     await app.tap(find.text('Course').first);

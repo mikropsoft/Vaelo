@@ -88,6 +88,8 @@ class Tasks extends Table with _Id {
   IntColumn get dueMinutes => integer().nullable()();
   IntColumn get reminderOffset => integer().nullable()();
   TextColumn get recurrence => text().map(const RecurrenceConverter()).nullable()();
+  TextColumn get untilDay => text().map(dayConverter).nullable()();
+  IntColumn get timesLeft => integer().nullable()();
   TextColumn get seriesDay => text().map(dayConverter).nullable()();
   DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get completedDay => text().map(dayConverter).nullable()();

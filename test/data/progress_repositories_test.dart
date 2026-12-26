@@ -4,6 +4,8 @@ import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/features/achievements/domain/achievement.dart';
 import 'package:vaelo/features/achievements/domain/experience.dart';
 import 'package:vaelo/features/achievements/domain/metrics.dart';
+import 'package:vaelo/features/calendar/domain/calendar_event.dart';
+import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/focus/domain/focus.dart';
 import 'package:vaelo/features/goals/domain/goal.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
@@ -89,6 +91,25 @@ void main() {
     expect(goals[byNumber]!.progressAt(v.today.addDays(-1)), 0.4);
   });
 
+  test('a value can be added for a day that has passed', () async {
+    final v = TestVault();
+    final id = await v.goals.save(
+      GoalDraft(
+        title: 'Run',
+        hue: Hue.leaf,
+        startDay: v.today.addDays(-10),
+        tracking: GoalTracking.value,
+        targetValue: 10,
+      ),
+    );
+    await v.goals.setValue(id, 6);
+    await v.goals.setValue(id, 2, day: v.today.addDays(-5));
+    final goal = (await v.goals.watchAll().first).single;
+    expect(goal.progress, 0.6, reason: 'today is still the latest');
+    expect(goal.progressAt(v.today.addDays(-1)), 0.2);
+    expect(goal.progressAt(v.today.addDays(-6)), 0);
+  });
+
   test('a focus phase survives closing the app', () async {
     final v = TestVault(DateTime(2026, 3, 11, 23, 50));
     await v.focus.saveActive(
@@ -157,6 +178,34 @@ void main() {
     expect(await v.experience.unlock('firstStep', xp: 20), isFalse);
     expect((await v.xp(XpSource.achievement)).length, 1);
     expect((await v.experience.watchUnlocks().first).length, 1);
+  });
+
+  test('the calendar and money have badges as well', () async {
+    final v = TestVault(DateTime(2026, 1, 20, 9));
+    Future<Set<Achievement>> reached() async {
+      final metrics = measureActivity(await v.snapshot());
+      return {
+        for (final badge in Achievement.values)
+          if (badge.isReached(metrics)) badge,
+      };
+    }
+
+    Future<void> book(EntryKind kind, int amount) =>
+        v.finance.saveEntry(LedgerDraft(kind: kind, amount: amount, day: v.today));
+
+    expect(await reached(), isEmpty);
+    await v.events.save(
+      EventDraft(title: 'Party', startDay: v.today, endDay: v.today, hue: Hue.sky),
+    );
+    await book(EntryKind.income, 100000);
+    await book(EntryKind.expense, 40000);
+    expect(await reached(), {Achievement.saveTheDate, Achievement.everyCoin});
+    v.now = DateTime(2026, 2, 1, 9);
+    expect(await reached(), contains(Achievement.inThePlus), reason: 'the month is over');
+    v.now = DateTime(2026, 1, 21, 9);
+    await book(EntryKind.expense, 90000);
+    v.now = DateTime(2026, 2, 1, 9);
+    expect(await reached(), isNot(contains(Achievement.inThePlus)));
   });
 
   test('consecutive days with finished tasks form a streak', () async {

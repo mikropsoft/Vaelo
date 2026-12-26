@@ -51,6 +51,18 @@ String categoryLabel(AppLocalizations l10n, Category category) {
   };
 }
 
+/// The names of categories for a search. Things without one have none.
+final categoryNamesProvider = Provider.family<String Function(int? id), AppLocalizations>((
+  ref,
+  l10n,
+) {
+  final names = {
+    for (final category in ref.watch(categoryByIdProvider).values)
+      category.id: categoryLabel(l10n, category),
+  };
+  return (id) => names[id] ?? '';
+});
+
 extension CategoryNames on BuildContext {
   String categoryName(Category? category) =>
       category == null ? l10n.categoryNone : categoryLabel(l10n, category);

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../icons/icon_view.dart';
 import '../theme/theme.dart';
+import '../utils/typed_text.dart';
 import 'controls.dart';
 import 'fit_text.dart';
 import 'glass.dart';
@@ -55,6 +56,7 @@ class FormRow extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.danger = false,
+    this.search,
   });
 
   final VIcon? icon;
@@ -65,6 +67,9 @@ class FormRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
   final bool danger;
+
+  /// Its words stand out in the label and the detail.
+  final TextSearch? search;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +101,7 @@ class FormRow extends StatelessWidget {
               children: [
                 SplitRow(
                   lineGap: 1,
-                  start: FitText(label, maxLines: null, style: style),
+                  start: FitText(label, maxLines: null, style: style, search: search),
                   end: value == null
                       ? null
                       : FitText.words(value!, maxLines: 2, style: context.text.labelSoft),
@@ -104,7 +109,12 @@ class FormRow extends StatelessWidget {
                 if (detail != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: FitText(detail!, maxLines: null, style: context.text.caption),
+                    child: FitText(
+                      detail!,
+                      maxLines: null,
+                      style: context.text.caption,
+                      search: search,
+                    ),
                   ),
               ],
             ),

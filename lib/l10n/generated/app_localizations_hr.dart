@@ -110,6 +110,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Ključ koji štiti tvoje podatke nije se mogao pročitati. Ništa nije izbrisano. Često pomaže ponovno pokrenuti telefon.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Ključ koji štiti tvoje podatke više ne postoji, pa ih nitko ne može otvoriti. Vratiti ih može samo sigurnosna kopija.';
+
+  @override
   String get vaultMessageFull =>
       'Na telefonu više nema mjesta. Ništa nije izbrisano. Oslobodi malo mjesta pa pokušaj ponovno.';
 
@@ -799,6 +803,56 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'wed': 'prva',
+      'sat': 'prva',
+      'sun': 'prva',
+      'other': 'prvi',
+    });
+    String _temp1 = intl.Intl.selectLogic(day, {
+      'wed': 'druga',
+      'sat': 'druga',
+      'sun': 'druga',
+      'other': 'drugi',
+    });
+    String _temp2 = intl.Intl.selectLogic(day, {
+      'wed': 'treća',
+      'sat': 'treća',
+      'sun': 'treća',
+      'other': 'treći',
+    });
+    String _temp3 = intl.Intl.selectLogic(day, {
+      'wed': 'četvrta',
+      'sat': 'četvrta',
+      'sun': 'četvrta',
+      'other': 'četvrti',
+    });
+    String _temp4 = intl.Intl.selectLogic(day, {
+      'wed': 'posljednja',
+      'sat': 'posljednja',
+      'sun': 'posljednja',
+      'other': 'posljednji',
+    });
+    String _temp5 = intl.Intl.selectLogic(nth, {
+      'first': '$_temp0 $name',
+      'second': '$_temp1 $name',
+      'third': '$_temp2 $name',
+      'fourth': '$_temp3 $name',
+      'other': '$_temp4 $name',
+    });
+    return '$_temp5';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day. dan';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'nakon dovršetka';
+
+  @override
   String get tasksRepeatUnitDay => 'Dan';
 
   @override
@@ -815,6 +869,34 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'Na ove dane';
+
+  @override
+  String get tasksRepeatWhichDay => 'Koji dan';
+
+  @override
+  String get tasksRepeatAfterDone => 'Broji od dovršetka';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Sljedeći datum ovisi o danu kad dovršiš, a ne o planiranom.';
+
+  @override
+  String get tasksRepeatEndDate => 'Do datuma';
+
+  @override
+  String get tasksRepeatEndTimes => 'Određeni broj puta';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puta',
+      few: '$count puta',
+      one: 'Jednom',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Ne ponavljaj';
@@ -1605,6 +1687,11 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Uključuje $amount od prošlog mjeseca';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount iznad proračuna';
   }
@@ -1635,6 +1722,20 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Limiti vrijede za svaki mjesec. Ostavi polje prazno ako ne želiš limit.';
+
+  @override
+  String get financeMonthStart => 'Mjesec počinje';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Na primjer na dan plaće. Svi iznosi u mjesecu računaju se od njega.';
+
+  @override
+  String get financeCarryOver => 'Prenesi ostatak';
+
+  @override
+  String get financeCarryOverDetail =>
+      'Što je prošli mjesec ostalo od proračuna, dodaje se ovom mjesecu.';
 
   @override
   String financeBudgetField(String name) {
@@ -1965,6 +2066,11 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Samo $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day i kasnije';
   }
 
   @override
@@ -2734,6 +2840,36 @@ class AppLocalizationsHr extends AppLocalizations {
   String get badgeLevelTenInfo => 'Dosegni razinu 10';
 
   @override
+  String get badgeSaveTheDate => 'Datum zapisan';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Dodaj prvi događaj u kalendar';
+
+  @override
+  String get badgeWellPlanned => 'Dobro isplanirano';
+
+  @override
+  String get badgeWellPlannedInfo => 'Dodaj 25 događaja u kalendar';
+
+  @override
+  String get badgeEveryCoin => 'Svaki cent se broji';
+
+  @override
+  String get badgeEveryCoinInfo => 'Zapiši prvi prihod ili trošak';
+
+  @override
+  String get badgeClearView => 'Jasan pregled';
+
+  @override
+  String get badgeClearViewInfo => 'Zapiši prihode ili troškove u 30 različitih dana';
+
+  @override
+  String get badgeInThePlus => 'U plusu';
+
+  @override
+  String get badgeInThePlusInfo => 'Završi mjesec s više prihoda nego troškova';
+
+  @override
   String get timelineTitle => 'Crta života';
 
   @override
@@ -2826,6 +2962,20 @@ class AppLocalizationsHr extends AppLocalizations {
   String get statsMonth => 'Mjesec';
 
   @override
+  String get statsYear => 'Godina';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Tvoja $year.';
+  }
+
+  @override
+  String get statsYearBest => 'Najjači mjesec';
+
+  @override
+  String get statsYearHabit => 'Najustrajnija navika';
+
+  @override
   String get statsScore => 'Produktivnost';
 
   @override
@@ -2854,6 +3004,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get statsTasksDone => 'Dovršeno po danu';
 
   @override
+  String get statsTasksDoneMonth => 'Dovršeno po mjesecu';
+
+  @override
   String statsDoneOf(String done, String total) {
     return 'Gotovo $done od $total';
   }
@@ -2874,6 +3027,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Fokus po danu';
+
+  @override
+  String get statsFocusPerMonth => 'Fokus po mjesecu';
 
   @override
   String get statsGoals => 'Napredak ciljeva';
@@ -3035,6 +3191,33 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get dashSpark => 'Misao za danas';
+
+  @override
+  String get dashMemories => 'Na današnji dan';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prije $count mjeseci',
+      few: 'Prije $count mjeseca',
+      one: 'Prije 1 mjesec',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prije $count godina',
+      few: 'Prije $count godine',
+      one: 'Prije 1 godinu',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Prilagodi Danas';
@@ -3316,6 +3499,18 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Tjedan počinje';
+
+  @override
+  String get settingsDayHours => 'Moj dan';
+
+  @override
+  String get settingsDayHoursDetail => 'Luk na stranici Danas ide od prvog do drugog vremena.';
+
+  @override
+  String get settingsDayStart => 'Moj dan počinje u';
+
+  @override
+  String get settingsDayEnd => 'Moj dan završava u';
 
   @override
   String get settingsLock => 'Zaključavanje aplikacije';
@@ -3670,8 +3865,8 @@ class AppLocalizationsHr extends AppLocalizations {
   String get autoBackupOff => 'Svaki dan sprema kopiju u mapu koju odabereš';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Svaki dan u „$folder”. Čuva se zadnjih $count kopija.';
+  String autoBackupOn(String folder) {
+    return 'Svaki dan u „$folder”. Čuvaju se kopije zadnjih dana, tjedana i mjeseci.';
   }
 
   @override
@@ -3694,6 +3889,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'Automatsku kopiju nije bilo moguće spremiti. Provjeri mapu.';
+
+  @override
+  String get autoBackupLost => 'Automatsko kopiranje je stalo. Postavi ga ponovno.';
 
   @override
   String get dataPasswordTitle => 'Ova kopija ima lozinku';
@@ -3814,6 +4012,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Za ovaj dan već postoji zapis. Najprije izbriši njega.';
+
+  @override
+  String get trashEventGone =>
+      'Događaj kojem ovaj datum pripada više ne postoji. Najprije vrati njega.';
 
   @override
   String get trashEmptyAction => 'Isprazni';

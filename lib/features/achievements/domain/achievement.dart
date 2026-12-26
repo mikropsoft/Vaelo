@@ -1,4 +1,4 @@
-enum AchievementGroup { tasks, habits, focus, goals, reflection, consistency }
+enum AchievementGroup { tasks, habits, focus, goals, reflection, consistency, calendar, money }
 
 /// The lifetime figures badges are judged by.
 class ActivityMetrics {
@@ -18,6 +18,9 @@ class ActivityMetrics {
     this.notesWritten = 0,
     this.reviewsCompleted = 0,
     this.level = 1,
+    this.eventsPlanned = 0,
+    this.moneyDays = 0,
+    this.monthsInPlus = 0,
   });
 
   final int tasksCompleted;
@@ -37,6 +40,13 @@ class ActivityMetrics {
   final int notesWritten;
   final int reviewsCompleted;
   final int level;
+  final int eventsPlanned;
+
+  /// Days on which money was written down by hand.
+  final int moneyDays;
+
+  /// Past months in which more came in than went out.
+  final int monthsInPlus;
 }
 
 enum Achievement {
@@ -66,7 +76,12 @@ enum Achievement {
   lookingBack(AchievementGroup.reflection, 1, 40),
   fourSundays(AchievementGroup.reflection, 4, 120),
   levelFive(AchievementGroup.consistency, 5, 0),
-  levelTen(AchievementGroup.consistency, 10, 0);
+  levelTen(AchievementGroup.consistency, 10, 0),
+  saveTheDate(AchievementGroup.calendar, 1, 20),
+  wellPlanned(AchievementGroup.calendar, 25, 80),
+  everyCoin(AchievementGroup.money, 1, 20),
+  clearView(AchievementGroup.money, 30, 100),
+  inThePlus(AchievementGroup.money, 1, 80);
 
   const Achievement(this.group, this.target, this.xp);
 
@@ -90,6 +105,9 @@ enum Achievement {
     penInHand => m.notesWritten,
     lookingBack || fourSundays => m.reviewsCompleted,
     levelFive || levelTen => m.level,
+    saveTheDate || wellPlanned => m.eventsPlanned,
+    everyCoin || clearView => m.moneyDays,
+    inThePlus => m.monthsInPlus,
   };
 
   bool isReached(ActivityMetrics m) => valueIn(m) >= target;

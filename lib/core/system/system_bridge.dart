@@ -1,7 +1,17 @@
 import 'package:flutter/services.dart';
 
-/// Ways into the app from outside: the widget and the shortcuts of the icon.
-enum AppEntry { today, task, note, expense, focus }
+/// Ways into the app from outside: the widgets and the shortcuts of the icon.
+enum AppEntry {
+  today,
+  habits,
+  task,
+  note,
+  expense,
+  focus;
+
+  /// Whether it starts something, instead of just showing a page.
+  bool get starts => this != today && this != habits;
+}
 
 enum UnlockResult {
   opened,

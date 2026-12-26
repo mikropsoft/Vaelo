@@ -50,3 +50,6 @@ jobs:
           cache: true
       # Signed with a debug key, which only shows that Android accepts the app.
       - run: flutter build apk --release
+      # The widgets and the alarm of the focus timer are written in Kotlin.
+      - run: ./gradlew :app:testDebugUnitTest
+        working-directory: android

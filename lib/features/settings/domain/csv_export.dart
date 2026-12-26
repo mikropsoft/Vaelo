@@ -7,7 +7,8 @@ import '../../statistics/domain/data_snapshot.dart';
 enum CsvKind { tasks, habits, money, focus }
 
 /// Builds spreadsheet files. Texts are passed in, so the columns follow the
-/// chosen language while dates and numbers stay machine readable.
+/// chosen language while dates stay machine readable. Amounts and the mark
+/// between columns are what spreadsheet apps of that language expect.
 class CsvExport {
   const CsvExport({
     required this.data,
@@ -29,14 +30,16 @@ class CsvExport {
       CsvKind.focus => _focus(),
     };
     // The byte order mark lets spreadsheet apps recognise UTF-8.
-    return '\uFEFF${rows.map((row) => row.map(_cell).join(',')).join('\r\n')}\r\n';
+    return '\uFEFF${rows.map((row) => row.map(_cell).join(formats.columnMark)).join('\r\n')}\r\n';
   }
 
-  static String _cell(Object? value) {
+  String _cell(Object? value) {
     var text = '${value ?? ''}';
     // Texts that look like formulas must not run when the file is opened.
     if (value is String && text.isNotEmpty && '=+-@\t\r'.contains(text[0])) text = "'$text";
-    return text.contains(RegExp('[",\r\n]')) ? '"${text.replaceAll('"', '""')}"' : text;
+    return text.contains(RegExp('["${formats.columnMark}\r\n]'))
+        ? '"${text.replaceAll('"', '""')}"'
+        : text;
   }
 
   String _category(int? id) => categories[id] == null ? '' : categoryName(categories[id]!);
@@ -90,7 +93,7 @@ class CsvExport {
       yield [
         entry.day.iso,
         entry.kind == EntryKind.income ? l.financeIncome : l.financeExpense,
-        entry.amount / 100,
+        formats.amountCell(entry.amount),
         formats.currency,
         _category(entry.categoryId),
         entry.description,

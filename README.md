@@ -40,29 +40,29 @@ Vaelo replaces a folder of separate productivity apps with one place where every
 | Module | What it does |
 | --- | --- |
 | **Today** | A sun that travels across your day, open tasks, habits, focus time, goals, money and mood. Tiles can be hidden and reordered. |
-| **Tasks** | Priorities, categories, tags, steps, due times, reminders, repeating tasks, search, filters, sorting and drag to reorder. Several tasks can be finished, moved or deleted at once, and one occurrence can move or be skipped without changing the others. |
+| **Tasks** | Priorities, categories, tags, steps, due times, reminders, search, filters, sorting and drag to reorder. Repeating tasks can come on every last Friday, end on a date or after a number of times, and count from the day you finish them. Several tasks can be finished, moved or deleted at once, and one occurrence can move or be skipped without changing the others. |
 | **Habits** | Daily, chosen weekdays or times per week, measurable targets with a unit such as glasses or pages, streaks, success rates, calendar, notes, your own order, breaks that protect a streak and an archive. |
-| **Goals** | Short and long term goals with milestones or numbers that rise or fall, linked tasks and habits, progress over time. |
+| **Goals** | Short and long term goals with milestones or numbers that rise or fall, linked tasks and habits, progress over time. A value can be added for an earlier day. |
 | **Notes** | Rich text and checklists that save while you type, undo and redo, colors, tags, search, pins, favorites and an archive. |
-| **Money** | Income and expenses, regular income, categories, monthly budgets, charts and a searchable history. |
+| **Money** | Income and expenses in one of 76 currencies, regular income, categories, monthly budgets that can carry over what is left, charts and a searchable history. The month can begin on payday. |
 | **Subscriptions** | Renewal reminders and yearly cost. Every renewal is booked as an expense exactly once. |
-| **Calendar** | Events, also repeating ones, tasks, goals, habits and renewals by month or week. A single date of a repeating event can be changed, and calendars can be read from and saved to `.ics` files. The week starts on the day you choose. |
+| **Calendar** | Events, also repeating ones, tasks, goals, habits and renewals by month or week. A repeating event can be changed on a single date or from one date on, and calendars can be read from and saved to `.ics` files. The week starts on the day you choose. |
 | **Focus** | A Pomodoro timer that stays correct in the background and after the app was closed. It can be paused from its notification, go on by itself and keep the screen on. |
 | **Journal** | Mood, a rating, daily questions and free writing, with a monthly view. |
 | **Weekly review** | A score, what got done, what moved on, and intentions for the week ahead. |
 | **Achievements** | XP, levels and badges. The same action never pays twice. Levels unlock new color moods. |
-| **Life timeline** | Everything you did in order, with filters by kind and period. |
-| **Statistics** | Day, week and month, always computed from the same data as the other screens. |
-| **Search** | One search through tasks, habits, goals, notes, money, subscriptions, events, journal and weekly reviews. |
+| **Life timeline** | Everything you did in order, with filters by kind and period. *On this day* brings back moments of earlier months and years. |
+| **Statistics** | Day, week, month and year, always computed from the same data as the other screens. |
+| **Search** | One search through tasks, habits, goals, notes, money, subscriptions, events, journal and weekly reviews. It marks what it found and shows the place in the text. |
 | **Reminders** | Buttons to finish or postpone right from the notification, a notice when a budget runs low, and optional reminders for goals, the journal, the weekly review, a backup and an overview of the day. |
-| **Home screen** | A widget with your day that ticks off tasks and habits, and shortcuts for a new task, note, expense or focus session behind a long press on the icon. |
-| **Your data** | App lock, backups with or without a password, a daily automatic backup in a folder you choose, export as CSV, PDF or text, a trash that keeps deleted entries for 30 days and a full reset. |
+| **Home screen** | A widget with your day and one with your habits, both to tick off, and one that adds a task, a note or an expense or starts the focus timer. The same four are behind a long press on the icon. |
+| **Your data** | App lock, backups with or without a password, a daily automatic backup in a folder you choose with copies of the last days, weeks and months, export as CSV, PDF or text, a trash that keeps deleted entries for 30 days and a full reset. |
 
 Light, dark and system themes, seven color moods and a *Reduce effects* switch for older phones are included. The interface is written from scratch and uses neither Material nor Cupertino widgets.
 
 ## Download
 
-1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.2.0.apk`.
+1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.3.0.apk`.
 2. Open the file. Android may ask you once to allow installs from your browser or file manager.
 3. Start Vaelo and begin with an empty day or with sample data to look around.
 
@@ -95,7 +95,7 @@ Every picture shows the real app with the sample data you can load on the first 
     <td><img src="assets/screenshots/raw/18-timeline.png" alt="Life timeline"></td>
     <td><img src="assets/screenshots/raw/22-dashboard-light.png" alt="Today in the light theme"></td>
     <td><img src="assets/screenshots/raw/26-finance-light.png" alt="Money in the light theme"></td>
-    <td><img src="assets/screenshots/raw/27-statistics-light.png" alt="Statistics in the light theme"></td>
+    <td><img src="assets/screenshots/raw/35-statistics-year.png" alt="Statistics of a whole year"></td>
   </tr>
 </table>
 
@@ -131,13 +131,13 @@ A test opens every screen in every language on a small phone, on a common one an
 
 - **Local only.** Everything is stored on the device. There is no account, no server and no analytics.
 - **No internet permission.** Android itself guarantees that Vaelo cannot send anything.
-- **Encrypted at rest.** The database is encrypted with a random key that is protected by the Android Keystore. For reminders and the widget, Android needs the titles it has to show. They are kept outside the database, in the app's own folder that other apps cannot read.
-- **Locked if you like.** Vaelo can ask for your fingerprint, your face or the screen lock of the phone, and hide its content in the list of recent apps.
+- **Encrypted at rest.** The database is encrypted with a random key that is protected by the Android Keystore. For reminders and the widgets, Android needs the titles it has to show. They are kept outside the database, in the app's own folder that other apps cannot read.
+- **Locked if you like.** Vaelo can ask for your fingerprint, your face or the screen lock of the phone, and hide its content in the list of recent apps. While the lock is on, it also asks before your data is saved as a file, replaced or deleted as a whole.
 - **Copies are your decision.** Data leaves the app only when you create a backup, choose a folder for automatic backups or save something as a file. Android's automatic cloud backup is switched off. With a password a backup file is encrypted, and nobody can open it without that password. Without one it is plain JSON that you can always read, so keep it in a safe place.
 
 ## Offline first
 
-The database is the only source of truth. Screens watch it and update when it changes. Reminders are planned on the device, survive a restart of the phone and follow changes of the time zone. A running focus session is stored with its end time, so it is right even if Android closed the app in between.
+The database is the only source of truth. Screens watch it and update when it changes. Reminders are planned on the device, survive a restart of the phone and follow the clock to another time zone, even while the app is closed. A running focus session is stored with its end time, so it is right even if Android closed the app in between.
 
 ## Accessibility
 
@@ -184,6 +184,13 @@ dart analyze lib test tool
 flutter test
 ```
 
+The widgets and the alarm of the focus timer are written in Kotlin. Their tests imitate a phone on the computer and need one build of the app before them:
+
+```bash
+flutter build apk --debug
+cd android && ./gradlew :app:testDebugUnitTest
+```
+
 `test/languages` holds the tour through all languages. It is the slowest part, so leave it out while you work: `flutter test test/domain test/data test/widgets`.
 
 ## Building an APK
@@ -192,9 +199,9 @@ flutter test
 flutter build apk --release
 ```
 
-The result is `build/app/outputs/apk/release/Vaelo-v1.2.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.) Add `--split-per-abi` for a smaller APK for each kind of phone.
+The result is `build/app/outputs/apk/release/Vaelo-v1.3.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.) Add `--split-per-abi` for a smaller APK for each kind of phone.
 
-Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.2.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
+Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.3.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
 
 ```bash
 keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
@@ -204,26 +211,30 @@ keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
 Copy `android/key.properties.example` to `android/key.properties`, fill in your values and build again. Keystores and `key.properties` are ignored by Git. Check the signature with:
 
 ```bash
-apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.2.0.apk
+apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.3.0.apk
 ```
 
 Keep the keystore and its password safe. Android accepts updates only if they are signed with the same key.
 
 ## Architecture
 
-Vaelo follows Clean Architecture, one folder per feature. Dependencies point inwards: presentation and data know the domain, the domain knows neither of them.
+Vaelo follows Clean Architecture, one folder per feature. Dependencies point inwards: presentation and data know the domain, the domain knows neither of them. `core` may use the rules of the features, because they all share one database, but none of their pages. `test/structure_test.dart` makes sure of it.
 
 ```text
 lib/
-├── app/                 Start, router, navigation shell, app lifecycle
+├── app/                 Start, router, navigation shell, app lifecycle and
+│                        what goes on without a window: widgets, notifications
 ├── core/
 │   ├── database/        Drift tables, migrations, encryption, backup
 │   ├── domain/          Shared value types such as Day and Hue
+│   ├── files/           Saving and opening files and folders
 │   ├── icons/           Hand-drawn icon set
 │   ├── l10n/            Dates, numbers and money in the user's language
 │   ├── notifications/   Reminder planning and the Android gateway
 │   ├── providers/       Dependency injection and shared streams
+│   ├── system/          What Android does for the app: lock, sharing, alarm
 │   ├── theme/           Colors, spacing, typography, motion
+│   ├── utils/           Reading typed text, saving by itself, the clock
 │   └── widgets/         The glass design system
 ├── features/
 │   └── <feature>/

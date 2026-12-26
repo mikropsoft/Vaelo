@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/domain/day.dart';
-import '../../../core/domain/hue.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
@@ -17,25 +16,12 @@ import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
-import '../../achievements/domain/achievement.dart';
-import '../../achievements/presentation/achievement_labels.dart';
 import '../domain/timeline.dart';
+import 'moment_labels.dart';
 
 final timelineProvider = Provider<AsyncValue<List<TimelineMoment>>>(
   (ref) => ref.watch(snapshotProvider).whenData(buildTimeline),
 );
-
-({String label, VIcon icon, Hue hue}) kindStyle(AppLocalizations l10n, TimelineKind kind) =>
-    switch (kind) {
-      TimelineKind.task => (label: l10n.timelineTasks, icon: VIcon.tasks, hue: Hue.dawn),
-      TimelineKind.habit => (label: l10n.timelineHabits, icon: VIcon.habits, hue: Hue.tide),
-      TimelineKind.goal => (label: l10n.timelineGoals, icon: VIcon.goals, hue: Hue.gold),
-      TimelineKind.focus => (label: l10n.timelineFocus, icon: VIcon.focus, hue: Hue.iris),
-      TimelineKind.journal => (label: l10n.timelineJournal, icon: VIcon.journal, hue: Hue.rose),
-      TimelineKind.note => (label: l10n.timelineNotes, icon: VIcon.notes, hue: Hue.sky),
-      TimelineKind.money => (label: l10n.timelineMoney, icon: VIcon.wallet, hue: Hue.leaf),
-      TimelineKind.badge => (label: l10n.timelineBadges, icon: VIcon.trophy, hue: Hue.clay),
-    };
 
 class TimelinePage extends ConsumerStatefulWidget {
   const TimelinePage({super.key});
@@ -174,43 +160,17 @@ class _MomentLine extends StatelessWidget {
   final bool first;
   final bool last;
 
-  String? get _route => switch (moment.kind) {
-    TimelineKind.task => '/tasks/${moment.refId}',
-    TimelineKind.habit => '/habits/${moment.refId}',
-    TimelineKind.goal => '/goals/${moment.refId}',
-    TimelineKind.note => '/notes/${moment.refId}',
-    TimelineKind.journal => '/journal/${moment.day.iso}',
-    TimelineKind.focus => '/focus/history',
-    TimelineKind.money => '/finance/history',
-    TimelineKind.badge => '/achievements',
-  };
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final colors = context.colors;
     final style = kindStyle(l10n, moment.kind);
-    final value = moment.value ?? 0;
-    final badge = moment.kind == TimelineKind.badge
-        ? Achievement.values.where((a) => a.name == moment.title).firstOrNull
-        : null;
-    final what = switch (moment.kind) {
-      TimelineKind.task => l10n.timelineTaskDone,
-      TimelineKind.habit => l10n.timelineHabitStreak(value),
-      TimelineKind.goal => moment.goalCompleted ? l10n.timelineGoal : l10n.timelineMilestone,
-      TimelineKind.focus => l10n.timelineFocused(fmt.duration(value)),
-      TimelineKind.journal => l10n.timelineJournalWritten,
-      TimelineKind.note => l10n.timelineNoteWritten,
-      TimelineKind.money when value >= 0 => l10n.timelineMoneyIn(fmt.money(value)),
-      TimelineKind.money => l10n.timelineMoneyOut(fmt.money(-value)),
-      TimelineKind.badge => l10n.timelineBadge,
-    };
-    final title = badge == null ? moment.title : badgeText(l10n, badge).name;
+    final (:what, :title) = momentText(fmt, moment);
     final timed = moment.kind != TimelineKind.habit && moment.kind != TimelineKind.money;
 
     return Pressable(
-      onTap: _route == null ? null : () => context.push(_route!),
+      onTap: () => context.push(momentRoute(moment)),
       scale: 0.985,
       child: IntrinsicHeight(
         child: Row(

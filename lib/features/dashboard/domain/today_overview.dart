@@ -7,16 +7,19 @@ import '../../goals/domain/goal.dart';
 import '../../habits/domain/habit_math.dart';
 import '../../journal/domain/journal.dart';
 import '../../review/domain/weekly_review.dart';
+import '../../settings/domain/app_settings.dart' show DayHours;
 import '../../statistics/domain/data_snapshot.dart';
 import '../../statistics/domain/period_report.dart';
 import '../../tasks/domain/task.dart';
+import '../../timeline/domain/memories.dart';
 
 /// Everything the Today screen shows, worked out from the shared snapshot.
 class TodayOverview {
-  TodayOverview(this.data, this.now) : today = data.today;
+  TodayOverview(this.data, this.now, {this.hours = const DayHours()}) : today = data.today;
 
   final DataSnapshot data;
   final DateTime now;
+  final DayHours hours;
   final Day today;
 
   late final PeriodReport report = PeriodReport(data, DayRange.single(today));
@@ -58,8 +61,8 @@ class TodayOverview {
   int get doneCount => report.plannedDone + report.habits.done;
   double? get completion => plannedCount == 0 ? null : doneCount / plannedCount;
 
-  /// Share of a waking day (06:00 to 23:00) that has passed.
-  double get dayProgress => ((now.hour * 60 + now.minute - 360) / 1020).clamp(0, 1).toDouble();
+  /// Share of the waking day that has passed.
+  double get dayProgress => hours.passed(now.hour * 60 + now.minute);
 
   late final List<EventDate> events = upcomingEvents(data.events, now, withinDays: 7);
 
@@ -72,11 +75,21 @@ class TodayOverview {
         return (a.goal.endDay ?? far).compareTo(b.goal.endDay ?? far);
       });
 
+  /// The month money is counted in, by the calendar month that names it.
+  late final Day moneyMonth = data.moneyMonths.monthOf(today);
+
   late final FinanceSummary month = FinanceSummary(
-    range: DayRange.month(today),
+    range: data.moneyMonths.of(moneyMonth),
     entries: data.entries,
     subscriptions: data.subscriptions,
   );
+
+  late final List<BudgetStatus> budgets = budgetStatuses(
+    month,
+    budgets: data.budgets,
+    entries: data.entries,
+    months: data.moneyMonths,
+  )..sort((a, b) => b.ratio.compareTo(a.ratio));
 
   late final Subscription? nextRenewal =
       (data.subscriptions.where((s) => !s.paused).toList()
@@ -84,6 +97,8 @@ class TodayOverview {
           .firstOrNull;
 
   late final JournalItem? journal = data.journal.where((j) => j.entry.day == today).firstOrNull;
+
+  late final List<Memory> memories = memoriesOf(data);
 
   late final DayRange week = data.week(today);
 

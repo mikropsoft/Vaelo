@@ -1,3 +1,4 @@
+import 'day.dart';
 import 'failures.dart';
 
 enum TrashKind {
@@ -12,6 +13,9 @@ enum TrashKind {
   focus,
   intention,
   category,
+
+  /// One date of a repeating event, or all of them from one on.
+  eventDate,
 }
 
 /// Something the user deleted. [content] holds its rows as JSON.
@@ -46,4 +50,34 @@ abstract interface class TrashRepository {
 
   /// Removes what has been here for longer than [TrashItem.keepDays].
   Future<void> dropOld();
+}
+
+/// What was cut out of a repeating event: the date on [day], or with
+/// [following] every date from there on.
+class EventCut {
+  const EventCut({required this.event, required this.day, this.following = false, this.until});
+
+  factory EventCut.fromJson(Map<String, dynamic> json) => EventCut(
+    event: json['event'] as int,
+    day: Day.parse(json['day'] as String),
+    following: json['following'] == true,
+    until: Day.tryParse(json['until'] as String? ?? ''),
+  );
+
+  final int event;
+  final Day day;
+  final bool following;
+
+  /// The end that the event had before.
+  final Day? until;
+
+  EventCut movedTo(Day day) =>
+      EventCut(event: event, day: day, following: following, until: until);
+
+  Map<String, Object?> toJson() => {
+    'event': event,
+    'day': day.iso,
+    if (following) 'following': true,
+    'until': ?until?.iso,
+  };
 }

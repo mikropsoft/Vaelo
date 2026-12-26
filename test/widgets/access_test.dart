@@ -91,6 +91,7 @@ void main() {
     )
     steps, {
     bool keepsOld = true,
+    bool opensNewRoom = false,
     bool opensAgain = false,
   }) async {
     var broken = true;
@@ -109,8 +110,8 @@ void main() {
           return db;
         }),
         replaceVaultProvider.overrideWith(
-          (ref) => (backup, {required keepOld}) async {
-            expect(keepOld, keepsOld);
+          (ref) => (backup, {required keepOld, newRoom = false}) async {
+            expect((keepOld, newRoom), (keepsOld, opensNewRoom));
             replaced.add(backup);
             broken = false;
             ref.invalidate(databaseProvider);
@@ -173,7 +174,7 @@ void main() {
   });
 
   testWidgets('without its key the old data goes for good, after asking twice', (tester) async {
-    await rescue(tester, const VaultLockedFailure('gone'), keepsOld: false, (
+    await rescue(tester, const VaultLockedFailure.keyGone('gone'), keepsOld: false, (
       files,
       replaced,
       tap,
@@ -183,6 +184,20 @@ void main() {
       await tap('Start over');
       expect(find.text('Are you sure?'), findsOneWidget);
       expect(replaced, isEmpty);
+      await tap('Start over');
+      expect(replaced, [null]);
+    });
+  });
+
+  testWidgets('a key that cannot be read right now leaves the old data alone', (tester) async {
+    await rescue(tester, const VaultLockedFailure('later'), opensNewRoom: true, (
+      files,
+      replaced,
+      tap,
+    ) async {
+      expect(find.text('Try again'), findsOneWidget);
+      await tap('Start over');
+      expect(find.textContaining('is put aside for 30 days'), findsOneWidget);
       await tap('Start over');
       expect(replaced, [null]);
     });

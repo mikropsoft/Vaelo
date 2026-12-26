@@ -18,16 +18,22 @@ String asciiDigits(String text) {
 }
 
 /// Reads a number typed with either a dot or a comma as decimal mark. A mark
-/// that repeats or has three digits after it only groups thousands, unless it
-/// is the [decimalMark] of the user's language.
+/// that repeats or has three digits after it only groups thousands, unless
+/// nothing but zeros is in front, other marks do the grouping, or it is the
+/// [decimalMark] of the user's language.
 double? parseDecimal(String raw, {String? decimalMark}) {
   final text = asciiDigits(raw).replaceAll(RegExp('[^0-9.,]'), '');
   final mark = text.lastIndexOf(RegExp('[.,]'));
   if (mark < 0) return double.tryParse(text);
-  final whole = text.substring(0, mark).replaceAll(RegExp('[.,]'), '');
+  final grouped = text.substring(0, mark);
+  final whole = grouped.replaceAll(RegExp('[.,]'), '');
   final rest = text.substring(mark + 1);
   final decimal =
-      text.indexOf(text[mark]) == mark && (rest.length <= 2 || text[mark] == decimalMark);
+      !grouped.contains(text[mark]) &&
+      (rest.length != 3 ||
+          whole.length < grouped.length ||
+          !whole.contains(RegExp('[1-9]')) ||
+          text[mark] == decimalMark);
   return double.tryParse(decimal ? '$whole.$rest' : '$whole$rest');
 }
 
@@ -65,15 +71,87 @@ String searchKey(String text) {
   return folded.toString();
 }
 
-/// What a search field asks for.
+/// The folded texts of each item, kept as long as the item lives. A search
+/// folds them only once that way, not again with every letter.
+final _keys = Expando<String>();
+
+/// What a search field asks for. Every word must be somewhere.
 class TextSearch {
-  TextSearch(String query) : _needle = searchKey(query.trim());
+  TextSearch(String query)
+    : _words = searchKey(query).split(_gap).where((word) => word.isNotEmpty).toSet();
 
-  final String _needle;
+  static final _gap = RegExp(r'\s+');
 
-  bool get isEmpty => _needle.isEmpty;
+  final Set<String> _words;
 
-  bool matches(String text) => searchKey(text).contains(_needle);
+  bool get isEmpty => _words.isEmpty;
+
+  bool matches(String text) => _isIn(searchKey(text), '');
+
+  /// Whether the words are in the [texts] of [item], which never change. [more]
+  /// belongs to it as well but may change, such as the name of its category.
+  bool finds(Object item, Iterable<String> Function() texts, {String more = ''}) =>
+      isEmpty ||
+      _isIn(_keys[item] ??= searchKey(texts().join('\n')), more.isEmpty ? '' : searchKey(more));
+
+  bool _isIn(String key, String more) =>
+      _words.every((word) => key.contains(word) || more.contains(word));
+
+  /// Where the words are in [text], from first to last and without overlaps.
+  List<({int start, int end})> marksIn(String text) {
+    if (isEmpty || text.isEmpty) return const [];
+    // Folding may change how long a text is, so every part remembers its place.
+    final key = StringBuffer();
+    final places = <int>[];
+    var at = 0;
+    for (final rune in text.runes) {
+      final folded = searchKey(String.fromCharCode(rune));
+      key.write(folded);
+      places.addAll(List.filled(folded.length, at));
+      at += rune > 0xFFFF ? 2 : 1;
+    }
+    places.add(at);
+    final whole = '$key';
+    final found = <({int start, int end})>[];
+    for (final word in _words) {
+      for (final match in word.allMatches(whole)) {
+        var end = match.end;
+        // Accents of their own belong to the letter before them.
+        while (end < places.length - 1 && places[end] == places[match.end - 1]) {
+          end++;
+        }
+        found.add((start: places[match.start], end: places[end]));
+      }
+    }
+    found.sort((a, b) => a.start.compareTo(b.start));
+    final marks = <({int start, int end})>[];
+    for (final mark in found) {
+      if (marks.isNotEmpty && mark.start <= marks.last.end) {
+        final last = marks.removeLast();
+        marks.add((start: last.start, end: mark.end > last.end ? mark.end : last.end));
+      } else {
+        marks.add(mark);
+      }
+    }
+    return marks;
+  }
+
+  /// The part of [text] around the first word found in it, on one line. Null if
+  /// there is none.
+  String? excerpt(String text) {
+    final line = text.replaceAll(_gap, ' ').trim();
+    final marks = marksIn(line);
+    if (marks.isEmpty) return null;
+    final first = marks.first.start;
+    var from = 0;
+    if (first > 30) {
+      final space = line.indexOf(' ', first - 30);
+      from = space < 0 || space >= first ? first : space + 1;
+    }
+    final to = line.length > from + 120 ? line.lastIndexOf(' ', from + 120) : line.length;
+    final end = to <= marks.first.end ? line.length : to;
+    return '${from > 0 ? '…' : ''}${line.substring(from, end)}${end < line.length ? '…' : ''}';
+  }
 }
 
 bool _isMark(int rune) =>

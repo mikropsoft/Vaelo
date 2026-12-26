@@ -10,7 +10,6 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../features/settings/domain/app_settings.dart';
 import 'notification_gateway.dart';
 import 'planned_reminder.dart';
-import 'reminder_actions.dart';
 
 class LocalNotificationGateway implements NotificationGateway {
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -22,7 +21,10 @@ class LocalNotificationGateway implements NotificationGateway {
       _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
   @override
-  Future<void> initialize({required void Function(String route) onOpen}) async {
+  Future<void> initialize({
+    required void Function(String route) onOpen,
+    required void Function(NotificationResponse response) onButton,
+  }) async {
     await refreshTimeZone();
     void open(NotificationResponse? response) {
       final route = PlannedReminder.routeOf(response?.payload);
@@ -34,7 +36,7 @@ class LocalNotificationGateway implements NotificationGateway {
         android: AndroidInitializationSettings('ic_notification'),
       ),
       onDidReceiveNotificationResponse: open,
-      onDidReceiveBackgroundNotificationResponse: onReminderAction,
+      onDidReceiveBackgroundNotificationResponse: onButton,
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
     if (launch?.didNotificationLaunchApp ?? false) open(launch?.notificationResponse);

@@ -7,12 +7,16 @@ import '../../../core/providers/category_lookup.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/pickers.dart';
 import '../../categories/domain/category.dart';
 import '../domain/finance.dart';
+import '../domain/money_months.dart';
 import 'amount_field.dart';
+import 'finance_providers.dart';
 
 class BudgetsPage extends ConsumerWidget {
   const BudgetsPage({super.key});
@@ -24,6 +28,7 @@ class BudgetsPage extends ConsumerWidget {
       for (final budget in ref.watch(budgetsProvider).value ?? const <Budget>[])
         budget.categoryId: budget.amount,
     };
+    final months = ref.watch(moneyMonthsProvider);
     String valueOf(int? id) =>
         amounts[id] == null ? l10n.financeNoLimit : context.fmt.money(amounts[id]!);
 
@@ -41,6 +46,24 @@ class BudgetsPage extends ConsumerWidget {
                 label: l10n.financeOverallBudget,
                 value: valueOf(null),
                 onTap: () => _edit(context, null, l10n.financeOverallBudget, amounts[null]),
+              ),
+              FormRow(
+                icon: VIcon.calendar,
+                label: l10n.financeMonthStart,
+                detail: l10n.financeMonthStartDetail,
+                value: _startLabel(context.fmt, months.startDay),
+                onTap: () => _pickStart(context, ref, months),
+              ),
+              FormRow(
+                icon: VIcon.repeat,
+                label: l10n.financeCarryOver,
+                detail: l10n.financeCarryOverDetail,
+                trailing: VSwitch(
+                  value: months.carryOver,
+                  label: l10n.financeCarryOver,
+                  onChanged: (on) =>
+                      _keep(ref, MoneyMonths(startDay: months.startDay, carryOver: on)),
+                ),
               ),
             ],
           ),
@@ -67,6 +90,25 @@ class BudgetsPage extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  static String _startLabel(Formats fmt, int day) =>
+      fmt.sentence(fmt.l10n.tasksRepeatMonthDay(fmt.number(day)));
+
+  static Future<void> _keep(WidgetRef ref, MoneyMonths months) =>
+      ref.read(updateSettingsProvider)((s) => s.copyWith(moneyMonths: months));
+
+  Future<void> _pickStart(BuildContext context, WidgetRef ref, MoneyMonths months) async {
+    final fmt = context.fmt;
+    final picked = await pickOption<int>(
+      context,
+      title: context.l10n.financeMonthStart,
+      selected: months.startDay,
+      options: [for (var day = 1; day <= 31; day++) PickOption(day, _startLabel(fmt, day))],
+    );
+    if (picked?.value case final day?) {
+      await _keep(ref, MoneyMonths(startDay: day, carryOver: months.carryOver));
+    }
   }
 
   void _edit(BuildContext context, int? categoryId, String name, int? amount) =>
@@ -107,7 +149,7 @@ class _BudgetSheetState extends ConsumerState<_BudgetSheet> {
   }
 
   void _save() {
-    final amount = parseAmount(_amount.text);
+    final amount = context.fmt.readAmount(_amount.text);
     if (amount == null || amount <= 0) {
       setState(() => _invalid = true);
       return;

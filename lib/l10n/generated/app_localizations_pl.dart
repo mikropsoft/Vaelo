@@ -110,6 +110,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się odczytać klucza, który chroni Twoje dane. Nic nie zostało usunięte. Często pomaga ponowne uruchomienie telefonu.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Klucz, który chroni Twoje dane, już nie istnieje, więc nikt nie może ich otworzyć. Przywrócić je może tylko kopia zapasowa.';
+
+  @override
   String get vaultMessageFull =>
       'Na tym telefonie nie ma już miejsca. Nic nie zostało usunięte. Zwolnij trochę miejsca i spróbuj ponownie.';
 
@@ -803,6 +807,56 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'wed': 'pierwsza',
+      'sat': 'pierwsza',
+      'sun': 'pierwsza',
+      'other': 'pierwszy',
+    });
+    String _temp1 = intl.Intl.selectLogic(day, {
+      'wed': 'druga',
+      'sat': 'druga',
+      'sun': 'druga',
+      'other': 'drugi',
+    });
+    String _temp2 = intl.Intl.selectLogic(day, {
+      'wed': 'trzecia',
+      'sat': 'trzecia',
+      'sun': 'trzecia',
+      'other': 'trzeci',
+    });
+    String _temp3 = intl.Intl.selectLogic(day, {
+      'wed': 'czwarta',
+      'sat': 'czwarta',
+      'sun': 'czwarta',
+      'other': 'czwarty',
+    });
+    String _temp4 = intl.Intl.selectLogic(day, {
+      'wed': 'ostatnia',
+      'sat': 'ostatnia',
+      'sun': 'ostatnia',
+      'other': 'ostatni',
+    });
+    String _temp5 = intl.Intl.selectLogic(nth, {
+      'first': '$_temp0 $name',
+      'second': '$_temp1 $name',
+      'third': '$_temp2 $name',
+      'fourth': '$_temp3 $name',
+      'other': '$_temp4 $name',
+    });
+    return '$_temp5';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return 'Dzień $day.';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'po ukończeniu';
+
+  @override
   String get tasksRepeatUnitDay => 'Dzień';
 
   @override
@@ -819,6 +873,35 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'W te dni';
+
+  @override
+  String get tasksRepeatWhichDay => 'Który dzień';
+
+  @override
+  String get tasksRepeatAfterDone => 'Licz od ukończenia';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Następny termin zależy od dnia ukończenia, a nie od planowanego.';
+
+  @override
+  String get tasksRepeatEndDate => 'Do daty';
+
+  @override
+  String get tasksRepeatEndTimes => 'Określoną liczbę razy';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count razy',
+      many: '$count razy',
+      few: '$count razy',
+      one: 'Raz',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Nie powtarzaj';
@@ -1625,6 +1708,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'W tym $amount z poprzedniego miesiąca';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount ponad budżet';
   }
@@ -1655,6 +1743,20 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Limity obowiązują co miesiąc. Zostaw pole puste, jeśli nie chcesz limitu.';
+
+  @override
+  String get financeMonthStart => 'Początek miesiąca';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Na przykład w dniu wypłaty. Wszystkie kwoty miesiąca liczą się od niego.';
+
+  @override
+  String get financeCarryOver => 'Przenoś to, co zostało';
+
+  @override
+  String get financeCarryOverDetail =>
+      'To, co zostało z budżetu w zeszłym miesiącu, jest dodawane do tego miesiąca.';
 
   @override
   String financeBudgetField(String name) {
@@ -1988,6 +2090,11 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Tylko $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day i później';
   }
 
   @override
@@ -2762,6 +2869,36 @@ class AppLocalizationsPl extends AppLocalizations {
   String get badgeLevelTenInfo => 'Osiągnij poziom 10';
 
   @override
+  String get badgeSaveTheDate => 'Zapisana data';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Dodaj pierwsze wydarzenie do kalendarza';
+
+  @override
+  String get badgeWellPlanned => 'Dobrze zaplanowane';
+
+  @override
+  String get badgeWellPlannedInfo => 'Dodaj 25 wydarzeń do kalendarza';
+
+  @override
+  String get badgeEveryCoin => 'Liczy się każdy grosz';
+
+  @override
+  String get badgeEveryCoinInfo => 'Zapisz pierwszy przychód lub wydatek';
+
+  @override
+  String get badgeClearView => 'Jasny obraz';
+
+  @override
+  String get badgeClearViewInfo => 'Zapisuj przychody lub wydatki w 30 różnych dniach';
+
+  @override
+  String get badgeInThePlus => 'Na plusie';
+
+  @override
+  String get badgeInThePlusInfo => 'Zakończ miesiąc z przychodami większymi niż wydatki';
+
+  @override
   String get timelineTitle => 'Linia życia';
 
   @override
@@ -2854,6 +2991,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String get statsMonth => 'Miesiąc';
 
   @override
+  String get statsYear => 'Rok';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Twój $year';
+  }
+
+  @override
+  String get statsYearBest => 'Najlepszy miesiąc';
+
+  @override
+  String get statsYearHabit => 'Najczęstszy nawyk';
+
+  @override
   String get statsScore => 'Produktywność';
 
   @override
@@ -2882,6 +3033,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get statsTasksDone => 'Ukończone dziennie';
 
   @override
+  String get statsTasksDoneMonth => 'Ukończone miesięcznie';
+
+  @override
   String statsDoneOf(String done, String total) {
     return 'Zrobione: $done z $total';
   }
@@ -2902,6 +3056,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Skupienie dziennie';
+
+  @override
+  String get statsFocusPerMonth => 'Skupienie miesięcznie';
 
   @override
   String get statsGoals => 'Postęp celów';
@@ -3065,6 +3222,35 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dashSpark => 'Myśl na dzisiaj';
+
+  @override
+  String get dashMemories => 'Tego dnia';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miesiąca temu',
+      many: '$count miesięcy temu',
+      few: '$count miesiące temu',
+      one: '1 miesiąc temu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count roku temu',
+      many: '$count lat temu',
+      few: '$count lata temu',
+      one: '1 rok temu',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Dostosuj stronę Dzisiaj';
@@ -3351,6 +3537,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Tydzień zaczyna się w';
+
+  @override
+  String get settingsDayHours => 'Mój dzień';
+
+  @override
+  String get settingsDayHoursDetail =>
+      'Łuk na stronie Dzisiaj biegnie od pierwszej do drugiej godziny.';
+
+  @override
+  String get settingsDayStart => 'Mój dzień zaczyna się o';
+
+  @override
+  String get settingsDayEnd => 'Mój dzień kończy się o';
 
   @override
   String get settingsLock => 'Blokada aplikacji';
@@ -3710,8 +3909,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get autoBackupOff => 'Codziennie zapisuje kopię w wybranym folderze';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Codziennie w „$folder”. Zachowywanych jest $count ostatnich kopii.';
+  String autoBackupOn(String folder) {
+    return 'Codziennie w „$folder”. Zachowywane są kopie z ostatnich dni, tygodni i miesięcy.';
   }
 
   @override
@@ -3735,6 +3934,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'Nie udało się zapisać automatycznej kopii. Sprawdź folder.';
+
+  @override
+  String get autoBackupLost => 'Automatyczna kopia przestała działać. Skonfiguruj ją ponownie.';
 
   @override
   String get dataPasswordTitle => 'Ta kopia ma hasło';
@@ -3856,6 +4058,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Dla tego dnia jest już wpis. Najpierw usuń tamten.';
+
+  @override
+  String get trashEventGone =>
+      'Wydarzenie, do którego należy ta data, już nie istnieje. Najpierw przywróć je.';
 
   @override
   String get trashEmptyAction => 'Opróżnij';

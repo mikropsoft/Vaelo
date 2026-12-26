@@ -4,15 +4,18 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/app/home_widget.dart';
+import 'package:vaelo/app/reminder_actions.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/core/l10n/formats.dart';
-import 'package:vaelo/core/notifications/reminder_actions.dart';
 import 'package:vaelo/core/notifications/reminder_planner.dart';
 import 'package:vaelo/core/notifications/reminder_sync.dart';
 import 'package:vaelo/core/providers/providers.dart';
-import 'package:vaelo/core/system/home_widget.dart';
+import 'package:vaelo/core/system/focus_alarm.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
+import 'package:vaelo/features/focus/domain/focus.dart';
+import 'package:vaelo/features/focus/presentation/focus_controller.dart';
 import 'package:vaelo/features/goals/domain/goal.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/journal/domain/journal.dart';
@@ -161,7 +164,9 @@ void main() {
       addTearDown(container.dispose);
       container.listen(snapshotProvider, (_, _) {});
       await container.read(settingsStreamProvider.future);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      while (!container.read(snapshotProvider).hasValue) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
       return container;
     }
 
@@ -257,6 +262,85 @@ void main() {
       }
       expect((await v.snapshot()).habitProgress.single.countOn(v.today), 2);
       expect(gateway.scheduled.values.first.day, v.today.addDays(1));
+    });
+
+    test('goes on with the break after the app was closed', () async {
+      final id = await task(v, 'Write');
+      final app = await open();
+      final focus = app.read(focusControllerProvider);
+      await focus.start(round: 2, taskId: id);
+      final notice = gateway.scheduled.values.single;
+      final back = PlannedReminder.read(notice.id, notice.payload)!;
+      expect(back.nextStep, (phase: FocusPhase.shortBreak, round: 2));
+      app.dispose();
+
+      // Nobody in this process knows any more which phase has ended.
+      v.now = v.now.add(const Duration(minutes: 26));
+      await answerAlone(ReminderAction.focusEnd, null, v.db, overrides: around().cast());
+      expect(await v.focus.loadActive(), isNull);
+      await press(ReminderAction.focusNext, back);
+      final active = (await v.focus.loadActive())!;
+      expect((active.phase, active.round), (FocusPhase.shortBreak, 2));
+      expect(active.taskId, id);
+    });
+
+    test('begins the next phase by itself while the app is closed', () async {
+      await v.settings.save(quiet.copyWith(focusPlan: const FocusPlan(autoStart: true)));
+      final app = await open();
+      await app.read(focusControllerProvider).start();
+      final alarm = File('${folder.path}/${FocusAlarm.fileName}');
+      final end = v.now.add(const Duration(minutes: 25));
+      final moment = int.parse(alarm.readAsStringSync());
+      expect(
+        moment,
+        inInclusiveRange(end.millisecondsSinceEpoch, end.millisecondsSinceEpoch + 999),
+      );
+      app.dispose();
+
+      v.now = DateTime.fromMillisecondsSinceEpoch(moment);
+      await answerAlone(ReminderAction.focusEnd, null, v.db, overrides: around().cast());
+      final active = (await v.focus.loadActive())!;
+      expect(active.phase, FocusPhase.shortBreak);
+      expect((await v.focus.watchSessions().first).single.elapsedSeconds, 1500);
+      expect(
+        int.parse(alarm.readAsStringSync()),
+        greaterThan(v.now.add(const Duration(minutes: 5)).millisecondsSinceEpoch - 1),
+        reason: 'and Android is asked to call again at the end of the break',
+      );
+      await answerAlone(ReminderAction.focusPause, null, v.db, overrides: around().cast());
+      expect(alarm.readAsStringSync(), '0');
+    });
+
+    test('plans everything again in another time zone', () async {
+      await habit(v);
+      final app = await open();
+      await app.read(reminderSyncProvider).run();
+      final right = {...gateway.scheduled};
+      final calls = gateway.scheduleCalls;
+      gateway.zoneChanged = true;
+      await app.read(reminderActionsProvider).run(ReminderAction.refresh, null);
+      await app.read(reminderSyncProvider).run();
+      expect(gateway.scheduleCalls, calls + 60);
+      app.dispose();
+
+      // While it was closed the clock went on by an hour.
+      for (final MapEntry(key: id, value: reminder) in right.entries) {
+        gateway.scheduled[id] = PlannedReminder(
+          id: id,
+          topic: reminder.topic,
+          when: reminder.when.add(const Duration(hours: 1)),
+          title: reminder.title,
+          body: reminder.body,
+          route: reminder.route,
+          sourceId: reminder.sourceId,
+          day: reminder.day,
+        );
+      }
+      await answerAlone(ReminderAction.refresh, null, v.db, overrides: around().cast());
+      expect(
+        gateway.scheduled.values.map((r) => r.when).toSet(),
+        right.values.map((r) => r.when).toSet(),
+      );
     });
 
     test('is asked to come back later', () async {
@@ -381,6 +465,7 @@ void main() {
         'items': [
           {'time': '18:00', 'title': 'Call Mum', 'tap': isNotEmpty, 'last': true},
         ],
+        'habits': {'title': english.navHabits, 'message': english.widgetFree},
       });
       final [late] = (days[v.today.addDays(1).iso] as Map)['items'] as List;
       expect(late, containsPair('late', true), reason: 'it is still open the day after');
@@ -407,6 +492,21 @@ void main() {
       expect(counted.first['last'], isFalse, reason: 'one glass does not finish it');
       expect(counted.last, isNot(contains('tap')), reason: 'nobody taps sixty times');
       expect(pages, isPositive);
+    });
+
+    test('lists the habits of the day on their own', () async {
+      final v = TestVault();
+      await v.tasks.save(TaskDraft(title: 'Call Mum', dueDay: v.today));
+      final read = await habit(v);
+      await v.habits.setCount(read, v.today, 1);
+      await habit(v, target: 8);
+      final habits =
+          (((await describe(v))['days'] as Map)[v.today.iso] as Map)['habits'] as Map;
+      expect(habits['count'], '1/2');
+      final [open, done] = habits['items'] as List<dynamic>;
+      expect(open, containsPair('title', 'Read  0/8'));
+      expect(done, {'title': 'Read', 'done': true}, reason: 'those that are done stay');
+      expect(jsonEncode(habits), isNot(contains('Call Mum')));
     });
 
     test('comes back after it was removed and added again', () async {

@@ -7,6 +7,7 @@ import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../tasks/domain/recurrence.dart';
 import '../domain/calendar_event.dart';
+import '../domain/series_shift.dart';
 
 class DriftEventRepository implements EventRepository {
   DriftEventRepository(this._db, this._clock) : _trash = TrashStore(_db, _clock);
@@ -50,26 +51,98 @@ class DriftEventRepository implements EventRepository {
 
   @override
   Future<int> save(EventDraft draft) async {
-    final rule = draft.recurrence?.anchoredTo(draft.startDay);
-    final fields = _fields(draft, rule);
+    final fields = _fields(draft, draft.recurrence?.anchoredTo(draft.startDay));
     final id = draft.id;
-    if (id != null) {
-      await _db.transaction(() async {
-        await _db.claim('calendar_events', id);
-        final existing = await _find(id);
-        // Skipped days belong to the old rhythm.
-        final moved =
-            existing != null &&
-            (existing.startDay != draft.startDay || existing.recurrence != rule);
-        await (_db.update(_db.calendarEvents)..where((e) => e.id.equals(id))).write(
-          moved ? fields.copyWith(skippedDays: const Value({})) : fields,
-        );
-      });
-      return id;
+    if (id == null) return _insert(fields);
+    await _db.transaction(() async {
+      await _db.claim('calendar_events', id);
+      await _write(id, fields.copyWith(skippedDays: const Value({})));
+    });
+    return id;
+  }
+
+  Future<int> _insert(CalendarEventsCompanion fields) =>
+      _db.into(_db.calendarEvents).insert(fields.copyWith(createdAt: Value(_clock().toUtc())));
+
+  Future<void> _write(int id, CalendarEventsCompanion fields) =>
+      (_db.update(_db.calendarEvents)..where((e) => e.id.equals(id))).write(fields);
+
+  @override
+  Future<void> saveSeries(EventDraft draft, {required Day from}) => _db.transaction(() async {
+    final id = draft.id!;
+    final event = await _find(id);
+    if (event == null || !event.repeats) {
+      await save(draft);
+      return;
     }
-    return _db
-        .into(_db.calendarEvents)
-        .insert(fields.copyWith(createdAt: Value(_clock().toUtc())));
+    await _db.claim('calendar_events', id);
+    final (fields, place) = _shifted(event, draft, from);
+    await _write(id, fields);
+    await _trash.moveDates(id, place);
+  });
+
+  @override
+  Future<int> saveFollowing(EventDraft draft, {required Day from}) => _db.transaction(() async {
+    final event = await _find(draft.id!);
+    if (event == null || !event.repeats || !from.isAfter(event.startDay)) {
+      await saveSeries(draft, from: from);
+      return draft.id!;
+    }
+    await _db.claim('calendar_events', event.id);
+    final (fields, _) = _shifted(event.from(from), draft, from);
+    await _endBefore(event.id, from);
+    return _insert(fields);
+  });
+
+  /// What [event] looks like after its date [from] was changed to [draft], and
+  /// where its other dates are now.
+  (CalendarEventsCompanion, Day Function(Day day)) _shifted(
+    CalendarEvent event,
+    EventDraft draft,
+    Day from,
+  ) {
+    final rule = draft.recurrence;
+    EventDraft at(Day start, Day? until) => EventDraft(
+      title: draft.title,
+      description: draft.description,
+      location: draft.location,
+      startDay: start,
+      endDay: start.addDays(draft.endDay.difference(draft.startDay)),
+      startMinutes: draft.startMinutes,
+      endMinutes: draft.endMinutes,
+      hue: draft.hue,
+      reminderOffset: draft.reminderOffset,
+      untilDay: until,
+    );
+    if (rule == event.recurrence) {
+      final shift = SeriesShift(event, from: from, to: draft.startDay);
+      return (
+        _fields(
+          at(shift.start, draft.untilDay == event.untilDay ? shift.until : draft.untilDay),
+          shift.rule,
+        ).copyWith(skippedDays: Value(shift.skipped(event.skippedDays))),
+        shift.place,
+      );
+    }
+    if (rule == null) {
+      // The date that was open is the one that stays.
+      return (
+        _fields(at(draft.startDay, null), null).copyWith(skippedDays: const Value({})),
+        (day) => day,
+      );
+    }
+    // A new rhythm. Dates that were deleted stay so if there is still one.
+    final start = event.startDay.addDays(draft.startDay.difference(from));
+    final anchored = rule.anchoredTo(start);
+    return (
+      _fields(at(start, draft.untilDay), anchored).copyWith(
+        skippedDays: Value({
+          for (final day in event.skippedDays)
+            if (anchored.onOrAfter(start, day) == day) day,
+        }),
+      ),
+      (day) => day,
+    );
   }
 
   @override
@@ -95,23 +168,28 @@ class DriftEventRepository implements EventRepository {
 
   @override
   Future<int> replaceDate(int id, Day day, EventDraft draft) => _db.transaction(() async {
-    await skip(id, day);
+    if (await _find(id) case final event?) await _skip(event, day);
     return save(draft);
   });
 
-  @override
-  Future<void> skip(int id, Day day) => _setSkipped(id, (days) => {...days, day});
+  Future<void> _skip(CalendarEvent event, Day day) => _write(
+    event.id,
+    CalendarEventsCompanion(skippedDays: Value({...event.skippedDays, day})),
+  );
+
+  Future<void> _endBefore(int id, Day day) =>
+      _write(id, CalendarEventsCompanion(untilDay: Value(day.addDays(-1))));
 
   @override
-  Future<void> undoSkip(int id, Day day) =>
-      _setSkipped(id, (days) => days.where((d) => d != day).toSet());
-
-  Future<void> _setSkipped(int id, Set<Day> Function(Set<Day> days) change) =>
+  Future<int?> deleteDate(int id, Day day, {bool following = false}) =>
       _db.transaction(() async {
         final event = await _find(id);
-        if (event == null) return;
-        await (_db.update(_db.calendarEvents)..where((e) => e.id.equals(id))).write(
-          CalendarEventsCompanion(skippedDays: Value(change(event.skippedDays))),
+        if (event == null) return null;
+        if (following && !day.isAfter(event.startDay)) return delete(id);
+        following ? await _endBefore(id, day) : await _skip(event, day);
+        return _trash.discardDate(
+          EventCut(event: id, day: day, following: following, until: event.untilDay),
+          title: event.title,
         );
       });
 

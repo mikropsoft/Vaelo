@@ -22,7 +22,8 @@ import 'trash_actions.dart';
       TrashKind.habit => (icon: VIcon.habits, label: l10n.habitsDetail),
       TrashKind.goal => (icon: VIcon.goals, label: l10n.goalsDetail),
       TrashKind.note => (icon: VIcon.notes, label: l10n.dashQuickNote),
-      TrashKind.event => (icon: VIcon.calendar, label: l10n.dashQuickEvent),
+      TrashKind.event ||
+      TrashKind.eventDate => (icon: VIcon.calendar, label: l10n.dashQuickEvent),
       TrashKind.entry => (icon: VIcon.wallet, label: l10n.moduleFinance),
       TrashKind.subscription => (icon: VIcon.repeat, label: l10n.subsTitle),
       TrashKind.journal => (icon: VIcon.journal, label: l10n.moduleJournal),

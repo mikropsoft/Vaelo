@@ -6,51 +6,32 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver
-import org.json.JSONObject
-import java.io.File
 
 /**
- * Hears about circles that were tapped in the widget. The widget shows the
+ * Hears about circles that were tapped in a widget. The widget shows the
  * answer at once, and the app does the rest the same way as for the buttons on
- * a reminder: lib/core/notifications/reminder_actions.dart.
+ * a reminder: lib/app/reminder_actions.dart.
  */
 class WidgetTapReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val tap = intent.getStringExtra(TAP) ?: return
-        if (tick(context, tap)) tellApp(context, "done", tap)
-    }
-
-    /** Returns false for a second tap on something that is already on its way. */
-    private fun tick(context: Context, tap: String): Boolean {
-        val content = TodayWidget.read(context) ?: return false
-        val items = TodayWidget.day(content)?.optJSONArray("items") ?: return false
-        val item = (0 until items.length())
-            .map { items.getJSONObject(it) }
-            .firstOrNull { it.optString("tap") == tap }
-            ?: return false
-        item.remove("tap")
-        item.put(if (item.optBoolean("last")) "done" else "busy", true)
-        write(context, content)
-        return true
-    }
-
-    private fun write(context: Context, content: JSONObject) {
-        val file = File(context.filesDir, TodayWidget.FILE)
-        val fresh = File(context.filesDir, "${TodayWidget.FILE}.tap")
-        fresh.writeText(content.toString())
-        fresh.renameTo(file)
-        TodayWidget.redrawAll(context)
+        val content = WidgetFile.read(context) ?: return
+        if (!WidgetFile.tick(content, WidgetFile.today(), tap)) return
+        WidgetFile.write(context, content)
+        VaeloWidget.redrawAll(context)
+        tellApp(context, "done", tap)
     }
 
     companion object {
         private const val TAP = "com.vaelo.app.TAP"
 
-        fun pendingTap(context: Context, row: Int, tap: String): PendingIntent =
+        /** [place] is different for every circle on the home screen. */
+        fun pendingTap(context: Context, place: String, tap: String): PendingIntent =
             PendingIntent.getBroadcast(
                 context,
                 0,
                 Intent(context, WidgetTapReceiver::class.java)
-                    .setData(Uri.parse("vaelo:row/$row"))
+                    .setData(Uri.parse("vaelo:$place"))
                     .putExtra(TAP, tap)
                     .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

@@ -64,7 +64,7 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  static const currentSchema = 3;
+  static const currentSchema = 4;
   var _opened = false;
 
   @override

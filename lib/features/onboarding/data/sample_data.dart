@@ -3,6 +3,7 @@ import 'dart:math';
 import '../../../core/database/app_database.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
+import '../../../core/domain/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../achievements/data/drift_experience_repository.dart';
 import '../../achievements/domain/achievement.dart';
@@ -50,7 +51,14 @@ class SampleData {
     'TRY': 20, 'JPY': 110, 'CNY': 4, 'INR': 25, 'SEK': 10, 'NOK': 10, //
     'DKK': 7, 'PLN': 3, 'CZK': 15, 'HUF': 250, 'RON': 3, 'BRL': 3, 'MXN': 10,
     'KRW': 1000, 'SAR': 3, 'AED': 3, 'EGP': 15, 'ZAR': 8, 'UAH': 15, 'RUB': 40,
-    'IDR': 5000, 'VND': 8000, 'TWD': 20, 'HKD': 7,
+    'IDR': 5000, 'VND': 8000, 'TWD': 20, 'HKD': 7, 'ALL': 60, 'AMD': 250,
+    'ARS': 900, 'BDT': 50, 'BHD': 0.3, 'BOB': 4, 'BYN': 2, 'CLP': 700,
+    'COP': 2500, 'CRC': 400, 'DOP': 35, 'DZD': 60, 'GEL': 2, 'GHS': 8,
+    'GTQ': 5, 'ILS': 4, 'IQD': 800, 'ISK': 150, 'JOD': 0.6, 'KES': 70,
+    'KWD': 0.3, 'KZT': 300, 'LBP': 50000, 'LKR': 150, 'LYD': 3, 'MAD': 6,
+    'MDL': 12, 'MKD': 35, 'MYR': 3, 'NGN': 700, 'NPR': 60, 'OMR': 0.3,
+    'PEN': 3, 'PHP': 30, 'PKR': 120, 'PYG': 5000, 'QAR': 3, 'RSD': 70,
+    'THB': 20, 'TND': 2, 'UYU': 35, 'UZS': 6000,
   };
 
   final AppDatabase _db;
@@ -58,7 +66,7 @@ class SampleData {
   final Day _today;
   final DateTime _end;
   final String _currency;
-  late final int _level = _priceLevel[_currency] ?? 1;
+  late final num _level = _priceLevel[_currency] ?? 1;
   final _random = Random(11);
   late DateTime _now;
 
@@ -86,10 +94,16 @@ class SampleData {
   T _pick<T>(List<T> from) => from[_random.nextInt(from.length)];
   int? _category(CategoryModule module, String key) => _categories[(module, key)];
 
-  /// An amount in hundredths of a dollar as a believable one in the currency.
-  int _priced(int amount) {
-    if (_level == 1) return amount;
-    final step = _level < 100 ? 100 : (_level < 1000 ? 1000 : 10000);
+  /// A price in cents as a believable amount in the currency.
+  int _priced(int cents) {
+    final amount = cents * amountUnit ~/ 100;
+    final step = switch (_level) {
+      1 => 1,
+      < 1 => amountUnit ~/ 20,
+      < 100 => amountUnit,
+      < 1000 => 10 * amountUnit,
+      _ => 100 * amountUnit,
+    };
     return (amount * _level / step).round() * step;
   }
 
@@ -107,12 +121,13 @@ class SampleData {
 
     for (var day = first; !day.isAfter(_today); day = day.addDays(1)) {
       await _liveDay(day, habits, goals);
-      if (day.weekday == DateTime.sunday || day == _today) await _earnBadges(day);
+      if (day.weekday == DateTime.sunday) await _earnBadges(day);
     }
     await _createOpenTasks(goals.portfolio);
     await _createEvents();
     await _createNotes();
     await _createBudgets();
+    await _earnBadges(_today);
     _now = _end;
     await SampleStore(_db).markAll();
   });
@@ -517,6 +532,8 @@ class SampleData {
       habitProgress: HabitProgress.all(habits, await _habits.watchLogs().first),
       goals: await _goals.watchAll().first,
       notes: await _notes.watchAll().first,
+      entries: await _finance.watchEntries().first,
+      events: await _events.watchAll().first,
       sessions: await _focus.watchSessions().first,
       journal: await _journal.watchAll().first,
       reviews: await _reviews.watchReviews().first,

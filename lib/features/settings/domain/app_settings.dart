@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../core/domain/day.dart';
 import '../../achievements/domain/achievement.dart' show Aura;
+import '../../finance/domain/money_months.dart';
 import '../../focus/domain/focus.dart';
 import '../../tasks/domain/task_filters.dart' show TaskOrder;
 
@@ -21,7 +22,18 @@ enum ReminderTopic {
   summary,
 }
 
-enum DashboardTile { agenda, overdue, habits, goals, focus, money, mood, intentions, spark }
+enum DashboardTile {
+  agenda,
+  overdue,
+  habits,
+  goals,
+  focus,
+  money,
+  mood,
+  intentions,
+  memories,
+  spark,
+}
 
 class DashboardLayout {
   const DashboardLayout({this.order = DashboardTile.values, this.hidden = const {}});
@@ -33,10 +45,13 @@ class DashboardLayout {
         ...DashboardTile.values.where((t) => t.name == name),
     ];
     final order = read('order');
-    return DashboardLayout(
-      order: [...order, ...DashboardTile.values.where((t) => !order.contains(t))],
-      hidden: read('hidden').toSet(),
-    );
+    // A tile that is new since then goes behind the one it follows by default.
+    for (final (i, tile) in DashboardTile.values.indexed) {
+      if (order.contains(tile)) continue;
+      final before = i == 0 ? -1 : order.indexOf(DashboardTile.values[i - 1]);
+      order.insert(before + 1, tile);
+    }
+    return DashboardLayout(order: order, hidden: read('hidden').toSet());
   }
 
   final List<DashboardTile> order;
@@ -51,6 +66,27 @@ class DashboardLayout {
     'order': [for (final t in order) t.name],
     'hidden': [for (final t in hidden) t.name],
   });
+}
+
+/// When a day begins and ends, in minutes after midnight. A day may end after
+/// midnight, but the hours past it belong to the next one.
+class DayHours {
+  const DayHours({this.start = 6 * 60, this.end = 23 * 60});
+
+  final int start;
+  final int end;
+
+  int get _length => end > start ? end - start : 1440 - start;
+
+  /// The share of the day that has passed at [minutes].
+  double passed(int minutes) => ((minutes - start) / _length).clamp(0, 1).toDouble();
+
+  @override
+  bool operator ==(Object other) =>
+      other is DayHours && other.start == start && other.end == end;
+
+  @override
+  int get hashCode => Object.hash(start, end);
 }
 
 class AppSettings {
@@ -77,6 +113,8 @@ class AppSettings {
     this.focusPlan = const FocusPlan(),
     this.taskOrder = TaskOrder.own,
     this.dashboard = const DashboardLayout(),
+    this.moneyMonths = const MoneyMonths(),
+    this.dayHours = const DayHours(),
   });
 
   factory AppSettings.fromMap(Map<String, String> map) {
@@ -141,6 +179,14 @@ class AppSettings {
       ),
       taskOrder: enumOr('taskOrder', TaskOrder.values, defaults.taskOrder),
       dashboard: dashboard,
+      moneyMonths: MoneyMonths(
+        startDay: intOr('moneyStartDay', defaults.moneyMonths.startDay).clamp(1, 31),
+        carryOver: map['moneyCarryOver'] == 'true',
+      ),
+      dayHours: DayHours(
+        start: minutesOf('dayStart', max: 1439) ?? defaults.dayHours.start,
+        end: minutesOf('dayEnd', max: 1439) ?? defaults.dayHours.end,
+      ),
     );
   }
 
@@ -194,6 +240,8 @@ class AppSettings {
   final FocusPlan focusPlan;
   final TaskOrder taskOrder;
   final DashboardLayout dashboard;
+  final MoneyMonths moneyMonths;
+  final DayHours dayHours;
 
   Map<String, String> toMap() => {
     'onboarded': '$onboarded',
@@ -224,6 +272,10 @@ class AppSettings {
     'focusKeepAwake': '${focusPlan.keepAwake}',
     'taskOrder': taskOrder.name,
     'dashboard': dashboard.encode(),
+    'moneyStartDay': '${moneyMonths.startDay}',
+    'moneyCarryOver': '${moneyMonths.carryOver}',
+    'dayStart': '${dayHours.start}',
+    'dayEnd': '${dayHours.end}',
   };
 
   AppSettings copyWith({
@@ -249,6 +301,8 @@ class AppSettings {
     FocusPlan? focusPlan,
     TaskOrder? taskOrder,
     DashboardLayout? dashboard,
+    MoneyMonths? moneyMonths,
+    DayHours? dayHours,
   }) => AppSettings(
     onboarded: onboarded ?? this.onboarded,
     displayName: displayName ?? this.displayName,
@@ -272,6 +326,8 @@ class AppSettings {
     focusPlan: focusPlan ?? this.focusPlan,
     taskOrder: taskOrder ?? this.taskOrder,
     dashboard: dashboard ?? this.dashboard,
+    moneyMonths: moneyMonths ?? this.moneyMonths,
+    dayHours: dayHours ?? this.dayHours,
   );
 }
 

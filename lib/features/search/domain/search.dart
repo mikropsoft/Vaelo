@@ -11,36 +11,33 @@ import '../../tasks/domain/task.dart';
 
 /// Everything that contains the words of a query, area by area.
 class SearchResults {
-  SearchResults(DataSnapshot data, String query) : this._(data, query, TextSearch(query));
+  /// [categoryName] is empty for things without a category.
+  SearchResults(
+    DataSnapshot data,
+    String query, {
+    String Function(int? categoryId) categoryName = _noName,
+  }) : this._(data, TextSearch(query), categoryName);
 
-  SearchResults._(DataSnapshot data, String query, TextSearch search)
-    : tasks = _find(
-        data.tasks,
+  SearchResults._(DataSnapshot data, this.search, String Function(int? categoryId) nameOf)
+    : tasks = _find(data.tasks, search, textsOfTask, (t) => nameOf(t.task.categoryId))
+        ..sort(_openFirst),
+      habits = _find(data.habits, search, textsOfHabit, (h) => nameOf(h.categoryId)),
+      goals = _find(data.goals, search, textsOfGoal, (g) => nameOf(g.goal.categoryId)),
+      notes = _find(data.notes, search, (n) => n.texts, (n) => nameOf(n.note.categoryId)),
+      events = _find(data.events, search, textsOfEvent),
+      entries = _find(data.entries, search, textsOfEntry, (e) => nameOf(e.categoryId)),
+      subscriptions = _find(
+        data.subscriptions,
         search,
-        (t) => [
-          t.task.title,
-          t.task.description,
-          ...t.subtasks.map((s) => s.title),
-          ...t.tags.map((tag) => tag.name),
-        ],
-      )..sort(_openFirst),
-      habits = _find(data.habits, search, (h) => [h.name, h.description]),
-      goals = _find(
-        data.goals,
-        search,
-        (g) => [g.goal.title, g.goal.description, ...g.milestones.map((m) => m.title)],
+        textsOfSubscription,
+        (s) => nameOf(s.categoryId),
       ),
-      notes = search.isEmpty ? const [] : data.notes.where((n) => n.matches(query)).toList(),
-      events = _find(data.events, search, (e) => [e.title, e.description, e.location]),
-      entries = _find(data.entries, search, (e) => [e.description]),
-      subscriptions = _find(data.subscriptions, search, (s) => [s.name, s.note]),
-      journal = search.isEmpty
-          ? const []
-          : data.journal.where((j) => j.matches(query)).toList(),
-      reviews = _find(data.reviews, search, (r) => [r.wins, r.lessons]),
+      journal = _find(data.journal, search, (j) => j.texts),
+      reviews = _find(data.reviews, search, textsOfReview),
       intentions = _find(data.intentions, search, (i) => [i.title])
         ..sort((a, b) => b.weekStart.compareTo(a.weekStart));
 
+  final TextSearch search;
   final List<TaskItem> tasks;
   final List<Habit> habits;
   final List<GoalItem> goals;
@@ -51,6 +48,22 @@ class SearchResults {
   final List<JournalItem> journal;
   final List<WeeklyReview> reviews;
   final List<WeeklyIntention> intentions;
+
+  static List<String> textsOfTask(TaskItem item) => item.texts;
+  static List<String> textsOfHabit(Habit habit) => [habit.name, habit.description];
+  static List<String> textsOfGoal(GoalItem item) => [
+    item.goal.title,
+    item.goal.description,
+    for (final milestone in item.milestones) milestone.title,
+  ];
+  static List<String> textsOfEvent(CalendarEvent event) => [
+    event.title,
+    event.description,
+    event.location,
+  ];
+  static List<String> textsOfEntry(LedgerEntry entry) => [entry.description];
+  static List<String> textsOfSubscription(Subscription sub) => [sub.name, sub.note];
+  static List<String> textsOfReview(WeeklyReview review) => [review.wins, review.lessons];
 
   bool get isEmpty =>
       tasks.isEmpty &&
@@ -64,11 +77,19 @@ class SearchResults {
       reviews.isEmpty &&
       intentions.isEmpty;
 
-  static List<T> _find<T>(
+  static String _noName(int? categoryId) => '';
+
+  static List<T> _find<T extends Object>(
     Iterable<T> items,
     TextSearch search,
-    Iterable<String> Function(T item) texts,
-  ) => search.isEmpty ? [] : items.where((item) => texts(item).any(search.matches)).toList();
+    Iterable<String> Function(T item) texts, [
+    String Function(T item)? more,
+  ]) => search.isEmpty
+      ? []
+      : [
+          for (final item in items)
+            if (search.finds(item, () => texts(item), more: more?.call(item) ?? '')) item,
+        ];
 
   static int _openFirst(TaskItem a, TaskItem b) => a.task.isDone == b.task.isDone
       ? b.task.updatedAt.compareTo(a.task.updatedAt)

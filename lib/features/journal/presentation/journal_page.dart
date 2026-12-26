@@ -7,6 +7,7 @@ import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/utils/typed_text.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/glass.dart';
@@ -70,11 +71,12 @@ class _JournalPageState extends ConsumerState<JournalPage> {
     final journal = ref.watch(journalProvider);
     final all = journal.value ?? const <JournalItem>[];
     final byDay = {for (final item in all) item.entry.day: item};
-    final searching = _search.text.trim().isNotEmpty;
+    final search = TextSearch(_search.text);
+    final searching = !search.isEmpty;
     final visible = [
       for (final item in all)
         if (searching
-            ? item.matches(_search.text)
+            ? search.finds(item, () => item.texts)
             : DayRange.month(month).contains(item.entry.day))
           item,
     ];

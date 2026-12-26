@@ -16,7 +16,11 @@ import '../features/settings/data/auto_backup.dart';
 import '../features/settings/presentation/backup_flow.dart';
 import 'boot_screens.dart';
 
-typedef ReplaceVault = Future<void> Function(String? backup, {required bool keepOld});
+typedef ReplaceVault = Future<void> Function(
+  String? backup, {
+  required bool keepOld,
+  bool newRoom,
+});
 
 /// Replaces a database that cannot be opened by a new one with the content of
 /// a backup, or by an empty one. The old one is put aside, unless there is no
@@ -24,7 +28,7 @@ typedef ReplaceVault = Future<void> Function(String? backup, {required bool keep
 final replaceVaultProvider = Provider<ReplaceVault>((ref) {
   final clock = ref.watch(clockProvider);
   final folder = ref.watch(appFolderProvider);
-  return (backup, {required keepOld}) async {
+  return (backup, {required keepOld, newRoom = false}) async {
     if (backup != null) {
       // Everything that could be wrong with it shows up here, while the old
       // file is still there.
@@ -32,7 +36,7 @@ final replaceVaultProvider = Provider<ReplaceVault>((ref) {
     }
     await ref.read(databaseProvider).close();
     if (keepOld) {
-      await ref.read(asideVaultsProvider).add();
+      await ref.read(asideVaultsProvider).add(newRoom: newRoom);
     } else {
       await deleteVault(await folder());
     }
@@ -80,7 +84,8 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
   late final VaultTrouble _trouble = VaultTrouble.of(ref.read(settingsStreamProvider).error);
 
   /// Without its key nobody can open the old data any more.
-  bool get _keepOld => _trouble != VaultTrouble.key;
+  bool get _keepOld => _trouble != VaultTrouble.keyGone;
+  bool get _newRoom => _trouble == VaultTrouble.keyLocked;
 
   Future<void> _guard(Future<void> Function() action) async {
     if (_busy) return;
@@ -133,7 +138,7 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
           ? l10n.vaultRestoreAside(AsideVaults.keepDays, date, rows)
           : l10n.vaultRestoreMessage(date, rows),
     );
-    if (agreed) await replace(backup.json, keepOld: _keepOld);
+    if (agreed) await replace(backup.json, keepOld: _keepOld, newRoom: _newRoom);
   });
 
   Future<void> _startOver() => _guard(() async {
@@ -143,7 +148,7 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
       l10n.dataReset,
       _keepOld ? l10n.vaultResetAside(AsideVaults.keepDays) : l10n.vaultResetMessage,
     );
-    if (agreed) await replace(null, keepOld: _keepOld);
+    if (agreed) await replace(null, keepOld: _keepOld, newRoom: _newRoom);
   });
 
   @override
@@ -153,7 +158,8 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
       icon: VIcon.lock,
       title: l10n.vaultTitle,
       message: switch (_trouble) {
-        VaultTrouble.key => l10n.vaultMessage,
+        VaultTrouble.keyGone => l10n.vaultMessageKeyGone,
+        VaultTrouble.keyLocked => l10n.vaultMessage,
         VaultTrouble.full => l10n.vaultMessageFull,
         VaultTrouble.upgrade => l10n.vaultMessageUpgrade,
         VaultTrouble.other => l10n.vaultMessageOther,

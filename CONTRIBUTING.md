@@ -62,7 +62,8 @@ Use `FitText` for short labels in tight places. It makes long translations a lit
 2. Set `"@@locale"` to the same code, write the name of the language into `settingsLanguageName` and translate the other values.
 3. If the language has more plural forms than `one` and `other`, use them and add them to `_pluralForms` in `test/localization_test.dart`.
 4. Add the language to `android/app/src/main/res/xml/locales_config.xml`.
-5. Run `flutter gen-l10n` and `flutter test`. The tests visit every screen in the new language by themselves.
+5. Translate the names of the widgets in `android/app/src/main/res/values/strings.xml` into a folder `values-<code>` next to it.
+6. Run `flutter gen-l10n` and `flutter test`. The tests visit every screen in the new language by themselves.
 
 The new language appears in the settings by itself.
 

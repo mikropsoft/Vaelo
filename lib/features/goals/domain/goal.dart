@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
 import '../../habits/domain/habit_math.dart';
@@ -130,12 +132,14 @@ class GoalItem {
     final due = task.dueDay;
     if (task.isDone || rule == null || due == null) return 1;
     final least = task.spawnedFromId == null ? 1 : 0;
-    final end = goal.endDay;
-    if (end == null || due.isAfter(end)) return least;
+    final (until, times) = (task.untilDay, task.timesLeft);
+    final last = [?goal.endDay, ?until].minOrNull;
+    if (last == null) return times ?? least;
+    if (due.isAfter(last)) return least;
     var count = 1;
     for (
       var day = rule.nextAfterCompletion(due: due, today: due, series: task.seriesDay);
-      !day.isAfter(end);
+      !day.isAfter(last) && count != times;
       day = rule.next(day)
     ) {
       count++;
@@ -231,7 +235,9 @@ abstract interface class GoalRepository {
 
   Future<int> save(GoalDraft draft);
   Future<void> setMilestoneDone(int milestoneId, {required bool done});
-  Future<void> setValue(int goalId, double value);
+
+  /// Records the number of a goal, for today unless a [day] is given.
+  Future<void> setValue(int goalId, double value, {Day? day});
   Future<void> setCompleted(int goalId, {required bool completed});
 
   /// Moves the goal to the trash and returns its place there.

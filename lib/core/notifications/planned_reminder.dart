@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../features/focus/domain/focus.dart' show FocusPhase, FocusStep;
 import '../../features/settings/domain/app_settings.dart';
 import '../domain/day.dart';
 
@@ -15,6 +16,9 @@ enum ReminderAction {
 
   /// Begins what follows the phase that has just ended.
   focusNext,
+
+  /// Nobody taps this one. Android sends it when a phase is over.
+  focusEnd,
 
   /// Nothing by itself. Reminders and widget are brought up to date.
   refresh;
@@ -37,6 +41,7 @@ class PlannedReminder {
     this.doneLabel,
     this.snoozeLabel,
     this.nextLabel,
+    this.nextStep,
   });
 
   final int id;
@@ -48,7 +53,8 @@ class PlannedReminder {
   /// Where a tap leads.
   final String route;
 
-  /// The task, habit or event this is about, and the day of it.
+  /// The task, habit or event this is about, and the day of it. For the focus
+  /// timer it is the task that it runs for.
   final int? sourceId;
   final Day? day;
 
@@ -56,6 +62,10 @@ class PlannedReminder {
   final String? doneLabel;
   final String? snoozeLabel;
   final String? nextLabel;
+
+  /// What the button called [nextLabel] begins, also when the app has long
+  /// forgotten the phase that ended.
+  final FocusStep? nextStep;
 
   /// Android keeps this next to the notification. It is enough to answer a
   /// button, and tells whether a reminder that is already set still fits.
@@ -70,6 +80,7 @@ class PlannedReminder {
     'done': ?doneLabel,
     'snooze': ?snoozeLabel,
     'next': ?nextLabel,
+    if (nextStep case (:final phase, :final round)?) ...{'phase': phase.name, 'round': round},
   });
 
   /// Null for anything [payload] did not write.
@@ -89,6 +100,10 @@ class PlannedReminder {
         doneLabel: json['done'] as String?,
         snoozeLabel: json['snooze'] as String?,
         nextLabel: json['next'] as String?,
+        nextStep: switch ((FocusPhase.values.asNameMap()[json['phase']], json['round'])) {
+          (final phase?, final int round) => (phase: phase, round: round),
+          _ => null,
+        },
       );
     } on Object {
       return null;
@@ -110,5 +125,6 @@ class PlannedReminder {
     doneLabel: doneLabel,
     snoozeLabel: snoozeLabel,
     nextLabel: nextLabel,
+    nextStep: nextStep,
   );
 }

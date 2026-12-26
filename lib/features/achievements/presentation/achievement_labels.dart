@@ -45,6 +45,11 @@ import '../domain/experience.dart';
   Achievement.fourSundays => (name: l10n.badgeFourSundays, info: l10n.badgeFourSundaysInfo),
   Achievement.levelFive => (name: l10n.badgeLevelFive, info: l10n.badgeLevelFiveInfo),
   Achievement.levelTen => (name: l10n.badgeLevelTen, info: l10n.badgeLevelTenInfo),
+  Achievement.saveTheDate => (name: l10n.badgeSaveTheDate, info: l10n.badgeSaveTheDateInfo),
+  Achievement.wellPlanned => (name: l10n.badgeWellPlanned, info: l10n.badgeWellPlannedInfo),
+  Achievement.everyCoin => (name: l10n.badgeEveryCoin, info: l10n.badgeEveryCoinInfo),
+  Achievement.clearView => (name: l10n.badgeClearView, info: l10n.badgeClearViewInfo),
+  Achievement.inThePlus => (name: l10n.badgeInThePlus, info: l10n.badgeInThePlusInfo),
 };
 
 VIcon badgeIcon(Achievement badge) => switch (badge) {
@@ -75,6 +80,11 @@ VIcon badgeIcon(Achievement badge) => switch (badge) {
   Achievement.fourSundays => VIcon.bookmark,
   Achievement.levelFive => VIcon.chart,
   Achievement.levelTen => VIcon.star,
+  Achievement.saveTheDate => VIcon.pin,
+  Achievement.wellPlanned => VIcon.calendar,
+  Achievement.everyCoin => VIcon.coins,
+  Achievement.clearView => VIcon.eye,
+  Achievement.inThePlus => VIcon.wallet,
 };
 
 String groupLabel(AppLocalizations l10n, AchievementGroup group) => switch (group) {
@@ -84,6 +94,8 @@ String groupLabel(AppLocalizations l10n, AchievementGroup group) => switch (grou
   AchievementGroup.goals => l10n.achGroupGoals,
   AchievementGroup.reflection => l10n.achGroupReflection,
   AchievementGroup.consistency => l10n.achGroupConsistency,
+  AchievementGroup.calendar => l10n.moduleCalendar,
+  AchievementGroup.money => l10n.moduleFinance,
 };
 
 Hue groupHue(AchievementGroup group) => switch (group) {
@@ -93,6 +105,8 @@ Hue groupHue(AchievementGroup group) => switch (group) {
   AchievementGroup.goals => Hue.gold,
   AchievementGroup.reflection => Hue.rose,
   AchievementGroup.consistency => Hue.sky,
+  AchievementGroup.calendar => Hue.clay,
+  AchievementGroup.money => Hue.leaf,
 };
 
 String auraLabel(AppLocalizations l10n, Aura aura) => switch (aura) {

@@ -66,9 +66,9 @@ QuickAction _journal(AppLocalizations l10n) => (
       context.push('/journal/${ProviderScope.containerOf(context).read(todayProvider).iso}'),
 );
 
-/// What the shortcuts of the app icon and the widget start.
+/// What the shortcuts of the app icon and the widgets start.
 QuickAction quickEntry(AppEntry entry, AppLocalizations l10n) => switch (entry) {
-  AppEntry.today || AppEntry.task => _task(l10n),
+  AppEntry.today || AppEntry.habits || AppEntry.task => _task(l10n),
   AppEntry.note => _note(l10n),
   AppEntry.expense => _expense(l10n),
   AppEntry.focus => _focus(l10n),

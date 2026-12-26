@@ -1,3 +1,6 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    show NotificationResponse;
+
 import '../../features/settings/domain/app_settings.dart';
 import 'planned_reminder.dart';
 
@@ -5,8 +8,12 @@ import 'planned_reminder.dart';
 /// without a device.
 abstract interface class NotificationGateway {
   /// [onOpen] receives the route of a tapped notification, including the one
-  /// that launched the app.
-  Future<void> initialize({required void Function(String route) onOpen});
+  /// that launched the app. [onButton] is called in an isolate of its own, so
+  /// it has to be a function outside of any class.
+  Future<void> initialize({
+    required void Function(String route) onOpen,
+    required void Function(NotificationResponse response) onButton,
+  });
 
   Future<bool> isAllowed();
   Future<bool> requestPermission();

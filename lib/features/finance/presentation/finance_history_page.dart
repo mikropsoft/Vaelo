@@ -56,9 +56,11 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
       (e) =>
           (_kind == null || e.kind == _kind) &&
           (_categoryId == null || e.categoryId == _categoryId) &&
-          (search.isEmpty ||
-              search.matches(e.description) ||
-              search.matches(context.categoryName(lookup[e.categoryId]))),
+          search.finds(
+            e,
+            () => [e.description],
+            more: context.categoryName(lookup[e.categoryId]),
+          ),
     );
     final days = groupBy(visible, (e) => e.day).entries.toList();
 

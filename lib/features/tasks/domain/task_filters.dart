@@ -71,7 +71,13 @@ class TaskFilter {
     tagId: tagId == null ? this.tagId : tagId(),
   );
 
-  List<TaskItem> apply(List<TaskItem> items, DateTime now, {TaskOrder order = TaskOrder.own}) {
+  /// [categoryName] lets the query find the names of categories as well.
+  List<TaskItem> apply(
+    List<TaskItem> items,
+    DateTime now, {
+    TaskOrder order = TaskOrder.own,
+    String Function(int? categoryId)? categoryName,
+  }) {
     final today = Day.of(now);
     final search = TextSearch(query);
     final result = items.where((item) {
@@ -90,11 +96,11 @@ class TaskFilter {
       if (priority != null && task.priority != priority) return false;
       if (categoryId != null && task.categoryId != categoryId) return false;
       if (tagId != null && !item.tags.any((t) => t.id == tagId)) return false;
-      return search.isEmpty ||
-          search.matches(task.title) ||
-          search.matches(task.description) ||
-          item.tags.any((t) => search.matches(t.name)) ||
-          item.subtasks.any((s) => search.matches(s.title));
+      return search.finds(
+        item,
+        () => item.texts,
+        more: categoryName?.call(task.categoryId) ?? '',
+      );
     }).toList();
 
     result.sort((a, b) {

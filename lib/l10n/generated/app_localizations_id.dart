@@ -110,6 +110,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Kunci yang melindungi datamu tidak bisa dibaca. Tidak ada yang dihapus. Memulai ulang ponsel sering membantu.';
 
   @override
+  String get vaultMessageKeyGone =>
+      'Kunci yang melindungi datamu sudah tidak ada, jadi tidak ada yang bisa membuka data ini lagi. Hanya cadangan yang bisa mengembalikannya.';
+
+  @override
   String get vaultMessageFull =>
       'Tidak ada ruang lagi di ponsel ini. Tidak ada yang dihapus. Kosongkan sedikit ruang, lalu coba lagi.';
 
@@ -786,6 +790,26 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': '$name pertama',
+      'second': '$name kedua',
+      'third': '$name ketiga',
+      'fourth': '$name keempat',
+      'other': '$name terakhir',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return 'Tanggal $day';
+  }
+
+  @override
+  String get tasksRepeatFromDone => 'setelah selesai';
+
+  @override
   String get tasksRepeatUnitDay => 'Hari';
 
   @override
@@ -802,6 +826,33 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => 'Pada hari-hari ini';
+
+  @override
+  String get tasksRepeatWhichDay => 'Hari yang mana';
+
+  @override
+  String get tasksRepeatAfterDone => 'Hitung dari saat selesai';
+
+  @override
+  String get tasksRepeatAfterDoneDetail =>
+      'Tanggal berikutnya mengikuti hari kamu menyelesaikannya, bukan hari yang direncanakan.';
+
+  @override
+  String get tasksRepeatEndDate => 'Sampai tanggal tertentu';
+
+  @override
+  String get tasksRepeatEndTimes => 'Beberapa kali';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kali',
+      one: 'Sekali',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => 'Jangan ulangi';
@@ -1576,6 +1627,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return 'Termasuk $amount sisa bulan lalu';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount melebihi anggaran';
   }
@@ -1606,6 +1662,19 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get financeBudgetsIntro =>
       'Batas berlaku setiap bulan. Biarkan kosong jika tidak perlu batas.';
+
+  @override
+  String get financeMonthStart => 'Bulan dimulai pada';
+
+  @override
+  String get financeMonthStartDetail =>
+      'Misalnya pada hari gajian. Semua angka uang sebulan mengikutinya.';
+
+  @override
+  String get financeCarryOver => 'Bawa sisanya';
+
+  @override
+  String get financeCarryOverDetail => 'Sisa anggaran bulan lalu ditambahkan ke bulan ini.';
 
   @override
   String financeBudgetField(String name) {
@@ -1934,6 +2003,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return 'Hanya $day';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day dan setelahnya';
   }
 
   @override
@@ -2699,6 +2773,37 @@ class AppLocalizationsId extends AppLocalizations {
   String get badgeLevelTenInfo => 'Capai level 10';
 
   @override
+  String get badgeSaveTheDate => 'Tanggal dicatat';
+
+  @override
+  String get badgeSaveTheDateInfo => 'Tambahkan acara pertamamu ke kalender';
+
+  @override
+  String get badgeWellPlanned => 'Terencana baik';
+
+  @override
+  String get badgeWellPlannedInfo => 'Tambahkan 25 acara ke kalender';
+
+  @override
+  String get badgeEveryCoin => 'Setiap rupiah berarti';
+
+  @override
+  String get badgeEveryCoinInfo => 'Catat pemasukan atau pengeluaran pertamamu';
+
+  @override
+  String get badgeClearView => 'Gambaran jelas';
+
+  @override
+  String get badgeClearViewInfo => 'Catat pemasukan atau pengeluaran pada 30 hari berbeda';
+
+  @override
+  String get badgeInThePlus => 'Surplus';
+
+  @override
+  String get badgeInThePlusInfo =>
+      'Akhiri sebulan dengan pemasukan lebih besar dari pengeluaran';
+
+  @override
   String get timelineTitle => 'Garis hidup';
 
   @override
@@ -2791,6 +2896,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get statsMonth => 'Bulan';
 
   @override
+  String get statsYear => 'Tahun';
+
+  @override
+  String statsYearTitle(String year) {
+    return '$year milikmu';
+  }
+
+  @override
+  String get statsYearBest => 'Bulan terkuat';
+
+  @override
+  String get statsYearHabit => 'Kebiasaan paling terjaga';
+
+  @override
   String get statsScore => 'Skor produktivitas';
 
   @override
@@ -2819,6 +2938,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get statsTasksDone => 'Selesai per hari';
 
   @override
+  String get statsTasksDoneMonth => 'Selesai per bulan';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$done dari $total selesai';
   }
@@ -2839,6 +2961,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => 'Fokus per hari';
+
+  @override
+  String get statsFocusPerMonth => 'Fokus per bulan';
 
   @override
   String get statsGoals => 'Kemajuan tujuan';
@@ -2993,6 +3118,31 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dashSpark => 'Renungan hari ini';
+
+  @override
+  String get dashMemories => 'Pada hari ini';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bulan lalu',
+      one: '1 bulan lalu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tahun lalu',
+      one: '1 tahun lalu',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => 'Sesuaikan Hari ini';
@@ -3268,6 +3418,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => 'Minggu dimulai pada';
+
+  @override
+  String get settingsDayHours => 'Hariku';
+
+  @override
+  String get settingsDayHoursDetail =>
+      'Busur di Hari ini berjalan dari waktu pertama ke waktu kedua.';
+
+  @override
+  String get settingsDayStart => 'Hariku dimulai pukul';
+
+  @override
+  String get settingsDayEnd => 'Hariku berakhir pukul';
 
   @override
   String get settingsLock => 'Kunci aplikasi';
@@ -3605,8 +3768,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get autoBackupOff => 'Menyimpan salinan setiap hari di folder pilihanmu';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return 'Setiap hari di “$folder”. $count salinan terakhir disimpan.';
+  String autoBackupOn(String folder) {
+    return 'Setiap hari di “$folder”. Salinan dari beberapa hari, minggu, dan bulan terakhir disimpan.';
   }
 
   @override
@@ -3630,6 +3793,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get autoBackupToast => 'Cadangan otomatis tidak bisa disimpan. Periksa foldernya.';
+
+  @override
+  String get autoBackupLost => 'Cadangan otomatis berhenti. Silakan atur lagi.';
 
   @override
   String get dataPasswordTitle => 'Cadangan ini punya kata sandi';
@@ -3748,6 +3914,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'Sudah ada catatan untuk hari ini. Hapus yang itu dulu.';
+
+  @override
+  String get trashEventGone =>
+      'Acara dari tanggal ini sudah tidak ada. Kembalikan acara itu dulu.';
 
   @override
   String get trashEmptyAction => 'Kosongkan';

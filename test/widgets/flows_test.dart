@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/app/reminder_actions.dart';
 import 'package:vaelo/core/notifications/planned_reminder.dart';
-import 'package:vaelo/core/notifications/reminder_actions.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/widgets/controls.dart';
 import 'package:vaelo/features/achievements/presentation/unlock_watcher.dart';
@@ -254,7 +254,7 @@ void main() {
     await tester.runAsync(() async {
       await app.container
           .read(financeRepositoryProvider)
-          .setBudget(categoryId: null, amount: 5000);
+          .setBudget(categoryId: null, amount: 50000);
     });
     await app.settle();
     await app.go('/finance');

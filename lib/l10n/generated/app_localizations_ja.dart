@@ -109,6 +109,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultMessage => 'データを守る鍵を読み取れませんでした。何も削除されていません。スマートフォンを再起動すると直ることがよくあります。';
 
   @override
+  String get vaultMessageKeyGone => 'データを守る鍵がなくなったため、このデータはもう誰にも開けません。元に戻せるのはバックアップだけです。';
+
+  @override
   String get vaultMessageFull => 'このスマートフォンの空き容量がなくなりました。何も削除されていません。容量を少し空けてから、もう一度お試しください。';
 
   @override
@@ -751,6 +754,26 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String tasksRepeatNth(String nth, String day, String name) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      'first': '第1$name',
+      'second': '第2$name',
+      'third': '第3$name',
+      'fourth': '第4$name',
+      'other': '最終$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRepeatMonthDay(String day) {
+    return '$day日';
+  }
+
+  @override
+  String get tasksRepeatFromDone => '完了日から';
+
+  @override
   String get tasksRepeatUnitDay => '日';
 
   @override
@@ -767,6 +790,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tasksRepeatWeekdays => '曜日';
+
+  @override
+  String get tasksRepeatWhichDay => 'どの日';
+
+  @override
+  String get tasksRepeatAfterDone => '完了した日から数える';
+
+  @override
+  String get tasksRepeatAfterDoneDetail => '次の日付は、予定日ではなく完了した日をもとに決まります。';
+
+  @override
+  String get tasksRepeatEndDate => '日付まで';
+
+  @override
+  String get tasksRepeatEndTimes => '回数を指定';
+
+  @override
+  String tasksRepeatTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回',
+      one: '1回',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tasksRepeatStop => '繰り返さない';
@@ -1525,6 +1574,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String financeBudgetCarried(String amount) {
+    return '先月の残り$amountを含みます';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '予算を$amount超過';
   }
@@ -1553,6 +1607,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get financeBudgetsIntro => '上限は毎月適用されます。上限なしにするには空欄のままにしてください。';
+
+  @override
+  String get financeMonthStart => '月の開始日';
+
+  @override
+  String get financeMonthStartDetail => '給料日などを選べます。その月の金額はすべてこの日から数えます。';
+
+  @override
+  String get financeCarryOver => '残りを繰り越す';
+
+  @override
+  String get financeCarryOverDetail => '先月の予算の残りを今月に加えます。';
 
   @override
   String financeBudgetField(String name) {
@@ -1878,6 +1944,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String calendarDeleteOne(String day) {
     return '$dayのみ';
+  }
+
+  @override
+  String calendarDeleteFollowing(String day) {
+    return '$day以降';
   }
 
   @override
@@ -2630,6 +2701,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get badgeLevelTenInfo => 'レベル10に到達する';
 
   @override
+  String get badgeSaveTheDate => '予定あり';
+
+  @override
+  String get badgeSaveTheDateInfo => 'カレンダーに最初の予定を追加する';
+
+  @override
+  String get badgeWellPlanned => '計画上手';
+
+  @override
+  String get badgeWellPlannedInfo => 'カレンダーに予定を25件追加する';
+
+  @override
+  String get badgeEveryCoin => '一円も大切に';
+
+  @override
+  String get badgeEveryCoinInfo => '最初の収入か支出を記録する';
+
+  @override
+  String get badgeClearView => 'お金の見える化';
+
+  @override
+  String get badgeClearViewInfo => '30日分の収入か支出を記録する';
+
+  @override
+  String get badgeInThePlus => '黒字';
+
+  @override
+  String get badgeInThePlusInfo => '収入が支出を上回る月を達成する';
+
+  @override
   String get timelineTitle => 'ライフライン';
 
   @override
@@ -2717,6 +2818,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statsMonth => '月';
 
   @override
+  String get statsYear => '年';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'あなたの$year';
+  }
+
+  @override
+  String get statsYearBest => 'いちばん良かった月';
+
+  @override
+  String get statsYearHabit => 'いちばん続いた習慣';
+
+  @override
   String get statsScore => '生産性スコア';
 
   @override
@@ -2745,6 +2860,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statsTasksDone => '1日ごとの完了数';
 
   @override
+  String get statsTasksDoneMonth => '月ごとの完了数';
+
+  @override
   String statsDoneOf(String done, String total) {
     return '$total件中$done件完了';
   }
@@ -2765,6 +2883,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statsFocusPerDay => '1日ごとの集中時間';
+
+  @override
+  String get statsFocusPerMonth => '月ごとの集中時間';
 
   @override
   String get statsGoals => '目標の進み具合';
@@ -2918,6 +3039,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashSpark => '今日のひとこと';
+
+  @override
+  String get dashMemories => 'あの日の今日';
+
+  @override
+  String dashMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか月前',
+      one: '1か月前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年前',
+      one: '1年前',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dashCustomize => '「今日」をカスタマイズ';
@@ -3189,6 +3335,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsFirstWeekday => '週の始まり';
+
+  @override
+  String get settingsDayHours => '私の1日';
+
+  @override
+  String get settingsDayHoursDetail => '「今日」の弧は、始まりの時刻から終わりの時刻まで進みます。';
+
+  @override
+  String get settingsDayStart => '1日の始まり';
+
+  @override
+  String get settingsDayEnd => '1日の終わり';
 
   @override
   String get settingsLock => 'アプリロック';
@@ -3519,8 +3677,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoBackupOff => '選んだフォルダーに毎日コピーを保存します';
 
   @override
-  String autoBackupOn(String folder, int count) {
-    return '毎日「$folder」に保存。最新の$count件が残ります。';
+  String autoBackupOn(String folder) {
+    return '毎日「$folder」に保存。直近の日、週、月のコピーが残ります。';
   }
 
   @override
@@ -3543,6 +3701,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoBackupToast => '自動バックアップを保存できませんでした。フォルダーを確認してください。';
+
+  @override
+  String get autoBackupLost => '自動バックアップが止まりました。もう一度設定してください。';
 
   @override
   String get dataPasswordTitle => 'このバックアップにはパスワードがあります';
@@ -3653,6 +3814,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trashDayTaken => 'この日の日記はすでにあります。先にそちらを削除してください。';
+
+  @override
+  String get trashEventGone => 'この日付が属する予定はもうありません。先にその予定を元に戻してください。';
 
   @override
   String get trashEmptyAction => '空にする';

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/l10n/l10n.dart';
 
+import 'support/app_version.dart';
+
 /// Android settings that fail silently on a phone when they are wrong.
 void main() {
   const main = 'android/app/src/main';
@@ -56,7 +58,19 @@ void main() {
       File('android/gradle.properties').readAsStringSync(),
       contains('\nforce-version-code-ignoring-abi=true\n'),
     );
-    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: 1.2.0+3'));
+  });
+
+  test('the version comes from pubspec.yaml, and the documents name the same one', () {
+    final (:version, build: _) = appVersion();
+    final changes = RegExp(
+      r'^## (.+?)\r?$',
+      multiLine: true,
+    ).allMatches(File('CHANGELOG.md').readAsStringSync()).map((match) => match.group(1));
+    expect(changes, [version]);
+    final files = RegExp(r'Vaelo-v(\d+\.\d+\.\d+)')
+        .allMatches(File('README.md').readAsStringSync())
+        .map((match) => match.group(1));
+    expect(files.toSet(), {version});
   });
 
   test('only sharing and the launcher open the app from outside', () {

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
@@ -29,6 +30,26 @@ Color priorityColor(VaeloColors colors, TaskPriority priority) => switch (priori
   TaskPriority.high => colors.danger,
 };
 
+/// "second Tuesday". Some languages change the number with the weekday.
+String monthWeekdayLabel(Formats fmt, MonthWeekday day) => fmt.l10n.tasksRepeatNth(
+  switch (day.nth) {
+    1 => 'first',
+    2 => 'second',
+    3 => 'third',
+    4 => 'fourth',
+    _ => 'last',
+  },
+  const ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][day.weekday - 1],
+  fmt.plainWeekday(day.weekday),
+);
+
+/// When a repeating task ends.
+String repeatEndLabel(Formats fmt, {Day? until, int? times}) => switch ((until, times)) {
+  (final until?, _) => fmt.date(until),
+  (_, final times?) => fmt.l10n.tasksRepeatTimes(times),
+  _ => fmt.l10n.goalsFieldNoEnd,
+};
+
 String recurrenceLabel(Formats fmt, Recurrence? recurrence) {
   final l10n = fmt.l10n;
   if (recurrence == null) return l10n.tasksRepeatNever;
@@ -41,6 +62,10 @@ String recurrenceLabel(Formats fmt, Recurrence? recurrence) {
       every == 1 ? l10n.tasksRepeatMonthly : l10n.tasksRepeatMonths(every),
     RecurrenceUnit.yearly => every == 1 ? l10n.tasksRepeatYearly : l10n.tasksRepeatYears(every),
   };
+  if (recurrence.afterDone) return '$rule${fmt.comma}${l10n.tasksRepeatFromDone}';
+  if (recurrence.monthWeekday case final weekday?) {
+    return '$rule${fmt.comma}${monthWeekdayLabel(fmt, weekday)}';
+  }
   if (recurrence.weekdays.isEmpty) return rule;
   final days = fmt.weekdays
       .where(recurrence.weekdays.contains)

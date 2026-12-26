@@ -1,18 +1,23 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
-import 'package:vaelo/core/l10n/formats.dart';
+import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/core/notifications/reminder_planner.dart';
 import 'package:vaelo/features/calendar/domain/agenda.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/dashboard/domain/today_overview.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
+import 'package:vaelo/features/journal/domain/journal.dart';
 import 'package:vaelo/features/onboarding/data/sample_data.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 import 'package:vaelo/features/settings/domain/csv_export.dart';
 import 'package:vaelo/features/statistics/domain/period_report.dart';
+import 'package:vaelo/features/statistics/domain/year_summary.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
+import 'package:vaelo/features/timeline/domain/memories.dart';
 import 'package:vaelo/features/timeline/domain/timeline.dart';
 
 import '../support/test_vault.dart';
@@ -66,6 +71,81 @@ void main() {
     final renewals = data.entries.where((e) => e.subscriptionDue != null);
     final unique = renewals.map((e) => (e.subscriptionId, e.subscriptionDue)).toSet();
     expect(unique.length, renewals.length);
+  });
+
+  test('something tried out long ago does not lower the score any more', () async {
+    final v = TestVault(DateTime(2026, 1, 5, 9));
+    await v.journal.save(JournalDraft(day: v.today, highlight: 'Just trying'));
+    Future<int?> scoreOf(DateTime at) async {
+      v.now = at;
+      final id = await v.tasks.save(TaskDraft(title: 'Task', dueDay: v.today));
+      await v.tasks.setDone(id, done: true);
+      return PeriodReport(await v.snapshot(), DayRange.single(v.today)).score;
+    }
+
+    expect(await scoreOf(DateTime(2026, 1, 20, 9)), 80, reason: 'still in use');
+    expect(await scoreOf(DateTime(2026, 3, 11, 9)), 100);
+  });
+
+  test('days before the first time do not count as missed', () async {
+    final v = TestVault(DateTime(2026, 7, 21, 9));
+    final year = DayRange(Day(2026, 1, 1), Day(2026, 12, 31));
+    await v.journal.save(JournalDraft(day: v.today, highlight: 'My first day'));
+    expect(PeriodReport(await v.snapshot(), year).score, 100);
+    v.now = DateTime(2026, 7, 22, 9);
+    expect(PeriodReport(await v.snapshot(), year).score, 50);
+    expect(PeriodReport(await v.snapshot(), DayRange.month(Day(2026, 6, 1))).score, isNull);
+  });
+
+  test('a year is summed up month by month', () async {
+    final v = TestVault(DateTime(2026, 7, 22, 14, 20));
+    await SampleData(v.db, english, v.now).load();
+    final data = await v.snapshot();
+    final year = YearSummary(PeriodReport(data, DayRange(Day(2026, 1, 1), Day(2026, 12, 31))));
+    expect(year.months, hasLength(12));
+    expect(year.months.first.range, DayRange.month(Day(2026, 1, 1)));
+    int sum(int Function(PeriodReport) of) => year.months.fold(0, (total, r) => total + of(r));
+    expect(sum((r) => r.completedTasks.length), year.report.completedTasks.length);
+    expect(sum((r) => r.focusSeconds), year.report.focusSeconds);
+    expect(year.badges, data.unlocks.length);
+    expect(year.bestMonth!.score, year.months.map((m) => m.score ?? 0).reduce(max));
+    expect(year.keptHabit!.days, lessThanOrEqualTo(year.checkIns));
+
+    final empty = YearSummary(PeriodReport(data, DayRange(Day(2020, 1, 1), Day(2020, 12, 31))));
+    expect((empty.checkIns, empty.bestMonth, empty.keptHabit), (0, null, null));
+  });
+
+  test('the past comes back on the same day', () async {
+    final v = TestVault(DateTime(2024, 3, 31, 9));
+    Future<void> write(String text) =>
+        v.journal.save(JournalDraft(day: v.today, highlight: text));
+    await write('Two years');
+    v.now = DateTime(2025, 3, 31, 9);
+    await write('One year');
+    v.now = DateTime(2025, 9, 30, 9);
+    await write('Not the same day');
+    v.now = DateTime(2026, 2, 28, 9);
+    await write('February has no 31st');
+    v.now = DateTime(2026, 3, 31, 9);
+    await write('Today');
+    final memories = memoriesOf(await v.snapshot());
+    expect(memories.map((m) => m.monthsAgo), [12, 24]);
+    expect(memories.map((m) => m.day), [Day(2025, 3, 31), Day(2024, 3, 31)]);
+    expect(memories.first.moments, hasLength(1));
+
+    v.now = DateTime(2026, 4, 30, 9);
+    expect(memoriesOf(await v.snapshot()), isEmpty);
+    v.now = DateTime(2025, 10, 30, 9);
+    expect(memoriesOf(await v.snapshot()).single.monthsAgo, 1);
+  });
+
+  test('the arc of the day follows the hours of the user', () {
+    expect(const DayHours().passed(6 * 60), 0);
+    expect(const DayHours(start: 480, end: 960).passed(720), 0.5);
+    expect(const DayHours(start: 480, end: 960).passed(60), 0);
+    expect(const DayHours(start: 480, end: 960).passed(1200), 1);
+    // Whoever goes to bed after midnight is done at midnight.
+    expect(const DayHours(start: 720, end: 120).passed(1080), 0.5);
   });
 
   test('postponed tasks appear in the week they were moved', () async {
@@ -192,5 +272,26 @@ void main() {
     ).build(CsvKind.tasks);
     expect(csv, contains('"\'=HYPERLINK(""x"")","a, b"'));
     expect(csv.codeUnitAt(0), 0xFEFF);
+  });
+
+  test('spreadsheets of languages with a decimal comma can be opened at once', () async {
+    final v = TestVault();
+    await v.finance.saveEntry(
+      LedgerDraft(kind: EntryKind.expense, amount: 12500, day: v.today, description: 'a;b'),
+    );
+    final csv = CsvExport(
+      data: await v.snapshot(),
+      formats: Formats(
+        l10n: lookupAppLocalizations(parseLocale('de')),
+        currency: 'EUR',
+        use24Hour: true,
+      ),
+      categories: const {},
+      categoryName: (c) => c.name,
+    ).build(CsvKind.money);
+    final line = csv.trim().split('\r\n').last;
+    expect(line, contains(';'));
+    expect(line, contains('12,50'));
+    expect(line, contains('"a;b"'));
   });
 }

@@ -24,6 +24,9 @@ import '../../tasks/presentation/task_labels.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/calendar_event.dart';
 
+/// Which dates of a repeating event a change is meant for.
+enum _Scope { one, following, all }
+
 /// Creates an event on [day], or edits the event of [date].
 Future<void> showEventEditor(BuildContext context, {EventDate? date, Day? day}) =>
     showVSheet<void>(
@@ -55,6 +58,10 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
   late int? _reminder = _event?.reminderOffset;
   late Recurrence? _recurrence = _event?.recurrence;
   late Day? _until = _event?.untilDay;
+
+  /// Whether another rhythm was chosen, as opposed to one that only follows the
+  /// date.
+  bool _newRhythm = false;
   bool _submitted = false;
   bool _changed = false;
 
@@ -91,77 +98,81 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
     setState(() => _submitted = true);
     if (_title.text.trim().isEmpty || _endInvalid) return;
     final date = widget.date;
-    final onlyOne = date != null && date.event.repeats ? await _askOnlyOne(date) : false;
-    if (onlyOne == null) return;
-    await saveOnce(() => _store(onlyOne: onlyOne));
+    final scope = date != null && date.event.repeats ? await _askScope(date) : _Scope.all;
+    if (scope == null) return;
+    await saveOnce(() => _store(scope));
   }
 
-  Future<void> _store({required bool onlyOne}) async {
+  Future<void> _store(_Scope scope) async {
     final date = widget.date;
     final repository = ref.read(eventRepositoryProvider);
     if (date == null || !date.event.repeats) {
-      await repository.save(_draft(id: _event?.id, first: _startDay));
-    } else if (onlyOne) {
-      await repository.replaceDate(
-        date.event.id,
-        date.startDay,
-        _draft(first: _startDay, repeats: false),
-      );
+      await repository.save(_draft(id: _event?.id));
     } else {
-      // The form shows one date. Moving it moves the whole series.
-      final moved = _startDay.difference(date.startDay);
-      await repository.save(
-        _draft(id: date.event.id, first: date.event.startDay.addDays(moved)),
-      );
+      final (id, day) = (date.event.id, date.startDay);
+      await switch (scope) {
+        _Scope.one => repository.replaceDate(id, day, _draft(repeats: false)),
+        _Scope.following => repository.saveFollowing(_draft(id: id), from: day),
+        _Scope.all => repository.saveSeries(_draft(id: id), from: day),
+      };
     }
     if (mounted) Navigator.of(context).pop();
   }
 
-  EventDraft _draft({int? id, required Day first, bool repeats = true}) => EventDraft(
+  EventDraft _draft({int? id, bool repeats = true}) => EventDraft(
     id: id,
     title: _title.text,
     description: _notes.text,
     location: _location.text,
-    startDay: first,
-    endDay: first.addDays(_endDay.difference(_startDay)),
+    startDay: _startDay,
+    endDay: _endDay,
     startMinutes: _allDay ? null : _start,
     endMinutes: _allDay ? null : _end,
     hue: _hue,
     reminderOffset: _reminder,
-    recurrence: repeats ? _recurrence : null,
+    recurrence: !repeats
+        ? null
+        : _newRhythm || _event == null
+        ? _recurrence
+        : _event.recurrence,
     untilDay: repeats ? _until : null,
   );
 
-  /// Whether a change is meant for this date alone. A new rhythm always
-  /// applies to every date. Null if the question was left open.
-  Future<bool?> _askOnlyOne(EventDate date) async {
-    if (!_changed || _recurrence != _event!.recurrence || _until != _event.untilDay) {
-      return false;
-    }
-    final picked = await _pickScope(date, title: context.l10n.calendarSaveTitle);
-    return mounted ? picked?.value : null;
+  /// Which dates a change is meant for. A new rhythm cannot be meant for one
+  /// date alone. Null if the question was left open.
+  Future<_Scope?> _askScope(EventDate date) async {
+    if (!_changed) return _Scope.all;
+    final rhythm = _newRhythm || _until != _event!.untilDay;
+    if (rhythm && date.startDay == date.event.startDay) return _Scope.all;
+    final scope = await _pickScope(date, title: context.l10n.calendarSaveTitle, one: !rhythm);
+    return mounted ? scope : null;
   }
 
-  Future<Picked<bool>?> _pickScope(EventDate date, {required String title}) => pickOption<bool>(
-    context,
-    title: title,
-    options: [
-      PickOption(
-        true,
-        context.l10n.calendarDeleteOne(context.fmt.shortDate(date.startDay)),
-        icon: VIcon.calendar,
-      ),
-      PickOption(false, context.l10n.calendarDeleteAll, icon: VIcon.repeat),
-    ],
-  );
+  Future<_Scope?> _pickScope(EventDate date, {required String title, bool one = true}) async {
+    final l10n = context.l10n;
+    final day = context.fmt.shortDate(date.startDay);
+    final picked = await pickOption<_Scope>(
+      context,
+      title: title,
+      options: [
+        if (one) PickOption(_Scope.one, l10n.calendarDeleteOne(day), icon: VIcon.calendar),
+        if (date.startDay.isAfter(date.event.startDay))
+          PickOption(_Scope.following, l10n.calendarDeleteFollowing(day), icon: VIcon.forward),
+        PickOption(_Scope.all, l10n.calendarDeleteAll, icon: VIcon.repeat),
+      ],
+    );
+    return picked?.value;
+  }
 
   Future<void> _delete() async {
     final l10n = context.l10n;
     final date = widget.date!;
     if (date.event.repeats) {
-      final picked = await _pickScope(date, title: l10n.calendarDeleteTitle);
-      if (picked == null || !mounted) return;
-      if (picked.value!) return _deleteOne(date);
+      final scope = await _pickScope(date, title: l10n.calendarDeleteTitle);
+      if (scope == null || !mounted) return;
+      if (scope != _Scope.all) {
+        return _deleteDate(date, following: scope == _Scope.following);
+      }
     }
     final repository = ref.read(eventRepositoryProvider);
     final deleted = await deleteToTrash(
@@ -174,24 +185,25 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
     if (deleted && mounted) Navigator.of(context).pop();
   }
 
-  Future<void> _deleteOne(EventDate date) async {
-    final repository = ref.read(eventRepositoryProvider);
-    await repository.skip(date.event.id, date.startDay);
+  Future<void> _deleteDate(EventDate date, {required bool following}) async {
+    final place = await ref
+        .read(eventRepositoryProvider)
+        .deleteDate(date.event.id, date.startDay, following: following);
     if (!mounted) return;
-    Toasts.show(
-      context,
-      context.l10n.trashToast,
-      icon: VIcon.trash,
-      actionLabel: context.l10n.commonUndo,
-      onAction: () => repository.undoSkip(date.event.id, date.startDay),
-    );
+    if (place != null) offerRestore(context, ref, [place]);
     Navigator.of(context).pop();
   }
 
   Future<void> _pickRepeat() async {
-    final picked = await pickRecurrence(context, initial: _recurrence, day: _startDay);
+    final picked = await pickRecurrence(
+      context,
+      initial: _recurrence,
+      day: _startDay,
+      canBeDone: false,
+    );
     if (picked == null) return;
     _set(() {
+      _newRhythm = _newRhythm || picked.value != _recurrence?.plain;
       _recurrence = picked.value;
       if (_recurrence == null) _until = null;
     });
@@ -223,6 +235,7 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
         if (_until case final until? when until.isBefore(day)) {
           _until = until.addDays(day.difference(_startDay));
         }
+        _recurrence = _recurrence?.movedAlong(_startDay, day);
         _startDay = day;
         _endDay = day.addDays(length < 0 ? 0 : length);
       });

@@ -156,10 +156,10 @@ class DriftGoalRepository implements GoalRepository {
       });
 
   @override
-  Future<void> setValue(int goalId, double value) => _db
+  Future<void> setValue(int goalId, double value, {Day? day}) => _db
       .into(_db.goalValues)
       .insert(
-        GoalValuesCompanion.insert(goalId: goalId, day: Day.of(_clock()), value: value),
+        GoalValuesCompanion.insert(goalId: goalId, day: day ?? Day.of(_clock()), value: value),
         onConflict: DoUpdate(
           (_) => GoalValuesCompanion(value: Value(value)),
           target: [_db.goalValues.goalId, _db.goalValues.day],

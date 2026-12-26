@@ -23,6 +23,11 @@ const _neverOne = {
   'tasksRepeatYears', 'habitsLabelInterval', 'achManyTitle', 'timelineHabitStreak',
 };
 
+/// Placeholders for the languages that need them. Others leave them out.
+const _optional = {
+  'tasksRepeatNth': {'day'},
+};
+
 /// Guards that keep Vaelo easy to translate.
 void main() {
   final arb =
@@ -47,7 +52,11 @@ void main() {
           .map((match) => match.group(1)!)
           .where(declared.contains)
           .toSet();
-      expect(used, declared, reason: '$key declares placeholders it does not use');
+      expect(
+        used,
+        declared.difference(_optional[key] ?? const {}),
+        reason: '$key declares placeholders it does not use',
+      );
     }
   });
 
@@ -84,7 +93,11 @@ void main() {
         for (final key in keys) {
           final text = texts[key] as String;
           expect(text.trim(), isNotEmpty, reason: '$code: $key');
-          expect(namesIn(key, text), namesIn(key, arb[key] as String), reason: '$code: $key');
+          expect(
+            namesIn(key, text).difference(_optional[key] ?? const {}),
+            namesIn(key, arb[key] as String),
+            reason: '$code: $key',
+          );
         }
       }
     });
@@ -106,6 +119,24 @@ void main() {
         }
       }
     });
+  });
+
+  test('the widgets have a name in every language', () {
+    const folders = {
+      'en': 'values',
+      'id': 'values-in',
+      'no': 'values-nb',
+      'zh_Hant': 'values-zh-rTW',
+    };
+    for (final file in Directory('lib/l10n').listSync().whereType<File>()) {
+      final code = RegExp(r'app_(\w+)\.arb$').firstMatch(file.path)!.group(1)!;
+      final texts = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final names = File(
+        'android/app/src/main/res/${folders[code] ?? 'values-$code'}/strings.xml',
+      ).readAsStringSync();
+      expect(names, contains('"widget_habits">${texts['navHabits']}<'), reason: code);
+      expect(names, matches(RegExp('"widget_quick_add">[^<]+<')), reason: code);
+    }
   });
 
   test('no text is left over', () {

@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/finance/domain/finance_summary.dart';
-import '../../features/settings/domain/app_settings.dart';
-import '../database/app_database.dart';
-import '../domain/day.dart';
-import '../providers/category_lookup.dart';
-import '../providers/providers.dart';
-import 'reminder_sync.dart' show channelName;
+import '../core/database/app_database.dart';
+import '../core/notifications/reminder_sync.dart' show channelName;
+import '../core/providers/category_lookup.dart';
+import '../core/providers/providers.dart';
+import '../features/finance/domain/finance_summary.dart';
+import '../features/settings/domain/app_settings.dart';
 
 /// Tells the user once per month and budget when it runs low, and once more
 /// when it is used up.
@@ -20,10 +19,14 @@ final budgetWatchProvider = Provider<void>((ref) {
     final gateway = ref.read(notificationGatewayProvider);
     if (!await gateway.isAllowed()) return;
 
-    final month = DayRange.month(data.today);
-    final summary = FinanceSummary(range: month, entries: data.entries);
+    final month = data.moneyMonths.of(data.moneyMonths.monthOf(data.today));
     final db = ref.read(databaseProvider);
-    for (final status in summary.budgetStatuses(data.budgets)) {
+    for (final status in budgetStatuses(
+      FinanceSummary(range: month, entries: data.entries),
+      budgets: data.budgets,
+      entries: data.entries,
+      months: data.moneyMonths,
+    )) {
       if (status.level == BudgetLevel.calm) continue;
       final over = status.level == BudgetLevel.over;
       final notice = over ? 'budgetNotice' : 'budgetClose';
@@ -47,7 +50,7 @@ final budgetWatchProvider = Provider<void>((ref) {
               ? formats.l10n.financeOverallBudget
               : categoryLabel(formats.l10n, category),
           formats.money(status.spent),
-          formats.money(status.budget.amount),
+          formats.money(status.limit),
         ),
         route: '/finance',
       );
