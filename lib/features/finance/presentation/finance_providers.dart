@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
 import '../../../core/providers/providers.dart';
+import '../domain/account.dart';
 import '../domain/finance.dart';
 import '../domain/finance_summary.dart';
 import '../domain/money_months.dart';
@@ -36,6 +37,30 @@ final monthBudgetsProvider = Provider.family<List<BudgetStatus>, Day>(
 
 final subscriptionTotalsProvider = Provider<SubscriptionTotals>(
   (ref) => SubscriptionTotals(ref.watch(subscriptionsProvider).value ?? const <Subscription>[]),
+);
+
+final accountByIdProvider = Provider<Map<int, Account>>(
+  (ref) => {
+    for (final account in ref.watch(accountsProvider).value ?? const <Account>[])
+      account.id: account,
+  },
+);
+
+final accountBalancesProvider = Provider<AccountBalances>(
+  (ref) => AccountBalances(
+    accounts: ref.watch(accountsProvider).value ?? const [],
+    entries: ref.watch(entriesProvider).value ?? const [],
+    transfers: ref.watch(transfersProvider).value ?? const [],
+    today: ref.watch(todayProvider),
+  ),
+);
+
+/// The account that new entries begin with.
+final usualAccountProvider = Provider<int?>(
+  (ref) => usualAccount(
+    ref.watch(accountsProvider).value ?? const [],
+    ref.watch(entriesProvider).value ?? const [],
+  ),
 );
 
 /// Keeps money figures in line below each other.

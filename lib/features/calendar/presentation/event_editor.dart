@@ -27,18 +27,21 @@ import '../domain/calendar_event.dart';
 /// Which dates of a repeating event a change is meant for.
 enum _Scope { one, following, all }
 
-/// Creates an event on [day], or edits the event of [date].
-Future<void> showEventEditor(BuildContext context, {EventDate? date, Day? day}) =>
+/// Creates an event on [day] at [minutes], or edits the event of [date].
+Future<void> showEventEditor(BuildContext context, {EventDate? date, Day? day, int? minutes}) =>
     showVSheet<void>(
       context,
-      builder: (context) => EventEditor(date: date, day: day),
+      builder: (context) => EventEditor(date: date, day: day, minutes: minutes),
     );
 
 class EventEditor extends ConsumerStatefulWidget {
-  const EventEditor({super.key, this.date, this.day});
+  const EventEditor({super.key, this.date, this.day, this.minutes});
 
   final EventDate? date;
   final Day? day;
+
+  /// When a new event begins, or null for the next full hour.
+  final int? minutes;
 
   @override
   ConsumerState<EventEditor> createState() => _EventEditorState();
@@ -52,7 +55,7 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
   late Day _startDay = widget.date?.startDay ?? widget.day ?? ref.read(todayProvider);
   late Day _endDay = widget.date?.endDay ?? _startDay;
   late bool _allDay = _event?.isAllDay ?? false;
-  late int _start = _event?.startMinutes ?? _nextHour();
+  late int _start = _event?.startMinutes ?? widget.minutes ?? _nextHour();
   late int _end = _event?.endMinutes ?? (_start + 60).clamp(0, 1439);
   late Hue _hue = _event?.hue ?? Hue.sky;
   late int? _reminder = _event?.reminderOffset;

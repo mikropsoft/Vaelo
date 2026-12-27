@@ -94,6 +94,12 @@
             android:name=".FocusAlarm"
             android:exported="false" />
 
+        <!-- Backups, renewals and reminders, also while nobody opens the app. -->
+        <service
+            android:name=".DailyCare"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- Reminders follow the clock and the language of the phone. -->
         <receiver
             android:name=".ChangeReceiver"

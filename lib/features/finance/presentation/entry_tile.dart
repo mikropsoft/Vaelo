@@ -14,12 +14,15 @@ import 'entry_editor.dart';
 import 'finance_providers.dart';
 
 class EntryTile extends ConsumerWidget {
-  const EntryTile({super.key, required this.entry, this.day});
+  const EntryTile({super.key, required this.entry, this.day, this.showsAccount = true});
 
   final LedgerEntry entry;
 
   /// Shown under the title when the list is not grouped by day.
   final String? day;
+
+  /// Off where every entry belongs to the same one.
+  final bool showsAccount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +31,8 @@ class EntryTile extends ConsumerWidget {
     final income = entry.kind == EntryKind.income;
     final name = context.categoryName(category);
     final title = entry.description.isEmpty ? name : entry.description;
-    final detail = [?day, if (entry.description.isNotEmpty) name].join('  ·  ');
+    final account = showsAccount ? ref.watch(accountByIdProvider)[entry.accountId]?.name : null;
+    final detail = [?day, if (entry.description.isNotEmpty) name, ?account].join('  ·  ');
 
     return Pressable(
       onTap: () => showEntryEditor(context, entry: entry),

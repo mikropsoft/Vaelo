@@ -20,7 +20,9 @@ import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_field.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/finance.dart';
+import 'account_field.dart';
 import 'amount_field.dart';
+import 'finance_providers.dart';
 
 /// Edits [subscription], or creates one that starts out like [template].
 Future<void> showSubscriptionEditor(
@@ -58,6 +60,9 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
   late int? _categoryId = _sub == null
       ? _template?.categoryId ?? _defaultCategory()
       : _sub.categoryId;
+  late int? _accountId = _sub == null
+      ? _template?.accountId ?? ref.read(usualAccountProvider)
+      : _sub.accountId;
   late Hue _hue = _sub?.hue ?? Hue.iris;
   late Day _start = _sub?.startDay ?? _template?.day ?? ref.read(todayProvider);
   late int? _reminderDays = _sub?.reminderDays;
@@ -116,6 +121,7 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
             hue: _hue,
             startDay: _start,
             reminderDays: _reminderDays,
+            accountId: _accountId,
             note: _note.text,
           ),
         );
@@ -271,6 +277,11 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
                   categoryId: _categoryId,
                   onChanged: (id) => _set(() => _categoryId = id),
                 ),
+                if (ref.watch(accountsProvider).value?.isNotEmpty ?? false)
+                  AccountField(
+                    accountId: _accountId,
+                    onChanged: (id) => _set(() => _accountId = id),
+                  ),
                 FormRow(
                   icon: VIcon.bell,
                   label: l10n.reminderField,

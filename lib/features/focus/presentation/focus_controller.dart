@@ -15,13 +15,13 @@ class FinishedPhase {
   const FinishedPhase({
     required this.phase,
     required this.next,
-    required this.taskId,
+    required this.aim,
     required this.session,
   });
 
   final FocusPhase phase;
   final FocusStep next;
-  final int? taskId;
+  final FocusAim aim;
 
   /// What was recorded, or null after breaks.
   final FocusSession? session;
@@ -80,12 +80,16 @@ class FocusController {
     _endTimer = Timer(left.isNegative ? Duration.zero : left, settle);
   }
 
-  Future<void> start({FocusPhase phase = FocusPhase.focus, int round = 1, int? taskId}) async {
+  Future<void> start({
+    FocusPhase phase = FocusPhase.focus,
+    int round = 1,
+    FocusAim aim = noFocusAim,
+  }) async {
     // Two quick taps would replace the notification the first one is creating.
     if (_starting) return;
     _starting = true;
     try {
-      await _start(phase, round, taskId);
+      await _start(phase, round, aim);
     } finally {
       _starting = false;
     }
@@ -94,7 +98,7 @@ class FocusController {
   Future<void> _start(
     FocusPhase phase,
     int round,
-    int? taskId, {
+    FocusAim aim, {
     bool keepNotices = false,
   }) async {
     final minutes = _ref.read(settingsProvider).focusPlan.minutesFor(phase);
@@ -105,7 +109,8 @@ class FocusController {
       startedAt: _now,
       accumulatedMs: 0,
       resumedAt: _now,
-      taskId: taskId,
+      taskId: aim.taskId,
+      habitId: aim.habitId,
     );
     _ref.read(finishedPhaseProvider.notifier).set(null);
     await _repository.saveActive(active);
@@ -115,7 +120,7 @@ class FocusController {
 
   /// Begins what follows the phase that has just ended. After a restart only
   /// the notice still knows what that was.
-  Future<void> goOn({FocusStep? promised, int? taskId}) async {
+  Future<void> goOn({FocusStep? promised, FocusAim aim = noFocusAim}) async {
     await settle();
     if (await _repository.loadActive() != null) return;
     final finished = _ref.read(finishedPhaseProvider);
@@ -123,7 +128,7 @@ class FocusController {
     await start(
       phase: next?.phase ?? FocusPhase.focus,
       round: next?.round ?? 1,
-      taskId: finished == null ? taskId : finished.taskId,
+      aim: finished?.aim ?? aim,
     );
   }
 
@@ -189,7 +194,7 @@ class FocusController {
         late < _handover &&
         _ref.read(settingsProvider).focusPlan.autoStart) {
       final (:phase, :round) = finished.next;
-      await _start(phase, round, finished.taskId, keepNotices: true);
+      await _start(phase, round, finished.aim, keepNotices: true);
     }
   }
 
@@ -204,7 +209,7 @@ class FocusController {
               : FinishedPhase(
                   phase: active.phase,
                   next: plan.after(active.phase, active.round),
-                  taskId: active.taskId,
+                  aim: active.aim,
                   session: session,
                 ),
         );
@@ -244,6 +249,7 @@ class FocusController {
         body: focusing ? l10n.notifyFocusDoneBody : l10n.notifyBreakDoneBody,
         route: route,
         sourceId: active.taskId,
+        habitId: active.habitId,
         nextLabel: startLabel(l10n, next.phase),
         nextStep: next,
       ),

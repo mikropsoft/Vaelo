@@ -14,6 +14,7 @@ class Task {
     required this.dueDay,
     required this.dueMinutes,
     required this.reminderOffset,
+    this.extraReminders = const [],
     required this.recurrence,
     this.untilDay,
     this.timesLeft,
@@ -25,6 +26,9 @@ class Task {
     required this.createdAt,
     required this.updatedAt,
   });
+
+  /// How often a task may remind before it is due.
+  static const maxReminders = 5;
 
   final int id;
   final String title;
@@ -39,6 +43,9 @@ class Task {
 
   /// Minutes before the due moment, or null for no reminder.
   final int? reminderOffset;
+
+  /// Further reminders, counted the same way.
+  final List<int> extraReminders;
   final Recurrence? recurrence;
 
   /// The last day on which a repeating task may be due.
@@ -60,6 +67,9 @@ class Task {
   final DateTime updatedAt;
 
   bool get isDone => completedAt != null;
+
+  /// Every reminder, the first one of them in front.
+  List<int> get reminders => [?reminderOffset, ...extraReminders];
 
   /// The date that follows once this one is done or left out on [today], or
   /// null if there is none.
@@ -178,12 +188,46 @@ class TaskDraft {
     this.dueDay,
     this.dueMinutes,
     this.reminderOffset,
+    this.extraReminders = const [],
     this.recurrence,
     this.untilDay,
     this.timesLeft,
     this.subtasks = const [],
     this.tags = const [],
   });
+
+  TaskDraft.of(TaskItem item)
+    : this._from(item, id: item.id, dueDay: item.task.dueDay, keepSteps: true);
+
+  /// A new task like [item]. A day that has passed is left out.
+  TaskDraft.copyOf(TaskItem item, {required Day today})
+    : this._from(
+        item,
+        dueDay: item.task.dueDay?.isBefore(today) ?? true ? null : item.task.dueDay,
+        keepSteps: false,
+      );
+
+  TaskDraft._from(TaskItem item, {this.id, required this.dueDay, required bool keepSteps})
+    : title = item.task.title,
+      description = item.task.description,
+      priority = item.task.priority,
+      categoryId = item.task.categoryId,
+      goalId = item.task.goalId,
+      dueMinutes = dueDay == null ? null : item.task.dueMinutes,
+      reminderOffset = dueDay == null ? null : item.task.reminderOffset,
+      extraReminders = dueDay == null ? const [] : item.task.extraReminders,
+      recurrence = dueDay == null ? null : item.task.recurrence,
+      untilDay = dueDay == null ? null : item.task.untilDay,
+      timesLeft = dueDay == null ? null : item.task.timesLeft,
+      subtasks = [
+        for (final step in item.subtasks)
+          SubtaskDraft(
+            id: keepSteps ? step.id : null,
+            title: step.title,
+            done: keepSteps && step.done,
+          ),
+      ],
+      tags = [for (final tag in item.tags) tag.name];
 
   final int? id;
   final String title;
@@ -194,6 +238,7 @@ class TaskDraft {
   final Day? dueDay;
   final int? dueMinutes;
   final int? reminderOffset;
+  final List<int> extraReminders;
   final Recurrence? recurrence;
   final Day? untilDay;
   final int? timesLeft;

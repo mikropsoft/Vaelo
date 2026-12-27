@@ -16,12 +16,13 @@ const Map<int, MigrationStep> migrationSteps = {
   2: _databaseTo2,
   3: _databaseTo3,
   4: _databaseTo4,
+  5: _databaseTo5,
 };
 
 /// The same changes for rows that were written by an older version, in a
 /// backup or in the trash. New tables and columns that may be empty or have a
 /// default need nothing; everything else has to be filled in here.
-const Map<int, BackupStep> backupSteps = {2: _rowsTo2, 3: _rowsTo3, 4: _rowsTo4};
+const Map<int, BackupStep> backupSteps = {2: _rowsTo2, 3: _rowsTo3, 4: _rowsTo4, 5: _rowsTo5};
 
 Future<void> _databaseTo2(AppDatabase db, Migrator m) async {
   final schema = Schema2(database: db);
@@ -73,6 +74,25 @@ void _rowsTo4(TableRows tables) {
     }
   }
 }
+
+Future<void> _databaseTo5(AppDatabase db, Migrator m) async {
+  final schema = Schema5(database: db);
+  await m.addColumn(schema.tasks, schema.tasks.extraReminders);
+  await m.createIndex(schema.tasksSpawnedFrom);
+  await m.addColumn(schema.habits, schema.habits.focusMinutes);
+  await m.createTable(schema.notePhotos);
+  await m.createIndex(schema.notePhotosNote);
+  await m.createTable(schema.accounts);
+  await m.createTable(schema.transfers);
+  await m.addColumn(schema.subscriptions, schema.subscriptions.accountId);
+  await m.addColumn(schema.ledgerEntries, schema.ledgerEntries.accountId);
+  await m.addColumn(schema.budgets, schema.budgets.sinceDay);
+  await m.addColumn(schema.budgets, schema.budgets.carried);
+  await m.addColumn(schema.focusSessions, schema.focusSessions.habitId);
+  await m.addColumn(schema.activeFocusRows, schema.activeFocusRows.habitId);
+}
+
+void _rowsTo5(TableRows tables) {}
 
 /// Brings rows of an older schema up to date.
 void upgradeRows(TableRows tables, {required int from}) {

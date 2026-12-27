@@ -11,7 +11,7 @@ class BudgetStatus {
   final Budget budget;
   final int spent;
 
-  /// What the month before left over.
+  /// What earlier months left over.
   final int carried;
 
   int get limit => budget.amount + carried;
@@ -79,29 +79,58 @@ class FinanceSummary {
       budget.categoryId == null ? expense : expenseByCategory[budget.categoryId] ?? 0;
 }
 
-/// How the budgets stand in the [month] called so. A month without a single
-/// entry was not kept track of, so it leaves nothing over.
+/// How the budgets stand in the [month] called so.
 List<BudgetStatus> budgetStatuses(
   FinanceSummary month, {
   required Iterable<Budget> budgets,
   required Iterable<LedgerEntry> entries,
   required MoneyMonths months,
 }) {
-  final before = !months.carryOver
-      ? null
-      : FinanceSummary(
-          range: months.of(months.monthOf(month.range.start.addDays(-1))),
-          entries: entries,
-        );
-  final carries = before != null && before.entries.isNotEmpty;
+  final name = months.monthOf(month.range.start);
+  final past = _PastMonths(entries, months);
   return [
     for (final budget in budgets)
       BudgetStatus(
         budget: budget,
         spent: month._spentOn(budget),
-        carried: carries ? max(0, budget.amount - before._spentOn(budget)) : 0,
+        carried: past.leftBefore(name, budget),
       ),
   ];
+}
+
+/// Finds out what the months before have left over. Debts are not carried on,
+/// they only use up what was left earlier. A month without a single entry was
+/// not kept track of, so it adds nothing.
+class _PastMonths {
+  _PastMonths(this._entries, this._months);
+
+  final Iterable<LedgerEntry> _entries;
+  final MoneyMonths _months;
+  final _known = <Day, FinanceSummary>{};
+
+  int leftBefore(Day month, Budget budget) {
+    if (_months.carryOver == CarryOver.off) return 0;
+    final last = month.addMonths(-1);
+    final since = switch (budget.sinceDay) {
+      final day? => _months.monthOf(day),
+      null => last,
+    };
+    if (since.isAfter(last)) return since == month ? budget.carried : 0;
+    if (_months.carryOver == CarryOver.last) return max(0, _change(last, budget));
+    var left = budget.carried;
+    for (var at = since; !at.isAfter(last); at = at.addMonths(1)) {
+      left = max(0, left + _change(at, budget));
+    }
+    return left;
+  }
+
+  int _change(Day month, Budget budget) {
+    final figures = _known[month] ??= FinanceSummary(
+      range: _months.of(month),
+      entries: _entries,
+    );
+    return figures.entries.isEmpty ? 0 : budget.amount - figures._spentOn(budget);
+  }
 }
 
 /// What everything that repeats adds up to, for one [kind] of money.

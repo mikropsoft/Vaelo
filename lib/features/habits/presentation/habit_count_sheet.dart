@@ -51,9 +51,15 @@ class _HabitCountSheet extends ConsumerWidget {
     final steps = stepsFor(target);
     final color = context.colors.hue(progress.habit.hue);
 
-    void set(int next) {
+    final repository = ref.read(habitRepositoryProvider);
+    void set(int count) {
       HapticFeedback.selectionClick();
-      ref.read(habitRepositoryProvider).setCount(habitId, day, next < 0 ? 0 : next);
+      repository.setCount(habitId, day, count);
+    }
+
+    void add(int amount) {
+      HapticFeedback.selectionClick();
+      repository.addCount(habitId, day, amount);
     }
 
     return VSheet(
@@ -78,7 +84,7 @@ class _HabitCountSheet extends ConsumerWidget {
                 icon: VIcon.minus,
                 label: l10n.commonDecrease,
                 size: 54,
-                onTap: count == 0 ? null : () => set(count - steps.first),
+                onTap: count == 0 ? null : () => add(-steps.first),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -96,7 +102,7 @@ class _HabitCountSheet extends ConsumerWidget {
                 icon: VIcon.plus,
                 label: l10n.commonIncrease,
                 size: 54,
-                onTap: () => set(count + steps.first),
+                onTap: () => add(steps.first),
               ),
             ],
           ),
@@ -108,7 +114,7 @@ class _HabitCountSheet extends ConsumerWidget {
             spacing: 8,
             children: [
               for (final step in steps.skip(1))
-                VChip(label: '+${fmt.number(step)}', onTap: () => set(count + step)),
+                VChip(label: '+${fmt.number(step)}', onTap: () => add(step)),
               if (count < target)
                 VChip(
                   label: l10n.habitsReachTarget,

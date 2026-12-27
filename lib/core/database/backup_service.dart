@@ -53,9 +53,10 @@ class BackupService {
     for (final table in _tables) {
       text.write('$separator\n"${table.actualTableName}":[');
       separator = '';
-      await _db.eachPageOf(table.actualTableName, (rows) {
+      final size = table == _db.notePhotos ? 8 : 400;
+      await _db.eachPageOf(table.actualTableName, size: size, (rows) {
         for (final row in rows) {
-          text.write('$separator\n${jsonEncode(row)}');
+          text.write('$separator\n${jsonEncode(jsonRow(row))}');
           separator = ',';
         }
       });
@@ -124,6 +125,7 @@ class BackupService {
         'lockAfterSeconds': ?settings['lockAfterSeconds'],
       },
       if (settings['hideContent'] == 'true') 'hideContent': 'true',
+      if ((settings['hideTitles'] ?? settings['appLock']) == 'true') 'hideTitles': 'true',
     };
   }
 
@@ -204,16 +206,23 @@ class BackupService {
           '${table.actualTableName}.${unknown.first}',
         );
       }
-      await _db.insertRow(table.actualTableName, row);
     }
+    if (rows.isNotEmpty) await _db.insertRows(table.actualTableName, rows);
   }
 
   /// Reads every row through the typed mappers, so values that would crash the
   /// app later are caught before the restore is committed.
   Future<void> _verifyReadable() async {
     for (final table in _tables) {
-      await _db.select(table).get();
+      if (table != _db.notePhotos) await _db.select(table).get();
     }
+    final photo = await _db
+        .customSelect(
+          "SELECT 1 FROM note_photos WHERE typeof(content) != 'blob' "
+          'OR length(content) = 0 OR width < 1 OR height < 1 LIMIT 1',
+        )
+        .get();
+    if (photo.isNotEmpty) throw const BackupFailure(BackupProblem.corrupted, 'note_photos');
     final habits = await _db.select(_db.habits).get();
     if (habits.any((habit) => habit.targetCount < 1)) {
       throw const BackupFailure(BackupProblem.corrupted, 'habits.target_count');

@@ -16,7 +16,9 @@ import '../core/providers/providers.dart';
 import '../features/focus/presentation/focus_controller.dart';
 import '../features/settings/domain/app_settings.dart';
 import '../features/statistics/domain/data_snapshot.dart';
+import 'budget_watch.dart';
 import 'home_widget.dart';
+import 'upkeep.dart';
 
 /// Carries out what the buttons on a reminder promise.
 class ReminderActions {
@@ -39,7 +41,10 @@ class ReminderActions {
       case ReminderAction.focusFinish:
         await focus().finish();
       case ReminderAction.focusNext:
-        await focus().goOn(promised: reminder?.nextStep, taskId: reminder?.sourceId);
+        await focus().goOn(
+          promised: reminder?.nextStep,
+          aim: (taskId: reminder?.sourceId, habitId: reminder?.habitId),
+        );
       case ReminderAction.focusEnd:
         await focus().settle();
       case ReminderAction.refresh:
@@ -47,6 +52,8 @@ class ReminderActions {
           _ref.read(reminderSyncProvider).invalidate();
         }
         await _ref.read(homeWidgetProvider).run();
+      case ReminderAction.upkeep:
+        await _ref.read(upkeepProvider).run();
     }
   }
 
@@ -60,7 +67,10 @@ class ReminderActions {
         final data = _ref.read(snapshotProvider).value;
         final habit = data?.activeHabits.where((h) => h.habit.id == id).firstOrNull;
         if (habit == null || habit.isDoneOn(day)) return;
-        await _ref.read(habitRepositoryProvider).setCount(id, day, habit.countOn(day) + 1);
+        final repository = _ref.read(habitRepositoryProvider);
+        habit.targetOn(day) > 1
+            ? await repository.addCount(id, day, 1)
+            : await repository.setCount(id, day, 1);
       case _:
         break;
     }
@@ -71,19 +81,26 @@ final reminderActionsProvider = Provider(ReminderActions.new);
 
 const _portName = 'vaelo.reminder_actions';
 
+/// What the running app answers, first at once and then when it is done.
+const _taken = 'taken';
+const _finished = 'finished';
+
 /// Lets the running app answer the buttons itself, so that its screens change
 /// at once and only one side works with the database.
 class ReminderActionPort {
-  ReminderActionPort(void Function(ReminderAction action, PlannedReminder? reminder) onAction) {
-    _port.listen((message) {
+  ReminderActionPort(
+    Future<void> Function(ReminderAction action, PlannedReminder? reminder) onAction,
+  ) {
+    _port.listen((message) async {
       if (message case [
         final SendPort answer,
         final String action,
         final int id,
         final String? payload,
       ]) {
-        answer.send(true);
-        onAction(ReminderAction.values.byName(action), PlannedReminder.read(id, payload));
+        answer.send(_taken);
+        await onAction(ReminderAction.values.byName(action), PlannedReminder.read(id, payload));
+        answer.send(_finished);
       }
     });
     IsolateNameServer.removePortNameMapping(_portName);
@@ -104,7 +121,7 @@ void onReminderAction(NotificationResponse response) {
   final action = ReminderAction.values.asNameMap()[response.actionId];
   final reminder = PlannedReminder.read(response.id ?? 0, response.payload);
   if (action == null || action.needsReminder && reminder == null) return;
-  _queue = _queue.then((_) => _answer(action, reminder)).catchError((
+  _queue = _queue.then((_) => answerFromOutside(action, reminder)).catchError((
     Object error,
     StackTrace stack,
   ) {
@@ -116,7 +133,9 @@ void onReminderAction(NotificationResponse response) {
 
 Future<void> _queue = Future.value();
 
-Future<void> _answer(ReminderAction action, PlannedReminder? reminder) async {
+/// Passes [action] on to the app if it is running, and takes care of it alone
+/// otherwise.
+Future<void> answerFromOutside(ReminderAction action, PlannedReminder? reminder) async {
   if (await _handOver(action, reminder)) return;
   DartPluginRegistrant.ensureInitialized();
   final db = AppDatabase(openVault());
@@ -133,9 +152,11 @@ Future<bool> _handOver(ReminderAction action, PlannedReminder? reminder) async {
   if (app == null) return false;
   final answer = ReceivePort();
   app.send([answer.sendPort, action.name, reminder?.id ?? 0, reminder?.payload]);
-  final taken = await answer.first
-      .then((_) => true)
-      .timeout(const Duration(seconds: 3), onTimeout: () => false);
+  final answers = StreamIterator(answer);
+  Future<bool> next(Duration most) => answers.moveNext().timeout(most, onTimeout: () => false);
+  final taken = await next(const Duration(seconds: 3));
+  // Android lets the phone sleep again as soon as this one returns.
+  if (taken && action == ReminderAction.upkeep) await next(const Duration(minutes: 5));
   answer.close();
   return taken;
 }
@@ -175,6 +196,9 @@ Future<void> answerAlone(
   }
   // The second one begins with what the first has changed.
   await inside((container) async {
+    if (action == ReminderAction.upkeep) {
+      await container.read(budgetWatchProvider).check(container.read(snapshotProvider).value!);
+    }
     await container.read(reminderSyncProvider).run();
     await container.read(homeWidgetProvider).run();
   });

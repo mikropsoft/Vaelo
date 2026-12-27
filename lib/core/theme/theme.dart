@@ -53,6 +53,7 @@ class AnimatedVaeloTheme extends StatefulWidget {
     super.key,
     required this.brightness,
     required this.aura,
+    this.pureBlack = false,
     required this.script,
     required this.reducedEffects,
     required this.child,
@@ -60,6 +61,7 @@ class AnimatedVaeloTheme extends StatefulWidget {
 
   final Brightness brightness;
   final Aura aura;
+  final bool pureBlack;
   final Script script;
   final bool reducedEffects;
   final Widget child;
@@ -71,15 +73,20 @@ class AnimatedVaeloTheme extends StatefulWidget {
 class _AnimatedVaeloThemeState extends State<AnimatedVaeloTheme>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(vsync: this, duration: Motion.slow, value: 1);
-  late VaeloColors _from = VaeloColors.resolve(widget.brightness, widget.aura);
+  late VaeloColors _from = _target;
   late VaeloColors _to = _from;
+
+  VaeloColors get _target =>
+      VaeloColors.resolve(widget.brightness, widget.aura, pureBlack: widget.pureBlack);
 
   @override
   void didUpdateWidget(AnimatedVaeloTheme oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.brightness != widget.brightness || oldWidget.aura != widget.aura) {
+    if (oldWidget.brightness != widget.brightness ||
+        oldWidget.aura != widget.aura ||
+        oldWidget.pureBlack != widget.pureBlack) {
       _from = VaeloColors.lerp(_from, _to, _controller.value);
-      _to = VaeloColors.resolve(widget.brightness, widget.aura);
+      _to = _target;
       _controller.forward(from: 0);
     }
   }

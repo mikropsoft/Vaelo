@@ -80,6 +80,8 @@ class TestVault {
     goals: await goals.watchAll().first,
     notes: await notes.watchAll().first,
     entries: await finance.watchEntries().first,
+    accounts: await finance.watchAccounts().first,
+    transfers: await finance.watchTransfers().first,
     subscriptions: await finance.watchSubscriptions().first,
     budgets: await finance.watchBudgets().first,
     events: await events.watchAll().first,

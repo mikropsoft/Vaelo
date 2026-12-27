@@ -10,6 +10,7 @@ import 'package:vaelo/features/finance/presentation/subscription_editor.dart';
 import 'package:vaelo/features/goals/presentation/goal_editor.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/habits/presentation/habit_editor.dart';
+import 'package:vaelo/features/tasks/domain/task.dart';
 import 'package:vaelo/features/tasks/presentation/recurrence_sheet.dart';
 import 'package:vaelo/features/tasks/presentation/task_editor.dart';
 
@@ -40,7 +41,7 @@ void main() {
     final data = app.container.read(snapshotProvider).value!;
     for (final show in <Future<Object?> Function(BuildContext)>[
       showTaskEditor,
-      (context) => showTaskEditor(context, item: data.tasks.first),
+      (context) => showTaskEditor(context, draft: TaskDraft.of(data.tasks.first)),
       (context) => pickRecurrence(context, initial: null, day: data.today),
       showHabitEditor,
       for (final cadence in HabitCadence.values)

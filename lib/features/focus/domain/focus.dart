@@ -5,6 +5,11 @@ enum FocusPhase { focus, shortBreak, longBreak }
 /// A phase and the round it belongs to.
 typedef FocusStep = ({FocusPhase phase, int round});
 
+/// What the time is spent on: a task, a habit or nothing in particular.
+typedef FocusAim = ({int? taskId, int? habitId});
+
+const noFocusAim = (taskId: null, habitId: null);
+
 class FocusSession {
   const FocusSession({
     required this.id,
@@ -15,6 +20,7 @@ class FocusSession {
     required this.endedAt,
     required this.day,
     required this.completed,
+    this.habitId,
   });
 
   final int id;
@@ -27,6 +33,11 @@ class FocusSession {
 
   /// False when the user ended the session early.
   final bool completed;
+
+  /// The habit the time counted for.
+  final int? habitId;
+
+  FocusAim get aim => (taskId: taskId, habitId: habitId);
 }
 
 /// The running or paused timer. Only wall-clock moments are stored, so the
@@ -40,6 +51,7 @@ class ActiveFocus {
     required this.accumulatedMs,
     required this.resumedAt,
     required this.taskId,
+    this.habitId,
   });
 
   final FocusPhase phase;
@@ -55,7 +67,9 @@ class ActiveFocus {
   /// Null while paused.
   final DateTime? resumedAt;
   final int? taskId;
+  final int? habitId;
 
+  FocusAim get aim => (taskId: taskId, habitId: habitId);
   bool get isPaused => resumedAt == null;
   Duration get planned => Duration(seconds: plannedSeconds);
 
@@ -86,6 +100,7 @@ class ActiveFocus {
     accumulatedMs: elapsed(now).inMilliseconds,
     resumedAt: null,
     taskId: taskId,
+    habitId: habitId,
   );
 
   ActiveFocus resumed(DateTime now) => ActiveFocus(
@@ -96,6 +111,7 @@ class ActiveFocus {
     accumulatedMs: accumulatedMs,
     resumedAt: now,
     taskId: taskId,
+    habitId: habitId,
   );
 }
 

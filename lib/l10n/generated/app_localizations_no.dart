@@ -46,6 +46,9 @@ class AppLocalizationsNo extends AppLocalizations {
   String get commonAdd => 'Legg til';
 
   @override
+  String get tasksDuplicate => 'Dupliser';
+
+  @override
   String get commonNone => 'Ingen';
 
   @override
@@ -638,6 +641,9 @@ class AppLocalizationsNo extends AppLocalizations {
   String get notifySummaryTitle => 'Dagen din';
 
   @override
+  String get notifyHidden => 'Åpne Vaelo for å se det.';
+
+  @override
   String get tasksTitle => 'Oppgaver';
 
   @override
@@ -663,6 +669,11 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Legg til en oppgave';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Skriv et klokkeslett som $time, #ord for en etikett eller !, !! og !!! for prioriteten';
+  }
 
   @override
   String get tasksNew => 'Ny oppgave';
@@ -1051,6 +1062,13 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Fyll opp til målet';
+
+  @override
+  String get habitsFocusMinutes => 'Fokus teller i minutter';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'En fokusøkt teller med minuttene sine. Ellers teller den én gang.';
 
   @override
   String get habitsFieldStart => 'Startdato';
@@ -1579,6 +1597,25 @@ class AppLocalizationsNo extends AppLocalizations {
   String get notesSaveAs => 'Lagre som fil';
 
   @override
+  String get notesPhotosAdd => 'Legg til bilder';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Bilde $number av $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Bildet er slettet';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Et notat har plass til $count bilder';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Bildene kunne ikke legges til';
+
+  @override
   String get notesFormatQuote => 'Sitat';
 
   @override
@@ -1627,6 +1664,11 @@ class AppLocalizationsNo extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Inkluderer $amount igjen fra tidligere måneder';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount over budsjett';
   }
@@ -1671,6 +1713,12 @@ class AppLocalizationsNo extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Det som var igjen av et budsjett forrige måned, legges til denne måneden.';
+
+  @override
+  String get financeCarryLast => 'Bare fra forrige måned';
+
+  @override
+  String get financeCarryAll => 'Legges sammen hver måned';
 
   @override
   String financeBudgetField(String name) {
@@ -1742,6 +1790,172 @@ class AppLocalizationsNo extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Fornyelser som gjenstår denne måneden: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Kontoer';
+
+  @override
+  String get accountsField => 'Konto';
+
+  @override
+  String get accountsNone => 'Ingen konto';
+
+  @override
+  String get accountsNew => 'Ny konto';
+
+  @override
+  String get accountsEdit => 'Rediger konto';
+
+  @override
+  String get accountsTotal => 'Alle kontoer til sammen';
+
+  @override
+  String get accountsBalance => 'Saldo';
+
+  @override
+  String get accountsEmptyTitle => 'Her er pengene dine';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Legg til bankkontoer, kort og kontanter for å se hva som står på dem.';
+
+  @override
+  String get accountsNameHint => 'For eksempel Brukskonto';
+
+  @override
+  String get accountsOpening => 'Det som sto der fra starten';
+
+  @override
+  String get accountsOpeningDetail => 'Før den første posten du legger til i Vaelo.';
+
+  @override
+  String get accountsHas => 'Penger';
+
+  @override
+  String get accountsOwes => 'Gjeld';
+
+  @override
+  String get accountsGone => 'Slettet konto';
+
+  @override
+  String get accountsNoMoves => 'Det som går ut av kontoen eller inn på den, vises her.';
+
+  @override
+  String get accountsDeleteTitle => 'Slette denne kontoen?';
+
+  @override
+  String get accountsDeleteMessage => 'Postene blir, men hører ikke lenger til noen konto.';
+
+  @override
+  String get transfersTitle => 'Overføringer';
+
+  @override
+  String get transferNew => 'Overfør penger';
+
+  @override
+  String get transferEdit => 'Rediger overføring';
+
+  @override
+  String get transferFrom => 'Fra';
+
+  @override
+  String get transferTo => 'Til';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Fra $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Til $name';
+  }
+
+  @override
+  String get transferSame => 'Velg to forskjellige kontoer';
+
+  @override
+  String get transferNote => 'En overføring teller verken som inntekt eller utgift.';
+
+  @override
+  String get transferDeleteTitle => 'Slette denne overføringen?';
+
+  @override
+  String get statementTitle => 'Kontoutskrift';
+
+  @override
+  String get statementImport => 'Importer kontoutskrift';
+
+  @override
+  String get statementImportDetail => 'Legger til betalingene fra en CSV-fil fra banken din';
+
+  @override
+  String get statementEmpty => 'Fant ingen betalinger. Velg en CSV-fil fra banken din.';
+
+  @override
+  String get statementNothing => 'Ingen betalinger med disse kolonnene';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nye betalinger',
+      one: '$count ny betaling',
+      zero: 'Ingen nye betalinger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count betalinger er allerede i Vaelo og hoppes over.',
+      one: '$count betaling er allerede i Vaelo og hoppes over.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count betalinger lagt til',
+      one: '$count betaling lagt til',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Kolonner i filen';
+
+  @override
+  String statementColumn(String number) {
+    return 'Kolonne $number';
+  }
+
+  @override
+  String get statementOrder => 'Rekkefølge i datoen';
+
+  @override
+  String get statementDayFirst => 'Dag, så måned';
+
+  @override
+  String get statementMonthFirst => 'Måned, så dag';
+
+  @override
+  String get statementIncome => 'Egen kolonne for inntekter';
+
+  @override
+  String get statementPlus => 'Beløp uten minus';
 
   @override
   String get subsTitle => 'Abonnementer';
@@ -1888,6 +2102,15 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Uke';
+
+  @override
+  String get calendarDay => 'Dag';
+
+  @override
+  String get calendarPreviousDay => 'Forrige dag';
+
+  @override
+  String get calendarNextDay => 'Neste dag';
 
   @override
   String get calendarNewEvent => 'Ny hendelse';
@@ -3373,6 +3596,12 @@ class AppLocalizationsNo extends AppLocalizations {
   String get settingsThemeDark => 'Mørkt';
 
   @override
+  String get settingsPureBlack => 'Helt svart';
+
+  @override
+  String get settingsPureBlackDetail => 'Sparer strøm på OLED-skjermer';
+
+  @override
   String get settingsReducedEffects => 'Reduser effekter';
 
   @override
@@ -3461,6 +3690,12 @@ class AppLocalizationsNo extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Viser et tomt kort der. På Android 12 og eldre blokkerer dette også skjermbilder.';
+
+  @override
+  String get settingsHideTitles => 'Skjul titler i påminnelser';
+
+  @override
+  String get settingsHideTitlesDetail => 'Varsler sier bare at noe venter, ikke hva.';
 
   @override
   String get settingsPromise => 'Slik er dataene dine beskyttet';
@@ -3610,6 +3845,10 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF- eller tekstfiler';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Uten bilder. Et enkelt notat kan lagres sammen med bildene sine.';
 
   @override
   String get exportFormat => 'Lagre som';
@@ -4459,6 +4698,15 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Designmagasin';
+
+  @override
+  String get sampleAccountBank => 'Brukskonto';
+
+  @override
+  String get sampleAccountCash => 'Kontanter';
+
+  @override
+  String get sampleAccountSavings => 'Sparepenger';
 
   @override
   String get sampleEventDinner => 'Middag med Maya';

@@ -22,6 +22,7 @@ import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../categories/domain/category.dart';
+import '../domain/quick_task.dart';
 import '../domain/task.dart';
 import '../domain/task_filters.dart';
 import 'task_actions.dart';
@@ -83,30 +84,35 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     if (done && mounted) setState(() => _picked = null);
   }
 
-  Future<void> _quickAdd(TaskView view) async {
-    final title = _quick.text.trim();
-    if (title.isEmpty) {
-      await showTaskEditor(
-        context,
-        day: view == TaskView.today ? ref.read(todayProvider) : null,
-      );
-      return;
-    }
-    _quick.clear();
+  /// The task that the quick field describes.
+  TaskDraft _quickDraft(TaskView view) {
+    final quick = QuickTask.read(_quick.text);
     final today = ref.read(todayProvider);
-    await ref
-        .read(taskRepositoryProvider)
-        .save(
-          TaskDraft(
-            title: title,
-            dueDay: switch (view) {
-              TaskView.today => today,
-              TaskView.upcoming => today.addDays(1),
-              _ => null,
-            },
-          ),
-        );
+    return TaskDraft(
+      title: quick.title,
+      priority: quick.priority,
+      dueDay: switch (view) {
+        TaskView.today => today,
+        TaskView.upcoming => today.addDays(1),
+        _ => quick.minutes == null ? null : quick.dayAfter(ref.read(nowProvider)),
+      },
+      dueMinutes: quick.minutes,
+      tags: quick.tags,
+    );
+  }
+
+  Future<void> _quickAdd(TaskView view) async {
+    final draft = _quickDraft(view);
+    if (draft.title.isEmpty) return _quickEdit(view);
+    _quick.clear();
+    await ref.read(taskRepositoryProvider).save(draft);
     _quickFocus.requestFocus();
+  }
+
+  Future<void> _quickEdit(TaskView view) async {
+    final draft = _quickDraft(view);
+    _quick.clear();
+    await showTaskEditor(context, draft: draft);
   }
 
   @override
@@ -214,15 +220,21 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                 icon: VIcon.pen,
                 label: l10n.tasksNew,
                 size: 38,
-                onTap: () {
-                  final title = _quick.text;
-                  _quick.clear();
-                  showTaskEditor(
-                    context,
-                    title: title,
-                    day: filter.view == TaskView.today ? ref.read(todayProvider) : null,
-                  );
-                },
+                onTap: () => _quickEdit(filter.view),
+              ),
+            ),
+          ),
+        if (picked == null && filter.view != TaskView.done && filter.view != TaskView.overdue)
+          PageBox(
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_quick, _quickFocus]),
+              builder: (context, _) => AnimatedSize(
+                duration: Motion.quick,
+                curve: Motion.ease,
+                alignment: AlignmentDirectional.topStart,
+                child: _quickFocus.hasFocus
+                    ? _QuickPreview(line: _quick.text, draft: _quickDraft(filter.view))
+                    : const SizedBox(width: double.infinity),
               ),
             ),
           ),
@@ -410,6 +422,50 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       TaskView.done => (VIcon.trophy, l10n.tasksEmptyDoneTitle, l10n.tasksEmptyDoneMessage),
     };
     return EmptyState(icon: icon, title: title, message: message);
+  }
+}
+
+/// What Vaelo has read out of the quick field, or how to write it.
+class _QuickPreview extends ConsumerWidget {
+  const _QuickPreview({required this.line, required this.draft});
+
+  final String line;
+  final TaskDraft draft;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final fmt = context.fmt;
+    final colors = context.colors;
+    final chips = [
+      if (draft.dueMinutes case final minutes?)
+        VChip(
+          label: l10n.dayAtTime(
+            fmt.relative(draft.dueDay!, ref.watch(todayProvider)),
+            fmt.time(minutes),
+          ),
+          icon: VIcon.clock,
+          selected: true,
+        ),
+      if (draft.priority != TaskPriority.none)
+        VChip(
+          label: priorityLabel(l10n, draft.priority),
+          icon: VIcon.flag,
+          color: priorityColor(colors, draft.priority),
+          selected: true,
+        ),
+      for (final tag in draft.tags) VChip(label: '#$tag', selected: true),
+    ];
+    if (line.trim().isNotEmpty && chips.isEmpty) return const SizedBox(width: double.infinity);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 4, 0),
+      child: SizedBox(
+        width: double.infinity,
+        child: line.trim().isEmpty
+            ? Text(l10n.tasksQuickHelp(fmt.time(18 * 60 + 30)), style: context.text.caption)
+            : Wrap(spacing: 8, runSpacing: 8, children: chips),
+      ),
+    );
   }
 }
 

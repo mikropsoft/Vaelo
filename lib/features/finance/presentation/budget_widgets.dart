@@ -9,6 +9,7 @@ import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/progress.dart';
 import '../domain/finance_summary.dart';
+import '../domain/money_months.dart';
 import 'finance_providers.dart';
 
 Color budgetColor(VaeloColors colors, BudgetLevel level) => switch (level) {
@@ -17,7 +18,7 @@ Color budgetColor(VaeloColors colors, BudgetLevel level) => switch (level) {
   BudgetLevel.over => colors.danger,
 };
 
-class BudgetBar extends StatelessWidget {
+class BudgetBar extends ConsumerWidget {
   const BudgetBar({super.key, required this.status, required this.name, this.icon});
 
   final BudgetStatus status;
@@ -25,7 +26,7 @@ class BudgetBar extends StatelessWidget {
   final VIcon? icon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final colors = context.colors;
@@ -79,7 +80,9 @@ class BudgetBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              l10n.financeBudgetCarried(fmt.money(status.carried)),
+              ref.watch(moneyMonthsProvider).carryOver == CarryOver.all
+                  ? l10n.financeBudgetSaved(fmt.money(status.carried))
+                  : l10n.financeBudgetCarried(fmt.money(status.carried)),
               style: context.text.caption,
             ),
           ),
@@ -120,7 +123,7 @@ class BudgetWarnings extends ConsumerWidget {
         for (final status in statuses)
           if (status.level != BudgetLevel.calm)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(top: 12),
               child: GlassPanel(
                 tint: budgetColor(context.colors, status.level),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),

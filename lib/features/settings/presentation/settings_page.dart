@@ -101,7 +101,16 @@ Future<void> _setAppLock(BuildContext context, WidgetRef ref, bool on) async {
   } else if (!await ownerAgrees(ref)) {
     return;
   }
-  await update((s) => s.copyWith(appLock: on, hideContent: on ? true : null));
+  // What is locked away should not be told by the reminders either.
+  await update(
+    (s) => s.copyWith(appLock: on, hideContent: on ? true : null, hideTitles: on ? true : null),
+  );
+}
+
+Future<void> _setHideTitles(WidgetRef ref, bool on) async {
+  final update = ref.read(updateSettingsProvider);
+  if (!on && !await ownerAgrees(ref)) return;
+  await update((s) => s.copyWith(hideTitles: on));
 }
 
 Future<void> _setHideContent(WidgetRef ref, bool on) async {
@@ -177,6 +186,17 @@ class SettingsPage extends ConsumerWidget {
           top: 14,
           child: FormGroup(
             children: [
+              if (settings.theme != ThemeChoice.light)
+                FormRow(
+                  icon: VIcon.moon,
+                  label: l10n.settingsPureBlack,
+                  detail: l10n.settingsPureBlackDetail,
+                  trailing: VSwitch(
+                    value: settings.pureBlack,
+                    label: l10n.settingsPureBlack,
+                    onChanged: (v) => update((s) => s.copyWith(pureBlack: v)),
+                  ),
+                ),
               FormRow(
                 icon: VIcon.spark,
                 label: l10n.settingsReducedEffects,
@@ -286,6 +306,16 @@ class SettingsPage extends ConsumerWidget {
                   value: settings.hideContent,
                   label: l10n.settingsHide,
                   onChanged: (v) => _setHideContent(ref, v),
+                ),
+              ),
+              FormRow(
+                icon: VIcon.bell,
+                label: l10n.settingsHideTitles,
+                detail: l10n.settingsHideTitlesDetail,
+                trailing: VSwitch(
+                  value: settings.hideTitles,
+                  label: l10n.settingsHideTitles,
+                  onChanged: (v) => _setHideTitles(ref, v),
                 ),
               ),
               FormRow(

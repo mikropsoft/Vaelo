@@ -15,6 +15,11 @@ abstract final class Space {
 
   /// Widest a column of content gets on large screens.
   static const double contentWidth = 640;
+
+  /// The same for pages that put their cards side by side, and the width of a
+  /// screen from which on they do so.
+  static const double wideWidth = 1120;
+  static const double wideFrom = 840;
 }
 
 abstract final class Corner {

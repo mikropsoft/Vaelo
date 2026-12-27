@@ -3,26 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/settings/domain/app_settings.dart';
 import '../database/app_database.dart';
 import '../domain/day.dart';
-import '../l10n/l10n.dart';
 import '../providers/providers.dart';
 import 'reminder_planner.dart';
-
-String channelName(AppLocalizations l10n, ReminderTopic topic) => switch (topic) {
-  ReminderTopic.tasks => l10n.channelTasks,
-  ReminderTopic.habits => l10n.channelHabits,
-  ReminderTopic.events => l10n.channelEvents,
-  ReminderTopic.subscriptions => l10n.channelSubscriptions,
-  ReminderTopic.focus => l10n.channelFocus,
-  ReminderTopic.budgets => l10n.channelBudgets,
-  ReminderTopic.journal => l10n.channelJournal,
-  ReminderTopic.review => l10n.channelReview,
-  ReminderTopic.backup => l10n.channelBackup,
-  ReminderTopic.goals => l10n.channelGoals,
-  ReminderTopic.summary => l10n.channelSummary,
-};
 
 /// Keeps the alarms registered with Android equal to what the data asks for.
 class ReminderSync {
@@ -105,7 +89,14 @@ class ReminderSync {
       // One that is on the screen, or was put off, stays while it is useful.
       final outside =
           ReminderPlanner.isSnoozed(id) || !(reminder?.when.isAfter(planner.now) ?? true);
-      if (reminder != null && outside && planner.isOpen(reminder, data)) continue;
+      if (reminder != null && outside && planner.isOpen(reminder, data)) {
+        // Put off before the titles were hidden, it would still tell its own.
+        final veiled = planner.veiled(reminder);
+        if (reminder.when.isAfter(planner.now) && veiled.payload != reminder.payload) {
+          await _schedule(veiled);
+        }
+        continue;
+      }
       await gateway.cancel(id);
       known.remove(id);
     }
@@ -173,7 +164,7 @@ final reminderSyncProvider = Provider<ReminderSync>((ref) {
         s.reviewMinutes,
         s.summaryMinutes,
         s.snoozeMinutes,
-        s.appLock,
+        s.hideTitles,
         s.lastBackup,
       ),
     ),

@@ -46,6 +46,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonAdd => 'Hinzufügen';
 
   @override
+  String get tasksDuplicate => 'Duplizieren';
+
+  @override
   String get commonNone => 'Keine';
 
   @override
@@ -644,6 +647,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notifySummaryTitle => 'Dein Tag';
 
   @override
+  String get notifyHidden => 'Öffne Vaelo, um es zu sehen.';
+
+  @override
   String get tasksTitle => 'Aufgaben';
 
   @override
@@ -669,6 +675,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Aufgabe hinzufügen';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Schreib eine Uhrzeit wie $time, #Wort für einen Tag oder !, !! und !!! für die Priorität';
+  }
 
   @override
   String get tasksNew => 'Neue Aufgabe';
@@ -1071,6 +1082,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Bis zum Ziel auffüllen';
+
+  @override
+  String get habitsFocusMinutes => 'Fokus zählt in Minuten';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Eine Fokuszeit zählt mit ihren Minuten. Sonst zählt sie einmal.';
 
   @override
   String get habitsFieldStart => 'Startdatum';
@@ -1603,6 +1621,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notesSaveAs => 'Als Datei speichern';
 
   @override
+  String get notesPhotosAdd => 'Fotos hinzufügen';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Foto $number von $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Foto gelöscht';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Eine Notiz fasst bis zu $count Fotos';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Die Fotos konnten nicht hinzugefügt werden';
+
+  @override
   String get notesFormatQuote => 'Zitat';
 
   @override
@@ -1651,6 +1688,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Enthält $amount Rest aus früheren Monaten';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount über dem Budget';
   }
@@ -1695,6 +1737,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Was von einem Budget im letzten Monat übrig war, kommt in diesem Monat dazu.';
+
+  @override
+  String get financeCarryLast => 'Nur vom letzten Monat';
+
+  @override
+  String get financeCarryAll => 'Sammelt sich jeden Monat an';
 
   @override
   String financeBudgetField(String name) {
@@ -1766,6 +1814,175 @@ class AppLocalizationsDe extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Diesen Monat noch fällige Abos: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Konten';
+
+  @override
+  String get accountsField => 'Konto';
+
+  @override
+  String get accountsNone => 'Kein Konto';
+
+  @override
+  String get accountsNew => 'Neues Konto';
+
+  @override
+  String get accountsEdit => 'Konto bearbeiten';
+
+  @override
+  String get accountsTotal => 'Alle Konten zusammen';
+
+  @override
+  String get accountsBalance => 'Kontostand';
+
+  @override
+  String get accountsEmptyTitle => 'Wo dein Geld liegt';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Füge Bankkonten, Karten und Bargeld hinzu und sieh, was darauf ist.';
+
+  @override
+  String get accountsNameHint => 'Zum Beispiel Girokonto';
+
+  @override
+  String get accountsOpening => 'Was am Anfang darauf war';
+
+  @override
+  String get accountsOpeningDetail => 'Vor dem ersten Eintrag, den du in Vaelo machst.';
+
+  @override
+  String get accountsHas => 'Guthaben';
+
+  @override
+  String get accountsOwes => 'Schulden';
+
+  @override
+  String get accountsGone => 'Gelöschtes Konto';
+
+  @override
+  String get accountsNoMoves =>
+      'Was von diesem Konto abgeht oder darauf eingeht, erscheint hier.';
+
+  @override
+  String get accountsDeleteTitle => 'Dieses Konto löschen?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'Seine Einträge bleiben, gehören aber zu keinem Konto mehr.';
+
+  @override
+  String get transfersTitle => 'Umbuchungen';
+
+  @override
+  String get transferNew => 'Geld umbuchen';
+
+  @override
+  String get transferEdit => 'Umbuchung bearbeiten';
+
+  @override
+  String get transferFrom => 'Von';
+
+  @override
+  String get transferTo => 'Nach';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Von $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Nach $name';
+  }
+
+  @override
+  String get transferSame => 'Wähle zwei verschiedene Konten';
+
+  @override
+  String get transferNote => 'Eine Umbuchung zählt weder als Einnahme noch als Ausgabe.';
+
+  @override
+  String get transferDeleteTitle => 'Diese Umbuchung löschen?';
+
+  @override
+  String get statementTitle => 'Kontoauszug';
+
+  @override
+  String get statementImport => 'Kontoauszug importieren';
+
+  @override
+  String get statementImportDetail =>
+      'Fügt die Zahlungen aus einer CSV-Datei deiner Bank hinzu';
+
+  @override
+  String get statementEmpty => 'Keine Zahlungen gefunden. Wähle eine CSV-Datei deiner Bank.';
+
+  @override
+  String get statementNothing => 'Keine Zahlungen mit diesen Spalten';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neue Zahlungen',
+      one: '$count neue Zahlung',
+      zero: 'Keine neuen Zahlungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zahlungen sind schon in Vaelo und werden ausgelassen.',
+      one: '$count Zahlung ist schon in Vaelo und wird ausgelassen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zahlungen hinzugefügt',
+      one: '$count Zahlung hinzugefügt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Spalten in der Datei';
+
+  @override
+  String statementColumn(String number) {
+    return 'Spalte $number';
+  }
+
+  @override
+  String get statementOrder => 'Reihenfolge im Datum';
+
+  @override
+  String get statementDayFirst => 'Tag, dann Monat';
+
+  @override
+  String get statementMonthFirst => 'Monat, dann Tag';
+
+  @override
+  String get statementIncome => 'Eigene Spalte für Einnahmen';
+
+  @override
+  String get statementPlus => 'Beträge ohne Minus';
 
   @override
   String get subsTitle => 'Abos';
@@ -1912,6 +2129,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Woche';
+
+  @override
+  String get calendarDay => 'Tag';
+
+  @override
+  String get calendarPreviousDay => 'Vorheriger Tag';
+
+  @override
+  String get calendarNextDay => 'Nächster Tag';
 
   @override
   String get calendarNewEvent => 'Neuer Termin';
@@ -3402,6 +3628,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsThemeDark => 'Dunkel';
 
   @override
+  String get settingsPureBlack => 'Reines Schwarz';
+
+  @override
+  String get settingsPureBlackDetail => 'Spart Strom auf OLED-Bildschirmen';
+
+  @override
   String get settingsReducedEffects => 'Effekte reduzieren';
 
   @override
@@ -3492,6 +3724,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Zeigt dort eine leere Karte. Bis Android 12 sind damit auch keine Screenshots möglich.';
+
+  @override
+  String get settingsHideTitles => 'Titel in Erinnerungen verbergen';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Mitteilungen sagen nur, dass etwas ansteht, nicht was.';
 
   @override
   String get settingsPromise => 'So sind deine Daten geschützt';
@@ -3641,6 +3880,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF- oder Textdateien';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Ohne Fotos. Eine einzelne Notiz lässt sich mit ihren Fotos speichern.';
 
   @override
   String get exportFormat => 'Speichern als';
@@ -4499,6 +4742,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Designmagazin';
+
+  @override
+  String get sampleAccountBank => 'Girokonto';
+
+  @override
+  String get sampleAccountCash => 'Bargeld';
+
+  @override
+  String get sampleAccountSavings => 'Erspartes';
 
   @override
   String get sampleEventDinner => 'Abendessen mit Maya';

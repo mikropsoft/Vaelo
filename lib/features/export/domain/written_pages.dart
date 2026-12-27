@@ -25,9 +25,15 @@ class WrittenPages {
   static const _open = '☐';
   static const _done = '☑';
 
-  List<PaperBlock> notes(Iterable<NoteItem> notes) => [
+  /// Hundreds of [photos] would not fit into the memory of a phone at once, so
+  /// they only belong to the pages of a single note.
+  List<PaperBlock> notes(Iterable<NoteItem> notes, {bool photos = false}) => [
     for (final note in notes)
-      if (!note.isBlank) ..._note(note),
+      if (!note.isBlank) ...[
+        ..._note(note),
+        if (photos)
+          for (final photo in note.photos) PaperBlock.photo(photo.id),
+      ],
   ];
 
   Iterable<PaperBlock> _note(NoteItem item) sync* {

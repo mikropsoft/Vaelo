@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app/upkeep.dart';
 import 'app/vaelo_app.dart';
 
 void main() {
@@ -16,3 +17,7 @@ void main() {
   // repeated behind the user's back.
   runApp(ProviderScope(retry: (_, _) => null, child: const VaeloApp()));
 }
+
+/// Android calls this about once a day, see DailyCare.kt.
+@pragma('vm:entry-point')
+Future<void> dailyUpkeep() => keepUp();

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:vaelo/core/files/file_store.dart';
 import 'package:vaelo/core/files/folder_store.dart';
+import 'package:vaelo/core/files/photo_store.dart';
 import 'package:vaelo/core/system/system_bridge.dart';
 
 /// Stands in for the phone around the app.
@@ -55,6 +56,20 @@ class FakeFileStore implements FileStore {
 
   @override
   Future<Uint8List?> open() async => next;
+}
+
+/// The photos the user would choose next.
+class FakePhotoStore implements PhotoStore {
+  List<PickedPhoto> next = const [];
+
+  /// How many could be chosen the last time.
+  int? most;
+
+  @override
+  Future<List<PickedPhoto>> pick({required int most}) async {
+    this.most = most;
+    return next.take(most).toList();
+  }
 }
 
 /// A folder outside the app, as long as [broken] is false.

@@ -46,6 +46,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonAdd => 'إضافة';
 
   @override
+  String get tasksDuplicate => 'تكرار';
+
+  @override
   String get commonNone => 'لا شيء';
 
   @override
@@ -649,6 +652,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifySummaryTitle => 'يومك';
 
   @override
+  String get notifyHidden => 'افتح Vaelo لتراه.';
+
+  @override
   String get tasksTitle => 'المهام';
 
   @override
@@ -674,6 +680,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'أضف مهمة';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'اكتب وقتًا مثل $time، أو #كلمة للوسم، أو ! و!! و!!! للأولوية';
+  }
 
   @override
   String get tasksNew => 'مهمة جديدة';
@@ -1107,6 +1118,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'إكمال حتى الهدف';
+
+  @override
+  String get habitsFocusMinutes => 'يُحسب التركيز بالدقائق';
+
+  @override
+  String get habitsFocusMinutesDetail => 'تُضيف جلسة التركيز دقائقها، وإلا فتُحسب مرة واحدة.';
 
   @override
   String get habitsFieldStart => 'تاريخ البدء';
@@ -1654,6 +1671,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesSaveAs => 'حفظ كملف';
 
   @override
+  String get notesPhotosAdd => 'إضافة صور';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'الصورة $number من $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'حُذفت الصورة';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'تتسع الملاحظة لما يصل إلى $count صورة';
+  }
+
+  @override
+  String get notesPhotosFailed => 'تعذرت إضافة الصور';
+
+  @override
   String get notesFormatQuote => 'اقتباس';
 
   @override
@@ -1702,6 +1738,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'يشمل $amount بقيت من الأشهر السابقة';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount فوق الميزانية';
   }
@@ -1743,6 +1784,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'ما بقي من الميزانية في الشهر الماضي يُضاف إلى هذا الشهر.';
+
+  @override
+  String get financeCarryLast => 'من الشهر الماضي فقط';
+
+  @override
+  String get financeCarryAll => 'يتراكم كل شهر';
 
   @override
   String financeBudgetField(String name) {
@@ -1813,6 +1860,180 @@ class AppLocalizationsAr extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'تجديدات متبقية هذا الشهر: $amount';
   }
+
+  @override
+  String get accountsTitle => 'الحسابات';
+
+  @override
+  String get accountsField => 'الحساب';
+
+  @override
+  String get accountsNone => 'بلا حساب';
+
+  @override
+  String get accountsNew => 'حساب جديد';
+
+  @override
+  String get accountsEdit => 'تعديل الحساب';
+
+  @override
+  String get accountsTotal => 'كل الحسابات معًا';
+
+  @override
+  String get accountsBalance => 'الرصيد';
+
+  @override
+  String get accountsEmptyTitle => 'أين توجد أموالك';
+
+  @override
+  String get accountsEmptyMessage => 'أضف حساباتك المصرفية وبطاقاتك ونقودك لترى كم فيها.';
+
+  @override
+  String get accountsNameHint => 'مثلًا: الحساب الجاري';
+
+  @override
+  String get accountsOpening => 'ما كان فيه في البداية';
+
+  @override
+  String get accountsOpeningDetail => 'قبل أول قيد تضيفه في Vaelo.';
+
+  @override
+  String get accountsHas => 'مال';
+
+  @override
+  String get accountsOwes => 'دين';
+
+  @override
+  String get accountsGone => 'حساب محذوف';
+
+  @override
+  String get accountsNoMoves => 'يظهر هنا ما يخرج من هذا الحساب وما يدخل إليه.';
+
+  @override
+  String get accountsDeleteTitle => 'حذف هذا الحساب؟';
+
+  @override
+  String get accountsDeleteMessage => 'تبقى قيوده، لكنها لا تعود تابعة لأي حساب.';
+
+  @override
+  String get transfersTitle => 'التحويلات';
+
+  @override
+  String get transferNew => 'تحويل المال';
+
+  @override
+  String get transferEdit => 'تعديل التحويل';
+
+  @override
+  String get transferFrom => 'من';
+
+  @override
+  String get transferTo => 'إلى';
+
+  @override
+  String transferWay(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'إلى $name';
+  }
+
+  @override
+  String get transferSame => 'اختر حسابين مختلفين';
+
+  @override
+  String get transferNote => 'لا يُحسب التحويل دخلًا ولا مصروفًا.';
+
+  @override
+  String get transferDeleteTitle => 'حذف هذا التحويل؟';
+
+  @override
+  String get statementTitle => 'كشف حساب';
+
+  @override
+  String get statementImport => 'استيراد كشف حساب';
+
+  @override
+  String get statementImportDetail => 'يضيف الدفعات من ملف CSV من مصرفك';
+
+  @override
+  String get statementEmpty => 'لم يُعثر على دفعات. اختر ملف CSV من مصرفك.';
+
+  @override
+  String get statementNothing => 'لا دفعات بهذه الأعمدة';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة جديدة',
+      many: '$count دفعة جديدة',
+      few: '$count دفعات جديدة',
+      two: 'دفعتان جديدتان',
+      one: 'دفعة جديدة واحدة',
+      zero: 'لا دفعات جديدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة موجودة في Vaelo وستُتخطى.',
+      many: '$count دفعة موجودة في Vaelo وستُتخطى.',
+      few: '$count دفعات موجودة في Vaelo وستُتخطى.',
+      two: 'دفعتان موجودتان في Vaelo وستُتخطيان.',
+      one: 'دفعة واحدة موجودة في Vaelo وستُتخطى.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيفت $count دفعة',
+      many: 'أُضيفت $count دفعة',
+      few: 'أُضيفت $count دفعات',
+      two: 'أُضيفت دفعتان',
+      one: 'أُضيفت دفعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'أعمدة الملف';
+
+  @override
+  String statementColumn(String number) {
+    return 'العمود $number';
+  }
+
+  @override
+  String get statementOrder => 'الترتيب في التاريخ';
+
+  @override
+  String get statementDayFirst => 'اليوم ثم الشهر';
+
+  @override
+  String get statementMonthFirst => 'الشهر ثم اليوم';
+
+  @override
+  String get statementIncome => 'عمود منفصل للدخل';
+
+  @override
+  String get statementPlus => 'المبالغ بلا علامة ناقص';
 
   @override
   String get subsTitle => 'الاشتراكات';
@@ -1960,6 +2181,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get calendarWeek => 'أسبوع';
+
+  @override
+  String get calendarDay => 'يوم';
+
+  @override
+  String get calendarPreviousDay => 'اليوم السابق';
+
+  @override
+  String get calendarNextDay => 'اليوم التالي';
 
   @override
   String get calendarNewEvent => 'حدث جديد';
@@ -3483,6 +3713,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsThemeDark => 'داكن';
 
   @override
+  String get settingsPureBlack => 'أسود خالص';
+
+  @override
+  String get settingsPureBlackDetail => 'يوفر الطاقة على شاشات OLED';
+
+  @override
   String get settingsReducedEffects => 'تقليل المؤثرات';
 
   @override
@@ -3569,6 +3805,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'تظهر هناك بطاقة فارغة. في Android 12 والأقدم يمنع ذلك لقطات الشاشة أيضًا.';
+
+  @override
+  String get settingsHideTitles => 'إخفاء العناوين في التذكيرات';
+
+  @override
+  String get settingsHideTitlesDetail => 'تقول الإشعارات إن شيئًا حان وقته فقط، لا ما هو.';
 
   @override
   String get settingsPromise => 'كيف تُحمى بياناتك';
@@ -3720,6 +3962,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataExportPages => 'ملفات PDF أو ملفات نصية';
+
+  @override
+  String get dataExportNotesPhotos => 'بلا صور. يمكن حفظ ملاحظة واحدة مع صورها.';
 
   @override
   String get exportFormat => 'الحفظ بصيغة';
@@ -4580,6 +4825,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'مجلة تصميم';
+
+  @override
+  String get sampleAccountBank => 'الحساب الجاري';
+
+  @override
+  String get sampleAccountCash => 'نقد';
+
+  @override
+  String get sampleAccountSavings => 'المدخرات';
 
   @override
   String get sampleEventDinner => 'عشاء مع مايا';

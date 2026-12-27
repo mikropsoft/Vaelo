@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import '../../features/achievements/domain/experience.dart';
 import '../../features/calendar/domain/calendar_event.dart';
 import '../../features/categories/domain/category.dart';
+import '../../features/finance/domain/account.dart';
 import '../../features/finance/domain/finance.dart';
 import '../../features/focus/domain/focus.dart';
 import '../../features/goals/domain/goal.dart';
@@ -42,7 +43,10 @@ part 'app_database.g.dart';
     HabitPauses,
     Notes,
     NoteChecks,
+    NotePhotos,
     NoteTags,
+    Accounts,
+    Transfers,
     Subscriptions,
     LedgerEntries,
     Budgets,
@@ -64,7 +68,7 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  static const currentSchema = 4;
+  static const currentSchema = 5;
   var _opened = false;
 
   @override

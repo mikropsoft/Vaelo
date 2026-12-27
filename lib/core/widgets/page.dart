@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../icons/icon_view.dart';
@@ -11,8 +12,30 @@ import 'buttons.dart';
 import 'fit_text.dart';
 
 /// Side padding that also centers content on wide screens.
-double pageGutter(BuildContext context) =>
-    math.max(Space.gutter, (MediaQuery.sizeOf(context).width - Space.contentWidth) / 2);
+double pageGutter(BuildContext context) {
+  final room = context.dependOnInheritedWidgetOfExactType<_PageRoom>();
+  return room?.gutter ?? _gutterFor(MediaQuery.sizeOf(context).width, wide: false);
+}
+
+double _gutterFor(double width, {required bool wide}) =>
+    math.max(Space.gutter, (width - (wide ? Space.wideWidth : Space.contentWidth)) / 2);
+
+/// Tells the content of a page how much room it has.
+class _PageRoom extends InheritedWidget {
+  const _PageRoom({required this.gutter, required this.wide, required super.child});
+
+  final double gutter;
+
+  /// Whether cards may stand side by side.
+  final bool wide;
+
+  @override
+  bool updateShouldNotify(_PageRoom old) => old.gutter != gutter || old.wide != wide;
+}
+
+/// Whether the page around [context] puts its cards side by side.
+bool hasColumns(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_PageRoom>()?.wide ?? false;
 
 /// Room a tab leaves for the floating navigation.
 double dockClearance(BuildContext context) => MediaQuery.viewPaddingOf(context).bottom + 112;
@@ -26,6 +49,7 @@ class VPage extends StatelessWidget {
     this.actions = const [],
     required this.slivers,
     this.isTab = false,
+    this.wide = false,
     this.footer,
     this.controller,
     this.onBack,
@@ -40,6 +64,10 @@ class VPage extends StatelessWidget {
   /// Tabs sit on the shared background and have no back button.
   final bool isTab;
 
+  /// Takes more room on a large screen, for a page made of [PageCards] or a
+  /// [PageSplit].
+  final bool wide;
+
   /// A button row pinned to the bottom, above the keyboard.
   final Widget? footer;
   final ScrollController? controller;
@@ -47,6 +75,16 @@ class VPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final spread = wide && width >= Space.wideFrom;
+    return _PageRoom(
+      gutter: _gutterFor(width, wide: spread),
+      wide: spread,
+      child: Builder(builder: _frame),
+    );
+  }
+
+  Widget _frame(BuildContext context) {
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
     final bottom = isTab
@@ -63,6 +101,7 @@ class VPage extends StatelessWidget {
           delegate: _HeaderDelegate(
             title: title,
             actions: actions,
+            line: media.textScaler.scale(1) * context.text.leading(1.12),
             top: media.viewPadding.top,
             gutter: pageGutter(context),
             showBack: !isTab,
@@ -139,6 +178,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   const _HeaderDelegate({
     required this.title,
     required this.actions,
+    required this.line,
     required this.top,
     required this.gutter,
     required this.showBack,
@@ -147,18 +187,23 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
 
   final String title;
   final List<Widget> actions;
+
+  /// How high the title is for each unit of its size.
+  final double line;
   final double top;
   final double gutter;
   final bool showBack;
   final VoidCallback? onBack;
 
   static const _bar = 62.0;
+  static const _closedSize = 20.0;
+  static const _openSize = 32.0;
 
   @override
   double get minExtent => top + _bar;
 
   @override
-  double get maxExtent => top + (showBack ? 122 : 78);
+  double get maxExtent => top + (showBack ? 86 : 42) + _openSize * line;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
@@ -171,10 +216,8 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     final openStart = gutter;
     final closedStart = showBack ? gutter + 58 : gutter;
     final openTop = top + (showBack ? 70 : 18);
-    const closedSize = 20.0;
-    const openSize = 32.0;
-    final closedTop = top + (_bar - closedSize * context.text.leading(1.12)) / 2;
-    final size = lerpDouble(openSize, closedSize, t)!;
+    final closedTop = top + (_bar - _closedSize * line) / 2;
+    final size = lerpDouble(_openSize, _closedSize, t)!;
     final sideBySide = !showBack || t > 0.5;
 
     return SizedBox(
@@ -236,6 +279,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_HeaderDelegate old) =>
       old.title != title ||
       old.actions != actions ||
+      old.line != line ||
       old.top != top ||
       old.gutter != gutter ||
       old.showBack != showBack ||
@@ -244,15 +288,26 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
 
 /// A sliver holding one box with the page's side padding.
 class PageBox extends StatelessWidget {
-  const PageBox({super.key, required this.child, this.top = 0, this.bottom = 0});
+  const PageBox({
+    super.key,
+    required this.child,
+    this.top = 0,
+    this.bottom = 0,
+    this.slim = false,
+  });
 
   final Widget child;
   final double top;
   final double bottom;
 
+  /// Stays as narrow as on any other page if the page is a wide one.
+  final bool slim;
+
   @override
   Widget build(BuildContext context) {
-    final gutter = pageGutter(context);
+    final gutter = slim && hasColumns(context)
+        ? _gutterFor(MediaQuery.sizeOf(context).width, wide: false)
+        : pageGutter(context);
     return SliverPadding(
       padding: EdgeInsetsDirectional.fromSTEB(gutter, top, gutter, bottom),
       // Its own layer, so that scrolling moves the picture instead of
@@ -260,6 +315,134 @@ class PageBox extends StatelessWidget {
       sliver: SliverToBoxAdapter(child: RepaintBoundary(child: child)),
     );
   }
+}
+
+/// Cards below each other, or in two columns where there is room for it.
+class PageCards extends StatelessWidget {
+  const PageCards({super.key, this.top = 14, this.gap = 14, required this.children});
+
+  final double top;
+  final double gap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => hasColumns(context)
+      ? PageBox(
+          top: top,
+          child: _Columns(
+            gap: gap,
+            textDirection: Directionality.of(context),
+            children: children,
+          ),
+        )
+      : SliverMainAxisGroup(
+          slivers: [
+            for (final (i, child) in children.indexed)
+              PageBox(key: child.key, top: i == 0 ? top : gap, child: child),
+          ],
+        );
+}
+
+/// [end] below [start], or beside it where there is room for it. [last] comes
+/// after both, or fills up the side of [start].
+class PageSplit extends StatelessWidget {
+  const PageSplit({super.key, required this.start, required this.end, this.last = const []});
+
+  final Widget start;
+  final List<Widget> end;
+  final List<Widget> last;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!hasColumns(context)) {
+      return SliverMainAxisGroup(slivers: [start, ...end, ...last]);
+    }
+    Widget half(EdgeInsetsGeometry padding, Widget sliver) => SliverPadding(
+      padding: padding,
+      sliver: _PageRoom(gutter: 0, wide: false, child: sliver),
+    );
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: pageGutter(context)),
+      sliver: SliverCrossAxisGroup(
+        slivers: [
+          half(
+            const EdgeInsetsDirectional.only(end: 10),
+            SliverMainAxisGroup(slivers: [start, ...last]),
+          ),
+          half(const EdgeInsetsDirectional.only(start: 10), SliverMainAxisGroup(slivers: end)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Puts every child below the column that is the shorter one so far.
+class _Columns extends MultiChildRenderObjectWidget {
+  const _Columns({required this.gap, required this.textDirection, required super.children});
+
+  /// Between two children in the same column.
+  final double gap;
+  final TextDirection textDirection;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderColumns(gap, textDirection);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderColumns renderObject) => renderObject
+    ..gap = gap
+    ..textDirection = textDirection;
+}
+
+class _ColumnsData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderColumns extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _ColumnsData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _ColumnsData> {
+  _RenderColumns(this._gap, this._textDirection);
+
+  static const _between = 14.0;
+
+  double _gap;
+  set gap(double value) {
+    if (_gap == value) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _ColumnsData) child.parentData = _ColumnsData();
+  }
+
+  @override
+  void performLayout() {
+    final width = (constraints.maxWidth - _between) / 2;
+    final heights = [0.0, 0.0];
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      child.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
+      final column = heights[0] <= heights[1] ? 0 : 1;
+      final atLeft = (column == 0) == (_textDirection == TextDirection.ltr);
+      final top = heights[column] == 0 ? 0.0 : heights[column] + _gap;
+      (child.parentData! as _ColumnsData).offset = Offset(atLeft ? 0 : width + _between, top);
+      heights[column] = top + child.size.height;
+    }
+    size = constraints.constrain(Size(constraints.maxWidth, math.max(heights[0], heights[1])));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 class SectionHeader extends StatelessWidget {

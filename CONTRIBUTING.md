@@ -69,7 +69,7 @@ The new language appears in the settings by itself.
 
 ### Changing the look
 
-Check your screen in light and dark, on a small phone, with the largest text and in Arabic. Everything that can be tapped needs an area of 48 by 48. `flutter test tool/capture_screens_test.dart` renders the real app into `assets/screenshots/raw`.
+Check your screen in light and dark, on a small phone, with the largest text and in Arabic. Everything that can be tapped needs an area of 48 by 48. `flutter test tool/capture_screens_test.dart` renders the real app into `build/screens`. The pictures in `assets/screenshots/raw` are the same ones, saved as WebP.
 
 ## Before you open a pull request
 

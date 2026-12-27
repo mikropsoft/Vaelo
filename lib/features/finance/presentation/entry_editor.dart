@@ -18,23 +18,29 @@ import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/finance.dart';
+import 'account_field.dart';
 import 'amount_field.dart';
+import 'finance_providers.dart';
 import 'subscription_editor.dart';
 
 Future<void> showEntryEditor(
   BuildContext context, {
   LedgerEntry? entry,
   EntryKind kind = EntryKind.expense,
+  int? accountId,
 }) => showVSheet<void>(
   context,
-  builder: (context) => EntryEditor(entry: entry, kind: kind),
+  builder: (context) => EntryEditor(entry: entry, kind: kind, accountId: accountId),
 );
 
 class EntryEditor extends ConsumerStatefulWidget {
-  const EntryEditor({super.key, this.entry, this.kind = EntryKind.expense});
+  const EntryEditor({super.key, this.entry, this.kind = EntryKind.expense, this.accountId});
 
   final LedgerEntry? entry;
   final EntryKind kind;
+
+  /// The account of a new entry, or null for the one that is used the most.
+  final int? accountId;
 
   @override
   ConsumerState<EntryEditor> createState() => _EntryEditorState();
@@ -48,6 +54,9 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
   late final _description = TextEditingController(text: _entry?.description ?? '');
   late EntryKind _kind = _entry?.kind ?? widget.kind;
   late int? _categoryId = _entry?.categoryId;
+  late int? _accountId = _entry == null
+      ? widget.accountId ?? ref.read(usualAccountProvider)
+      : _entry.accountId;
   late Day _day = _entry?.day ?? ref.read(todayProvider);
   late bool _starred = _entry?.starred ?? false;
   bool _submitted = false;
@@ -95,6 +104,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
             description: _description.text,
             day: _day,
             starred: _starred,
+            accountId: _accountId,
           ),
         );
     if (mounted) Navigator.of(context).pop();
@@ -121,6 +131,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
       categoryId: _categoryId,
       description: _description.text,
       day: _day,
+      accountId: _accountId,
     );
     navigator.pop();
     showSubscriptionEditor(navigator.context, template: template);
@@ -228,6 +239,11 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
                     if (picked?.value case final day?) _set(() => _day = day);
                   },
                 ),
+                if (ref.watch(accountsProvider).value?.isNotEmpty ?? false)
+                  AccountField(
+                    accountId: _accountId,
+                    onChanged: (id) => _set(() => _accountId = id),
+                  ),
                 if (_entry == null)
                   FormRow(
                     icon: VIcon.repeat,

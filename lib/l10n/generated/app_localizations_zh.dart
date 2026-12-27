@@ -46,6 +46,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonAdd => '添加';
 
   @override
+  String get tasksDuplicate => '复制一份';
+
+  @override
   String get commonNone => '无';
 
   @override
@@ -614,6 +617,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifySummaryTitle => '你的一天';
 
   @override
+  String get notifyHidden => '打开 Vaelo 查看。';
+
+  @override
   String get tasksTitle => '任务';
 
   @override
@@ -639,6 +645,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => '添加任务';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return '可以输入 $time 这样的时间，用 #词语 添加标签，用 !、!! 和 !!! 设置优先级';
+  }
 
   @override
   String get tasksNew => '新建任务';
@@ -1012,6 +1023,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get habitsReachTarget => '直接补满目标';
+
+  @override
+  String get habitsFocusMinutes => '专注按分钟计入';
+
+  @override
+  String get habitsFocusMinutesDetail => '每次专注会加上对应的分钟数，否则只计一次。';
 
   @override
   String get habitsFieldStart => '开始日期';
@@ -1522,6 +1539,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notesSaveAs => '保存为文件';
 
   @override
+  String get notesPhotosAdd => '添加照片';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return '第 $number 张，共 $count 张';
+  }
+
+  @override
+  String get notesPhotoRemoved => '照片已删除';
+
+  @override
+  String notesPhotosFull(String count) {
+    return '一篇笔记最多可放 $count 张照片';
+  }
+
+  @override
+  String get notesPhotosFailed => '无法添加照片';
+
+  @override
   String get notesFormatQuote => '引用';
 
   @override
@@ -1570,6 +1606,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return '包含前几个月剩余的 $amount';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '超出预算 $amount';
   }
@@ -1610,6 +1651,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get financeCarryOverDetail => '上个月预算剩下的部分会加到这个月。';
+
+  @override
+  String get financeCarryLast => '仅上个月的剩余';
+
+  @override
+  String get financeCarryAll => '逐月累积';
 
   @override
   String financeBudgetField(String name) {
@@ -1680,6 +1727,164 @@ class AppLocalizationsZh extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return '本月还有待续订：$amount';
   }
+
+  @override
+  String get accountsTitle => '账户';
+
+  @override
+  String get accountsField => '账户';
+
+  @override
+  String get accountsNone => '无账户';
+
+  @override
+  String get accountsNew => '新建账户';
+
+  @override
+  String get accountsEdit => '编辑账户';
+
+  @override
+  String get accountsTotal => '所有账户合计';
+
+  @override
+  String get accountsBalance => '余额';
+
+  @override
+  String get accountsEmptyTitle => '你的钱都在哪里';
+
+  @override
+  String get accountsEmptyMessage => '添加银行账户、银行卡和现金，随时查看里面有多少。';
+
+  @override
+  String get accountsNameHint => '例如：活期账户';
+
+  @override
+  String get accountsOpening => '最初的金额';
+
+  @override
+  String get accountsOpeningDetail => '在 Vaelo 中添加第一条记录之前的金额。';
+
+  @override
+  String get accountsHas => '存款';
+
+  @override
+  String get accountsOwes => '欠款';
+
+  @override
+  String get accountsGone => '已删除的账户';
+
+  @override
+  String get accountsNoMoves => '从此账户支出或存入的款项会显示在这里。';
+
+  @override
+  String get accountsDeleteTitle => '删除这个账户？';
+
+  @override
+  String get accountsDeleteMessage => '它的记录会保留，但不再属于任何账户。';
+
+  @override
+  String get transfersTitle => '转账';
+
+  @override
+  String get transferNew => '转账';
+
+  @override
+  String get transferEdit => '编辑转账';
+
+  @override
+  String get transferFrom => '转出';
+
+  @override
+  String get transferTo => '转入';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return '从 $name 转出';
+  }
+
+  @override
+  String transferToName(String name) {
+    return '转入 $name';
+  }
+
+  @override
+  String get transferSame => '请选择两个不同的账户';
+
+  @override
+  String get transferNote => '转账既不算收入，也不算支出。';
+
+  @override
+  String get transferDeleteTitle => '删除这笔转账？';
+
+  @override
+  String get statementTitle => '银行账单';
+
+  @override
+  String get statementImport => '导入银行账单';
+
+  @override
+  String get statementImportDetail => '添加银行 CSV 文件中的付款';
+
+  @override
+  String get statementEmpty => '未找到付款。请选择银行提供的 CSV 文件。';
+
+  @override
+  String get statementNothing => '按这些列找不到付款';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔新付款',
+      zero: '没有新的付款',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔付款已在 Vaelo 中，将被跳过。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已添加 $count 笔付款');
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => '文件中的列';
+
+  @override
+  String statementColumn(String number) {
+    return '第 $number 列';
+  }
+
+  @override
+  String get statementOrder => '日期顺序';
+
+  @override
+  String get statementDayFirst => '先日后月';
+
+  @override
+  String get statementMonthFirst => '先月后日';
+
+  @override
+  String get statementIncome => '收入单独一列';
+
+  @override
+  String get statementPlus => '没有负号的金额';
 
   @override
   String get subsTitle => '订阅';
@@ -1823,6 +2028,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendarWeek => '周';
+
+  @override
+  String get calendarDay => '日';
+
+  @override
+  String get calendarPreviousDay => '前一天';
+
+  @override
+  String get calendarNextDay => '后一天';
 
   @override
   String get calendarNewEvent => '新建日程';
@@ -3270,6 +3484,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsThemeDark => '深色';
 
   @override
+  String get settingsPureBlack => '纯黑';
+
+  @override
+  String get settingsPureBlackDetail => '在 OLED 屏幕上更省电';
+
+  @override
   String get settingsReducedEffects => '减少效果';
 
   @override
@@ -3355,6 +3575,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsHideDetail => '那里会显示一张空白卡片。在 Android 12 及更早版本上还会禁止截屏。';
+
+  @override
+  String get settingsHideTitles => '在提醒中隐藏标题';
+
+  @override
+  String get settingsHideTitlesDetail => '通知只会说有事到期，不会说是什么。';
 
   @override
   String get settingsPromise => '你的数据如何受到保护';
@@ -3498,6 +3724,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF 或文本文件';
+
+  @override
+  String get dataExportNotesPhotos => '不含照片。单独保存一篇笔记时可以连同照片一起保存。';
 
   @override
   String get exportFormat => '保存为';
@@ -4306,6 +4535,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sampleSubMagazine => '设计杂志';
 
   @override
+  String get sampleAccountBank => '活期账户';
+
+  @override
+  String get sampleAccountCash => '现金';
+
+  @override
+  String get sampleAccountSavings => '储蓄';
+
+  @override
   String get sampleEventDinner => '和 Maya 吃晚餐';
 
   @override
@@ -4432,6 +4670,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get commonAdd => '新增';
+
+  @override
+  String get tasksDuplicate => '建立副本';
 
   @override
   String get commonNone => '無';
@@ -5002,6 +5243,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notifySummaryTitle => '你的一天';
 
   @override
+  String get notifyHidden => '開啟 Vaelo 查看。';
+
+  @override
   String get tasksTitle => '任務';
 
   @override
@@ -5027,6 +5271,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tasksQuickAddAny => '新增任務';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return '可以輸入 $time 這樣的時間，用 #詞語 加上標籤，用 !、!! 和 !!! 設定優先順序';
+  }
 
   @override
   String get tasksNew => '新任務';
@@ -5400,6 +5649,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get habitsReachTarget => '直接補滿目標';
+
+  @override
+  String get habitsFocusMinutes => '專注以分鐘計入';
+
+  @override
+  String get habitsFocusMinutesDetail => '每次專注會加上對應的分鐘數，否則只計一次。';
 
   @override
   String get habitsFieldStart => '開始日期';
@@ -5910,6 +6165,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notesSaveAs => '儲存為檔案';
 
   @override
+  String get notesPhotosAdd => '加入照片';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return '第 $number 張，共 $count 張';
+  }
+
+  @override
+  String get notesPhotoRemoved => '照片已刪除';
+
+  @override
+  String notesPhotosFull(String count) {
+    return '一篇筆記最多可放 $count 張照片';
+  }
+
+  @override
+  String get notesPhotosFailed => '無法加入照片';
+
+  @override
   String get notesFormatQuote => '引用';
 
   @override
@@ -5958,6 +6232,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return '包含前幾個月剩餘的 $amount';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '超出預算 $amount';
   }
@@ -5998,6 +6277,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get financeCarryOverDetail => '上個月預算剩下的部分會加到這個月。';
+
+  @override
+  String get financeCarryLast => '僅上個月的剩餘';
+
+  @override
+  String get financeCarryAll => '逐月累積';
 
   @override
   String financeBudgetField(String name) {
@@ -6068,6 +6353,164 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String financeUpcomingRenewals(String amount) {
     return '本月還有待續訂：$amount';
   }
+
+  @override
+  String get accountsTitle => '帳戶';
+
+  @override
+  String get accountsField => '帳戶';
+
+  @override
+  String get accountsNone => '無帳戶';
+
+  @override
+  String get accountsNew => '新增帳戶';
+
+  @override
+  String get accountsEdit => '編輯帳戶';
+
+  @override
+  String get accountsTotal => '所有帳戶合計';
+
+  @override
+  String get accountsBalance => '餘額';
+
+  @override
+  String get accountsEmptyTitle => '你的錢都在哪裡';
+
+  @override
+  String get accountsEmptyMessage => '加入銀行帳戶、卡片和現金，隨時查看裡面有多少。';
+
+  @override
+  String get accountsNameHint => '例如：活期帳戶';
+
+  @override
+  String get accountsOpening => '最初的金額';
+
+  @override
+  String get accountsOpeningDetail => '在 Vaelo 中加入第一筆紀錄之前的金額。';
+
+  @override
+  String get accountsHas => '存款';
+
+  @override
+  String get accountsOwes => '欠款';
+
+  @override
+  String get accountsGone => '已刪除的帳戶';
+
+  @override
+  String get accountsNoMoves => '從此帳戶支出或存入的款項會顯示在這裡。';
+
+  @override
+  String get accountsDeleteTitle => '刪除這個帳戶？';
+
+  @override
+  String get accountsDeleteMessage => '它的紀錄會保留，但不再屬於任何帳戶。';
+
+  @override
+  String get transfersTitle => '轉帳';
+
+  @override
+  String get transferNew => '轉帳';
+
+  @override
+  String get transferEdit => '編輯轉帳';
+
+  @override
+  String get transferFrom => '轉出';
+
+  @override
+  String get transferTo => '轉入';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return '從 $name 轉出';
+  }
+
+  @override
+  String transferToName(String name) {
+    return '轉入 $name';
+  }
+
+  @override
+  String get transferSame => '請選擇兩個不同的帳戶';
+
+  @override
+  String get transferNote => '轉帳既不算收入，也不算支出。';
+
+  @override
+  String get transferDeleteTitle => '刪除這筆轉帳？';
+
+  @override
+  String get statementTitle => '銀行對帳單';
+
+  @override
+  String get statementImport => '匯入銀行對帳單';
+
+  @override
+  String get statementImportDetail => '加入銀行 CSV 檔案中的付款';
+
+  @override
+  String get statementEmpty => '找不到付款。請選擇銀行提供的 CSV 檔案。';
+
+  @override
+  String get statementNothing => '依這些欄位找不到付款';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 筆新付款',
+      zero: '沒有新的付款',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 筆付款已在 Vaelo 中，將會略過。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已加入 $count 筆付款');
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => '檔案中的欄位';
+
+  @override
+  String statementColumn(String number) {
+    return '第 $number 欄';
+  }
+
+  @override
+  String get statementOrder => '日期順序';
+
+  @override
+  String get statementDayFirst => '先日後月';
+
+  @override
+  String get statementMonthFirst => '先月後日';
+
+  @override
+  String get statementIncome => '收入獨立一欄';
+
+  @override
+  String get statementPlus => '沒有負號的金額';
 
   @override
   String get subsTitle => '訂閱';
@@ -6211,6 +6654,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get calendarWeek => '週';
+
+  @override
+  String get calendarDay => '日';
+
+  @override
+  String get calendarPreviousDay => '前一天';
+
+  @override
+  String get calendarNextDay => '後一天';
 
   @override
   String get calendarNewEvent => '新行程';
@@ -7658,6 +8110,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsThemeDark => '深色';
 
   @override
+  String get settingsPureBlack => '純黑';
+
+  @override
+  String get settingsPureBlackDetail => '在 OLED 螢幕上更省電';
+
+  @override
   String get settingsReducedEffects => '減少效果';
 
   @override
@@ -7743,6 +8201,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsHideDetail => '那裡會顯示一張空白卡片。在 Android 12 以下版本也會禁止螢幕截圖。';
+
+  @override
+  String get settingsHideTitles => '在提醒中隱藏標題';
+
+  @override
+  String get settingsHideTitlesDetail => '通知只會說有事到期，不會說是什麼。';
 
   @override
   String get settingsPromise => '你的資料如何受到保護';
@@ -7886,6 +8350,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dataExportPages => 'PDF 或文字檔';
+
+  @override
+  String get dataExportNotesPhotos => '不含照片。單獨儲存一篇筆記時可以連同照片一起儲存。';
 
   @override
   String get exportFormat => '儲存為';
@@ -8692,6 +9159,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sampleSubMagazine => '設計雜誌';
+
+  @override
+  String get sampleAccountBank => '活期帳戶';
+
+  @override
+  String get sampleAccountCash => '現金';
+
+  @override
+  String get sampleAccountSavings => '儲蓄';
 
   @override
   String get sampleEventDinner => '和 Maya 吃晚餐';

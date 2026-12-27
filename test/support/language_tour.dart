@@ -21,16 +21,21 @@ import 'package:vaelo/features/categories/presentation/category_field.dart';
 import 'package:vaelo/features/dashboard/presentation/create_sheet.dart';
 import 'package:vaelo/features/dashboard/presentation/customize_sheet.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
+import 'package:vaelo/features/finance/presentation/account_editor.dart';
 import 'package:vaelo/features/finance/presentation/entry_editor.dart';
+import 'package:vaelo/features/finance/presentation/statement_sheet.dart';
 import 'package:vaelo/features/finance/presentation/subscription_editor.dart';
+import 'package:vaelo/features/finance/presentation/transfer_editor.dart';
 import 'package:vaelo/features/focus/presentation/focus_plan_sheet.dart';
 import 'package:vaelo/features/goals/presentation/goal_editor.dart';
 import 'package:vaelo/features/habits/presentation/habit_count_sheet.dart';
 import 'package:vaelo/features/habits/presentation/habit_editor.dart';
 import 'package:vaelo/features/habits/presentation/habit_order_sheet.dart';
+import 'package:vaelo/features/notes/presentation/note_photos.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 import 'package:vaelo/features/settings/presentation/password_sheet.dart';
 import 'package:vaelo/features/tasks/domain/recurrence.dart';
+import 'package:vaelo/features/tasks/domain/task.dart';
 import 'package:vaelo/features/tasks/presentation/recurrence_sheet.dart';
 import 'package:vaelo/features/tasks/presentation/task_editor.dart';
 
@@ -88,9 +93,14 @@ void tourLanguages(int part, {int parts = 10}) {
 
 const _canBeEmpty = [
   '/', '/tasks', '/habits', '/habits/archive', '/spaces', '/goals', '/notes', '/finance', //
-  '/finance/history', '/finance/budgets', '/finance/subscriptions', '/calendar', '/focus',
+  '/finance/history', '/finance/budgets', '/finance/subscriptions', '/finance/accounts',
+  '/calendar', '/focus',
   '/focus/history', '/journal', '/review', '/achievements', '/timeline', '/statistics',
 ];
+
+/// The smallest picture there is.
+const _dot =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 class _Tour {
   _Tour(this.tester, this.code, {required this.size, required this.textScale});
@@ -156,7 +166,7 @@ class _Tour {
       'create': showCreateSheet,
       'customize': showCustomizeSheet,
       'new task': showTaskEditor,
-      'task': (context) => showTaskEditor(context, item: data.tasks.first),
+      'task': (context) => showTaskEditor(context, draft: TaskDraft.of(data.tasks.first)),
       'repeat': (context) => pickRecurrence(
         context,
         initial: const Recurrence(unit: RecurrenceUnit.weekly, interval: 2, weekdays: {1, 3}),
@@ -171,6 +181,11 @@ class _Tour {
       'entry': showEntryEditor,
       'income': (context) => showEntryEditor(context, kind: EntryKind.income),
       'subscription': showSubscriptionEditor,
+      'account': showAccountEditor,
+      'debt': (context) => showAccountEditor(context, account: data.accounts.first),
+      'transfer': showTransferEditor,
+      'transfer again': (context) =>
+          showTransferEditor(context, transfer: data.transfers.first),
       'event': (context) => showEventEditor(context, day: day),
       'habit order': showHabitOrder,
       'habit count': (context) =>
@@ -294,6 +309,43 @@ class _Tour {
     await app.go('/settings/data');
     await app.scrollTo(find.text(l10n.autoBackup));
     await app.tap(find.text(l10n.autoBackup));
+    _look();
+
+    _place = 'bank statement';
+    // The third of April or the fourth of March: only the user can tell.
+    app.files.next = utf8.encode(
+      'Date;Payee;In;Out\n03/04/2026;REWE;;12.40\n05/04/2026;ACME;90;',
+    );
+    await app.go('/finance/history');
+    await app.tap(find.bySemanticsLabel(l10n.statementImport));
+    await _read(
+      find.descendant(
+        of: find.byType(StatementSheet),
+        matching: find.byType(SingleChildScrollView).hitTestable(),
+      ),
+    );
+
+    _place = 'photos';
+    app.photos.next = [
+      (content: base64Decode(_dot), width: 1, height: 1),
+      (content: base64Decode(_dot), width: 1, height: 1),
+    ];
+    await app.go('/notes/new');
+    await app.tap(find.bySemanticsLabel(l10n.notesPhotosAdd));
+    _look();
+    await app.tap(find.byType(NotePhotoView).first);
+    _look();
+
+    _place = 'several reminders';
+    await app.go('/');
+    unawaited(
+      showTaskEditor(
+        tester.element(find.byType(CustomScrollView).first),
+        draft: TaskDraft(title: _typed.first, dueDay: today, dueMinutes: 1200),
+      ),
+    );
+    await app.settle(6);
+    await app.tap(find.text(l10n.reminderField).last);
     _look();
 
     _place = 'search';

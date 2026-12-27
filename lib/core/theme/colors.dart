@@ -186,6 +186,7 @@ class VaeloColors {
     required this.aura,
     required this.base,
     required this.baseEnd,
+    required this.glow,
     required this.ink,
     required this.inkSoft,
     required this.inkFaint,
@@ -202,14 +203,16 @@ class VaeloColors {
     required this.danger,
   });
 
-  factory VaeloColors.resolve(Brightness brightness, Aura aura) {
+  /// With [pureBlack], what is dark is black, without any light behind it.
+  factory VaeloColors.resolve(Brightness brightness, Aura aura, {bool pureBlack = false}) {
     final colors = AuraColors.of(aura, brightness);
     return brightness == Brightness.dark
         ? VaeloColors(
             brightness: brightness,
             aura: colors,
-            base: const Color(0xFF0B0F15),
-            baseEnd: const Color(0xFF121821),
+            base: pureBlack ? const Color(0xFF000000) : const Color(0xFF0B0F15),
+            baseEnd: pureBlack ? const Color(0xFF000000) : const Color(0xFF121821),
+            glow: pureBlack ? 0 : 0.62,
             ink: const Color(0xFFF6F3EE),
             inkSoft: const Color(0xFFB9BABD),
             inkFaint: const Color(0xFF8B8F96),
@@ -217,7 +220,7 @@ class VaeloColors {
             glassStrong: const Color(0x24FFFFFF),
             edge: const Color(0x3DFFFFFF),
             edgeSoft: const Color(0x0FFFFFFF),
-            sheet: const Color(0xD9161C25),
+            sheet: pureBlack ? const Color(0xF20C0E12) : const Color(0xD9161C25),
             shadow: const Color(0x66000000),
             hairline: const Color(0x1AFFFFFF),
             onAccent: const Color(0xFF241008),
@@ -230,6 +233,7 @@ class VaeloColors {
             aura: colors,
             base: const Color(0xFFF8F5F1),
             baseEnd: const Color(0xFFEEE9E3),
+            glow: 0.85,
             ink: const Color(0xFF1D1B20),
             inkSoft: const Color(0xFF55525A),
             inkFaint: const Color(0xFF75717A),
@@ -251,6 +255,9 @@ class VaeloColors {
   final AuraColors aura;
   final Color base;
   final Color baseEnd;
+
+  /// How strong the light in the background is.
+  final double glow;
   final Color ink;
   final Color inkSoft;
   final Color inkFaint;
@@ -293,6 +300,7 @@ class VaeloColors {
       aura: AuraColors.lerp(a.aura, b.aura, t),
       base: mix((c) => c.base),
       baseEnd: mix((c) => c.baseEnd),
+      glow: a.glow + (b.glow - a.glow) * t,
       ink: mix((c) => c.ink),
       inkSoft: mix((c) => c.inkSoft),
       inkFaint: mix((c) => c.inkFaint),

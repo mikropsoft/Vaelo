@@ -8,6 +8,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../notes/domain/note.dart';
 import '../../notes/domain/rich_document.dart';
+import '../../tasks/domain/task.dart';
 import '../../tasks/presentation/task_editor.dart';
 
 /// Splits [text] into a title of at most [most] letters and what is left.
@@ -35,7 +36,10 @@ Future<void> receiveSharedText(BuildContext context, WidgetRef ref, String text)
   if (picked == null || !context.mounted) return;
   final (:title, :rest) = splitTitle(text);
   if (picked.value!) {
-    await showTaskEditor(context, day: today, title: title, description: rest);
+    await showTaskEditor(
+      context,
+      draft: TaskDraft(title: title, description: rest, dueDay: today),
+    );
     return;
   }
   final id = await notes.save(

@@ -7,10 +7,16 @@ import 'package:vaelo/features/export/domain/paper.dart';
 class FakePaperPrinter implements PaperPrinter {
   List<PaperBlock> printed = const [];
   bool? rightToLeft;
+  Map<int, Uint8List> photos = const {};
 
   @override
-  Future<Uint8List> pdf(List<PaperBlock> blocks, {required bool rightToLeft}) async {
+  Future<Uint8List> pdf(
+    List<PaperBlock> blocks, {
+    required bool rightToLeft,
+    Map<int, Uint8List> photos = const {},
+  }) async {
     printed = blocks;
+    this.photos = photos;
     this.rightToLeft = rightToLeft;
     return Uint8List.fromList([37, 80, 68, 70]);
   }

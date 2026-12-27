@@ -7,15 +7,19 @@ import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../achievements/data/xp_ledger.dart';
 import '../../achievements/domain/experience.dart';
+import '../../habits/data/habit_counter.dart';
+import '../../habits/domain/habit.dart';
 import '../domain/focus.dart';
 
 class DriftFocusRepository implements FocusRepository {
   DriftFocusRepository(this._db, Clock clock)
     : _xp = XpLedger(_db, clock),
+      _habits = HabitCounter(_db, clock),
       _trash = TrashStore(_db, clock);
 
   final AppDatabase _db;
   final XpLedger _xp;
+  final HabitCounter _habits;
   final TrashStore _trash;
 
   @override
@@ -40,6 +44,7 @@ class DriftFocusRepository implements FocusRepository {
       accumulatedMs: row.accumulatedMs,
       resumedAt: row.resumedAt,
       taskId: row.taskId,
+      habitId: row.habitId,
     );
   }
 
@@ -61,6 +66,7 @@ class DriftFocusRepository implements FocusRepository {
             accumulatedMs: active.accumulatedMs,
             resumedAt: Value(active.resumedAt?.toUtc()),
             taskId: Value(await _existing(active.taskId)),
+            habitId: Value((await _habit(active.habitId))?.id),
           ),
         );
   }
@@ -73,6 +79,10 @@ class DriftFocusRepository implements FocusRepository {
     )..where((t) => t.id.equals(taskId))).getSingleOrNull();
     return task?.id;
   }
+
+  Future<Habit?> _habit(int? id) async => id == null
+      ? null
+      : await (_db.select(_db.habits)..where((h) => h.id.equals(id))).getSingleOrNull();
 
   @override
   Future<FocusSession?> finishActive(DateTime now) => _db.transaction(() async {
@@ -96,11 +106,26 @@ class DriftFocusRepository implements FocusRepository {
             endedAt: (finished ? active.endsAt ?? now : now).toUtc(),
             day: Day.of(active.startedAt),
             completed: finished,
+            habitId: Value(active.habitId),
           ),
         );
+    await _countForHabit(session);
     await _xp.award('focus:${session.id}', XpSource.focus, XpRules.focus(elapsed));
     return session;
   });
+
+  /// A session is one more time for its habit, or with a habit that counts
+  /// minutes, as many as it took. Ended early, it only counts by the minute.
+  Future<void> _countForHabit(FocusSession session) async {
+    final habit = await _habit(session.habitId);
+    if (habit == null) return;
+    final amount = habit.focusMinutes
+        ? session.elapsedSeconds ~/ 60
+        : session.completed
+        ? 1
+        : 0;
+    if (amount > 0) await _habits.add(habit.id, session.day, amount);
+  }
 
   @override
   Future<int?> deleteSession(int id) async {

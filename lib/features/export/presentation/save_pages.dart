@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +45,7 @@ Future<void> savePages(
   if (blocks.isEmpty) return Toasts.show(context, l10n.exportNothing, icon: VIcon.info);
   final files = ref.read(fileStoreProvider);
   final printer = ref.read(paperPrinterProvider);
+  final notes = ref.read(noteRepositoryProvider);
   final rightToLeft = Directionality.of(context) == TextDirection.rtl;
   if (!await ownerAgrees(ref) || !context.mounted) return;
   final format = await pickOption<_PageFormat>(
@@ -64,11 +66,14 @@ Future<void> savePages(
       ),
     ],
   );
+  Future<Map<int, Uint8List>> photosOf(List<PaperBlock> blocks) async => {
+    for (final id in blocks.map((block) => block.photoId).nonNulls) id: ?await notes.photo(id),
+  };
   final saved = switch (format?.value) {
     null => false,
     _PageFormat.pdf => await files.save(
       '$name.pdf',
-      await printer.pdf(blocks, rightToLeft: rightToLeft),
+      await printer.pdf(blocks, rightToLeft: rightToLeft, photos: await photosOf(blocks)),
       mimeType: 'application/pdf',
     ),
     _PageFormat.text => await files.save(

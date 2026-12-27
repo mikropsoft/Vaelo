@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
@@ -152,6 +153,126 @@ void main() {
     await app.tap(find.text('Done').last);
     await app.tap(find.text('Save').last);
     expect(stored(app).single.recurrence!.afterDone, isTrue);
+    await app.stop();
+  });
+
+  testWidgets('one line is enough for a task with a time, tags and a priority', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await app.go('/tasks');
+    await app.tap(field(0));
+    expect(find.textContaining('#word for a tag'), findsOneWidget);
+    await tester.enterText(field(0), 'Buy milk 18:30 #home !!!');
+    await app.settle();
+    expect(find.textContaining('#word for a tag'), findsNothing);
+    expect(
+      find.textContaining('Today at 6:30'),
+      findsOneWidget,
+      reason: 'shows what it has read',
+    );
+    expect(find.text('#home'), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await app.settle();
+    final item = app.container.read(tasksProvider).value!.single;
+    expect(item.task.title, 'Buy milk');
+    expect((item.task.dueDay, item.task.dueMinutes), (_today, 18 * 60 + 30));
+    expect(item.task.priority, TaskPriority.high);
+    expect(item.tags.single.name, 'home');
+
+    await tester.enterText(field(0), 'Call Ada 9:00');
+    await app.settle();
+    await app.tap(label('New task'));
+    expect(find.text('Call Ada'), findsOneWidget, reason: 'the editor goes on from there');
+    await app.tap(find.text('Save').last);
+    expect(stored(app).singleWhere((t) => t.title == 'Call Ada').dueMinutes, 540);
+    await app.stop();
+  });
+
+  testWidgets('a task reminds several times, and is copied with everything', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [
+      TaskDraft(
+        title: 'Flight',
+        dueDay: _today.addDays(3),
+        dueMinutes: 600,
+        reminderOffset: 60,
+        tags: const ['trip'],
+        subtasks: const [
+          SubtaskDraft(title: 'Pack', done: true),
+          SubtaskDraft(title: 'Check in'),
+        ],
+      ),
+    ]);
+    await app.go('/tasks/${stored(app).single.id}');
+    await app.tap(label('Edit'));
+    await app.tap(find.text('Reminder').last);
+    await app.tap(find.text('1 day before'));
+    await app.tap(find.text('At the time'));
+    await app.tap(find.text('Done').last);
+    expect(find.textContaining('and 2 more'), findsOneWidget);
+    await app.tap(find.text('Save').last);
+    expect(stored(app).single.reminders, [0, 60, 1440]);
+    expect(find.textContaining('1 hour before'), findsOneWidget);
+
+    await app.tap(label('Duplicate'));
+    await app.tap(find.text('Save').last);
+    final items = app.container.read(tasksProvider).value!;
+    expect(items, hasLength(2));
+    final copy = items.reduce((a, b) => a.id > b.id ? a : b);
+    expect(copy.task.dueDay, _today.addDays(3));
+    expect(copy.task.reminders, [0, 60, 1440]);
+    expect(copy.tags.single.name, 'trip');
+    expect(copy.subtasks.map((s) => (s.title, s.done)), [('Pack', false), ('Check in', false)]);
+    await app.stop();
+  });
+
+  testWidgets('steps change their order by dragging', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [
+      TaskDraft(
+        title: 'Cook',
+        dueDay: _today,
+        subtasks: const [
+          SubtaskDraft(title: 'One'),
+          SubtaskDraft(title: 'Two'),
+          SubtaskDraft(title: 'Three'),
+        ],
+      ),
+    ]);
+    await app.go('/tasks/${stored(app).single.id}');
+    await app.tap(label('Edit'));
+    final handles = label('Change order');
+    await Scrollable.ensureVisible(tester.element(handles.at(1)), alignment: 0.5);
+    await app.settle(4);
+    final way = tester.getCenter(handles.at(2)).dy - tester.getCenter(handles.at(0)).dy;
+    final drag = await tester.startGesture(tester.getCenter(handles.at(0)));
+    for (var i = 0; i < 12; i++) {
+      await drag.moveBy(Offset(0, way / 10));
+      // Several moves may come before the next frame.
+      if (i.isOdd) await tester.pump(const Duration(milliseconds: 16));
+    }
+    await drag.up();
+    await app.settle();
+    await app.tap(find.text('Save').last);
+    List<String> steps() => [
+      for (final step in app.container.read(tasksProvider).value!.single.subtasks) step.title,
+    ];
+    expect(steps(), ['Two', 'Three', 'One']);
+
+    await app.tap(label('Edit'));
+    final last = tester.getSemantics(handles.at(2));
+    tester.binding.performSemanticsAction(
+      SemanticsActionEvent(
+        type: SemanticsAction.customAction,
+        nodeId: last.id,
+        viewId: tester.view.viewId,
+        arguments: CustomSemanticsAction.getIdentifier(
+          const CustomSemanticsAction(label: 'Move up'),
+        ),
+      ),
+    );
+    await app.settle(4);
+    await app.tap(find.text('Save').last);
+    expect(steps(), ['Two', 'One', 'Three']);
     await app.stop();
   });
 

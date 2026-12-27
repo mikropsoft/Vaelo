@@ -12,6 +12,7 @@ import '../../features/calendar/domain/calendar_event.dart';
 import '../../features/categories/data/drift_category_repository.dart';
 import '../../features/categories/domain/category.dart';
 import '../../features/finance/data/drift_finance_repository.dart';
+import '../../features/finance/domain/account.dart';
 import '../../features/finance/domain/finance.dart';
 import '../../features/focus/data/drift_focus_repository.dart';
 import '../../features/focus/domain/focus.dart';
@@ -40,6 +41,7 @@ import '../domain/day.dart';
 import '../domain/trash.dart';
 import '../files/file_store.dart';
 import '../files/folder_store.dart';
+import '../files/photo_store.dart';
 import '../l10n/l10n.dart';
 import '../notifications/local_notification_gateway.dart';
 import '../notifications/notification_gateway.dart';
@@ -95,6 +97,7 @@ final scratchFolderProvider = Provider<Future<Directory> Function()>(
 
 final fileStoreProvider = Provider<FileStore>((ref) => const SystemFileStore());
 final folderStoreProvider = Provider<FolderStore>((ref) => const AndroidFolderStore());
+final photoStoreProvider = Provider<PhotoStore>((ref) => const AndroidPhotoStore());
 
 final asideVaultsProvider = Provider(
   (ref) => AsideVaults(ref.watch(appFolderProvider), ref.watch(clockProvider)),
@@ -255,6 +258,12 @@ final budgetsProvider = StreamProvider<List<Budget>>(
 final subscriptionsProvider = StreamProvider<List<Subscription>>(
   (ref) => ref.watch(financeRepositoryProvider).watchSubscriptions(),
 );
+final accountsProvider = StreamProvider<List<Account>>(
+  (ref) => ref.watch(financeRepositoryProvider).watchAccounts(),
+);
+final transfersProvider = StreamProvider<List<Transfer>>(
+  (ref) => ref.watch(financeRepositoryProvider).watchTransfers(),
+);
 final eventsProvider = StreamProvider<List<CalendarEvent>>(
   (ref) => ref.watch(eventRepositoryProvider).watchAll(),
 );
@@ -297,6 +306,8 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
   final entries = read(ref.watch(entriesProvider));
   final budgets = read(ref.watch(budgetsProvider));
   final subscriptions = read(ref.watch(subscriptionsProvider));
+  final accounts = read(ref.watch(accountsProvider));
+  final transfers = read(ref.watch(transfersProvider));
   final events = read(ref.watch(eventsProvider));
   final sessions = read(ref.watch(sessionsProvider));
   final journal = read(ref.watch(journalProvider));
@@ -327,6 +338,8 @@ final snapshotProvider = Provider<AsyncValue<DataSnapshot>>((ref) {
       entries: entries!,
       budgets: budgets!,
       subscriptions: subscriptions!,
+      accounts: accounts!,
+      transfers: transfers!,
       events: events!,
       sessions: sessions!,
       journal: journal!,

@@ -36,7 +36,11 @@ import '../domain/timeline.dart';
       TimelineKind.money => l10n.timelineMoneyOut(fmt.money(-value)),
       TimelineKind.badge => l10n.timelineBadge,
     },
-    title: badge == null ? moment.title : badgeText(l10n, badge).name,
+    title: badge != null
+        ? badgeText(l10n, badge).name
+        : moment.title.isEmpty && moment.kind == TimelineKind.note
+        ? l10n.notesUntitled
+        : moment.title,
   );
 }
 

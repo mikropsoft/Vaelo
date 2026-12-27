@@ -423,12 +423,80 @@ Future<Picked<T>?> pickOption<T>(
   ),
 );
 
+/// Picks any number of [options], but no more than [most]. Returns null if the
+/// user backed out.
+Future<Set<T>?> pickOptions<T>(
+  BuildContext context, {
+  required String title,
+  required List<PickOption<T>> options,
+  required Set<T> selected,
+  required int most,
+}) => showVSheet(
+  context,
+  builder: (context) =>
+      _OptionsSheet(title: title, options: options, selected: selected, most: most),
+);
+
+class _OptionsSheet<T> extends StatefulWidget {
+  const _OptionsSheet({
+    required this.title,
+    required this.options,
+    required this.selected,
+    required this.most,
+  });
+
+  final String title;
+  final List<PickOption<T>> options;
+  final Set<T> selected;
+  final int most;
+
+  @override
+  State<_OptionsSheet<T>> createState() => _OptionsSheetState<T>();
+}
+
+class _OptionsSheetState<T> extends State<_OptionsSheet<T>> {
+  late final _picked = {...widget.selected};
+
+  @override
+  Widget build(BuildContext context) {
+    final full = _picked.length >= widget.most;
+    return VSheet(
+      title: widget.title,
+      footer: VButton(
+        label: context.l10n.commonDone,
+        expand: true,
+        onTap: () => Navigator.of(context).pop(_picked),
+      ),
+      child: Column(
+        children: [
+          for (final option in widget.options)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Opacity(
+                opacity: full && !_picked.contains(option.value) ? 0.45 : 1,
+                child: _OptionTile(
+                  option: option,
+                  selected: _picked.contains(option.value),
+                  onTap: full && !_picked.contains(option.value)
+                      ? null
+                      : () => setState(() {
+                          if (!_picked.remove(option.value)) _picked.add(option.value);
+                        }),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _OptionTile<T> extends StatelessWidget {
   const _OptionTile({required this.option, required this.selected, required this.onTap});
 
   final PickOption<T> option;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

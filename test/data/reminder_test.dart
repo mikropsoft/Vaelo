@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/app/home_widget.dart';
 import 'package:vaelo/app/reminder_actions.dart';
+import 'package:vaelo/core/database/app_database.dart' show SettingRowsCompanion;
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/core/l10n/formats.dart';
@@ -14,6 +16,7 @@ import 'package:vaelo/core/notifications/reminder_sync.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/system/focus_alarm.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
+import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/focus/domain/focus.dart';
 import 'package:vaelo/features/focus/presentation/focus_controller.dart';
 import 'package:vaelo/features/goals/domain/goal.dart';
@@ -70,6 +73,49 @@ void main() {
       );
       expect(journal, hasLength(60));
       expect(journal.map((r) => r.id).toSet(), hasLength(60));
+    });
+
+    test('speaks up as often as a task asks for', () async {
+      final v = TestVault();
+      final ids = [
+        for (final title in ['Pack', 'Fly'])
+          await v.tasks.save(
+            TaskDraft(
+              title: title,
+              dueDay: v.today.addDays(3),
+              dueMinutes: 600,
+              reminderOffset: 0,
+              extraReminders: const [30, 60, 1440, 2880],
+            ),
+          ),
+      ];
+      final reminders = await plan(v);
+      expect(reminders, hasLength(10));
+      expect(reminders.map((r) => r.id).toSet(), hasLength(10));
+      expect(reminders.every((r) => ReminderPlanner.owns(r.id)), isTrue);
+      final due = v.today.addDays(3).at(600);
+      expect(
+        reminders
+            .where((r) => r.sourceId == ids.first)
+            .map((r) => due.difference(r.when).inMinutes),
+        unorderedEquals([0, 30, 60, 1440, 2880]),
+      );
+      await v.tasks.setDone(ids.first, done: true);
+      expect(await plan(v), hasLength(5));
+    });
+
+    test('names nothing if titles are hidden', () async {
+      final v = TestVault();
+      await habit(v);
+      await task(v, 'See the doctor');
+      final reminders = await plan(v, quiet.copyWith(hideTitles: true));
+      expect(reminders, isNotEmpty);
+      for (final reminder in reminders) {
+        final said = reminder.title + reminder.body;
+        expect(said, isNot(contains('doctor')));
+        expect(said, isNot(contains('Read')));
+        expect(reminder.route, isNot('/'), reason: 'it still leads there');
+      }
     });
 
     test('leaves out what is paused, written or done', () async {
@@ -268,7 +314,7 @@ void main() {
       final id = await task(v, 'Write');
       final app = await open();
       final focus = app.read(focusControllerProvider);
-      await focus.start(round: 2, taskId: id);
+      await focus.start(round: 2, aim: (taskId: id, habitId: null));
       final notice = gateway.scheduled.values.single;
       final back = PlannedReminder.read(notice.id, notice.payload)!;
       expect(back.nextStep, (phase: FocusPhase.shortBreak, round: 2));
@@ -309,6 +355,63 @@ void main() {
       );
       await answerAlone(ReminderAction.focusPause, null, v.db, overrides: around().cast());
       expect(alarm.readAsStringSync(), '0');
+    });
+
+    test('lets the day be kept in order while nobody opens the app', () async {
+      await v.finance.saveSubscription(
+        SubscriptionDraft(
+          name: 'Music',
+          amount: 90000,
+          cycle: BillingCycle.weekly,
+          hue: Hue.leaf,
+          startDay: v.today.addDays(-6),
+        ),
+      );
+      await v.finance.setBudget(categoryId: null, amount: 80000);
+      final old = await v.tasks.save(const TaskDraft(title: 'Old'));
+      await v.tasks.delete(old);
+      await v.db
+          .into(v.db.settingRows)
+          .insert(SettingRowsCompanion.insert(key: 'budgetNotice:all:2026-02-01', value: '1'));
+      v.now = v.now.add(const Duration(days: 40));
+      await habit(v);
+      await answerAlone(ReminderAction.upkeep, null, v.db, overrides: around().cast());
+
+      final data = await v.snapshot();
+      expect(data.entries, hasLength(6), reason: 'one for each week');
+      expect(await v.trash.watchAll().first, isEmpty);
+      expect(gateway.shown.single.route, '/finance');
+      expect(gateway.scheduled, isNotEmpty);
+      expect(File('${folder.path}/${HomeWidget.fileName}').existsSync(), isFalse);
+      final notes = [
+        for (final row in await v.db.select(v.db.settingRows).get())
+          if (row.key.startsWith('budgetNotice:')) row.key,
+      ];
+      expect(notes, ['budgetNotice:all:2026-04-01'], reason: 'old ones are gone');
+
+      await answerAlone(ReminderAction.upkeep, null, v.db, overrides: around().cast());
+      expect((await v.snapshot()).entries, hasLength(6));
+      expect(gateway.shown, hasLength(1), reason: 'once is enough');
+    });
+
+    test('leaves the daily work to the app if it is open', () async {
+      final work = Completer<void>();
+      final done = <ReminderAction>[];
+      final port = ReminderActionPort((action, reminder) async {
+        await work.future;
+        done.add(action);
+      });
+      addTearDown(port.close);
+      var answered = false;
+      final answer = answerFromOutside(
+        ReminderAction.upkeep,
+        null,
+      ).then((_) => answered = true);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(answered, isFalse, reason: 'the phone would go back to sleep');
+      work.complete();
+      await answer;
+      expect(done, [ReminderAction.upkeep]);
     });
 
     test('plans everything again in another time zone', () async {
@@ -419,8 +522,8 @@ void main() {
       first.body,
       'Task 7  ·  Task 6  ·  Task 5  ·  Task 4  ·  Task 3  ·  ${english.reviewMore(2)}',
     );
-    final hidden = (await plan(v, settings.copyWith(appLock: true))).first;
-    expect(hidden.body, english.widgetOpenCount(7), reason: 'a lock keeps names to itself');
+    final hidden = (await plan(v, settings.copyWith(hideTitles: true))).first;
+    expect(hidden.body, english.widgetOpenCount(7), reason: 'names stay inside');
   });
 
   test('a reminder comes back after the chosen time', () async {

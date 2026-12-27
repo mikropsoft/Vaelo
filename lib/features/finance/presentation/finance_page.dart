@@ -19,6 +19,7 @@ import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/progress.dart';
 import '../../../core/widgets/states.dart';
 import '../domain/finance_summary.dart';
+import 'accounts_card.dart';
 import 'budget_widgets.dart';
 import 'entry_editor.dart';
 import 'entry_tile.dart';
@@ -48,6 +49,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
 
     return VPage(
       title: l10n.financeTitle,
+      wide: true,
       actions: [
         IconOrb(
           icon: VIcon.clock,
@@ -63,6 +65,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
       slivers: [
         PageBox(
           top: 2,
+          slim: true,
           child: MonthSwitcher(
             month: month,
             last: current,
@@ -82,31 +85,29 @@ class _FinancePageState extends ConsumerState<FinancePage> {
             ),
           )
         else ...[
-          PageBox(
+          PageCards(
             top: 10,
-            child: Entrance(
-              child: _MonthHero(
-                summary: summary,
-                overall: budgets.where((b) => b.budget.categoryId == null).firstOrNull,
-                current: month == current,
+            children: [
+              Entrance(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _MonthHero(
+                      summary: summary,
+                      overall: budgets.where((b) => b.budget.categoryId == null).firstOrNull,
+                      current: month == current,
+                    ),
+                    BudgetWarnings(statuses: budgets),
+                  ],
+                ),
               ),
-            ),
+              Entrance(index: 1, child: _Budgets(statuses: budgets)),
+              const Entrance(index: 2, child: AccountsCard()),
+              const Entrance(index: 2, child: _SubscriptionsCard()),
+              if (summary.expense > 0) Entrance(index: 3, child: _Categories(summary: summary)),
+              if (!isEmpty) Entrance(index: 4, child: _Trend(month: month)),
+            ],
           ),
-          PageBox(top: 12, child: BudgetWarnings(statuses: budgets)),
-          PageBox(
-            child: Entrance(index: 1, child: _Budgets(statuses: budgets)),
-          ),
-          PageBox(top: 14, child: const Entrance(index: 2, child: _SubscriptionsCard())),
-          if (summary.expense > 0)
-            PageBox(
-              top: 14,
-              child: Entrance(index: 3, child: _Categories(summary: summary)),
-            ),
-          if (!isEmpty)
-            PageBox(
-              top: 14,
-              child: Entrance(index: 4, child: _Trend(month: month)),
-            ),
           if (isEmpty)
             PageBox(
               top: 14,

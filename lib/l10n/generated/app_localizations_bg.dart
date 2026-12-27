@@ -46,6 +46,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get commonAdd => 'Добави';
 
   @override
+  String get tasksDuplicate => 'Дублирай';
+
+  @override
   String get commonNone => 'Няма';
 
   @override
@@ -639,6 +642,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get notifySummaryTitle => 'Вашият ден';
 
   @override
+  String get notifyHidden => 'Отворете Vaelo, за да го видите.';
+
+  @override
   String get tasksTitle => 'Задачи';
 
   @override
@@ -664,6 +670,11 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Добави задача';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Напишете час като $time, #дума за етикет или !, !! и !!! за приоритет';
+  }
 
   @override
   String get tasksNew => 'Нова задача';
@@ -1097,6 +1108,13 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Попълни до целта';
+
+  @override
+  String get habitsFocusMinutes => 'Фокусът се брои в минути';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Сесията на фокус добавя минутите си. Иначе се брои веднъж.';
 
   @override
   String get habitsFieldStart => 'Начална дата';
@@ -1630,6 +1648,25 @@ class AppLocalizationsBg extends AppLocalizations {
   String get notesSaveAs => 'Запази като файл';
 
   @override
+  String get notesPhotosAdd => 'Добави снимки';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Снимка $number от $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Снимката е изтрита';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Една бележка побира до $count снимки';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Снимките не можаха да се добавят';
+
+  @override
   String get notesFormatQuote => 'Цитат';
 
   @override
@@ -1678,6 +1715,11 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Включва $amount, останали от предишни месеци';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount над бюджета';
   }
@@ -1722,6 +1764,12 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Каквото е останало от бюджета миналия месец, се добавя към този.';
+
+  @override
+  String get financeCarryLast => 'Само от миналия месец';
+
+  @override
+  String get financeCarryAll => 'Натрупва се всеки месец';
 
   @override
   String financeBudgetField(String name) {
@@ -1793,6 +1841,173 @@ class AppLocalizationsBg extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Подновявания, които още предстоят този месец: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Сметки';
+
+  @override
+  String get accountsField => 'Сметка';
+
+  @override
+  String get accountsNone => 'Без сметка';
+
+  @override
+  String get accountsNew => 'Нова сметка';
+
+  @override
+  String get accountsEdit => 'Редактирай сметка';
+
+  @override
+  String get accountsTotal => 'Всички сметки заедно';
+
+  @override
+  String get accountsBalance => 'Наличност';
+
+  @override
+  String get accountsEmptyTitle => 'Къде са парите ви';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Добавете банковите си сметки, картите и парите в брой, за да виждате колко има в тях.';
+
+  @override
+  String get accountsNameHint => 'Например Разплащателна сметка';
+
+  @override
+  String get accountsOpening => 'Колко имаше в началото';
+
+  @override
+  String get accountsOpeningDetail => 'Преди първия запис, който добавяте във Vaelo.';
+
+  @override
+  String get accountsHas => 'Пари';
+
+  @override
+  String get accountsOwes => 'Дълг';
+
+  @override
+  String get accountsGone => 'Изтрита сметка';
+
+  @override
+  String get accountsNoMoves =>
+      'Тук се показва какво излиза от тази сметка и какво влиза в нея.';
+
+  @override
+  String get accountsDeleteTitle => 'Изтриване на тази сметка?';
+
+  @override
+  String get accountsDeleteMessage => 'Записите ѝ остават, но вече не са към никоя сметка.';
+
+  @override
+  String get transfersTitle => 'Преводи';
+
+  @override
+  String get transferNew => 'Преведи пари';
+
+  @override
+  String get transferEdit => 'Редактирай превод';
+
+  @override
+  String get transferFrom => 'От';
+
+  @override
+  String get transferTo => 'Към';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'От $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Към $name';
+  }
+
+  @override
+  String get transferSame => 'Изберете две различни сметки';
+
+  @override
+  String get transferNote => 'Преводът не се брои нито за приход, нито за разход.';
+
+  @override
+  String get transferDeleteTitle => 'Изтриване на този превод?';
+
+  @override
+  String get statementTitle => 'Банково извлечение';
+
+  @override
+  String get statementImport => 'Импортирай извлечение';
+
+  @override
+  String get statementImportDetail => 'Добавя плащанията от файл CSV от вашата банка';
+
+  @override
+  String get statementEmpty => 'Няма намерени плащания. Изберете файл CSV от вашата банка.';
+
+  @override
+  String get statementNothing => 'Няма плащания с тези колони';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count нови плащания',
+      one: '$count ново плащане',
+      zero: 'Няма нови плащания',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count плащания вече са във Vaelo и се пропускат.',
+      one: '$count плащане вече е във Vaelo и се пропуска.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавени са $count плащания',
+      one: 'Добавено е $count плащане',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Колони във файла';
+
+  @override
+  String statementColumn(String number) {
+    return 'Колона $number';
+  }
+
+  @override
+  String get statementOrder => 'Ред в датата';
+
+  @override
+  String get statementDayFirst => 'Ден, после месец';
+
+  @override
+  String get statementMonthFirst => 'Месец, после ден';
+
+  @override
+  String get statementIncome => 'Отделна колона за приходи';
+
+  @override
+  String get statementPlus => 'Суми без минус';
 
   @override
   String get subsTitle => 'Абонаменти';
@@ -1938,6 +2153,15 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Седмица';
+
+  @override
+  String get calendarDay => 'Ден';
+
+  @override
+  String get calendarPreviousDay => 'Предишен ден';
+
+  @override
+  String get calendarNextDay => 'Следващ ден';
 
   @override
   String get calendarNewEvent => 'Ново събитие';
@@ -3423,6 +3647,12 @@ class AppLocalizationsBg extends AppLocalizations {
   String get settingsThemeDark => 'Тъмен';
 
   @override
+  String get settingsPureBlack => 'Чисто черно';
+
+  @override
+  String get settingsPureBlackDetail => 'Пести батерия при екрани OLED';
+
+  @override
   String get settingsReducedEffects => 'По-малко ефекти';
 
   @override
@@ -3510,6 +3740,13 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Там се показва празна карта. В Android 12 и по-стари това спира и снимките на екрана.';
+
+  @override
+  String get settingsHideTitles => 'Скрий заглавията в напомнянията';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Известията казват само, че нещо предстои, а не какво.';
 
   @override
   String get settingsPromise => 'Как са защитени данните Ви';
@@ -3659,6 +3896,10 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF или текстови файлове';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Без снимки. Отделна бележка може да се запази заедно със снимките си.';
 
   @override
   String get exportFormat => 'Запази като';
@@ -4511,6 +4752,15 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Списание за дизайн';
+
+  @override
+  String get sampleAccountBank => 'Разплащателна сметка';
+
+  @override
+  String get sampleAccountCash => 'Пари в брой';
+
+  @override
+  String get sampleAccountSavings => 'Спестявания';
 
   @override
   String get sampleEventDinner => 'Вечеря с Мая';

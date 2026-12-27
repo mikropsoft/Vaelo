@@ -20,6 +20,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var folder: BackupFolder? = null
+    private var photos: PhotoPicker? = null
     private var printer: PaperPrinter? = null
     private var entry: String? = null
     private var text: String? = null
@@ -48,6 +49,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         folder = BackupFolder(this, messenger)
+        photos = PhotoPicker(this, messenger)
         printer = PaperPrinter(this, messenger)
         channel = MethodChannel(messenger, "vaelo/system").apply {
             setMethodCallHandler { call, result ->
@@ -82,6 +84,8 @@ class MainActivity : FlutterActivity() {
         channel = null
         folder?.close()
         folder = null
+        photos?.close()
+        photos = null
         printer?.close()
         printer = null
         super.cleanUpFlutterEngine(flutterEngine)
@@ -125,9 +129,10 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    @Deprecated("The way to hear from the folder picker, and from the lock screen before Android 11")
+    @Deprecated("The way to hear from the pickers, and from the lock screen before Android 11")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (folder?.onPicked(requestCode, resultCode, data) == true) return
+        if (photos?.onPicked(requestCode, resultCode, data) == true) return
         if (requestCode == UNLOCK_REQUEST) {
             finishUnlock(if (resultCode == RESULT_OK) "opened" else "cancelled")
         } else {

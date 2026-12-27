@@ -73,9 +73,11 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
     final canAdvance = !_span.around(_span.step(_anchor, 1), fmt).start.isAfter(today);
     return VPage(
       title: l10n.statsTitle,
+      wide: true,
       slivers: [
         PageBox(
           top: 4,
+          slim: true,
           child: SegmentedGlass(
             value: _span,
             onChanged: (span) => setState(() {
@@ -92,6 +94,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
         ),
         PageBox(
           top: 12,
+          slim: true,
           child: Row(
             children: [
               IconOrb(
@@ -122,7 +125,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
           ),
         ),
         if (snapshot.value case final data?)
-          ..._content(context, data, range)
+          PageCards(children: _cards(context, data, range))
         else
           PageBox(
             top: 14,
@@ -132,10 +135,17 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
     );
   }
 
-  List<Widget> _content(BuildContext context, DataSnapshot data, DayRange range) {
+  List<Widget> _cards(BuildContext context, DataSnapshot data, DayRange range) {
     final l10n = context.l10n;
     final report = PeriodReport(data, range);
     final before = PeriodReport(data, _span.around(_span.step(_anchor, -1), context.fmt));
+    // The month of a salary may begin on any day. The latest one is that of
+    // the page about money, and every step back takes the one before.
+    final behind = (_anchor.year - data.today.year) * 12 + _anchor.month - data.today.month;
+    final months = data.moneyMonths;
+    final money = _span == StatsSpan.month
+        ? PeriodReport(data, months.of(months.monthOf(data.today).addMonths(behind)))
+        : report;
     final cards = <Widget>[
       _ScoreCard(report: report, before: before),
       if (_span == StatsSpan.year && !report.isEmpty) _YearCard(year: YearSummary(report)),
@@ -149,15 +159,13 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
       ],
       if (report.goals.any((g) => !g.item.goal.isCompleted || g.change > 0))
         _GoalsCard(report: report),
-      if (report.finance.entries.isNotEmpty) _MoneyCard(report: report),
+      if (money.finance.entries.isNotEmpty)
+        _MoneyCard(report: money, showsRange: _span == StatsSpan.month),
       if (report.mood != null) _MoodCard(report: report),
     ];
     return [
       for (final (i, card) in cards.indexed)
-        PageBox(
-          top: 14,
-          child: Entrance(key: ValueKey((_span, card.runtimeType)), index: i, child: card),
-        ),
+        Entrance(key: ValueKey((_span, card.runtimeType)), index: i, child: card),
     ];
   }
 }
@@ -605,9 +613,12 @@ class _GoalsCard extends StatelessWidget {
 }
 
 class _MoneyCard extends StatelessWidget {
-  const _MoneyCard({required this.report});
+  const _MoneyCard({required this.report, required this.showsRange});
 
   final PeriodReport report;
+
+  /// Whether it may cover other days than the rest of the page.
+  final bool showsRange;
 
   @override
   Widget build(BuildContext context) {
@@ -627,6 +638,11 @@ class _MoneyCard extends StatelessWidget {
     return _Card(
       title: l10n.statsMoney,
       children: [
+        if (showsRange && !report.data.moneyMonths.isCalendar)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(fmt.range(report.range), style: context.text.caption),
+          ),
         const SizedBox(height: 12),
         Row(
           spacing: 8,

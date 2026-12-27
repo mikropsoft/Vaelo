@@ -8,9 +8,9 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
-import '../../tasks/domain/task.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/focus.dart';
+import 'focus_aim.dart';
 
 class SessionTile extends ConsumerWidget {
   const SessionTile({super.key, required this.session, this.showDay = false});
@@ -23,9 +23,7 @@ class SessionTile extends ConsumerWidget {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final colors = context.colors;
-    final task = (ref.watch(tasksProvider).value ?? const <TaskItem>[])
-        .where((t) => t.id == session.taskId)
-        .firstOrNull;
+    final aim = ref.watch(focusAimNameProvider(session.aim));
     return GlassPanel(
       radius: 20,
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
@@ -43,7 +41,7 @@ class SessionTile extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 FitText(
-                  task?.task.title ?? l10n.focusPhaseFocus,
+                  aim ?? l10n.focusPhaseFocus,
                   maxLines: 2,
                   style: context.text.bodyStrong,
                 ),

@@ -17,9 +17,10 @@ class SystemFileStore implements FileStore {
 
   @override
   Future<bool> save(String name, Uint8List content, {required String mimeType}) async {
-    final target = await FilePicker.saveFile(
+    // In slices, as a backup with many photos would be too much at once.
+    final target = await FilePicker.saveFileFromStream(
       fileName: name,
-      bytes: content,
+      data: Stream.value(content),
       mimeType: mimeType,
     );
     return target != null;

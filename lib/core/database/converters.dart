@@ -46,6 +46,18 @@ class RecurrenceConverter extends TypeConverter<Recurrence, String> {
   String toSql(Recurrence value) => value.encode();
 }
 
+/// Several times before something is due, in minutes, as `60,1440`.
+class OffsetsConverter extends TypeConverter<List<int>, String> {
+  const OffsetsConverter();
+
+  @override
+  List<int> fromSql(String fromDb) =>
+      fromDb.isEmpty ? const [] : [for (final part in fromDb.split(',')) int.parse(part)];
+
+  @override
+  String toSql(List<int> value) => value.join(',');
+}
+
 class HabitScheduleConverter extends TypeConverter<HabitSchedule, String> {
   const HabitScheduleConverter();
 

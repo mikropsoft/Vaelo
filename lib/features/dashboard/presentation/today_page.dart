@@ -42,6 +42,7 @@ class TodayPage extends ConsumerWidget {
     return VPage(
       title: greetingFor(l10n, now.hour, name),
       isTab: true,
+      wide: true,
       actions: [
         IconOrb(
           icon: VIcon.search,
@@ -62,13 +63,13 @@ class TodayPage extends ConsumerWidget {
             child: Entrance(child: _Hero(view: view)),
           ),
           const _QuickActions(),
-          for (final (i, tile) in layout.visible.indexed)
-            if (buildTile(context, tile, view) case final child?)
-              PageBox(
-                key: ValueKey(tile),
-                top: 14,
-                child: Entrance(index: i + 2, child: child),
-              ),
+          PageCards(
+            children: [
+              for (final (i, tile) in layout.visible.indexed)
+                if (buildTile(context, tile, view) case final child?)
+                  Entrance(key: ValueKey(tile), index: i + 2, child: child),
+            ],
+          ),
           PageBox(
             top: 18,
             child: Center(

@@ -74,6 +74,9 @@ class DriftTaskRepository implements TaskRepository {
 
     final existing = draft.id == null ? null : await _find(draft.id!);
     final dueDay = draft.dueDay ?? (draft.recurrence == null ? null : Day.of(now));
+    final reminders = dueDay == null
+        ? const <int>[]
+        : {?draft.reminderOffset, ...draft.extraReminders}.take(Task.maxReminders).toList();
     final fields = TasksCompanion(
       title: Value(title),
       description: Value(draft.description.trim()),
@@ -82,7 +85,8 @@ class DriftTaskRepository implements TaskRepository {
       goalId: Value(draft.goalId),
       dueDay: Value(dueDay),
       dueMinutes: Value(dueDay == null ? null : draft.dueMinutes),
-      reminderOffset: Value(dueDay == null ? null : draft.reminderOffset),
+      reminderOffset: Value(reminders.firstOrNull),
+      extraReminders: Value(reminders.skip(1).toList()),
       recurrence: Value(_anchor(draft.recurrence, dueDay, existing)),
       untilDay: Value(switch (draft.untilDay) {
         final until? when draft.recurrence != null => Day.max(until, dueDay!),
@@ -371,6 +375,7 @@ class DriftTaskRepository implements TaskRepository {
             dueDay: Value(next),
             dueMinutes: Value(task.dueMinutes),
             reminderOffset: Value(task.reminderOffset),
+            extraReminders: Value(task.extraReminders),
             recurrence: Value(task.recurrence),
             untilDay: Value(task.untilDay),
             timesLeft: Value(_oneLess(task.timesLeft)),

@@ -51,7 +51,10 @@ class HabitCheck extends ConsumerWidget {
           ? openCount
           : () {
               done ? HapticFeedback.selectionClick() : HapticFeedback.mediumImpact();
-              ref.read(habitRepositoryProvider).setCount(habit.id, day, done ? 0 : count + 1);
+              final repository = ref.read(habitRepositoryProvider);
+              counted
+                  ? repository.addCount(habit.id, day, 1)
+                  : repository.setCount(habit.id, day, done ? 0 : 1);
             },
       onLongPress: counted && !day.isAfter(ref.watch(todayProvider)) ? openCount : null,
       radius: touchSize / 2,

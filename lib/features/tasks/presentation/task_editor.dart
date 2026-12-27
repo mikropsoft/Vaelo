@@ -12,6 +12,7 @@ import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/reminder_field.dart';
 import '../../../core/widgets/save_once.dart';
+import '../../../core/widgets/sortable_column.dart';
 import '../../../core/widgets/tag_field.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
@@ -23,35 +24,17 @@ import '../domain/task.dart';
 import 'recurrence_sheet.dart';
 import 'task_labels.dart';
 
-/// Creates a task, or edits [item]. Returns the task's id when saved.
+/// Creates a task that begins as [draft], or edits the one it belongs to.
+/// Returns the task's id when saved.
 Future<int?> showTaskEditor(
   BuildContext context, {
-  TaskItem? item,
-  Day? day,
-  int? goalId,
-  String title = '',
-  String description = '',
-}) => showVSheet(
-  context,
-  builder: (context) =>
-      TaskEditor(item: item, day: day, goalId: goalId, title: title, description: description),
-);
+  TaskDraft draft = const TaskDraft(title: ''),
+}) => showVSheet(context, builder: (context) => TaskEditor(draft: draft));
 
 class TaskEditor extends ConsumerStatefulWidget {
-  const TaskEditor({
-    super.key,
-    this.item,
-    this.day,
-    this.goalId,
-    this.title = '',
-    this.description = '',
-  });
+  const TaskEditor({super.key, required this.draft});
 
-  final TaskItem? item;
-  final Day? day;
-  final int? goalId;
-  final String title;
-  final String description;
+  final TaskDraft draft;
 
   @override
   ConsumerState<TaskEditor> createState() => _TaskEditorState();
@@ -67,28 +50,27 @@ class _StepField {
 }
 
 class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
-  late final Task? _task = widget.item?.task;
-  late final _title = TextEditingController(text: _task?.title ?? widget.title);
-  late final _description = TextEditingController(
-    text: _task?.description ?? widget.description,
-  );
+  late final _title = TextEditingController(text: _draft.title);
+  late final _description = TextEditingController(text: _draft.description);
   final _newStep = TextEditingController();
   final _newStepFocus = FocusNode();
-  late TaskPriority _priority = _task?.priority ?? TaskPriority.none;
-  late int? _categoryId = _task?.categoryId;
-  late int? _goalId = _task?.goalId ?? widget.goalId;
-  late Day? _dueDay = _task == null ? widget.day : _task.dueDay;
-  late int? _dueMinutes = _task?.dueMinutes;
-  late int? _reminder = _task?.reminderOffset;
-  late Recurrence? _recurrence = _task?.recurrence;
-  late RepeatEnd _repeatEnd = (until: _task?.untilDay, times: _task?.timesLeft);
-  late List<String> _tags = [for (final t in widget.item?.tags ?? const <Tag>[]) t.name];
+  late TaskPriority _priority = _draft.priority;
+  late int? _categoryId = _draft.categoryId;
+  late int? _goalId = _draft.goalId;
+  late Day? _dueDay = _draft.dueDay;
+  late int? _dueMinutes = _draft.dueMinutes;
+  late List<int> _reminders = [?_draft.reminderOffset, ..._draft.extraReminders];
+  late Recurrence? _recurrence = _draft.recurrence;
+  late RepeatEnd _repeatEnd = (until: _draft.untilDay, times: _draft.timesLeft);
+  late List<String> _tags = _draft.tags;
   late final List<_StepField> _steps = [
-    for (final s in widget.item?.subtasks ?? const <Subtask>[])
-      _StepField(s.title, id: s.id, done: s.done),
+    for (final step in _draft.subtasks) _StepField(step.title, id: step.id, done: step.done),
   ];
   bool _submitted = false;
   bool _changed = false;
+
+  TaskDraft get _draft => widget.draft;
+  bool get _isNew => _draft.id == null;
 
   @override
   void initState() {
@@ -139,7 +121,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
         .read(taskRepositoryProvider)
         .save(
           TaskDraft(
-            id: _task?.id,
+            id: _draft.id,
             title: _title.text,
             description: _description.text,
             priority: _priority,
@@ -147,7 +129,8 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
             goalId: _goalId,
             dueDay: _dueDay,
             dueMinutes: _dueMinutes,
-            reminderOffset: _reminder,
+            reminderOffset: _reminders.firstOrNull,
+            extraReminders: [..._reminders.skip(1)],
             recurrence: _recurrence,
             untilDay: _repeatEnd.until,
             timesLeft: _repeatEnd.times,
@@ -175,7 +158,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
       _dueDay = picked.value;
       if (_dueDay == null) {
         _dueMinutes = null;
-        _reminder = null;
+        _reminders = const [];
         _recurrence = null;
       }
     });
@@ -216,7 +199,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
     return UnsavedGuard(
       dirty: () => _changed,
       child: VSheet(
-        title: _task == null ? l10n.tasksNew : l10n.tasksEdit,
+        title: _isNew ? l10n.tasksNew : l10n.tasksEdit,
         footer: VButton(label: l10n.commonSave, expand: true, onTap: _save),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,7 +209,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
               label: l10n.tasksFieldTitle,
               hint: l10n.tasksFieldTitleHint,
               maxLength: 160,
-              autofocus: _task == null,
+              autofocus: _isNew && _draft.title.isEmpty,
               textInputAction: TextInputAction.done,
               error: _submitted && _title.text.trim().isEmpty ? l10n.commonRequired : null,
             ),
@@ -257,7 +240,11 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
                     value: _dueMinutes == null ? l10n.tasksNoTime : fmt.time(_dueMinutes!),
                     onTap: _pickTime,
                   ),
-                  ReminderField(offset: _reminder, onChanged: (v) => _set(() => _reminder = v)),
+                  RemindersField(
+                    offsets: _reminders,
+                    most: Task.maxReminders,
+                    onChanged: (v) => _set(() => _reminders = v),
+                  ),
                 ],
                 FormRow(
                   icon: VIcon.repeat,
@@ -308,32 +295,41 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
     );
   }
 
+  Widget _stepRow(BuildContext context, _StepField step, Widget handle) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      children: [
+        if (_steps.length > 1) handle,
+        Expanded(
+          child: VTextField(
+            controller: step.controller,
+            maxLength: 160,
+            onChanged: (_) => _changed = true,
+            suffix: IconOrb(
+              icon: VIcon.close,
+              label: context.l10n.tasksStepRemove,
+              size: 38,
+              quiet: true,
+              onTap: () {
+                _set(() => _steps.remove(step));
+                WidgetsBinding.instance.addPostFrameCallback((_) => step.controller.dispose());
+              },
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
   Widget _stepsEditor(BuildContext context) {
     final l10n = context.l10n;
     return Column(
       children: [
-        for (final step in _steps)
-          Padding(
-            key: ObjectKey(step),
-            padding: const EdgeInsets.only(bottom: 8),
-            child: VTextField(
-              controller: step.controller,
-              maxLength: 160,
-              onChanged: (_) => _changed = true,
-              suffix: IconOrb(
-                icon: VIcon.close,
-                label: l10n.tasksStepRemove,
-                size: 38,
-                quiet: true,
-                onTap: () {
-                  _set(() => _steps.remove(step));
-                  WidgetsBinding.instance.addPostFrameCallback(
-                    (_) => step.controller.dispose(),
-                  );
-                },
-              ),
-            ),
-          ),
+        SortableColumn(
+          items: _steps,
+          onMove: (from, to) => _set(() => _steps.insert(to, _steps.removeAt(from))),
+          itemBuilder: (context, i, handle) => _stepRow(context, _steps[i], handle),
+        ),
         VTextField(
           controller: _newStep,
           focusNode: _newStepFocus,

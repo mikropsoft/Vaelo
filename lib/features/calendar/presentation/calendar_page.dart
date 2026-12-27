@@ -17,14 +17,19 @@ import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
 import '../../statistics/domain/data_snapshot.dart';
 import '../domain/agenda.dart';
+import '../domain/day_lanes.dart';
 import 'agenda_tile.dart';
 import 'event_editor.dart';
+import 'time_grid.dart';
+
+enum CalendarView { month, week, day }
 
 class CalendarPage extends ConsumerStatefulWidget {
-  const CalendarPage({super.key, this.day});
+  const CalendarPage({super.key, this.day, this.view = CalendarView.month});
 
   /// The day to open, for example from a reminder.
   final Day? day;
+  final CalendarView view;
 
   @override
   ConsumerState<CalendarPage> createState() => _CalendarPageState();
@@ -33,7 +38,7 @@ class CalendarPage extends ConsumerStatefulWidget {
 class _CalendarPageState extends ConsumerState<CalendarPage> {
   late Day _selected = widget.day ?? ref.read(todayProvider);
   late Day _month = _selected.startOfMonth;
-  bool _week = false;
+  late CalendarView _view = widget.view;
   final _kinds = {...AgendaKind.values};
 
   void _select(Day day) => setState(() {
@@ -57,6 +62,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
     return VPage(
       title: l10n.calendarTitle,
+      wide: true,
       actions: [
         if (_selected != today || _month != today.startOfMonth)
           IconOrb(icon: VIcon.today, label: l10n.calendarToday, onTap: () => _select(today)),
@@ -69,32 +75,43 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       slivers: [
         PageBox(
           top: 4,
+          slim: true,
           child: SegmentedGlass(
-            value: _week,
-            onChanged: (v) => setState(() => _week = v),
-            segments: [Segment(false, l10n.calendarMonth), Segment(true, l10n.calendarWeek)],
+            value: _view,
+            onChanged: (view) => setState(() => _view = view),
+            segments: [
+              Segment(CalendarView.month, l10n.calendarMonth),
+              Segment(CalendarView.week, l10n.calendarWeek),
+              Segment(CalendarView.day, l10n.calendarDay),
+            ],
           ),
         ),
         SliverPadding(
           padding: const EdgeInsets.symmetric(vertical: 7),
           sliver: SliverToBoxAdapter(
-            child: ChipRail(
-              padding: pageGutter(context),
-              children: [
-                for (final kind in AgendaKind.values)
-                  VChip(
-                    label: _kindLabel(l10n, kind),
-                    selected: _kinds.contains(kind),
-                    onTap: () => setState(
-                      () => _kinds.contains(kind) ? _kinds.remove(kind) : _kinds.add(kind),
+            child: Builder(
+              builder: (context) => ChipRail(
+                padding: pageGutter(context),
+                children: [
+                  for (final kind in AgendaKind.values)
+                    VChip(
+                      label: _kindLabel(l10n, kind),
+                      selected: _kinds.contains(kind),
+                      onTap: () => setState(
+                        () => _kinds.contains(kind) ? _kinds.remove(kind) : _kinds.add(kind),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
         if (snapshot.value case final data?)
-          ...(_week ? _weekSlivers(context, data, today) : _monthSlivers(context, data, today))
+          switch (_view) {
+            CalendarView.month => _monthView(context, data, today),
+            CalendarView.week => _weekView(context, data, today),
+            CalendarView.day => _dayView(context, data, today),
+          }
         else
           PageBox(
             child: AsyncBody(value: snapshot, builder: (_, _) => const SizedBox.shrink()),
@@ -112,14 +129,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     return colors.take(3).toList();
   }
 
-  List<Widget> _monthSlivers(BuildContext context, DataSnapshot data, Day today) {
+  Widget _monthView(BuildContext context, DataSnapshot data, Day today) {
     final l10n = context.l10n;
     final agendas = <Day, List<AgendaItem>>{};
     List<AgendaItem> agendaOf(Day day) => agendas[day] ??= agendaFor(data, day, kinds: _kinds);
     final agenda = agendaOf(_selected);
     final upcoming = upcomingEvents(data.events, ref.watch(nowProvider));
-    return [
-      PageBox(
+    return PageSplit(
+      start: PageBox(
         child: GlassPanel(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 12),
           child: Column(
@@ -145,40 +162,201 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           ),
         ),
       ),
-      PageBox(child: SectionHeader(title: context.fmt.longDay(_selected))),
-      if (agenda.isEmpty)
-        PageBox(
-          child: EmptyState(
-            compact: true,
-            icon: VIcon.calendar,
-            title: l10n.calendarNothing,
-            message: l10n.calendarNothingMessage,
-            actionLabel: l10n.calendarNewEvent,
-            onAction: () => showEventEditor(context, day: _selected),
+      end: [
+        PageBox(child: SectionHeader(title: context.fmt.longDay(_selected))),
+        if (agenda.isEmpty)
+          PageBox(
+            child: EmptyState(
+              compact: true,
+              icon: VIcon.calendar,
+              title: l10n.calendarNothing,
+              message: l10n.calendarNothingMessage,
+              actionLabel: l10n.calendarNewEvent,
+              onAction: () => showEventEditor(context, day: _selected),
+            ),
+          )
+        else
+          _AgendaSliver(day: _selected, agenda: agenda),
+        if (_kinds.contains(AgendaKind.event)) ...[
+          PageBox(child: SectionHeader(title: l10n.calendarUpcoming)),
+          PageBox(
+            child: upcoming.isEmpty
+                ? Text(l10n.calendarNoUpcoming, style: context.text.bodySoft)
+                : Column(
+                    children: [
+                      for (final date in upcoming.take(5))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: EventTile(date: date, today: today),
+                        ),
+                    ],
+                  ),
           ),
-        )
-      else
-        _agendaSliver(context, _selected, agenda),
-      if (_kinds.contains(AgendaKind.event)) ...[
-        PageBox(child: SectionHeader(title: l10n.calendarUpcoming)),
-        PageBox(
-          child: upcoming.isEmpty
-              ? Text(l10n.calendarNoUpcoming, style: context.text.bodySoft)
-              : Column(
-                  children: [
-                    for (final date in upcoming.take(5))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: EventTile(date: date, today: today),
-                      ),
-                  ],
-                ),
-        ),
+        ],
       ],
-    ];
+    );
   }
 
-  Widget _agendaSliver(BuildContext context, Day day, List<AgendaItem> agenda) => SliverPadding(
+  /// The days of a week, with a way to those before and after.
+  Widget _strip(
+    BuildContext context, {
+    required String title,
+    required (String, String) labels,
+    required int step,
+    required DayRange week,
+    required Map<Day, List<AgendaItem>> agendas,
+    required Day today,
+  }) => PageBox(
+    child: GlassPanel(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconOrb(
+                icon: VIcon.back,
+                label: labels.$1,
+                size: 42,
+                onTap: () => _select(_selected.addDays(-step)),
+              ),
+              Expanded(
+                child: Text(title, textAlign: TextAlign.center, style: context.text.heading),
+              ),
+              IconOrb(
+                icon: VIcon.forward,
+                label: labels.$2,
+                size: 42,
+                onTap: () => _select(_selected.addDays(step)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const WeekdayHeader(),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              for (final day in week.days)
+                Expanded(
+                  child: Pressable(
+                    onTap: () => _select(day),
+                    scale: 0.9,
+                    excludeChildSemantics: true,
+                    semanticLabel: context.fmt.fullDate(day),
+                    child: SizedBox(
+                      height: touchSize,
+                      child: Center(
+                        child: DayCell(
+                          day: day,
+                          selected: day == _selected,
+                          today: day == today,
+                          dots: _dots(context, agendas[day]!, day),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _dayView(BuildContext context, DataSnapshot data, Day today) {
+    final l10n = context.l10n;
+    final fmt = context.fmt;
+    final week = fmt.week(_selected);
+    final agendas = {for (final day in week.days) day: agendaFor(data, day, kinds: _kinds)};
+    final agenda = agendas[_selected]!;
+    final whole = <AgendaItem>[];
+    final open = <AgendaItem>[];
+    for (final item in agenda) {
+      if (spanOn(item, _selected) != null) continue;
+      // Tasks and habits can be done whenever there is time for them.
+      (item is TaskAgenda || item is HabitAgenda ? open : whole).add(item);
+    }
+    return PageSplit(
+      start: _strip(
+        context,
+        title: fmt.weekdayDate(_selected),
+        labels: (l10n.calendarPreviousDay, l10n.calendarNextDay),
+        step: 1,
+        week: week,
+        agendas: agendas,
+        today: today,
+      ),
+      end: [
+        if (whole.isNotEmpty) ...[
+          PageBox(child: SectionHeader(title: l10n.timeAllDay)),
+          _AgendaSliver(day: _selected, agenda: whole),
+        ],
+        PageBox(
+          top: whole.isEmpty ? 14 : 6,
+          child: TimeGrid(day: _selected, agenda: agenda),
+        ),
+      ],
+      last: [
+        if (open.isNotEmpty) ...[
+          PageBox(child: SectionHeader(title: l10n.tasksNoTime)),
+          _AgendaSliver(day: _selected, agenda: open),
+        ],
+      ],
+    );
+  }
+
+  Widget _weekView(BuildContext context, DataSnapshot data, Day today) {
+    final l10n = context.l10n;
+    final fmt = context.fmt;
+    final week = fmt.week(_selected);
+    final agendas = {for (final day in week.days) day: agendaFor(data, day, kinds: _kinds)};
+    return PageSplit(
+      start: _strip(
+        context,
+        title: fmt.range(week),
+        labels: (l10n.calendarPreviousWeek, l10n.calendarNextWeek),
+        step: 7,
+        week: week,
+        agendas: agendas,
+        today: today,
+      ),
+      end: [
+        for (final day in week.days)
+          ...() {
+            final agenda = agendas[day]!;
+            return [
+              PageBox(
+                child: SectionHeader(
+                  title: fmt.relative(day, today),
+                  trailing: LinkAction(
+                    label: l10n.commonAdd,
+                    onTap: () => showEventEditor(context, day: day),
+                  ),
+                ),
+              ),
+              if (agenda.isEmpty)
+                PageBox(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 2),
+                    child: Text(l10n.calendarNothing, style: context.text.captionFaint),
+                  ),
+                )
+              else
+                _AgendaSliver(day: day, agenda: agenda),
+            ];
+          }(),
+      ],
+    );
+  }
+}
+
+class _AgendaSliver extends StatelessWidget {
+  const _AgendaSliver({required this.day, required this.agenda});
+
+  final Day day;
+  final List<AgendaItem> agenda;
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
     padding: EdgeInsets.symmetric(horizontal: pageGutter(context)),
     sliver: SliverList.builder(
       itemCount: agenda.length,
@@ -192,91 +370,4 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       ),
     ),
   );
-
-  List<Widget> _weekSlivers(BuildContext context, DataSnapshot data, Day today) {
-    final l10n = context.l10n;
-    final fmt = context.fmt;
-    final week = fmt.week(_selected);
-    final agendas = {for (final day in week.days) day: agendaFor(data, day, kinds: _kinds)};
-    return [
-      PageBox(
-        child: GlassPanel(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 12),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconOrb(
-                    icon: VIcon.back,
-                    label: l10n.calendarPreviousWeek,
-                    size: 42,
-                    onTap: () => _select(_selected.addDays(-7)),
-                  ),
-                  Expanded(
-                    child: Text(
-                      fmt.range(week),
-                      textAlign: TextAlign.center,
-                      style: context.text.heading,
-                    ),
-                  ),
-                  IconOrb(
-                    icon: VIcon.forward,
-                    label: l10n.calendarNextWeek,
-                    size: 42,
-                    onTap: () => _select(_selected.addDays(7)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              const WeekdayHeader(),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  for (final day in week.days)
-                    Expanded(
-                      child: Pressable(
-                        onTap: () => _select(day),
-                        scale: 0.9,
-                        excludeChildSemantics: true,
-                        semanticLabel: fmt.fullDate(day),
-                        child: DayCell(
-                          day: day,
-                          selected: day == _selected,
-                          today: day == today,
-                          dots: _dots(context, agendas[day]!, day),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      for (final day in week.days)
-        ...() {
-          final agenda = agendas[day]!;
-          return [
-            PageBox(
-              child: SectionHeader(
-                title: fmt.relative(day, today),
-                trailing: LinkAction(
-                  label: l10n.commonAdd,
-                  onTap: () => showEventEditor(context, day: day),
-                ),
-              ),
-            ),
-            if (agenda.isEmpty)
-              PageBox(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 2),
-                  child: Text(l10n.calendarNothing, style: context.text.captionFaint),
-                ),
-              )
-            else
-              _agendaSliver(context, day, agenda),
-          ];
-        }(),
-    ];
-  }
 }

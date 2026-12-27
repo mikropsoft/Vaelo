@@ -141,7 +141,10 @@ class GoalDetailPage extends ConsumerWidget {
             title: l10n.goalsLinkedTasks,
             trailing: LinkAction(
               label: l10n.goalsAddTask,
-              onTap: () => showTaskEditor(context, goalId: goal.id),
+              onTap: () => showTaskEditor(
+                context,
+                draft: TaskDraft(title: '', goalId: goal.id),
+              ),
             ),
           ),
         ),

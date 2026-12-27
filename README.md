@@ -24,14 +24,14 @@ Vaelo replaces a folder of separate productivity apps with one place where every
 
 <table>
   <tr>
-    <td width="33%"><img src="assets/screenshots/01-dashboard.png" alt="Your whole day at a glance"></td>
-    <td width="33%"><img src="assets/screenshots/02-task-management.png" alt="Plan less, finish more"></td>
-    <td width="33%"><img src="assets/screenshots/03-habit-tracker.png" alt="Small steps, every day"></td>
+    <td width="33%"><img src="assets/screenshots/01-dashboard.webp" alt="Your whole day at a glance"></td>
+    <td width="33%"><img src="assets/screenshots/02-task-management.webp" alt="Plan less, finish more"></td>
+    <td width="33%"><img src="assets/screenshots/03-habit-tracker.webp" alt="Small steps, every day"></td>
   </tr>
   <tr>
-    <td width="33%"><img src="assets/screenshots/04-goals-and-notes.png" alt="Goals to reach, notes to keep"></td>
-    <td width="33%"><img src="assets/screenshots/05-finance-and-statistics.png" alt="Know your money and your progress"></td>
-    <td width="33%"><img src="assets/screenshots/06-light-and-dark.png" alt="Bright by day, gentle by night"></td>
+    <td width="33%"><img src="assets/screenshots/04-goals-and-notes.webp" alt="Goals to reach, notes to keep"></td>
+    <td width="33%"><img src="assets/screenshots/05-finance-and-statistics.webp" alt="Know your money and your progress"></td>
+    <td width="33%"><img src="assets/screenshots/06-light-and-dark.webp" alt="Bright by day, gentle by night"></td>
   </tr>
 </table>
 
@@ -40,13 +40,13 @@ Vaelo replaces a folder of separate productivity apps with one place where every
 | Module | What it does |
 | --- | --- |
 | **Today** | A sun that travels across your day, open tasks, habits, focus time, goals, money and mood. Tiles can be hidden and reordered. |
-| **Tasks** | Priorities, categories, tags, steps, due times, reminders, search, filters, sorting and drag to reorder. Repeating tasks can come on every last Friday, end on a date or after a number of times, and count from the day you finish them. Several tasks can be finished, moved or deleted at once, and one occurrence can move or be skipped without changing the others. |
-| **Habits** | Daily, chosen weekdays or times per week, measurable targets with a unit such as glasses or pages, streaks, success rates, calendar, notes, your own order, breaks that protect a streak and an archive. |
+| **Tasks** | Priorities, categories, tags, steps, due times, several reminders for each task, search, filters, sorting and drag to reorder. A single line such as `Call Ada 18:30 #home !!` sets the time, the tag and the priority. Repeating tasks can come on every last Friday, end on a date or after a number of times, and count from the day you finish them. Several tasks can be finished, moved or deleted at once, and one occurrence can move or be skipped without changing the others. |
+| **Habits** | Daily, chosen weekdays, every few days or times per week, measurable targets with a unit such as glasses or pages, minutes that the focus timer counts for you, streaks, success rates, calendar, notes, your own order, breaks that protect a streak and an archive. |
 | **Goals** | Short and long term goals with milestones or numbers that rise or fall, linked tasks and habits, progress over time. A value can be added for an earlier day. |
-| **Notes** | Rich text and checklists that save while you type, undo and redo, colors, tags, search, pins, favorites and an archive. |
-| **Money** | Income and expenses in one of 76 currencies, regular income, categories, monthly budgets that can carry over what is left, charts and a searchable history. The month can begin on payday. |
+| **Notes** | Rich text, checklists and photos that save while you type, items to tick off right in the list, undo and redo, colors, tags, search, pins, favorites and an archive. |
+| **Money** | Income and expenses in one of 76 currencies, regular income, categories, monthly budgets that can carry over what is left, charts and a searchable history. The month can begin on payday. Accounts show what is on your bank account, your cards and in your wallet, with transfers between them. Payments can be read from the CSV file of a bank, and what is already there is left out. |
 | **Subscriptions** | Renewal reminders and yearly cost. Every renewal is booked as an expense exactly once. |
-| **Calendar** | Events, also repeating ones, tasks, goals, habits and renewals by month or week. A repeating event can be changed on a single date or from one date on, and calendars can be read from and saved to `.ics` files. The week starts on the day you choose. |
+| **Calendar** | Events, also repeating ones, tasks, goals, habits and renewals by month, week or day, where the day shows its hours and what overlaps. A repeating event can be changed on a single date or from one date on, and calendars can be read from and saved to `.ics` files. The week starts on the day you choose. |
 | **Focus** | A Pomodoro timer that stays correct in the background and after the app was closed. It can be paused from its notification, go on by itself and keep the screen on. |
 | **Journal** | Mood, a rating, daily questions and free writing, with a monthly view. |
 | **Weekly review** | A score, what got done, what moved on, and intentions for the week ahead. |
@@ -54,15 +54,15 @@ Vaelo replaces a folder of separate productivity apps with one place where every
 | **Life timeline** | Everything you did in order, with filters by kind and period. *On this day* brings back moments of earlier months and years. |
 | **Statistics** | Day, week, month and year, always computed from the same data as the other screens. |
 | **Search** | One search through tasks, habits, goals, notes, money, subscriptions, events, journal and weekly reviews. It marks what it found and shows the place in the text. |
-| **Reminders** | Buttons to finish or postpone right from the notification, a notice when a budget runs low, and optional reminders for goals, the journal, the weekly review, a backup and an overview of the day. |
+| **Reminders** | Buttons to finish or postpone right from the notification, titles that can stay hidden, a notice when a budget runs low, and optional reminders for goals, the journal, the weekly review, a backup and an overview of the day. |
 | **Home screen** | A widget with your day and one with your habits, both to tick off, and one that adds a task, a note or an expense or starts the focus timer. The same four are behind a long press on the icon. |
 | **Your data** | App lock, backups with or without a password, a daily automatic backup in a folder you choose with copies of the last days, weeks and months, export as CSV, PDF or text, a trash that keeps deleted entries for 30 days and a full reset. |
 
-Light, dark and system themes, seven color moods and a *Reduce effects* switch for older phones are included. The interface is written from scratch and uses neither Material nor Cupertino widgets.
+Light, dark and system themes, pure black for OLED screens, seven color moods and a *Reduce effects* switch for older phones are included. On tablets and wide windows the pages use two columns. The interface is written from scratch and uses neither Material nor Cupertino widgets.
 
 ## Download
 
-1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.3.0.apk`.
+1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.4.0.apk`.
 2. Open the file. Android may ask you once to allow installs from your browser or file manager.
 3. Start Vaelo and begin with an empty day or with sample data to look around.
 
@@ -74,28 +74,43 @@ Every picture shows the real app with the sample data you can load on the first 
 
 <table>
   <tr>
-    <td><img src="assets/screenshots/raw/01-dashboard.png" alt="Today"></td>
-    <td><img src="assets/screenshots/raw/02-tasks.png" alt="Tasks"></td>
-    <td><img src="assets/screenshots/raw/04-habits.png" alt="Habits"></td>
-    <td><img src="assets/screenshots/raw/06-goals.png" alt="Goals"></td>
+    <td><img src="assets/screenshots/raw/01-dashboard.webp" alt="Today"></td>
+    <td><img src="assets/screenshots/raw/02-tasks.webp" alt="Tasks"></td>
+    <td><img src="assets/screenshots/raw/04-habits.webp" alt="Habits"></td>
+    <td><img src="assets/screenshots/raw/06-goals.webp" alt="Goals"></td>
   </tr>
   <tr>
-    <td><img src="assets/screenshots/raw/09-note-editor.png" alt="Note editor"></td>
-    <td><img src="assets/screenshots/raw/10-finance.png" alt="Money"></td>
-    <td><img src="assets/screenshots/raw/11-subscriptions.png" alt="Subscriptions"></td>
-    <td><img src="assets/screenshots/raw/14-calendar.png" alt="Calendar"></td>
+    <td><img src="assets/screenshots/raw/09-note-editor.webp" alt="Note editor"></td>
+    <td><img src="assets/screenshots/raw/10-finance.webp" alt="Money"></td>
+    <td><img src="assets/screenshots/raw/11-subscriptions.webp" alt="Subscriptions"></td>
+    <td><img src="assets/screenshots/raw/14-calendar.webp" alt="Calendar"></td>
   </tr>
   <tr>
-    <td><img src="assets/screenshots/raw/21-focus-session.png" alt="Focus session"></td>
-    <td><img src="assets/screenshots/raw/15-journal.png" alt="Journal"></td>
-    <td><img src="assets/screenshots/raw/16-weekly-review.png" alt="Weekly review"></td>
-    <td><img src="assets/screenshots/raw/17-achievements.png" alt="Achievements"></td>
+    <td><img src="assets/screenshots/raw/21-focus-session.webp" alt="Focus session"></td>
+    <td><img src="assets/screenshots/raw/15-journal.webp" alt="Journal"></td>
+    <td><img src="assets/screenshots/raw/16-weekly-review.webp" alt="Weekly review"></td>
+    <td><img src="assets/screenshots/raw/17-achievements.webp" alt="Achievements"></td>
   </tr>
   <tr>
-    <td><img src="assets/screenshots/raw/18-timeline.png" alt="Life timeline"></td>
-    <td><img src="assets/screenshots/raw/22-dashboard-light.png" alt="Today in the light theme"></td>
-    <td><img src="assets/screenshots/raw/26-finance-light.png" alt="Money in the light theme"></td>
-    <td><img src="assets/screenshots/raw/35-statistics-year.png" alt="Statistics of a whole year"></td>
+    <td><img src="assets/screenshots/raw/18-timeline.webp" alt="Life timeline"></td>
+    <td><img src="assets/screenshots/raw/22-dashboard-light.webp" alt="Today in the light theme"></td>
+    <td><img src="assets/screenshots/raw/26-finance-light.webp" alt="Money in the light theme"></td>
+    <td><img src="assets/screenshots/raw/35-statistics-year.webp" alt="Statistics of a whole year"></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/raw/36-accounts.webp" alt="Accounts and transfers"></td>
+    <td><img src="assets/screenshots/raw/37-calendar-day.webp" alt="The hours of a day"></td>
+    <td><img src="assets/screenshots/raw/08-notes.webp" alt="Notes and checklists"></td>
+    <td><img src="assets/screenshots/raw/12-budgets.webp" alt="Budgets"></td>
+  </tr>
+</table>
+
+On a tablet the pages use two columns:
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/raw/38-tablet.webp" alt="Today on a tablet"></td>
+    <td width="50%"><img src="assets/screenshots/raw/39-tablet-finance.webp" alt="Money on a tablet"></td>
   </tr>
 </table>
 
@@ -116,10 +131,10 @@ Vaelo speaks 30 languages. It follows the phone, and you can choose another lang
 
 <table>
   <tr>
-    <td><img src="assets/screenshots/raw/29-dashboard-arabic.png" alt="Today in Arabic, from right to left"></td>
-    <td><img src="assets/screenshots/raw/30-tasks-japanese.png" alt="Tasks in Japanese"></td>
-    <td><img src="assets/screenshots/raw/31-finance-german.png" alt="Money in German"></td>
-    <td><img src="assets/screenshots/raw/32-habits-hindi.png" alt="Habits in Hindi"></td>
+    <td><img src="assets/screenshots/raw/29-dashboard-arabic.webp" alt="Today in Arabic, from right to left"></td>
+    <td><img src="assets/screenshots/raw/30-tasks-japanese.webp" alt="Tasks in Japanese"></td>
+    <td><img src="assets/screenshots/raw/31-finance-german.webp" alt="Money in German"></td>
+    <td><img src="assets/screenshots/raw/32-habits-hindi.webp" alt="Habits in Hindi"></td>
   </tr>
 </table>
 
@@ -131,13 +146,13 @@ A test opens every screen in every language on a small phone, on a common one an
 
 - **Local only.** Everything is stored on the device. There is no account, no server and no analytics.
 - **No internet permission.** Android itself guarantees that Vaelo cannot send anything.
-- **Encrypted at rest.** The database is encrypted with a random key that is protected by the Android Keystore. For reminders and the widgets, Android needs the titles it has to show. They are kept outside the database, in the app's own folder that other apps cannot read.
+- **Encrypted at rest.** The database is encrypted with a random key that is protected by the Android Keystore. Photos in notes are part of it, made smaller and without the place where they were taken. For reminders and the widgets, Android needs the titles it has to show. They are kept outside the database, in the app's own folder that other apps cannot read. Reminders can also do without titles.
 - **Locked if you like.** Vaelo can ask for your fingerprint, your face or the screen lock of the phone, and hide its content in the list of recent apps. While the lock is on, it also asks before your data is saved as a file, replaced or deleted as a whole.
 - **Copies are your decision.** Data leaves the app only when you create a backup, choose a folder for automatic backups or save something as a file. Android's automatic cloud backup is switched off. With a password a backup file is encrypted, and nobody can open it without that password. Without one it is plain JSON that you can always read, so keep it in a safe place.
 
 ## Offline first
 
-The database is the only source of truth. Screens watch it and update when it changes. Reminders are planned on the device, survive a restart of the phone and follow the clock to another time zone, even while the app is closed. A running focus session is stored with its end time, so it is right even if Android closed the app in between.
+The database is the only source of truth. Screens watch it and update when it changes. Reminders are planned on the device, survive a restart of the phone and follow the clock to another time zone, even while the app is closed. Once a day Vaelo also books due renewals and saves the automatic backup without being opened. A running focus session is stored with its end time, so it is right even if Android closed the app in between.
 
 ## Accessibility
 
@@ -199,9 +214,9 @@ cd android && ./gradlew :app:testDebugUnitTest
 flutter build apk --release
 ```
 
-The result is `build/app/outputs/apk/release/Vaelo-v1.3.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.) Add `--split-per-abi` for a smaller APK for each kind of phone.
+The result is `build/app/outputs/apk/release/Vaelo-v1.4.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.) It runs on phones and tablets with an ARM processor, which is all of them today. For an emulator on an Intel or AMD computer use a debug build. Add `--split-per-abi --target-platform android-arm,android-arm64` for a smaller APK for each kind of phone.
 
-Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.3.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
+Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.4.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
 
 ```bash
 keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
@@ -211,7 +226,7 @@ keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
 Copy `android/key.properties.example` to `android/key.properties`, fill in your values and build again. Keystores and `key.properties` are ignored by Git. Check the signature with:
 
 ```bash
-apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.3.0.apk
+apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.4.0.apk
 ```
 
 Keep the keystore and its password safe. Android accepts updates only if they are signed with the same key.

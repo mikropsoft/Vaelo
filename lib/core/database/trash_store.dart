@@ -30,6 +30,8 @@ class TrashStore implements TrashRepository {
     TrashKind.focus: 'focus_sessions',
     TrashKind.intention: 'weekly_intentions',
     TrashKind.category: 'categories',
+    TrashKind.account: 'accounts',
+    TrashKind.transfer: 'transfers',
   };
 
   /// Tags are kept by name, since unused ones disappear.
@@ -38,6 +40,7 @@ class TrashStore implements TrashRepository {
   final AppDatabase _db;
   final Clock _clock;
   final TagStore _tags;
+  late final _keys = _ForeignKeys._known[_db] ??= _ForeignKeys(_db);
 
   @override
   Stream<List<TrashItem>> watchAll() => _db.observe([
@@ -66,7 +69,10 @@ class TrashStore implements TrashRepository {
                 title: title,
                 content: jsonEncode({
                   'id': id,
-                  'tables': tables,
+                  'tables': {
+                    for (final MapEntry(:key, :value) in tables.entries)
+                      key: value.map(jsonRow).toList(),
+                  },
                   'links': links,
                   'tags': await _tagNames(kind, id),
                 }),
@@ -103,10 +109,12 @@ class TrashStore implements TrashRepository {
         };
         upgradeRows(tables, from: item.schema);
         for (final table in _db.allTables) {
-          for (final row in tables[table.actualTableName] ?? const <TableRow>[]) {
+          final rows = tables[table.actualTableName];
+          if (rows == null) continue;
+          for (final row in rows) {
             await _forgetLostParents(table.actualTableName, row);
-            await _db.insertRow(table.actualTableName, row);
           }
+          await _db.insertRows(table.actualTableName, rows);
         }
         for (final link in content['links'] as List<dynamic>) {
           final {'table': table, 'column': column, 'id': row, 'to': to} =
@@ -201,7 +209,7 @@ class TrashStore implements TrashRepository {
     for (final other in _db.allTables) {
       final name = other.actualTableName;
       if (_tagLinks.contains(name)) continue;
-      for (final key in await _foreignKeys(name)) {
+      for (final key in await _keys.of(name)) {
         if (key.parent != table) continue;
         for (final row in rows) {
           final found = await _db.rowsOf(name, column: key.column, value: row['id']);
@@ -219,20 +227,9 @@ class TrashStore implements TrashRepository {
     }
   }
 
-  Future<List<({String column, String parent, bool cascades})>> _foreignKeys(
-    String table,
-  ) async => [
-    for (final row in await _db.customSelect('PRAGMA foreign_key_list("$table")').get())
-      (
-        column: row.read<String>('from'),
-        parent: row.read<String>('table'),
-        cascades: row.read<String>('on_delete') == 'CASCADE',
-      ),
-  ];
-
   /// A category or goal may have been deleted in the meantime.
   Future<void> _forgetLostParents(String table, TableRow row) async {
-    for (final key in await _foreignKeys(table)) {
+    for (final key in await _keys.of(table)) {
       final parent = row[key.column];
       if (key.cascades || parent == null) continue;
       final found = await _db.rowsOf(key.parent, column: 'id', value: parent);
@@ -264,4 +261,26 @@ class TrashStore implements TrashRepository {
     DriftWrappedException(:final cause?) => _isConflict(cause),
     _ => false,
   };
+}
+
+typedef _ForeignKey = ({String column, String parent, bool cascades});
+
+/// Who points at whom. It cannot change while the app runs, so every table is
+/// only asked once.
+class _ForeignKeys {
+  _ForeignKeys(this._db);
+
+  static final _known = Expando<_ForeignKeys>();
+
+  final AppDatabase _db;
+  final _tables = <String, List<_ForeignKey>>{};
+
+  Future<List<_ForeignKey>> of(String table) async => _tables[table] ??= [
+    for (final row in await _db.customSelect('PRAGMA foreign_key_list("$table")').get())
+      (
+        column: row.read<String>('from'),
+        parent: row.read<String>('table'),
+        cascades: row.read<String>('on_delete') == 'CASCADE',
+      ),
+  ];
 }

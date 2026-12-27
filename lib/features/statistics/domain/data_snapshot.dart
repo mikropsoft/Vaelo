@@ -1,6 +1,7 @@
 import '../../../core/domain/day.dart';
 import '../../achievements/domain/experience.dart';
 import '../../calendar/domain/calendar_event.dart';
+import '../../finance/domain/account.dart';
 import '../../finance/domain/finance.dart';
 import '../../finance/domain/money_months.dart';
 import '../../focus/domain/focus.dart';
@@ -28,6 +29,8 @@ class DataSnapshot {
     this.entries = const [],
     this.subscriptions = const [],
     this.budgets = const [],
+    this.accounts = const [],
+    this.transfers = const [],
     this.events = const [],
     this.sessions = const [],
     this.journal = const [],
@@ -52,6 +55,8 @@ class DataSnapshot {
   final List<LedgerEntry> entries;
   final List<Subscription> subscriptions;
   final List<Budget> budgets;
+  final List<Account> accounts;
+  final List<Transfer> transfers;
   final List<CalendarEvent> events;
   final List<FocusSession> sessions;
   final List<JournalItem> journal;

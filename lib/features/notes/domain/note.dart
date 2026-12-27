@@ -1,5 +1,6 @@
-import '../../../core/domain/hue.dart';
+import 'dart:typed_data';
 
+import '../../../core/domain/hue.dart';
 import '../../tasks/domain/task.dart' show Tag;
 
 enum NoteKind { text, checklist }
@@ -56,16 +57,62 @@ class NoteCheck {
   final int sortOrder;
 }
 
+/// A picture in a note. What it shows is loaded on its own, see
+/// [NoteRepository.photo].
+class NotePhoto {
+  const NotePhoto({
+    required this.id,
+    required this.noteId,
+    required this.width,
+    required this.height,
+    required this.sortOrder,
+  });
+
+  final int id;
+  final int noteId;
+  final int width;
+  final int height;
+  final int sortOrder;
+
+  double get aspect => width / height;
+}
+
+/// A picture on its way into a note, already made smaller.
+class PhotoDraft {
+  const PhotoDraft({
+    required this.content,
+    required this.width,
+    required this.height,
+    this.sortOrder,
+  });
+  final Uint8List content;
+  final int width;
+  final int height;
+
+  /// Null for a place at the end.
+  final int? sortOrder;
+}
+
 class NoteItem {
-  const NoteItem({required this.note, this.checks = const [], this.tags = const []});
+  const NoteItem({
+    required this.note,
+    this.checks = const [],
+    this.tags = const [],
+    this.photos = const [],
+  });
+
+  /// Every photo makes the backups larger.
+  static const maxPhotos = 20;
 
   final Note note;
   final List<NoteCheck> checks;
   final List<Tag> tags;
+  final List<NotePhoto> photos;
 
   int get id => note.id;
 
   bool get isBlank =>
+      photos.isEmpty &&
       note.title.trim().isEmpty &&
       note.plainText.trim().isEmpty &&
       checks.every((c) => c.content.trim().isEmpty);
@@ -111,6 +158,23 @@ class NoteDraft {
     this.tags = const [],
   });
 
+  /// [note] as it is.
+  NoteDraft.of(NoteItem item)
+    : this(
+        id: item.id,
+        kind: item.note.kind,
+        title: item.note.title,
+        body: item.note.body,
+        plainText: item.note.plainText,
+        categoryId: item.note.categoryId,
+        hue: item.note.hue,
+        checks: [
+          for (final check in item.checks)
+            NoteCheckDraft(content: check.content, done: check.done),
+        ],
+        tags: [for (final tag in item.tags) tag.name],
+      );
+
   final int? id;
   final NoteKind kind;
   final String title;
@@ -144,6 +208,14 @@ abstract interface class NoteRepository {
 
   Future<int> save(NoteDraft draft);
   Future<void> setCheckDone(int checkId, {required bool done});
+
+  Future<NotePhoto> addPhoto(int noteId, PhotoDraft photo);
+
+  /// What a picture shows, or null if it is gone.
+  Future<Uint8List?> photo(int id);
+
+  /// Takes a picture out and returns what it takes to put it back.
+  Future<PhotoDraft?> removePhoto(int id);
   Future<void> setPinned(int id, {required bool pinned});
   Future<void> setFavorite(int id, {required bool favorite});
   Future<void> setArchived(int id, {required bool archived});

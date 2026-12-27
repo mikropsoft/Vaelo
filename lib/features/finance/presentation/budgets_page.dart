@@ -7,7 +7,6 @@ import '../../../core/providers/category_lookup.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
-import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
@@ -58,12 +57,8 @@ class BudgetsPage extends ConsumerWidget {
                 icon: VIcon.repeat,
                 label: l10n.financeCarryOver,
                 detail: l10n.financeCarryOverDetail,
-                trailing: VSwitch(
-                  value: months.carryOver,
-                  label: l10n.financeCarryOver,
-                  onChanged: (on) =>
-                      _keep(ref, MoneyMonths(startDay: months.startDay, carryOver: on)),
-                ),
+                value: _carryLabel(l10n, months.carryOver),
+                onTap: () => _pickCarryOver(context, ref, months),
               ),
             ],
           ),
@@ -94,6 +89,30 @@ class BudgetsPage extends ConsumerWidget {
 
   static String _startLabel(Formats fmt, int day) =>
       fmt.sentence(fmt.l10n.tasksRepeatMonthDay(fmt.number(day)));
+
+  static String _carryLabel(AppLocalizations l10n, CarryOver carryOver) => switch (carryOver) {
+    CarryOver.off => l10n.commonOff,
+    CarryOver.last => l10n.financeCarryLast,
+    CarryOver.all => l10n.financeCarryAll,
+  };
+
+  /// Whatever is chosen begins with what the last month has left over.
+  Future<void> _pickCarryOver(BuildContext context, WidgetRef ref, MoneyMonths months) async {
+    final l10n = context.l10n;
+    final picked = await pickOption<CarryOver>(
+      context,
+      title: l10n.financeCarryOver,
+      selected: months.carryOver,
+      options: [for (final way in CarryOver.values) PickOption(way, _carryLabel(l10n, way))],
+    );
+    final way = picked?.value;
+    if (way == null || way == months.carryOver) return;
+    if (months.carryOver == CarryOver.off) {
+      final last = months.of(ref.read(moneyMonthProvider).addMonths(-1));
+      await ref.read(financeRepositoryProvider).restartBudgets(last.start);
+    }
+    await _keep(ref, MoneyMonths(startDay: months.startDay, carryOver: way));
+  }
 
   static Future<void> _keep(WidgetRef ref, MoneyMonths months) =>
       ref.read(updateSettingsProvider)((s) => s.copyWith(moneyMonths: months));
@@ -141,10 +160,21 @@ class _BudgetSheetState extends ConsumerState<_BudgetSheet> {
     super.dispose();
   }
 
+  /// The new limit counts from this month. What is there from earlier stays.
   Future<void> _store(int? amount) async {
+    final month = ref.read(moneyMonthProvider);
+    final before = ref
+        .read(monthBudgetsProvider(month))
+        .where((status) => status.budget.categoryId == widget.categoryId)
+        .firstOrNull;
     await ref
         .read(financeRepositoryProvider)
-        .setBudget(categoryId: widget.categoryId, amount: amount);
+        .setBudget(
+          categoryId: widget.categoryId,
+          amount: amount,
+          since: ref.read(moneyMonthsProvider).of(month).start,
+          carried: before?.carried ?? 0,
+        );
     if (mounted) Navigator.of(context).pop();
   }
 

@@ -1,13 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/app/dock.dart';
 import 'package:vaelo/app/reminder_actions.dart';
+import 'package:vaelo/app/router.dart';
+import 'package:vaelo/core/domain/day.dart';
+import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/core/notifications/planned_reminder.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/widgets/controls.dart';
 import 'package:vaelo/features/achievements/presentation/unlock_watcher.dart';
+import 'package:vaelo/features/dashboard/presentation/today_page.dart';
 import 'package:vaelo/features/focus/domain/focus.dart';
 import 'package:vaelo/features/focus/presentation/focus_controller.dart';
+import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/review/presentation/review_notes.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 
@@ -228,6 +234,38 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('time spent on a habit counts for it', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    final repository = app.container.read(habitRepositoryProvider);
+    final id = await tester.runAsync(
+      () => repository.save(
+        HabitDraft(
+          name: 'Practice piano',
+          hue: Hue.leaf,
+          icon: 'music',
+          targetCount: 30,
+          focusMinutes: true,
+          startDay: Day(2026, 7, 1),
+        ),
+      ),
+    );
+    await app.go('/focus?habit=$id');
+    expect(find.text('Practice piano'), findsOneWidget);
+    await app.tap(find.text('Start focusing'));
+    int count() => app.container
+        .read(snapshotProvider)
+        .value!
+        .activeHabits
+        .single
+        .countOn(Day(2026, 7, 22));
+    app.now = _now.add(const Duration(minutes: 25, seconds: 2));
+    await tester.runAsync(app.container.read(focusControllerProvider).settle);
+    await app.dismissCelebrations();
+    expect(count(), 25);
+    expect(app.container.read(sessionsProvider).value!.single.habitId, id);
+    await app.stop();
+  });
+
   testWidgets('the screen stays on only while the timer runs in front', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     await app.go('/focus');
@@ -324,6 +362,14 @@ void main() {
     app.gateway.onOpen!('/finance/subscriptions');
     await app.settle();
     expect(find.text('Climbing gym'), findsOneWidget);
+
+    // The summary of the day leads to the tab, not to a second one above it.
+    app.gateway.onOpen!('/');
+    await app.settle();
+    expect(find.text('Climbing gym'), findsNothing);
+    expect(find.byType(TodayPage, skipOffstage: false), findsOneWidget);
+    expect(find.byType(Dock).hitTestable(), findsOneWidget);
+    expect(app.container.read(routerProvider).canPop(), isFalse);
     await app.stop();
   });
 }

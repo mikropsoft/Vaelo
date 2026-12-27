@@ -6,7 +6,7 @@ import android.os.FileObserver
 /**
  * Redraws the widgets and sets the alarm of the focus timer whenever Dart has
  * put a new file in place. A button on a reminder does that without any window,
- * so nobody else could pass it on.
+ * so nobody else could pass it on. Also makes sure that the daily care is planned.
  */
 class VaeloApplication : Application() {
     private lateinit var observer: FileObserver
@@ -23,5 +23,6 @@ class VaeloApplication : Application() {
             }
         }
         observer.startWatching()
+        DailyCare.plan(this)
     }
 }

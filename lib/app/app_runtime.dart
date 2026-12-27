@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/domain/day.dart';
 import '../core/icons/icon_view.dart';
 import '../core/l10n/l10n.dart';
 import '../core/notifications/planned_reminder.dart';
@@ -20,6 +19,7 @@ import 'budget_watch.dart';
 import 'home_widget.dart';
 import 'reminder_actions.dart';
 import 'router.dart';
+import 'upkeep.dart';
 
 /// Keeps the background helpers alive and tells them when the app returns to
 /// the foreground or a new day begins.
@@ -95,11 +95,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
       await ref.read(systemBridgeProvider).initialize(onOpen: _enter, onShare: _receive);
     });
     await _bookRenewals();
-    await _guard('emptying the trash', () async {
-      await ref.read(trashRepositoryProvider).dropOld();
-      await ref.read(backupServiceProvider).dropOldSafetyCopy();
-      await ref.read(asideVaultsProvider).dropOld();
-    });
+    await _guard('emptying the trash', () => ref.read(upkeepProvider).tidyUp());
     await _guard('reading the data version', () async => _dataVersion = await _version());
     _backUpSoon();
   }
@@ -116,12 +112,8 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
   }
 
   Future<void> _backUp() async {
-    final before = await ref.read(autoBackupProvider.future);
-    if (before == null || !mounted || !ref.read(settingsProvider).onboarded) return;
-    final today = Day.of(ref.read(clockProvider)());
-    final result = await ref.read(autoBackupProvider.notifier).run();
-    // Once a day is enough to be told that it does not work.
-    if (result != AutoBackupResult.failed || before.failedDay == today || !mounted) return;
+    if (await ref.read(upkeepProvider).backUp() != AutoBackupResult.failed || !mounted) return;
+    if (!await ref.read(autoBackupProvider.notifier).mayTell() || !mounted) return;
     final page = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
     if (page == null || !page.mounted) return;
     final lost = ref.read(autoBackupProvider).value?.lost ?? false;
@@ -131,7 +123,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
 
   void _open(String route) {
     if (mounted && ref.read(settingsProvider).onboarded) {
-      ref.read(routerProvider).push(route);
+      ref.read(routerProvider).open(route);
     }
   }
 
@@ -152,11 +144,9 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     if (page != null) unawaited(receiveSharedText(page, ref, text.trim()));
   }
 
-  void _answer(ReminderAction action, PlannedReminder? reminder) => unawaited(
-    _guard(
-      'answering a reminder',
-      () => ref.read(reminderActionsProvider).run(action, reminder),
-    ),
+  Future<void> _answer(ReminderAction action, PlannedReminder? reminder) => _guard(
+    'answering a reminder',
+    () => ref.read(reminderActionsProvider).run(action, reminder),
   );
 
   /// Changes when something other than the running app has written, such as a
@@ -173,9 +163,8 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     db.markTablesUpdated(db.allTables);
   }
 
-  Future<void> _bookRenewals() => _guard('booking renewals', () async {
-    await ref.read(financeRepositoryProvider).bookDueRenewals();
-  });
+  Future<void> _bookRenewals() =>
+      _guard('booking renewals', () => ref.read(upkeepProvider).bookRenewals());
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {

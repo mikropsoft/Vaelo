@@ -91,6 +91,31 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('dark can be pure black', (tester) async {
+    final app = await AppHarness.start(
+      tester,
+      now: _now,
+      settings: const AppSettings(onboarded: true, theme: ThemeChoice.dark),
+    );
+    VaeloColors shown() =>
+        tester.element(find.byType(CustomScrollView).hitTestable().last).colors;
+    await app.go('/settings');
+    expect(shown().base, isNot(const Color(0xFF000000)));
+    await app.scrollTo(find.text('Pure black'));
+    await app.tap(find.bySemanticsLabel('Pure black').last);
+    expect((shown().base, shown().glow), (const Color(0xFF000000), 0));
+    await app.restart();
+    expect(shown().base, const Color(0xFF000000));
+    await tester.runAsync(
+      () async => app.container.read(updateSettingsProvider)(
+        (s) => s.copyWith(theme: ThemeChoice.light),
+      ),
+    );
+    await app.settle();
+    expect(shown().base, isNot(const Color(0xFF000000)), reason: 'light stays light');
+    await app.stop();
+  });
+
   testWidgets('a badge is celebrated once and never again', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     final tasks = app.container.read(taskRepositoryProvider);

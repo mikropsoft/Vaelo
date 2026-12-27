@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
@@ -9,6 +10,7 @@ import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/task.dart';
+import 'task_editor.dart';
 
 /// Completes or reopens a task and offers to undo it.
 Future<void> toggleTask(BuildContext context, WidgetRef ref, Task task) async {
@@ -28,6 +30,15 @@ Future<void> toggleTask(BuildContext context, WidgetRef ref, Task task) async {
     actionLabel: l10n.commonUndo,
     onAction: () => repository.setDone(task.id, done: false),
   );
+}
+
+/// Opens the editor with a new task like [item], and shows it once it is saved.
+Future<void> duplicateTask(BuildContext context, WidgetRef ref, TaskItem item) async {
+  final id = await showTaskEditor(
+    context,
+    draft: TaskDraft.copyOf(item, today: ref.read(todayProvider)),
+  );
+  if (id != null && context.mounted) context.pushReplacement('/tasks/$id');
 }
 
 Future<void> postponeTask(BuildContext context, WidgetRef ref, Task task) async {

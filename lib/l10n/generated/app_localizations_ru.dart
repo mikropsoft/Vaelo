@@ -46,6 +46,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonAdd => 'Добавить';
 
   @override
+  String get tasksDuplicate => 'Дублировать';
+
+  @override
   String get commonNone => 'Нет';
 
   @override
@@ -648,6 +651,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notifySummaryTitle => 'Ваш день';
 
   @override
+  String get notifyHidden => 'Откройте Vaelo, чтобы увидеть.';
+
+  @override
   String get tasksTitle => 'Задачи';
 
   @override
@@ -673,6 +679,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Добавить задачу';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Пишите время вроде $time, #слово для метки или !, !! и !!! для приоритета';
+  }
 
   @override
   String get tasksNew => 'Новая задача';
@@ -1129,6 +1140,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Заполнить до цели';
+
+  @override
+  String get habitsFocusMinutes => 'Фокус считается в минутах';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Сеанс фокуса добавляет свои минуты. Иначе он считается один раз.';
 
   @override
   String get habitsFieldStart => 'Дата начала';
@@ -1676,6 +1694,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notesSaveAs => 'Сохранить как файл';
 
   @override
+  String get notesPhotosAdd => 'Добавить фото';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Фото $number из $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Фото удалено';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'В заметке помещается до $count фото';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Не удалось добавить фото';
+
+  @override
   String get notesFormatQuote => 'Цитата';
 
   @override
@@ -1724,6 +1761,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Включая $amount с прошлых месяцев';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount сверх бюджета';
   }
@@ -1768,6 +1810,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'То, что осталось от бюджета в прошлом месяце, добавляется к этому.';
+
+  @override
+  String get financeCarryLast => 'Только с прошлого месяца';
+
+  @override
+  String get financeCarryAll => 'Копится каждый месяц';
 
   @override
   String financeBudgetField(String name) {
@@ -1838,6 +1886,180 @@ class AppLocalizationsRu extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Продления, которые ещё будут в этом месяце: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Счета';
+
+  @override
+  String get accountsField => 'Счёт';
+
+  @override
+  String get accountsNone => 'Без счёта';
+
+  @override
+  String get accountsNew => 'Новый счёт';
+
+  @override
+  String get accountsEdit => 'Изменить счёт';
+
+  @override
+  String get accountsTotal => 'Все счета вместе';
+
+  @override
+  String get accountsBalance => 'Баланс';
+
+  @override
+  String get accountsEmptyTitle => 'Где лежат ваши деньги';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Добавьте банковские счета, карты и наличные, чтобы видеть, сколько на них.';
+
+  @override
+  String get accountsNameHint => 'Например, Расчётный счёт';
+
+  @override
+  String get accountsOpening => 'Сколько было в начале';
+
+  @override
+  String get accountsOpeningDetail => 'До первой записи, которую вы добавите в Vaelo.';
+
+  @override
+  String get accountsHas => 'Деньги';
+
+  @override
+  String get accountsOwes => 'Долг';
+
+  @override
+  String get accountsGone => 'Удалённый счёт';
+
+  @override
+  String get accountsNoMoves =>
+      'Здесь появится всё, что списано с этого счёта или пришло на него.';
+
+  @override
+  String get accountsDeleteTitle => 'Удалить этот счёт?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'Его записи останутся, но не будут относиться ни к какому счёту.';
+
+  @override
+  String get transfersTitle => 'Переводы';
+
+  @override
+  String get transferNew => 'Перевести деньги';
+
+  @override
+  String get transferEdit => 'Изменить перевод';
+
+  @override
+  String get transferFrom => 'Откуда';
+
+  @override
+  String get transferTo => 'Куда';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Со счёта $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'На счёт $name';
+  }
+
+  @override
+  String get transferSame => 'Выберите два разных счёта';
+
+  @override
+  String get transferNote => 'Перевод не считается ни доходом, ни расходом.';
+
+  @override
+  String get transferDeleteTitle => 'Удалить этот перевод?';
+
+  @override
+  String get statementTitle => 'Банковская выписка';
+
+  @override
+  String get statementImport => 'Импорт банковской выписки';
+
+  @override
+  String get statementImportDetail => 'Добавляет платежи из файла CSV вашего банка';
+
+  @override
+  String get statementEmpty => 'Платежи не найдены. Выберите файл CSV вашего банка.';
+
+  @override
+  String get statementNothing => 'С этими столбцами платежей нет';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count нового платежа',
+      many: '$count новых платежей',
+      few: '$count новых платежа',
+      one: '$count новый платёж',
+      zero: 'Новых платежей нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count платежа уже есть в Vaelo и будут пропущены.',
+      many: '$count платежей уже есть в Vaelo и будут пропущены.',
+      few: '$count платежа уже есть в Vaelo и будут пропущены.',
+      one: '$count платёж уже есть в Vaelo и будет пропущен.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено $count платежа',
+      many: 'Добавлено $count платежей',
+      few: 'Добавлено $count платежа',
+      one: 'Добавлен $count платёж',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Столбцы в файле';
+
+  @override
+  String statementColumn(String number) {
+    return 'Столбец $number';
+  }
+
+  @override
+  String get statementOrder => 'Порядок в дате';
+
+  @override
+  String get statementDayFirst => 'День, затем месяц';
+
+  @override
+  String get statementMonthFirst => 'Месяц, затем день';
+
+  @override
+  String get statementIncome => 'Отдельный столбец для доходов';
+
+  @override
+  String get statementPlus => 'Суммы без минуса';
 
   @override
   String get subsTitle => 'Подписки';
@@ -1985,6 +2207,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Неделя';
+
+  @override
+  String get calendarDay => 'День';
+
+  @override
+  String get calendarPreviousDay => 'Предыдущий день';
+
+  @override
+  String get calendarNextDay => 'Следующий день';
 
   @override
   String get calendarNewEvent => 'Новое событие';
@@ -3497,6 +3728,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsThemeDark => 'Тёмное';
 
   @override
+  String get settingsPureBlack => 'Чисто чёрное';
+
+  @override
+  String get settingsPureBlackDetail => 'Экономит заряд на экранах OLED';
+
+  @override
   String get settingsReducedEffects => 'Меньше эффектов';
 
   @override
@@ -3587,6 +3824,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Там показывается пустая карточка. В Android 12 и старше это запрещает и снимки экрана.';
+
+  @override
+  String get settingsHideTitles => 'Скрывать названия в напоминаниях';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Уведомления говорят только, что что-то пора сделать, но не что.';
 
   @override
   String get settingsPromise => 'Как защищены ваши данные';
@@ -3738,6 +3982,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dataExportPages => 'Файлы PDF или текстовые файлы';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Без фотографий. Отдельную заметку можно сохранить вместе с её фото.';
 
   @override
   String get exportFormat => 'Сохранить как';
@@ -4602,6 +4850,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Журнал о дизайне';
+
+  @override
+  String get sampleAccountBank => 'Расчётный счёт';
+
+  @override
+  String get sampleAccountCash => 'Наличные';
+
+  @override
+  String get sampleAccountSavings => 'Сбережения';
 
   @override
   String get sampleEventDinner => 'Ужин с Майей';

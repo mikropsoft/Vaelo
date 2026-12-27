@@ -81,6 +81,7 @@ class _Frame extends ConsumerWidget {
       child: AnimatedVaeloTheme(
         brightness: brightness,
         aura: settings.aura,
+        pureBlack: settings.pureBlack,
         script: Script.of(Localizations.localeOf(context)),
         reducedEffects: settings.reducedEffects,
         child: FormatScope(

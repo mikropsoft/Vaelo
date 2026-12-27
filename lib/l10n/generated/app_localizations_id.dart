@@ -46,6 +46,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonAdd => 'Tambah';
 
   @override
+  String get tasksDuplicate => 'Duplikat';
+
+  @override
   String get commonNone => 'Tidak ada';
 
   @override
@@ -635,6 +638,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get notifySummaryTitle => 'Harimu';
 
   @override
+  String get notifyHidden => 'Buka Vaelo untuk melihatnya.';
+
+  @override
   String get tasksTitle => 'Tugas';
 
   @override
@@ -660,6 +666,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Tambah tugas';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Tulis jam seperti $time, #kata untuk tag, atau !, !! dan !!! untuk prioritas';
+  }
 
   @override
   String get tasksNew => 'Tugas baru';
@@ -1059,6 +1070,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Penuhi sampai target';
+
+  @override
+  String get habitsFocusMinutes => 'Fokus dihitung dalam menit';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Sesi fokus menambahkan menitnya. Jika tidak, dihitung sekali.';
 
   @override
   String get habitsFieldStart => 'Tanggal mulai';
@@ -1584,6 +1602,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get notesSaveAs => 'Simpan sebagai file';
 
   @override
+  String get notesPhotosAdd => 'Tambah foto';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Foto $number dari $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Foto dihapus';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Satu catatan memuat hingga $count foto';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Foto tidak dapat ditambahkan';
+
+  @override
   String get notesFormatQuote => 'Kutipan';
 
   @override
@@ -1632,6 +1669,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Termasuk $amount sisa bulan-bulan sebelumnya';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount melebihi anggaran';
   }
@@ -1675,6 +1717,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financeCarryOverDetail => 'Sisa anggaran bulan lalu ditambahkan ke bulan ini.';
+
+  @override
+  String get financeCarryLast => 'Hanya dari bulan lalu';
+
+  @override
+  String get financeCarryAll => 'Terkumpul setiap bulan';
 
   @override
   String financeBudgetField(String name) {
@@ -1746,6 +1794,170 @@ class AppLocalizationsId extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Perpanjangan yang masih akan datang bulan ini: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Rekening';
+
+  @override
+  String get accountsField => 'Rekening';
+
+  @override
+  String get accountsNone => 'Tanpa rekening';
+
+  @override
+  String get accountsNew => 'Rekening baru';
+
+  @override
+  String get accountsEdit => 'Edit rekening';
+
+  @override
+  String get accountsTotal => 'Semua rekening digabung';
+
+  @override
+  String get accountsBalance => 'Saldo';
+
+  @override
+  String get accountsEmptyTitle => 'Di mana uangmu berada';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Tambahkan rekening bank, kartu, dan uang tunai untuk melihat isinya.';
+
+  @override
+  String get accountsNameHint => 'Misalnya Rekening utama';
+
+  @override
+  String get accountsOpening => 'Isinya di awal';
+
+  @override
+  String get accountsOpeningDetail => 'Sebelum catatan pertama yang kamu tambahkan di Vaelo.';
+
+  @override
+  String get accountsHas => 'Uang';
+
+  @override
+  String get accountsOwes => 'Utang';
+
+  @override
+  String get accountsGone => 'Rekening dihapus';
+
+  @override
+  String get accountsNoMoves => 'Yang keluar dari atau masuk ke rekening ini muncul di sini.';
+
+  @override
+  String get accountsDeleteTitle => 'Hapus rekening ini?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'Catatannya tetap ada, tetapi tidak lagi milik rekening mana pun.';
+
+  @override
+  String get transfersTitle => 'Transfer';
+
+  @override
+  String get transferNew => 'Transfer uang';
+
+  @override
+  String get transferEdit => 'Edit transfer';
+
+  @override
+  String get transferFrom => 'Dari';
+
+  @override
+  String get transferTo => 'Ke';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from ke $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Dari $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Ke $name';
+  }
+
+  @override
+  String get transferSame => 'Pilih dua rekening yang berbeda';
+
+  @override
+  String get transferNote => 'Transfer tidak dihitung sebagai pemasukan maupun pengeluaran.';
+
+  @override
+  String get transferDeleteTitle => 'Hapus transfer ini?';
+
+  @override
+  String get statementTitle => 'Rekening koran';
+
+  @override
+  String get statementImport => 'Impor rekening koran';
+
+  @override
+  String get statementImportDetail => 'Menambahkan pembayaran dari file CSV bankmu';
+
+  @override
+  String get statementEmpty => 'Pembayaran tidak ditemukan. Pilih file CSV dari bankmu.';
+
+  @override
+  String get statementNothing => 'Tidak ada pembayaran dengan kolom ini';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pembayaran baru',
+      zero: 'Tidak ada pembayaran baru',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pembayaran sudah ada di Vaelo dan dilewati.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pembayaran ditambahkan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Kolom dalam file';
+
+  @override
+  String statementColumn(String number) {
+    return 'Kolom $number';
+  }
+
+  @override
+  String get statementOrder => 'Urutan dalam tanggal';
+
+  @override
+  String get statementDayFirst => 'Hari, lalu bulan';
+
+  @override
+  String get statementMonthFirst => 'Bulan, lalu hari';
+
+  @override
+  String get statementIncome => 'Kolom terpisah untuk pemasukan';
+
+  @override
+  String get statementPlus => 'Jumlah tanpa tanda minus';
 
   @override
   String get subsTitle => 'Langganan';
@@ -1891,6 +2103,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Minggu';
+
+  @override
+  String get calendarDay => 'Hari';
+
+  @override
+  String get calendarPreviousDay => 'Hari sebelumnya';
+
+  @override
+  String get calendarNextDay => 'Hari berikutnya';
 
   @override
   String get calendarNewEvent => 'Acara baru';
@@ -3364,6 +3585,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsThemeDark => 'Gelap';
 
   @override
+  String get settingsPureBlack => 'Hitam pekat';
+
+  @override
+  String get settingsPureBlackDetail => 'Menghemat baterai di layar OLED';
+
+  @override
   String get settingsReducedEffects => 'Kurangi efek';
 
   @override
@@ -3453,6 +3680,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Menampilkan kartu kosong di sana. Di Android 12 dan yang lebih lama, tangkapan layar juga diblokir.';
+
+  @override
+  String get settingsHideTitles => 'Sembunyikan judul di pengingat';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Notifikasi hanya memberi tahu ada yang harus dikerjakan, bukan apa.';
 
   @override
   String get settingsPromise => 'Cara datamu dilindungi';
@@ -3598,6 +3832,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dataExportPages => 'File PDF atau teks';
+
+  @override
+  String get dataExportNotesPhotos => 'Tanpa foto. Satu catatan bisa disimpan bersama fotonya.';
 
   @override
   String get exportFormat => 'Simpan sebagai';
@@ -4439,6 +4676,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Majalah desain';
+
+  @override
+  String get sampleAccountBank => 'Rekening utama';
+
+  @override
+  String get sampleAccountCash => 'Tunai';
+
+  @override
+  String get sampleAccountSavings => 'Tabungan';
 
   @override
   String get sampleEventDinner => 'Makan malam dengan Maya';

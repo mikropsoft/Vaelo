@@ -28,6 +28,7 @@ import '../../calendar/domain/ics.dart';
 import '../../export/domain/paper.dart';
 import '../../export/domain/written_pages.dart';
 import '../../export/presentation/save_pages.dart';
+import '../../finance/presentation/statement_sheet.dart';
 import '../../onboarding/data/sample_store.dart';
 import '../../statistics/domain/data_snapshot.dart';
 import '../data/auto_backup.dart';
@@ -492,6 +493,12 @@ class _DataPageState extends ConsumerState<DataPage> {
               FormRow(
                 icon: VIcon.notes,
                 label: l10n.moduleNotes,
+                detail:
+                    (ref.watch(notesProvider).value ?? const []).any(
+                      (item) => item.photos.isNotEmpty,
+                    )
+                    ? l10n.dataExportNotesPhotos
+                    : null,
                 onTap: _busy
                     ? null
                     : () => _exportPages('notes', (pages, data) => pages.notes(data.notes)),
@@ -506,6 +513,20 @@ class _DataPageState extends ConsumerState<DataPage> {
                         (pages, data) =>
                             pages.journal(data.journal.sortedBy((item) => item.entry.day)),
                       ),
+              ),
+            ],
+          ),
+        ),
+        PageBox(
+          top: 24,
+          child: FormGroup(
+            title: l10n.moduleFinance,
+            children: [
+              FormRow(
+                icon: VIcon.download,
+                label: l10n.statementImport,
+                detail: l10n.statementImportDetail,
+                onTap: _busy ? null : () => importStatement(context, ref),
               ),
             ],
           ),

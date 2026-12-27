@@ -46,6 +46,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get commonAdd => 'Lisää';
 
   @override
+  String get tasksDuplicate => 'Monista';
+
+  @override
   String get commonNone => 'Ei mitään';
 
   @override
@@ -638,6 +641,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notifySummaryTitle => 'Päiväsi';
 
   @override
+  String get notifyHidden => 'Avaa Vaelo, niin näet sen.';
+
+  @override
   String get tasksTitle => 'Tehtävät';
 
   @override
@@ -663,6 +669,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Lisää tehtävä';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Kirjoita kellonaika kuten $time, #sana tunnisteeksi tai !, !! ja !!! tärkeydeksi';
+  }
 
   @override
   String get tasksNew => 'Uusi tehtävä';
@@ -1065,6 +1076,13 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Täytä tavoitteeseen asti';
+
+  @override
+  String get habitsFocusMinutes => 'Keskittyminen lasketaan minuutteina';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Keskittymisjakso lisää minuuttinsa. Muuten se lasketaan kerran.';
 
   @override
   String get habitsFieldStart => 'Alkamispäivä';
@@ -1597,6 +1615,25 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notesSaveAs => 'Tallenna tiedostona';
 
   @override
+  String get notesPhotosAdd => 'Lisää kuvia';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Kuva $number/$count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Kuva poistettu';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Muistioon mahtuu $count kuvaa';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Kuvia ei voitu lisätä';
+
+  @override
   String get notesFormatQuote => 'Lainaus';
 
   @override
@@ -1645,6 +1682,11 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Sisältää $amount aiemmilta kuukausilta';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount yli budjetin';
   }
@@ -1689,6 +1731,12 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Mitä budjetista jäi viime kuussa, lisätään tähän kuuhun.';
+
+  @override
+  String get financeCarryLast => 'Vain viime kuulta';
+
+  @override
+  String get financeCarryAll => 'Kertyy joka kuukausi';
 
   @override
   String financeBudgetField(String name) {
@@ -1760,6 +1808,173 @@ class AppLocalizationsFi extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Tässä kuussa vielä uusiutuu: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Tilit';
+
+  @override
+  String get accountsField => 'Tili';
+
+  @override
+  String get accountsNone => 'Ei tiliä';
+
+  @override
+  String get accountsNew => 'Uusi tili';
+
+  @override
+  String get accountsEdit => 'Muokkaa tiliä';
+
+  @override
+  String get accountsTotal => 'Kaikki tilit yhteensä';
+
+  @override
+  String get accountsBalance => 'Saldo';
+
+  @override
+  String get accountsEmptyTitle => 'Missä rahasi ovat';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Lisää pankkitilit, kortit ja käteinen, niin näet, paljonko niillä on.';
+
+  @override
+  String get accountsNameHint => 'Esimerkiksi Käyttötili';
+
+  @override
+  String get accountsOpening => 'Paljonko tilillä oli alussa';
+
+  @override
+  String get accountsOpeningDetail => 'Ennen ensimmäistä kirjausta, jonka lisäät Vaeloon.';
+
+  @override
+  String get accountsHas => 'Rahaa';
+
+  @override
+  String get accountsOwes => 'Velkaa';
+
+  @override
+  String get accountsGone => 'Poistettu tili';
+
+  @override
+  String get accountsNoMoves => 'Tililtä maksetut ja tilille tulleet rahat näkyvät täällä.';
+
+  @override
+  String get accountsDeleteTitle => 'Poistetaanko tämä tili?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'Kirjaukset säilyvät, mutta eivät kuulu enää millekään tilille.';
+
+  @override
+  String get transfersTitle => 'Siirrot';
+
+  @override
+  String get transferNew => 'Siirrä rahaa';
+
+  @override
+  String get transferEdit => 'Muokkaa siirtoa';
+
+  @override
+  String get transferFrom => 'Mistä';
+
+  @override
+  String get transferTo => 'Mihin';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Tililtä $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Tilille $name';
+  }
+
+  @override
+  String get transferSame => 'Valitse kaksi eri tiliä';
+
+  @override
+  String get transferNote => 'Siirto ei ole tulo eikä meno.';
+
+  @override
+  String get transferDeleteTitle => 'Poistetaanko tämä siirto?';
+
+  @override
+  String get statementTitle => 'Tiliote';
+
+  @override
+  String get statementImport => 'Tuo tiliote';
+
+  @override
+  String get statementImportDetail => 'Lisää maksut pankkisi CSV-tiedostosta';
+
+  @override
+  String get statementEmpty => 'Maksuja ei löytynyt. Valitse pankkisi CSV-tiedosto.';
+
+  @override
+  String get statementNothing => 'Näillä sarakkeilla ei löydy maksuja';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uutta maksua',
+      one: '$count uusi maksu',
+      zero: 'Ei uusia maksuja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maksua on jo Vaelossa, ja ne ohitetaan.',
+      one: '$count maksu on jo Vaelossa, ja se ohitetaan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count maksua lisätty',
+      one: '$count maksu lisätty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Tiedoston sarakkeet';
+
+  @override
+  String statementColumn(String number) {
+    return 'Sarake $number';
+  }
+
+  @override
+  String get statementOrder => 'Päiväyksen järjestys';
+
+  @override
+  String get statementDayFirst => 'Päivä, sitten kuukausi';
+
+  @override
+  String get statementMonthFirst => 'Kuukausi, sitten päivä';
+
+  @override
+  String get statementIncome => 'Tuloille oma sarake';
+
+  @override
+  String get statementPlus => 'Summat ilman miinusta';
 
   @override
   String get subsTitle => 'Tilaukset';
@@ -1905,6 +2120,15 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Viikko';
+
+  @override
+  String get calendarDay => 'Päivä';
+
+  @override
+  String get calendarPreviousDay => 'Edellinen päivä';
+
+  @override
+  String get calendarNextDay => 'Seuraava päivä';
 
   @override
   String get calendarNewEvent => 'Uusi tapahtuma';
@@ -3388,6 +3612,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsThemeDark => 'Tumma';
 
   @override
+  String get settingsPureBlack => 'Täysin musta';
+
+  @override
+  String get settingsPureBlackDetail => 'Säästää virtaa OLED-näytöillä';
+
+  @override
   String get settingsReducedEffects => 'Vähennä tehosteita';
 
   @override
@@ -3478,6 +3708,13 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Näyttää siellä tyhjän kortin. Android 12:ssa ja vanhemmissa estää myös kuvakaappaukset.';
+
+  @override
+  String get settingsHideTitles => 'Piilota otsikot muistutuksissa';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Ilmoitukset kertovat vain, että jokin odottaa, eivät mikä.';
 
   @override
   String get settingsPromise => 'Näin tietosi on suojattu';
@@ -3629,6 +3866,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF- tai tekstitiedostot';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Ilman kuvia. Yksittäisen muistion voi tallentaa kuvineen.';
 
   @override
   String get exportFormat => 'Tallennusmuoto';
@@ -4483,6 +4724,15 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Muotoilulehti';
+
+  @override
+  String get sampleAccountBank => 'Käyttötili';
+
+  @override
+  String get sampleAccountCash => 'Käteinen';
+
+  @override
+  String get sampleAccountSavings => 'Säästöt';
 
   @override
   String get sampleEventDinner => 'Illallinen Mayan kanssa';

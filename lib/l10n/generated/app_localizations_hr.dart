@@ -46,6 +46,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get commonAdd => 'Dodaj';
 
   @override
+  String get tasksDuplicate => 'Dupliciraj';
+
+  @override
   String get commonNone => 'Nema';
 
   @override
@@ -640,6 +643,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get notifySummaryTitle => 'Tvoj dan';
 
   @override
+  String get notifyHidden => 'Otvori Vaelo da vidiš.';
+
+  @override
   String get tasksTitle => 'Zadaci';
 
   @override
@@ -665,6 +671,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Dodaj zadatak';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Napiši vrijeme kao $time, #riječ za oznaku ili !, !! i !!! za prioritet';
+  }
 
   @override
   String get tasksNew => 'Novi zadatak';
@@ -1106,6 +1117,13 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Dopuni do cilja';
+
+  @override
+  String get habitsFocusMinutes => 'Fokus se broji u minutama';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Sesija fokusa dodaje svoje minute. Inače se broji jednom.';
 
   @override
   String get habitsFieldStart => 'Datum početka';
@@ -1644,6 +1662,25 @@ class AppLocalizationsHr extends AppLocalizations {
   String get notesSaveAs => 'Spremi kao datoteku';
 
   @override
+  String get notesPhotosAdd => 'Dodaj fotografije';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Fotografija $number od $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Fotografija je izbrisana';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'U bilješku stane do $count fotografija';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Fotografije se nisu mogle dodati';
+
+  @override
   String get notesFormatQuote => 'Citat';
 
   @override
@@ -1692,6 +1729,11 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Uključuje $amount od ranijih mjeseci';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount iznad proračuna';
   }
@@ -1736,6 +1778,12 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Što je prošli mjesec ostalo od proračuna, dodaje se ovom mjesecu.';
+
+  @override
+  String get financeCarryLast => 'Samo od prošlog mjeseca';
+
+  @override
+  String get financeCarryAll => 'Zbraja se svaki mjesec';
 
   @override
   String financeBudgetField(String name) {
@@ -1806,6 +1854,177 @@ class AppLocalizationsHr extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Obnove koje još dolaze ovaj mjesec: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Računi';
+
+  @override
+  String get accountsField => 'Račun';
+
+  @override
+  String get accountsNone => 'Bez računa';
+
+  @override
+  String get accountsNew => 'Novi račun';
+
+  @override
+  String get accountsEdit => 'Uredi račun';
+
+  @override
+  String get accountsTotal => 'Svi računi zajedno';
+
+  @override
+  String get accountsBalance => 'Stanje';
+
+  @override
+  String get accountsEmptyTitle => 'Gdje je tvoj novac';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Dodaj bankovne račune, kartice i gotovinu da vidiš koliko je na njima.';
+
+  @override
+  String get accountsNameHint => 'Na primjer Tekući račun';
+
+  @override
+  String get accountsOpening => 'Koliko je bilo na početku';
+
+  @override
+  String get accountsOpeningDetail => 'Prije prvog unosa koji dodaš u aplikaciju Vaelo.';
+
+  @override
+  String get accountsHas => 'Novac';
+
+  @override
+  String get accountsOwes => 'Dug';
+
+  @override
+  String get accountsGone => 'Izbrisani račun';
+
+  @override
+  String get accountsNoMoves =>
+      'Ovdje se prikazuje što odlazi s ovog računa ili dolazi na njega.';
+
+  @override
+  String get accountsDeleteTitle => 'Izbrisati ovaj račun?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'Njegovi unosi ostaju, ali više ne pripadaju nijednom računu.';
+
+  @override
+  String get transfersTitle => 'Prijenosi';
+
+  @override
+  String get transferNew => 'Prenesi novac';
+
+  @override
+  String get transferEdit => 'Uredi prijenos';
+
+  @override
+  String get transferFrom => 'S računa';
+
+  @override
+  String get transferTo => 'Na račun';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'S računa $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Na račun $name';
+  }
+
+  @override
+  String get transferSame => 'Odaberi dva različita računa';
+
+  @override
+  String get transferNote => 'Prijenos se ne broji ni kao prihod ni kao trošak.';
+
+  @override
+  String get transferDeleteTitle => 'Izbrisati ovaj prijenos?';
+
+  @override
+  String get statementTitle => 'Bankovni izvadak';
+
+  @override
+  String get statementImport => 'Uvezi bankovni izvadak';
+
+  @override
+  String get statementImportDetail => 'Dodaje plaćanja iz CSV datoteke tvoje banke';
+
+  @override
+  String get statementEmpty => 'Nema pronađenih plaćanja. Odaberi CSV datoteku svoje banke.';
+
+  @override
+  String get statementNothing => 'Nema plaćanja s ovim stupcima';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novih plaćanja',
+      few: '$count nova plaćanja',
+      one: '$count novo plaćanje',
+      zero: 'Nema novih plaćanja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plaćanja već je u aplikaciji Vaelo i preskače se.',
+      few: '$count plaćanja već su u aplikaciji Vaelo i preskaču se.',
+      one: '$count plaćanje već je u aplikaciji Vaelo i preskače se.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plaćanja dodano',
+      few: '$count plaćanja dodana',
+      one: '$count plaćanje dodano',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Stupci u datoteci';
+
+  @override
+  String statementColumn(String number) {
+    return 'Stupac $number';
+  }
+
+  @override
+  String get statementOrder => 'Redoslijed u datumu';
+
+  @override
+  String get statementDayFirst => 'Dan, pa mjesec';
+
+  @override
+  String get statementMonthFirst => 'Mjesec, pa dan';
+
+  @override
+  String get statementIncome => 'Zaseban stupac za prihode';
+
+  @override
+  String get statementPlus => 'Iznosi bez minusa';
 
   @override
   String get subsTitle => 'Pretplate';
@@ -1952,6 +2171,15 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Tjedan';
+
+  @override
+  String get calendarDay => 'Dan';
+
+  @override
+  String get calendarPreviousDay => 'Prethodni dan';
+
+  @override
+  String get calendarNextDay => 'Sljedeći dan';
 
   @override
   String get calendarNewEvent => 'Novi događaj';
@@ -3446,6 +3674,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsThemeDark => 'Tamno';
 
   @override
+  String get settingsPureBlack => 'Potpuno crno';
+
+  @override
+  String get settingsPureBlackDetail => 'Štedi bateriju na OLED zaslonima';
+
+  @override
   String get settingsReducedEffects => 'Smanji efekte';
 
   @override
@@ -3533,6 +3767,13 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Ondje prikazuje praznu karticu. Na Androidu 12 i starijem to blokira i snimke zaslona.';
+
+  @override
+  String get settingsHideTitles => 'Sakrij naslove u podsjetnicima';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Obavijesti govore samo da je nešto na redu, ne i što.';
 
   @override
   String get settingsPromise => 'Kako su tvoji podaci zaštićeni';
@@ -3684,6 +3925,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF ili tekstualne datoteke';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Bez fotografija. Pojedinačna bilješka može se spremiti sa svojim fotografijama.';
 
   @override
   String get exportFormat => 'Spremi kao';
@@ -3928,7 +4173,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get vaultAsideTitle => 'Vratiti ove podatke?';
 
   @override
-  String get vaultAsideMessage => 'Zamijenit će sve što je sada u Vaelu.';
+  String get vaultAsideMessage => 'Zamijenit će sve što je sada u aplikaciji Vaelo.';
 
   @override
   String get vaultAsideFailed => 'Ovi se podaci još uvijek ne mogu otvoriti.';
@@ -4540,6 +4785,15 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Časopis o dizajnu';
+
+  @override
+  String get sampleAccountBank => 'Tekući račun';
+
+  @override
+  String get sampleAccountCash => 'Gotovina';
+
+  @override
+  String get sampleAccountSavings => 'Ušteđevina';
 
   @override
   String get sampleEventDinner => 'Večera s Majom';

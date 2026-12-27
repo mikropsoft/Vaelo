@@ -39,8 +39,9 @@ class _AuroraPainter extends CustomPainter {
         ).createShader(rect),
     );
 
-    final strength = colors.isDark ? 0.62 : 0.85;
+    final strength = colors.glow;
     void glow(Offset center, double radius, Color color) {
+      if (strength == 0) return;
       final area = Rect.fromCircle(center: center, radius: radius);
       canvas.drawRect(
         area.intersect(rect),

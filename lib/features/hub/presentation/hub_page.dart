@@ -133,39 +133,41 @@ class HubPage extends ConsumerWidget {
     return VPage(
       title: l10n.hubTitle,
       isTab: true,
+      wide: true,
       slivers: [
-        for (final (title, items) in sections) ...[
-          PageBox(
-            child: SectionHeader(title: title, top: index == 0 ? 4 : 22),
-          ),
-          PageBox(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (row, pair) in items.slices(2).indexed)
-                  Padding(
-                    padding: EdgeInsets.only(top: row == 0 ? 0 : 10),
-                    child: StatRow(
-                      children: [
-                        for (final (icon, hue, label, detail, route) in pair)
-                          Entrance(
-                            index: index++,
-                            child: _SpaceTile(
-                              icon: icon,
-                              hue: hue,
-                              label: label,
-                              detail: detail,
-                              wide: pair.length == 1,
-                              onTap: () => context.push(route),
+        PageCards(
+          top: 4,
+          gap: 22,
+          children: [
+            for (final (title, items) in sections)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionHeader(title: title, top: 0),
+                  for (final (row, pair) in items.slices(2).indexed)
+                    Padding(
+                      padding: EdgeInsets.only(top: row == 0 ? 0 : 10),
+                      child: StatRow(
+                        children: [
+                          for (final (icon, hue, label, detail, route) in pair)
+                            Entrance(
+                              index: index++,
+                              child: _SpaceTile(
+                                icon: icon,
+                                hue: hue,
+                                label: label,
+                                detail: detail,
+                                wide: pair.length == 1,
+                                onTap: () => context.push(route),
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+                ],
+              ),
+          ],
+        ),
       ],
     );
   }

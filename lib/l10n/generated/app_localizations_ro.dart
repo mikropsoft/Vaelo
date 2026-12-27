@@ -46,6 +46,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get commonAdd => 'Adaugă';
 
   @override
+  String get tasksDuplicate => 'Duplică';
+
+  @override
   String get commonNone => 'Niciuna';
 
   @override
@@ -642,6 +645,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notifySummaryTitle => 'Ziua ta';
 
   @override
+  String get notifyHidden => 'Deschide Vaelo ca să vezi.';
+
+  @override
   String get tasksTitle => 'Sarcini';
 
   @override
@@ -667,6 +673,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Adaugă o sarcină';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Scrie o oră ca $time, #cuvânt pentru o etichetă sau !, !! și !!! pentru prioritate';
+  }
 
   @override
   String get tasksNew => 'Sarcină nouă';
@@ -1081,6 +1092,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Completează până la țintă';
+
+  @override
+  String get habitsFocusMinutes => 'Focusul se numără în minute';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'O sesiune de focus își adaugă minutele. Altfel se numără o dată.';
 
   @override
   String get habitsFieldStart => 'Data de început';
@@ -1620,6 +1638,25 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notesSaveAs => 'Salvează ca fișier';
 
   @override
+  String get notesPhotosAdd => 'Adaugă fotografii';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Fotografia $number din $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Fotografie ștearsă';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'O notiță poate avea până la $count de fotografii';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Fotografiile nu au putut fi adăugate';
+
+  @override
   String get notesFormatQuote => 'Citat';
 
   @override
@@ -1668,6 +1705,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Include $amount rămași din lunile anterioare';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount peste buget';
   }
@@ -1712,6 +1754,12 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Ce a rămas dintr-un buget luna trecută se adaugă la luna aceasta.';
+
+  @override
+  String get financeCarryLast => 'Doar din luna trecută';
+
+  @override
+  String get financeCarryAll => 'Se adună în fiecare lună';
 
   @override
   String financeBudgetField(String name) {
@@ -1782,6 +1830,177 @@ class AppLocalizationsRo extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Reînnoiri care mai vin luna aceasta: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Conturi';
+
+  @override
+  String get accountsField => 'Cont';
+
+  @override
+  String get accountsNone => 'Fără cont';
+
+  @override
+  String get accountsNew => 'Cont nou';
+
+  @override
+  String get accountsEdit => 'Editează contul';
+
+  @override
+  String get accountsTotal => 'Toate conturile împreună';
+
+  @override
+  String get accountsBalance => 'Sold';
+
+  @override
+  String get accountsEmptyTitle => 'Unde sunt banii tăi';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Adaugă conturile bancare, cardurile și numerarul ca să vezi cât ai pe ele.';
+
+  @override
+  String get accountsNameHint => 'De exemplu Cont curent';
+
+  @override
+  String get accountsOpening => 'Cât era la început';
+
+  @override
+  String get accountsOpeningDetail =>
+      'Înainte de prima înregistrare pe care o adaugi în Vaelo.';
+
+  @override
+  String get accountsHas => 'Bani';
+
+  @override
+  String get accountsOwes => 'Datorie';
+
+  @override
+  String get accountsGone => 'Cont șters';
+
+  @override
+  String get accountsNoMoves => 'Aici apare ce iese din acest cont sau intră în el.';
+
+  @override
+  String get accountsDeleteTitle => 'Ștergi acest cont?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'Înregistrările lui rămân, dar nu mai aparțin niciunui cont.';
+
+  @override
+  String get transfersTitle => 'Transferuri';
+
+  @override
+  String get transferNew => 'Transferă bani';
+
+  @override
+  String get transferEdit => 'Editează transferul';
+
+  @override
+  String get transferFrom => 'Din';
+
+  @override
+  String get transferTo => 'În';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Din $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'În $name';
+  }
+
+  @override
+  String get transferSame => 'Alege două conturi diferite';
+
+  @override
+  String get transferNote => 'Un transfer nu se numără nici ca venit, nici ca cheltuială.';
+
+  @override
+  String get transferDeleteTitle => 'Ștergi acest transfer?';
+
+  @override
+  String get statementTitle => 'Extras de cont';
+
+  @override
+  String get statementImport => 'Importă un extras de cont';
+
+  @override
+  String get statementImportDetail => 'Adaugă plățile dintr-un fișier CSV de la banca ta';
+
+  @override
+  String get statementEmpty => 'Nu s-au găsit plăți. Alege un fișier CSV de la banca ta.';
+
+  @override
+  String get statementNothing => 'Nicio plată cu aceste coloane';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de plăți noi',
+      few: '$count plăți noi',
+      one: '$count plată nouă',
+      zero: 'Nicio plată nouă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de plăți sunt deja în Vaelo și sunt omise.',
+      few: '$count plăți sunt deja în Vaelo și sunt omise.',
+      one: '$count plată este deja în Vaelo și este omisă.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de plăți adăugate',
+      few: '$count plăți adăugate',
+      one: '$count plată adăugată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Coloanele din fișier';
+
+  @override
+  String statementColumn(String number) {
+    return 'Coloana $number';
+  }
+
+  @override
+  String get statementOrder => 'Ordinea în dată';
+
+  @override
+  String get statementDayFirst => 'Ziua, apoi luna';
+
+  @override
+  String get statementMonthFirst => 'Luna, apoi ziua';
+
+  @override
+  String get statementIncome => 'Coloană separată pentru venituri';
+
+  @override
+  String get statementPlus => 'Sume fără minus';
 
   @override
   String get subsTitle => 'Abonamente';
@@ -1928,6 +2147,15 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Săptămână';
+
+  @override
+  String get calendarDay => 'Zi';
+
+  @override
+  String get calendarPreviousDay => 'Ziua precedentă';
+
+  @override
+  String get calendarNextDay => 'Ziua următoare';
 
   @override
   String get calendarNewEvent => 'Eveniment nou';
@@ -3427,6 +3655,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settingsThemeDark => 'Întunecat';
 
   @override
+  String get settingsPureBlack => 'Negru complet';
+
+  @override
+  String get settingsPureBlackDetail => 'Economisește bateria pe ecrane OLED';
+
+  @override
   String get settingsReducedEffects => 'Redu efectele';
 
   @override
@@ -3515,6 +3749,12 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Acolo apare un card gol. Pe Android 12 și mai vechi blochează și capturile de ecran.';
+
+  @override
+  String get settingsHideTitles => 'Ascunde titlurile din mementouri';
+
+  @override
+  String get settingsHideTitlesDetail => 'Notificările spun doar că urmează ceva, nu ce anume.';
 
   @override
   String get settingsPromise => 'Cum sunt protejate datele tale';
@@ -3665,6 +3905,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dataExportPages => 'Fișiere PDF sau text';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Fără fotografii. O singură notiță poate fi salvată împreună cu fotografiile ei.';
 
   @override
   String get exportFormat => 'Salvează ca';
@@ -4523,6 +4767,15 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Revistă de design';
+
+  @override
+  String get sampleAccountBank => 'Cont curent';
+
+  @override
+  String get sampleAccountCash => 'Numerar';
+
+  @override
+  String get sampleAccountSavings => 'Economii';
 
   @override
   String get sampleEventDinner => 'Cină cu Maya';

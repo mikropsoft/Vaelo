@@ -19,6 +19,7 @@ import '../domain/finance.dart';
 import 'entry_editor.dart';
 import 'entry_tile.dart';
 import 'finance_providers.dart';
+import 'statement_sheet.dart';
 
 class FinanceHistoryPage extends ConsumerStatefulWidget {
   const FinanceHistoryPage({super.key});
@@ -67,6 +68,11 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
     return VPage(
       title: l10n.financeHistory,
       actions: [
+        IconOrb(
+          icon: VIcon.download,
+          label: l10n.statementImport,
+          onTap: () => importStatement(context, ref),
+        ),
         IconOrb(
           icon: VIcon.plus,
           label: l10n.financeAdd,

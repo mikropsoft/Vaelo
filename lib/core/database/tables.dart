@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../features/achievements/domain/experience.dart';
 import '../../features/calendar/domain/calendar_event.dart';
 import '../../features/categories/domain/category.dart';
+import '../../features/finance/domain/account.dart';
 import '../../features/finance/domain/finance.dart';
 import '../../features/focus/domain/focus.dart';
 import '../../features/goals/domain/goal.dart';
@@ -75,6 +76,7 @@ class GoalValues extends Table with _Id {
 
 @TableIndex(name: 'tasks_due', columns: {#dueDay})
 @TableIndex(name: 'tasks_completed', columns: {#completedDay})
+@TableIndex(name: 'tasks_spawned_from', columns: {#spawnedFromId})
 @UseRowClass(Task)
 class Tasks extends Table with _Id {
   TextColumn get title => text()();
@@ -87,6 +89,8 @@ class Tasks extends Table with _Id {
   TextColumn get dueDay => text().map(dayConverter).nullable()();
   IntColumn get dueMinutes => integer().nullable()();
   IntColumn get reminderOffset => integer().nullable()();
+  TextColumn get extraReminders =>
+      text().map(const OffsetsConverter()).withDefault(const Constant(''))();
   TextColumn get recurrence => text().map(const RecurrenceConverter()).nullable()();
   TextColumn get untilDay => text().map(dayConverter).nullable()();
   IntColumn get timesLeft => integer().nullable()();
@@ -141,6 +145,7 @@ class Habits extends Table with _Id {
   TextColumn get schedule => text().map(const HabitScheduleConverter())();
   IntColumn get targetCount => integer()();
   TextColumn get unit => text().withDefault(const Constant(''))();
+  BoolColumn get focusMinutes => boolean().withDefault(const Constant(false))();
   IntColumn get goalId =>
       integer().nullable().references(Goals, #id, onDelete: KeyAction.setNull)();
   TextColumn get startDay => text().map(dayConverter)();
@@ -212,12 +217,53 @@ class NoteChecks extends Table with _Id {
   IntColumn get sortOrder => integer()();
 }
 
+/// Pictures live inside the encrypted database like everything else, already
+/// made smaller. [content] is only read when a picture is shown.
+@TableIndex(name: 'note_photos_note', columns: {#noteId})
+@UseRowClass(NotePhoto)
+class NotePhotos extends Table with _Id {
+  IntColumn get noteId => integer().references(Notes, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get content => blob()();
+  IntColumn get width => integer()();
+  IntColumn get height => integer()();
+  IntColumn get sortOrder => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 class NoteTags extends Table {
   IntColumn get noteId => integer().references(Notes, #id, onDelete: KeyAction.cascade)();
   IntColumn get tagId => integer().references(Tags, #id, onDelete: KeyAction.cascade)();
 
   @override
   Set<Column> get primaryKey => {noteId, tagId};
+}
+
+/// A place where money lies. What is on it follows from [openingBalance] and
+/// everything that was booked since.
+@UseRowClass(Account)
+class Accounts extends Table with _Id {
+  TextColumn get name => text()();
+  TextColumn get hue => textEnum<Hue>()();
+  TextColumn get icon => text()();
+  IntColumn get openingBalance => integer()();
+  IntColumn get sortOrder => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Money that moved between two accounts. A side whose account was deleted is
+/// empty, so what lies on the other one stays right.
+@UseRowClass(Transfer)
+class Transfers extends Table with _Id {
+  @ReferenceName('sent')
+  IntColumn get fromId =>
+      integer().nullable().references(Accounts, #id, onDelete: KeyAction.setNull)();
+  @ReferenceName('received')
+  IntColumn get toId =>
+      integer().nullable().references(Accounts, #id, onDelete: KeyAction.setNull)();
+  IntColumn get amount => integer()();
+  TextColumn get day => text().map(dayConverter)();
+  TextColumn get description => text()();
+  DateTimeColumn get createdAt => dateTime()();
 }
 
 @UseRowClass(Subscription)
@@ -233,6 +279,8 @@ class Subscriptions extends Table with _Id {
   TextColumn get nextDue => text().map(dayConverter)();
   IntColumn get reminderDays => integer().nullable()();
   BoolColumn get paused => boolean()();
+  IntColumn get accountId =>
+      integer().nullable().references(Accounts, #id, onDelete: KeyAction.setNull)();
   TextColumn get note => text()();
   DateTimeColumn get createdAt => dateTime()();
 }
@@ -250,6 +298,8 @@ class LedgerEntries extends Table with _Id {
   IntColumn get subscriptionId =>
       integer().nullable().references(Subscriptions, #id, onDelete: KeyAction.setNull)();
   TextColumn get subscriptionDue => text().map(dayConverter).nullable()();
+  IntColumn get accountId =>
+      integer().nullable().references(Accounts, #id, onDelete: KeyAction.setNull)();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
@@ -263,6 +313,8 @@ class Budgets extends Table with _Id {
   IntColumn get categoryId =>
       integer().nullable().unique().references(Categories, #id, onDelete: KeyAction.cascade)();
   IntColumn get amount => integer()();
+  TextColumn get sinceDay => text().map(dayConverter).nullable()();
+  IntColumn get carried => integer().withDefault(const Constant(0))();
 }
 
 @TableIndex(name: 'events_start', columns: {#startDay})
@@ -294,6 +346,8 @@ class FocusSessions extends Table with _Id {
   DateTimeColumn get endedAt => dateTime()();
   TextColumn get day => text().map(dayConverter)();
   BoolColumn get completed => boolean()();
+  IntColumn get habitId =>
+      integer().nullable().references(Habits, #id, onDelete: KeyAction.setNull)();
 }
 
 /// Holds at most one row: the timer that is running or paused right now.
@@ -308,6 +362,8 @@ class ActiveFocusRows extends Table {
   DateTimeColumn get resumedAt => dateTime().nullable()();
   IntColumn get taskId =>
       integer().nullable().references(Tasks, #id, onDelete: KeyAction.setNull)();
+  IntColumn get habitId =>
+      integer().nullable().references(Habits, #id, onDelete: KeyAction.setNull)();
 
   @override
   Set<Column> get primaryKey => {id};

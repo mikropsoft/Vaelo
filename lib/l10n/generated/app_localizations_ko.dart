@@ -46,6 +46,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonAdd => '추가';
 
   @override
+  String get tasksDuplicate => '복제';
+
+  @override
   String get commonNone => '없음';
 
   @override
@@ -616,6 +619,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notifySummaryTitle => '오늘 하루';
 
   @override
+  String get notifyHidden => 'Vaelo를 열어 확인하세요.';
+
+  @override
   String get tasksTitle => '할 일';
 
   @override
@@ -641,6 +647,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => '할 일 추가';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return '$time 같은 시간, 태그는 #단어, 우선순위는 !, !!, !!!로 입력하세요';
+  }
 
   @override
   String get tasksNew => '새 할 일';
@@ -1018,6 +1029,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get habitsReachTarget => '목표까지 채우기';
+
+  @override
+  String get habitsFocusMinutes => '집중을 분으로 세기';
+
+  @override
+  String get habitsFocusMinutesDetail => '집중한 시간만큼 분이 더해져요. 끄면 한 번으로 세요.';
 
   @override
   String get habitsFieldStart => '시작일';
@@ -1528,6 +1545,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notesSaveAs => '파일로 저장';
 
   @override
+  String get notesPhotosAdd => '사진 추가';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return '사진 $number/$count';
+  }
+
+  @override
+  String get notesPhotoRemoved => '사진을 삭제했어요';
+
+  @override
+  String notesPhotosFull(String count) {
+    return '메모 하나에 사진을 $count장까지 넣을 수 있어요';
+  }
+
+  @override
+  String get notesPhotosFailed => '사진을 추가하지 못했어요';
+
+  @override
   String get notesFormatQuote => '인용';
 
   @override
@@ -1576,6 +1612,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return '이전 달에 남은 $amount 포함';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '예산 $amount 초과';
   }
@@ -1616,6 +1657,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeCarryOverDetail => '지난달 예산에서 남은 금액을 이번 달에 더해요.';
+
+  @override
+  String get financeCarryLast => '지난달 금액만';
+
+  @override
+  String get financeCarryAll => '매달 쌓기';
 
   @override
   String financeBudgetField(String name) {
@@ -1686,6 +1733,168 @@ class AppLocalizationsKo extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return '이번 달 남은 갱신: $amount';
   }
+
+  @override
+  String get accountsTitle => '계좌';
+
+  @override
+  String get accountsField => '계좌';
+
+  @override
+  String get accountsNone => '계좌 없음';
+
+  @override
+  String get accountsNew => '새 계좌';
+
+  @override
+  String get accountsEdit => '계좌 편집';
+
+  @override
+  String get accountsTotal => '모든 계좌 합계';
+
+  @override
+  String get accountsBalance => '잔액';
+
+  @override
+  String get accountsEmptyTitle => '내 돈이 있는 곳';
+
+  @override
+  String get accountsEmptyMessage => '은행 계좌, 카드, 현금을 추가하면 얼마가 있는지 볼 수 있어요.';
+
+  @override
+  String get accountsNameHint => '예: 입출금 통장';
+
+  @override
+  String get accountsOpening => '처음에 있던 금액';
+
+  @override
+  String get accountsOpeningDetail => 'Vaelo에 첫 기록을 추가하기 전의 금액이에요.';
+
+  @override
+  String get accountsHas => '돈';
+
+  @override
+  String get accountsOwes => '빚';
+
+  @override
+  String get accountsGone => '삭제된 계좌';
+
+  @override
+  String get accountsNoMoves => '이 계좌에서 나가거나 들어온 돈이 여기에 보여요.';
+
+  @override
+  String get accountsDeleteTitle => '이 계좌를 삭제할까요?';
+
+  @override
+  String get accountsDeleteMessage => '기록은 남지만 더는 어떤 계좌에도 속하지 않아요.';
+
+  @override
+  String get transfersTitle => '이체';
+
+  @override
+  String get transferNew => '돈 옮기기';
+
+  @override
+  String get transferEdit => '이체 편집';
+
+  @override
+  String get transferFrom => '보내는 계좌';
+
+  @override
+  String get transferTo => '받는 계좌';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return '$name에서';
+  }
+
+  @override
+  String transferToName(String name) {
+    return '$name(으)로';
+  }
+
+  @override
+  String get transferSame => '서로 다른 계좌 두 개를 고르세요';
+
+  @override
+  String get transferNote => '이체는 수입이나 지출로 세지 않아요.';
+
+  @override
+  String get transferDeleteTitle => '이 이체를 삭제할까요?';
+
+  @override
+  String get statementTitle => '은행 거래 내역';
+
+  @override
+  String get statementImport => '은행 거래 내역 가져오기';
+
+  @override
+  String get statementImportDetail => '은행에서 받은 CSV 파일의 결제를 추가해요';
+
+  @override
+  String get statementEmpty => '결제를 찾지 못했어요. 은행에서 받은 CSV 파일을 고르세요.';
+
+  @override
+  String get statementNothing => '이 열로는 결제를 찾지 못했어요';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '새 결제 $count건',
+      zero: '새 결제가 없어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '결제 $count건은 이미 Vaelo에 있어서 건너뛰어요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '결제 $count건을 추가했어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => '파일의 열';
+
+  @override
+  String statementColumn(String number) {
+    return '$number번째 열';
+  }
+
+  @override
+  String get statementOrder => '날짜 순서';
+
+  @override
+  String get statementDayFirst => '일, 월 순서';
+
+  @override
+  String get statementMonthFirst => '월, 일 순서';
+
+  @override
+  String get statementIncome => '수입이 따로 있는 열';
+
+  @override
+  String get statementPlus => '빼기 기호가 없는 금액';
 
   @override
   String get subsTitle => '구독';
@@ -1829,6 +2038,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get calendarWeek => '주';
+
+  @override
+  String get calendarDay => '일';
+
+  @override
+  String get calendarPreviousDay => '이전 날';
+
+  @override
+  String get calendarNextDay => '다음 날';
 
   @override
   String get calendarNewEvent => '새 일정';
@@ -3276,6 +3494,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsThemeDark => '다크';
 
   @override
+  String get settingsPureBlack => '완전한 검정';
+
+  @override
+  String get settingsPureBlackDetail => 'OLED 화면에서 배터리를 아껴요';
+
+  @override
   String get settingsReducedEffects => '효과 줄이기';
 
   @override
@@ -3361,6 +3585,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsHideDetail => '그곳에 빈 카드가 보여요. Android 12 이하에서는 화면 캡처도 막혀요.';
+
+  @override
+  String get settingsHideTitles => '알림에서 제목 숨기기';
+
+  @override
+  String get settingsHideTitlesDetail => '알림은 할 일이 있다는 것만 알려 주고 내용은 숨겨요.';
 
   @override
   String get settingsPromise => '데이터를 보호하는 방법';
@@ -3504,6 +3734,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF 또는 텍스트 파일';
+
+  @override
+  String get dataExportNotesPhotos => '사진은 빠져요. 메모 하나만 저장하면 사진도 함께 저장할 수 있어요.';
 
   @override
   String get exportFormat => '저장 형식';
@@ -4320,6 +4553,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => '디자인 잡지';
+
+  @override
+  String get sampleAccountBank => '입출금 통장';
+
+  @override
+  String get sampleAccountCash => '현금';
+
+  @override
+  String get sampleAccountSavings => '저축';
 
   @override
   String get sampleEventDinner => '마야와 저녁 식사';

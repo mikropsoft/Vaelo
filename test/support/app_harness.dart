@@ -37,6 +37,7 @@ class AppHarness {
   final system = FakeSystemBridge();
   final files = FakeFileStore();
   final folders = FakeFolderStore();
+  final photos = FakePhotoStore();
   final printer = FakePaperPrinter();
 
   /// Where the app keeps its files.
@@ -102,6 +103,7 @@ class AppHarness {
       appFolderProvider.overrideWithValue(() async => folder),
       scratchFolderProvider.overrideWithValue(() async => folder),
       folderStoreProvider.overrideWithValue(folders),
+      photoStoreProvider.overrideWithValue(photos),
       paperPrinterProvider.overrideWithValue(printer),
     ],
   );

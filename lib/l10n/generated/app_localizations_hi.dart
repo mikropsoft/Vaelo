@@ -46,6 +46,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonAdd => 'जोड़ें';
 
   @override
+  String get tasksDuplicate => 'कॉपी बनाएँ';
+
+  @override
   String get commonNone => 'कोई नहीं';
 
   @override
@@ -638,6 +641,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifySummaryTitle => 'आपका दिन';
 
   @override
+  String get notifyHidden => 'देखने के लिए Vaelo खोलें।';
+
+  @override
   String get tasksTitle => 'काम';
 
   @override
@@ -663,6 +669,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'काम जोड़ें';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return '$time जैसा समय, टैग के लिए #शब्द या प्राथमिकता के लिए !, !! और !!! लिखें';
+  }
 
   @override
   String get tasksNew => 'नया काम';
@@ -1065,6 +1076,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'लक्ष्य तक पूरा करें';
+
+  @override
+  String get habitsFocusMinutes => 'फ़ोकस मिनटों में गिना जाए';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'फ़ोकस सत्र अपने मिनट जोड़ता है। नहीं तो वह एक बार गिना जाता है।';
 
   @override
   String get habitsFieldStart => 'शुरू होने की तारीख';
@@ -1592,6 +1610,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notesSaveAs => 'फ़ाइल के रूप में सहेजें';
 
   @override
+  String get notesPhotosAdd => 'फ़ोटो जोड़ें';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return '$count में से फ़ोटो $number';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'फ़ोटो मिटाई गई';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'एक नोट में $count फ़ोटो तक आ सकती हैं';
+  }
+
+  @override
+  String get notesPhotosFailed => 'फ़ोटो जोड़ी नहीं जा सकीं';
+
+  @override
   String get notesFormatQuote => 'उद्धरण';
 
   @override
@@ -1640,6 +1677,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'इसमें पिछले महीनों के बचे $amount शामिल हैं';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return 'बजट से $amount ज़्यादा';
   }
@@ -1682,6 +1724,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get financeCarryOverDetail => 'पिछले महीने बजट में जो बचा, वह इस महीने में जुड़ता है।';
+
+  @override
+  String get financeCarryLast => 'सिर्फ़ पिछले महीने से';
+
+  @override
+  String get financeCarryAll => 'हर महीने जुड़ता जाता है';
 
   @override
   String financeBudgetField(String name) {
@@ -1753,6 +1801,170 @@ class AppLocalizationsHi extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'इस महीने आने वाले रिन्यू: $amount';
   }
+
+  @override
+  String get accountsTitle => 'खाते';
+
+  @override
+  String get accountsField => 'खाता';
+
+  @override
+  String get accountsNone => 'कोई खाता नहीं';
+
+  @override
+  String get accountsNew => 'नया खाता';
+
+  @override
+  String get accountsEdit => 'खाता बदलें';
+
+  @override
+  String get accountsTotal => 'सभी खाते मिलाकर';
+
+  @override
+  String get accountsBalance => 'बैलेंस';
+
+  @override
+  String get accountsEmptyTitle => 'आपका पैसा कहाँ है';
+
+  @override
+  String get accountsEmptyMessage =>
+      'अपने बैंक खाते, कार्ड और नकद जोड़ें और देखें कि उनमें कितना है।';
+
+  @override
+  String get accountsNameHint => 'जैसे चालू खाता';
+
+  @override
+  String get accountsOpening => 'शुरुआत में कितना था';
+
+  @override
+  String get accountsOpeningDetail => 'Vaelo में आपकी पहली एंट्री से पहले।';
+
+  @override
+  String get accountsHas => 'पैसा';
+
+  @override
+  String get accountsOwes => 'क़र्ज़';
+
+  @override
+  String get accountsGone => 'मिटाया गया खाता';
+
+  @override
+  String get accountsNoMoves => 'इस खाते से जो जाता है या इसमें जो आता है, यहाँ दिखता है।';
+
+  @override
+  String get accountsDeleteTitle => 'यह खाता मिटाएँ?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'इसकी एंट्रियाँ रहेंगी, पर किसी खाते से जुड़ी नहीं होंगी।';
+
+  @override
+  String get transfersTitle => 'ट्रांसफ़र';
+
+  @override
+  String get transferNew => 'पैसा ट्रांसफ़र करें';
+
+  @override
+  String get transferEdit => 'ट्रांसफ़र बदलें';
+
+  @override
+  String get transferFrom => 'कहाँ से';
+
+  @override
+  String get transferTo => 'कहाँ';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return '$name से';
+  }
+
+  @override
+  String transferToName(String name) {
+    return '$name में';
+  }
+
+  @override
+  String get transferSame => 'दो अलग खाते चुनें';
+
+  @override
+  String get transferNote => 'ट्रांसफ़र न आय में गिना जाता है, न खर्च में।';
+
+  @override
+  String get transferDeleteTitle => 'यह ट्रांसफ़र मिटाएँ?';
+
+  @override
+  String get statementTitle => 'बैंक स्टेटमेंट';
+
+  @override
+  String get statementImport => 'बैंक स्टेटमेंट इंपोर्ट करें';
+
+  @override
+  String get statementImportDetail => 'आपके बैंक की CSV फ़ाइल के भुगतान जोड़ता है';
+
+  @override
+  String get statementEmpty => 'कोई भुगतान नहीं मिला। अपने बैंक की CSV फ़ाइल चुनें।';
+
+  @override
+  String get statementNothing => 'इन कॉलम से कोई भुगतान नहीं मिला';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count नए भुगतान',
+      zero: 'कोई नया भुगतान नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भुगतान Vaelo में पहले से हैं और छोड़ दिए जाएँगे।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भुगतान जोड़े गए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'फ़ाइल के कॉलम';
+
+  @override
+  String statementColumn(String number) {
+    return 'कॉलम $number';
+  }
+
+  @override
+  String get statementOrder => 'तारीख का क्रम';
+
+  @override
+  String get statementDayFirst => 'पहले दिन, फिर महीना';
+
+  @override
+  String get statementMonthFirst => 'पहले महीना, फिर दिन';
+
+  @override
+  String get statementIncome => 'आय के लिए अलग कॉलम';
+
+  @override
+  String get statementPlus => 'बिना माइनस वाली रकमें';
 
   @override
   String get subsTitle => 'सदस्यताएँ';
@@ -1898,6 +2110,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get calendarWeek => 'हफ़्ता';
+
+  @override
+  String get calendarDay => 'दिन';
+
+  @override
+  String get calendarPreviousDay => 'पिछला दिन';
+
+  @override
+  String get calendarNextDay => 'अगला दिन';
 
   @override
   String get calendarNewEvent => 'नया कार्यक्रम';
@@ -3373,6 +3594,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsThemeDark => 'डार्क';
 
   @override
+  String get settingsPureBlack => 'पूरा काला';
+
+  @override
+  String get settingsPureBlackDetail => 'OLED स्क्रीन पर बैटरी बचाता है';
+
+  @override
   String get settingsReducedEffects => 'इफ़ेक्ट घटाएँ';
 
   @override
@@ -3459,6 +3686,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'वहाँ खाली कार्ड दिखता है। Android 12 और उससे पुराने में स्क्रीनशॉट भी नहीं लिए जा सकते।';
+
+  @override
+  String get settingsHideTitles => 'रिमाइंडर में शीर्षक छिपाएँ';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'सूचनाएँ बस बताती हैं कि कुछ बाकी है, क्या है यह नहीं।';
 
   @override
   String get settingsPromise => 'आपका डेटा कैसे सुरक्षित है';
@@ -3602,6 +3836,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF या टेक्स्ट फ़ाइलें';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'फ़ोटो के बिना। एक अकेला नोट अपनी फ़ोटो के साथ सेव हो सकता है।';
 
   @override
   String get exportFormat => 'इस रूप में सहेजें';
@@ -4435,6 +4673,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'डिज़ाइन पत्रिका';
+
+  @override
+  String get sampleAccountBank => 'चालू खाता';
+
+  @override
+  String get sampleAccountCash => 'नकद';
+
+  @override
+  String get sampleAccountSavings => 'बचत';
 
   @override
   String get sampleEventDinner => 'माया के साथ डिनर';

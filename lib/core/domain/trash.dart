@@ -13,6 +13,8 @@ enum TrashKind {
   focus,
   intention,
   category,
+  account,
+  transfer,
 
   /// One date of a repeating event, or all of them from one on.
   eventDate,

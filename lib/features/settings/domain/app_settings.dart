@@ -94,6 +94,7 @@ class AppSettings {
     this.onboarded = false,
     this.displayName = '',
     this.theme = ThemeChoice.system,
+    this.pureBlack = false,
     this.aura = Aura.dawn,
     this.reducedEffects = false,
     this.localeCode,
@@ -102,6 +103,7 @@ class AppSettings {
     this.appLock = false,
     this.lockAfterSeconds = 30,
     this.hideContent = false,
+    this.hideTitles = false,
     this.celebrations = true,
     this.lastBackup,
     this.journalMinutes,
@@ -141,6 +143,7 @@ class AppSettings {
       onboarded: map['onboarded'] == 'true',
       displayName: map['displayName'] ?? '',
       theme: enumOr('theme', ThemeChoice.values, defaults.theme),
+      pureBlack: map['pureBlack'] == 'true',
       aura: enumOr('aura', Aura.values, defaults.aura),
       reducedEffects: map['reducedEffects'] == 'true',
       localeCode: (map['localeCode'] ?? '').isEmpty ? null : map['localeCode'],
@@ -153,6 +156,8 @@ class AppSettings {
         min: 0,
       ).clamp(0, lockDelays.last),
       hideContent: map['hideContent'] == 'true',
+      // It is newer than the lock and began as a part of it.
+      hideTitles: (map['hideTitles'] ?? map['appLock']) == 'true',
       celebrations: map['celebrations'] != 'false',
       lastBackup: Day.tryParse(map['lastBackup'] ?? ''),
       journalMinutes: minutesOf('journalMinutes', max: 1439),
@@ -181,7 +186,11 @@ class AppSettings {
       dashboard: dashboard,
       moneyMonths: MoneyMonths(
         startDay: intOr('moneyStartDay', defaults.moneyMonths.startDay).clamp(1, 31),
-        carryOver: map['moneyCarryOver'] == 'true',
+        carryOver: switch (map['moneyCarryOver']) {
+          'true' => CarryOver.last,
+          'all' => CarryOver.all,
+          _ => CarryOver.off,
+        },
       ),
       dayHours: DayHours(
         start: minutesOf('dayStart', max: 1439) ?? defaults.dayHours.start,
@@ -197,6 +206,10 @@ class AppSettings {
   final bool onboarded;
   final String displayName;
   final ThemeChoice theme;
+
+  /// Whether the dark theme is black all the way, which saves power on many
+  /// screens.
+  final bool pureBlack;
   final Aura aura;
   final bool reducedEffects;
 
@@ -216,6 +229,9 @@ class AppSettings {
 
   /// Keep the app's content out of the list of recent apps.
   final bool hideContent;
+
+  /// Whether reminders only say that there is something, and not what.
+  final bool hideTitles;
 
   /// Whether badges and levels are celebrated on the whole screen.
   final bool celebrations;
@@ -247,6 +263,7 @@ class AppSettings {
     'onboarded': '$onboarded',
     'displayName': displayName,
     'theme': theme.name,
+    'pureBlack': '$pureBlack',
     'aura': aura.name,
     'reducedEffects': '$reducedEffects',
     'localeCode': localeCode ?? '',
@@ -255,6 +272,7 @@ class AppSettings {
     'appLock': '$appLock',
     'lockAfterSeconds': '$lockAfterSeconds',
     'hideContent': '$hideContent',
+    'hideTitles': '$hideTitles',
     'celebrations': '$celebrations',
     'lastBackup': lastBackup?.iso ?? '',
     'journalMinutes': '${journalMinutes ?? ''}',
@@ -273,7 +291,11 @@ class AppSettings {
     'taskOrder': taskOrder.name,
     'dashboard': dashboard.encode(),
     'moneyStartDay': '${moneyMonths.startDay}',
-    'moneyCarryOver': '${moneyMonths.carryOver}',
+    'moneyCarryOver': switch (moneyMonths.carryOver) {
+      CarryOver.off => 'false',
+      CarryOver.last => 'true',
+      CarryOver.all => 'all',
+    },
     'dayStart': '${dayHours.start}',
     'dayEnd': '${dayHours.end}',
   };
@@ -282,6 +304,7 @@ class AppSettings {
     bool? onboarded,
     String? displayName,
     ThemeChoice? theme,
+    bool? pureBlack,
     Aura? aura,
     bool? reducedEffects,
     String? Function()? localeCode,
@@ -290,6 +313,7 @@ class AppSettings {
     bool? appLock,
     int? lockAfterSeconds,
     bool? hideContent,
+    bool? hideTitles,
     bool? celebrations,
     Day? Function()? lastBackup,
     int? Function()? journalMinutes,
@@ -307,6 +331,7 @@ class AppSettings {
     onboarded: onboarded ?? this.onboarded,
     displayName: displayName ?? this.displayName,
     theme: theme ?? this.theme,
+    pureBlack: pureBlack ?? this.pureBlack,
     aura: aura ?? this.aura,
     reducedEffects: reducedEffects ?? this.reducedEffects,
     localeCode: localeCode == null ? this.localeCode : localeCode(),
@@ -315,6 +340,7 @@ class AppSettings {
     appLock: appLock ?? this.appLock,
     lockAfterSeconds: lockAfterSeconds ?? this.lockAfterSeconds,
     hideContent: hideContent ?? this.hideContent,
+    hideTitles: hideTitles ?? this.hideTitles,
     celebrations: celebrations ?? this.celebrations,
     lastBackup: lastBackup == null ? this.lastBackup : lastBackup(),
     journalMinutes: journalMinutes == null ? this.journalMinutes : journalMinutes(),

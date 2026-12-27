@@ -46,6 +46,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonAdd => '追加';
 
   @override
+  String get tasksDuplicate => '複製';
+
+  @override
   String get commonNone => 'なし';
 
   @override
@@ -615,6 +618,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notifySummaryTitle => '今日の予定';
 
   @override
+  String get notifyHidden => 'Vaeloを開いて確認してください。';
+
+  @override
   String get tasksTitle => 'タスク';
 
   @override
@@ -640,6 +646,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'タスクを追加';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return '$timeのような時刻、タグは#言葉、優先度は!、!!、!!!で入力できます';
+  }
 
   @override
   String get tasksNew => '新しいタスク';
@@ -1021,6 +1032,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get habitsReachTarget => '目標までまとめて記録';
+
+  @override
+  String get habitsFocusMinutes => '集中を分で数える';
+
+  @override
+  String get habitsFocusMinutesDetail => '集中タイムの分数を加えます。オフのときは1回と数えます。';
 
   @override
   String get habitsFieldStart => '開始日';
@@ -1531,6 +1548,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notesSaveAs => 'ファイルとして保存';
 
   @override
+  String get notesPhotosAdd => '写真を追加';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return '写真 $number/$count';
+  }
+
+  @override
+  String get notesPhotoRemoved => '写真を削除しました';
+
+  @override
+  String notesPhotosFull(String count) {
+    return '1つのメモに入る写真は$count枚までです';
+  }
+
+  @override
+  String get notesPhotosFailed => '写真を追加できませんでした';
+
+  @override
   String get notesFormatQuote => '引用';
 
   @override
@@ -1579,6 +1615,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'これまでの月の残り$amountを含みます';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '予算を$amount超過';
   }
@@ -1619,6 +1660,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get financeCarryOverDetail => '先月の予算の残りを今月に加えます。';
+
+  @override
+  String get financeCarryLast => '先月の分だけ';
+
+  @override
+  String get financeCarryAll => '毎月積み重ねる';
 
   @override
   String financeBudgetField(String name) {
@@ -1689,6 +1736,168 @@ class AppLocalizationsJa extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return '今月これからの更新：$amount';
   }
+
+  @override
+  String get accountsTitle => '口座';
+
+  @override
+  String get accountsField => '口座';
+
+  @override
+  String get accountsNone => '口座なし';
+
+  @override
+  String get accountsNew => '新しい口座';
+
+  @override
+  String get accountsEdit => '口座を編集';
+
+  @override
+  String get accountsTotal => 'すべての口座の合計';
+
+  @override
+  String get accountsBalance => '残高';
+
+  @override
+  String get accountsEmptyTitle => 'お金のありかをひと目で';
+
+  @override
+  String get accountsEmptyMessage => '銀行口座やカード、現金を追加すると、いくらあるかがわかります。';
+
+  @override
+  String get accountsNameHint => '例：普通預金';
+
+  @override
+  String get accountsOpening => 'はじめの金額';
+
+  @override
+  String get accountsOpeningDetail => 'Vaeloに最初の記録を付ける前の金額です。';
+
+  @override
+  String get accountsHas => 'お金';
+
+  @override
+  String get accountsOwes => '借り入れ';
+
+  @override
+  String get accountsGone => '削除した口座';
+
+  @override
+  String get accountsNoMoves => 'この口座から出たお金と入ったお金がここに表示されます。';
+
+  @override
+  String get accountsDeleteTitle => 'この口座を削除しますか？';
+
+  @override
+  String get accountsDeleteMessage => '記録は残りますが、どの口座にも属さなくなります。';
+
+  @override
+  String get transfersTitle => '振替';
+
+  @override
+  String get transferNew => 'お金を移す';
+
+  @override
+  String get transferEdit => '振替を編集';
+
+  @override
+  String get transferFrom => '出金元';
+
+  @override
+  String get transferTo => '入金先';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return '$nameから';
+  }
+
+  @override
+  String transferToName(String name) {
+    return '$nameへ';
+  }
+
+  @override
+  String get transferSame => '別々の口座を2つ選んでください';
+
+  @override
+  String get transferNote => '振替は収入にも支出にも数えません。';
+
+  @override
+  String get transferDeleteTitle => 'この振替を削除しますか？';
+
+  @override
+  String get statementTitle => '銀行の明細';
+
+  @override
+  String get statementImport => '銀行の明細を読み込む';
+
+  @override
+  String get statementImportDetail => '銀行のCSVファイルにある支払いを追加します';
+
+  @override
+  String get statementEmpty => '支払いが見つかりません。銀行のCSVファイルを選んでください。';
+
+  @override
+  String get statementNothing => 'この列の組み合わせでは支払いがありません';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '新しい支払い$count件',
+      zero: '新しい支払いはありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の支払いはすでにVaeloにあるため、追加されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の支払いを追加しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'ファイルの列';
+
+  @override
+  String statementColumn(String number) {
+    return '列$number';
+  }
+
+  @override
+  String get statementOrder => '日付の並び';
+
+  @override
+  String get statementDayFirst => '日、月の順';
+
+  @override
+  String get statementMonthFirst => '月、日の順';
+
+  @override
+  String get statementIncome => '収入が別の列にある';
+
+  @override
+  String get statementPlus => 'マイナスのない金額';
 
   @override
   String get subsTitle => 'サブスク';
@@ -1832,6 +2041,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get calendarWeek => '週';
+
+  @override
+  String get calendarDay => '日';
+
+  @override
+  String get calendarPreviousDay => '前の日';
+
+  @override
+  String get calendarNextDay => '次の日';
 
   @override
   String get calendarNewEvent => '新しい予定';
@@ -3283,6 +3501,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsThemeDark => 'ダーク';
 
   @override
+  String get settingsPureBlack => '真っ黒';
+
+  @override
+  String get settingsPureBlackDetail => '有機ELの画面で電池を節約します';
+
+  @override
   String get settingsReducedEffects => '効果を減らす';
 
   @override
@@ -3368,6 +3592,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsHideDetail => 'そこには空のカードが表示されます。Android 12以前ではスクリーンショットも撮れなくなります。';
+
+  @override
+  String get settingsHideTitles => 'リマインダーでタイトルを隠す';
+
+  @override
+  String get settingsHideTitlesDetail => '通知は予定があることだけを伝え、内容は表示しません。';
 
   @override
   String get settingsPromise => 'データを守るしくみ';
@@ -3511,6 +3741,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDFまたはテキストファイル';
+
+  @override
+  String get dataExportNotesPhotos => '写真は含まれません。メモを1つだけ保存する場合は写真も一緒に保存できます。';
 
   @override
   String get exportFormat => '保存形式';
@@ -4327,6 +4560,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'デザイン雑誌';
+
+  @override
+  String get sampleAccountBank => '普通預金';
+
+  @override
+  String get sampleAccountCash => '現金';
+
+  @override
+  String get sampleAccountSavings => '貯金';
 
   @override
   String get sampleEventDinner => 'マヤと夕食';

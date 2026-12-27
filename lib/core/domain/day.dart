@@ -33,6 +33,9 @@ class Day implements Comparable<Day> {
     }
   }
 
+  /// How many a day has, without those of a change of the clocks.
+  static const minutes = 24 * 60;
+
   static const _msPerDay = Duration.millisecondsPerDay;
   static final _pattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 

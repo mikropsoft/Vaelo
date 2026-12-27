@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
@@ -5,6 +6,7 @@ import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
+import '../domain/account.dart';
 import '../domain/finance.dart';
 
 class DriftFinanceRepository implements FinanceRepository {
@@ -38,18 +40,27 @@ class DriftFinanceRepository implements FinanceRepository {
   );
 
   @override
+  Stream<List<Account>> watchAccounts() => _db.observe(
+    [_db.accounts],
+    () =>
+        (_db.select(_db.accounts)..orderBy([
+              (a) => OrderingTerm(expression: a.sortOrder),
+              (a) => OrderingTerm(expression: a.id),
+            ]))
+            .get(),
+  );
+
+  @override
+  Stream<List<Transfer>> watchTransfers() => _db.observe(
+    [_db.transfers],
+    () => (_db.select(
+      _db.transfers,
+    )..orderBy([(t) => OrderingTerm.desc(t.day), (t) => OrderingTerm.desc(t.id)])).get(),
+  );
+
+  @override
   Future<int> saveEntry(LedgerDraft draft) async {
-    if (draft.amount <= 0) {
-      throw ArgumentError.value(draft.amount, 'amount', 'must be positive');
-    }
-    final fields = LedgerEntriesCompanion(
-      kind: Value(draft.kind),
-      amount: Value(draft.amount),
-      categoryId: Value(draft.categoryId),
-      description: Value(draft.description.trim()),
-      day: Value(draft.day),
-      starred: Value(draft.starred),
-    );
+    final fields = _entry(draft);
     final id = draft.id;
     if (id != null) {
       await _db.claim('ledger_entries', id);
@@ -61,10 +72,35 @@ class DriftFinanceRepository implements FinanceRepository {
         .insert(fields.copyWith(createdAt: Value(_clock().toUtc())));
   }
 
+  LedgerEntriesCompanion _entry(LedgerDraft draft) => LedgerEntriesCompanion(
+    kind: Value(draft.kind),
+    amount: Value(_positive(draft.amount)),
+    categoryId: Value(draft.categoryId),
+    description: Value(draft.description.trim()),
+    day: Value(draft.day),
+    starred: Value(draft.starred),
+    accountId: Value(draft.accountId),
+  );
+
+  static int _positive(int amount) =>
+      amount > 0 ? amount : throw ArgumentError.value(amount, 'amount', 'must be positive');
+
   @override
-  Future<void> setStarred(int id, {required bool starred}) => (_db.update(
-    _db.ledgerEntries,
-  )..where((e) => e.id.equals(id))).write(LedgerEntriesCompanion(starred: Value(starred)));
+  Future<List<int>> saveEntries(List<LedgerDraft> drafts) => _db.transaction(() async {
+    final now = _clock().toUtc();
+    return [
+      for (final draft in drafts)
+        await _db.into(_db.ledgerEntries).insert(_entry(draft).copyWith(createdAt: Value(now))),
+    ];
+  });
+
+  @override
+  Future<void> removeEntries(List<int> ids) => _db.transaction(() async {
+    // A question to the database holds only so many values.
+    for (final some in ids.slices(1000)) {
+      await (_db.delete(_db.ledgerEntries)..where((e) => e.id.isIn(some))).go();
+    }
+  });
 
   @override
   Future<int?> deleteEntry(int id) async {
@@ -75,37 +111,51 @@ class DriftFinanceRepository implements FinanceRepository {
   }
 
   @override
-  Future<void> setBudget({required int? categoryId, required int? amount}) =>
-      _db.transaction(() async {
-        await (_db.delete(_db.budgets)..where(
-              (b) =>
-                  categoryId == null ? b.categoryId.isNull() : b.categoryId.equals(categoryId),
-            ))
-            .go();
-        if (amount != null && amount > 0) {
-          await _db
-              .into(_db.budgets)
-              .insert(BudgetsCompanion.insert(categoryId: Value(categoryId), amount: amount));
-        }
-      });
+  Future<void> setBudget({
+    required int? categoryId,
+    required int? amount,
+    Day? since,
+    int carried = 0,
+  }) => _db.transaction(() async {
+    await (_db.delete(_db.budgets)..where(
+          (b) => categoryId == null ? b.categoryId.isNull() : b.categoryId.equals(categoryId),
+        ))
+        .go();
+    if (amount != null && amount > 0) {
+      await _db
+          .into(_db.budgets)
+          .insert(
+            BudgetsCompanion.insert(
+              categoryId: Value(categoryId),
+              amount: amount,
+              sinceDay: Value(since),
+              carried: Value(carried),
+            ),
+          );
+    }
+  });
+
+  @override
+  Future<void> restartBudgets(Day since) => _db
+      .update(_db.budgets)
+      .write(BudgetsCompanion(sinceDay: Value(since), carried: const Value(0)));
 
   @override
   Future<int> saveSubscription(SubscriptionDraft draft) async {
-    if (draft.amount <= 0) {
-      throw ArgumentError.value(draft.amount, 'amount', 'must be positive');
-    }
+    final amount = _positive(draft.amount);
     final id = await _db.transaction(() async {
       final today = Day.of(_clock());
       final calendar = RenewalCalendar(startDay: draft.startDay, cycle: draft.cycle);
       final fields = SubscriptionsCompanion(
         name: Value(draft.name.trim()),
-        amount: Value(draft.amount),
+        amount: Value(amount),
         kind: Value(draft.kind),
         cycle: Value(draft.cycle),
         categoryId: Value(draft.categoryId),
         hue: Value(draft.hue),
         startDay: Value(draft.startDay),
         reminderDays: Value(draft.reminderDays),
+        accountId: Value(draft.accountId),
         note: Value(draft.note.trim()),
       );
       if (draft.id == null) {
@@ -161,6 +211,80 @@ class DriftFinanceRepository implements FinanceRepository {
   }
 
   @override
+  Future<int> saveAccount(AccountDraft draft) => _db.transaction(() async {
+    final name = draft.name.trim();
+    if (name.isEmpty) throw ArgumentError.value(draft.name, 'name', 'must not be empty');
+    final fields = AccountsCompanion(
+      name: Value(name),
+      hue: Value(draft.hue),
+      icon: Value(draft.icon),
+      openingBalance: Value(draft.openingBalance),
+    );
+    if (draft.id case final id?) {
+      await _db.claim('accounts', id);
+      await (_db.update(_db.accounts)..where((a) => a.id.equals(id))).write(fields);
+      return id;
+    }
+    final last = _db.accounts.sortOrder.max();
+    final row = await (_db.selectOnly(_db.accounts)..addColumns([last])).getSingle();
+    return _db
+        .into(_db.accounts)
+        .insert(
+          fields.copyWith(
+            sortOrder: Value((row.read(last) ?? -1) + 1),
+            createdAt: Value(_clock().toUtc()),
+          ),
+        );
+  });
+
+  @override
+  Future<void> reorderAccounts(List<int> orderedIds) => _db.transaction(() async {
+    for (final (index, id) in orderedIds.indexed) {
+      await (_db.update(
+        _db.accounts,
+      )..where((a) => a.id.equals(id))).write(AccountsCompanion(sortOrder: Value(index)));
+    }
+  });
+
+  @override
+  Future<int?> deleteAccount(int id) async {
+    final account = await (_db.select(
+      _db.accounts,
+    )..where((a) => a.id.equals(id))).getSingleOrNull();
+    return account == null ? null : _trash.discard(TrashKind.account, id, title: account.name);
+  }
+
+  @override
+  Future<int> saveTransfer(TransferDraft draft) async {
+    final fields = TransfersCompanion(
+      fromId: Value(draft.fromId),
+      toId: Value(draft.toId),
+      amount: Value(_positive(draft.amount)),
+      day: Value(draft.day),
+      description: Value(draft.description.trim()),
+    );
+    if (draft.fromId == draft.toId && draft.fromId != null) {
+      throw ArgumentError.value(draft.toId, 'toId', 'must be another account');
+    }
+    if (draft.id case final id?) {
+      await _db.claim('transfers', id);
+      await (_db.update(_db.transfers)..where((t) => t.id.equals(id))).write(fields);
+      return id;
+    }
+    return _db.into(_db.transfers).insert(fields.copyWith(createdAt: Value(_clock().toUtc())));
+  }
+
+  @override
+  Future<int?> deleteTransfer(int id) async {
+    final transfer = await (_db.select(
+      _db.transfers,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return transfer == null
+        ? null
+        : _trash.discard(TrashKind.transfer, id, title: transfer.description);
+  }
+
+  @override
   Future<int> bookDueRenewals() => _db.transaction(() async {
     final now = _clock();
     final today = Day.of(now);
@@ -184,6 +308,7 @@ class DriftFinanceRepository implements FinanceRepository {
                 starred: false,
                 subscriptionId: Value(sub.id),
                 subscriptionDue: Value(renewal),
+                accountId: Value(sub.accountId),
                 createdAt: now.toUtc(),
               ),
               mode: InsertMode.insertOrIgnore,

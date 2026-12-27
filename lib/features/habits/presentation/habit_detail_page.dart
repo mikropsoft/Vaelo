@@ -11,6 +11,7 @@ import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/charts.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/widgets/form.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/month_grid.dart';
 import '../../../core/widgets/overlays.dart';
@@ -138,7 +139,20 @@ class HabitDetailPage extends ConsumerWidget {
             ),
           ),
         ),
-        if (!habit.isArchived) PageBox(top: 12, child: HabitPauseRow(progress: progress)),
+        if (!habit.isArchived)
+          PageBox(
+            top: 12,
+            child: FormGroup(
+              children: [
+                FormRow(
+                  icon: VIcon.focus,
+                  label: l10n.tasksStartFocus,
+                  onTap: () => context.push('/focus?habit=${habit.id}'),
+                ),
+                HabitPauseRow(progress: progress),
+              ],
+            ),
+          ),
         PageBox(
           top: 14,
           child: Entrance(

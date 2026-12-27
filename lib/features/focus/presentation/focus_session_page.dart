@@ -17,8 +17,8 @@ import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/progress.dart';
 import '../../achievements/domain/experience.dart';
-import '../../tasks/domain/task.dart';
 import '../domain/focus.dart';
+import 'focus_aim.dart';
 import 'focus_clock.dart';
 import 'focus_controller.dart';
 
@@ -106,10 +106,7 @@ class _FocusSessionPageState extends ConsumerState<FocusSessionPage> {
     final stored = ref.watch(activeFocusProvider);
     final active = stored.value;
     final finished = ref.watch(finishedPhaseProvider);
-    final taskId = active?.taskId ?? finished?.taskId;
-    final task = (ref.watch(tasksProvider).value ?? const <TaskItem>[])
-        .where((t) => t.id == taskId)
-        .firstOrNull;
+    final aim = active?.aim ?? finished?.aim ?? noFocusAim;
 
     return Stack(
       children: [
@@ -134,7 +131,7 @@ class _FocusSessionPageState extends ConsumerState<FocusSessionPage> {
                         ? _Running(
                             key: const ValueKey('running'),
                             active: active,
-                            task: task?.task.title,
+                            aim: ref.watch(focusAimNameProvider(aim)),
                             onFinish: () => _finish(active),
                           )
                         : finished != null
@@ -174,10 +171,10 @@ class _Spread extends StatelessWidget {
 }
 
 class _Running extends ConsumerWidget {
-  const _Running({super.key, required this.active, required this.task, required this.onFinish});
+  const _Running({super.key, required this.active, required this.aim, required this.onFinish});
 
   final ActiveFocus active;
-  final String? task;
+  final String? aim;
   final VoidCallback onFinish;
 
   @override
@@ -202,7 +199,7 @@ class _Running extends ConsumerWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Text(
-            focusing ? task ?? '' : '',
+            focusing ? aim ?? '' : '',
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -449,7 +446,7 @@ class _Finished extends ConsumerWidget {
           expand: true,
           onTap: () => ref
               .read(focusControllerProvider)
-              .start(phase: next.phase, round: next.round, taskId: finished.taskId),
+              .start(phase: next.phase, round: next.round, aim: finished.aim),
         ),
         const SizedBox(height: 10),
         VButton(label: l10n.focusLeave, kind: ButtonKind.quiet, expand: true, onTap: onLeave),

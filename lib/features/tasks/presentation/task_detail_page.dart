@@ -56,7 +56,12 @@ class TaskDetailPage extends ConsumerWidget {
         IconOrb(
           icon: VIcon.pen,
           label: l10n.commonEdit,
-          onTap: () => showTaskEditor(context, item: item),
+          onTap: () => showTaskEditor(context, draft: TaskDraft.of(item)),
+        ),
+        IconOrb(
+          icon: VIcon.copy,
+          label: l10n.tasksDuplicate,
+          onTap: () => duplicateTask(context, ref, item),
         ),
         IconOrb(
           icon: VIcon.trash,
@@ -253,11 +258,12 @@ class _Facts extends ConsumerWidget {
             label: l10n.tasksFieldRepeat,
             value: recurrenceLabel(fmt, task.recurrence),
           ),
-        if (task.reminderOffset != null)
+        if (task.reminders case final reminders when reminders.isNotEmpty)
           FormRow(
             icon: VIcon.bell,
             label: l10n.reminderField,
-            value: reminderLabel(l10n, task.reminderOffset),
+            value: reminders.length == 1 ? remindersLabel(fmt, reminders) : null,
+            detail: reminders.length == 1 ? null : remindersLabel(fmt, reminders),
           ),
         if (category != null)
           FormRow(

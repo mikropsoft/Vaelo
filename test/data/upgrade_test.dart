@@ -9,11 +9,13 @@ import 'package:vaelo/core/database/migrations.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/goals/domain/goal.dart';
+import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/statistics/domain/data_snapshot.dart';
 
 import '../support/test_vault.dart';
 
-/// The files in test/fixtures were written by Vaelo 1.0.0, 1.1.0 and 1.2.0.
+/// The files in test/fixtures were written by Vaelo 1.0.0, 1.1.0, 1.2.0 and
+/// 1.3.0.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final backup = File('test/fixtures/backup_v1.json').readAsStringSync();
@@ -159,6 +161,53 @@ void main() {
       final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
       final counts = rowsOf(await v.backup.export());
       for (final MapEntry(key: table, value: rows) in rowsOf(backup3).entries) {
+        expect(counts[table], rows, reason: table);
+      }
+      await expectEverything(v);
+      await v.db.close();
+    });
+  });
+
+  group('data of version 1.3.0', () {
+    final backup4 = File('test/fixtures/backup_v4.json').readAsStringSync();
+
+    Future<void> expectEverything(TestVault v) async {
+      expectOldData(await v.snapshot(), income: ['Salary']);
+      for (final item in await v.trash.watchAll().first) {
+        await v.trash.restore(item.id);
+      }
+      final data = await v.snapshot();
+      int amount(String text) => data.entries.singleWhere((e) => e.description == text).amount;
+      expect((amount('Lamp'), amount('Saffron')), (12990, 4125));
+      expect(amount('Torn receipt'), 7255, reason: 'it was in the trash');
+      expect(data.entries.map((e) => e.accountId).toSet(), {null});
+      final lemon = data.tasks.where((t) => t.task.title == 'Water the lemon tree');
+      expect(lemon.map((t) => (t.task.isDone, t.task.timesLeft)), {(true, 6), (false, 5)});
+      expect(lemon.map((t) => t.task.reminders.join()).toSet(), {'60'});
+      final course = data.tasks.singleWhere((t) => t.task.title == 'Pay the course').task;
+      expect(course.untilDay, Day(2026, 9, 20));
+      final desk = data.habits.singleWhere((h) => h.name == 'Clean the desk');
+      expect((desk.schedule, desk.focusMinutes), (const HabitSchedule.everyDays(3), false));
+      expect(data.notes.expand((n) => n.photos), isEmpty);
+    }
+
+    test('is restored completely from a backup', () async {
+      final v = TestVault();
+      await v.backup.restore(backup4);
+      final restored = rowsOf(await v.backup.export());
+      for (final MapEntry(key: table, value: rows) in rowsOf(backup4).entries) {
+        expect(restored[table], rows, reason: table);
+      }
+      await expectEverything(v);
+    });
+
+    test('is brought up to date in place', () async {
+      final folder = Directory.systemTemp.createTempSync('vaelo_upgrade');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final file = File('test/fixtures/vaelo_v4.bin').copySync('${folder.path}/vaelo.db');
+      final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
+      final counts = rowsOf(await v.backup.export());
+      for (final MapEntry(key: table, value: rows) in rowsOf(backup4).entries) {
         expect(counts[table], rows, reason: table);
       }
       await expectEverything(v);

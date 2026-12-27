@@ -125,12 +125,19 @@ void main() {
       subscriptionDue: null,
       createdAt: DateTime.utc(2026),
     );
-    BudgetStatus march(List<LedgerEntry> entries, {bool carryOver = true}) {
+    BudgetStatus march(
+      List<LedgerEntry> entries, {
+      CarryOver carryOver = CarryOver.last,
+      Day? since,
+      int carried = 0,
+    }) {
       final months = MoneyMonths(carryOver: carryOver);
       final range = months.of(Day(2026, 3, 1));
       return budgetStatuses(
         FinanceSummary(range: range, entries: entries),
-        budgets: const [Budget(id: 1, categoryId: null, amount: 100000)],
+        budgets: [
+          Budget(id: 1, categoryId: null, amount: 100000, sinceDay: since, carried: carried),
+        ],
         entries: entries,
         months: months,
       ).single;
@@ -139,9 +146,31 @@ void main() {
     final frugal = [spent(Day(2026, 2, 3), 70000), spent(Day(2026, 3, 2), 110000)];
     expect(march(frugal).carried, 30000);
     expect(march(frugal).level, BudgetLevel.calm);
-    expect(march(frugal, carryOver: false).level, BudgetLevel.over);
+    expect(march(frugal, carryOver: CarryOver.off).level, BudgetLevel.over);
     final wasteful = [spent(Day(2026, 2, 3), 150000), spent(Day(2026, 3, 2), 10000)];
     expect(march(wasteful).limit, 100000, reason: 'debts are not carried over');
     expect(march([spent(Day(2026, 3, 2), 10000)]).carried, 0, reason: 'nothing was kept');
+
+    // 40 are left in December, January uses up 10 of them, February keeps 30.
+    final long = [
+      spent(Day(2025, 12, 5), 60000),
+      spent(Day(2026, 1, 5), 110000),
+      spent(Day(2026, 2, 5), 70000),
+    ];
+    int adding(Day? since, {int carried = 0, List<LedgerEntry>? entries}) => march(
+      entries ?? long,
+      carryOver: CarryOver.all,
+      since: since,
+      carried: carried,
+    ).carried;
+    expect(adding(Day(2025, 12, 20)), 60000);
+    expect(adding(Day(2026, 1, 1)), 30000, reason: 'debts are forgotten');
+    expect(adding(Day(2026, 1, 1), carried: 25000), 45000);
+    expect(adding(null), 30000, reason: 'the last month alone');
+    expect(adding(Day(2026, 3, 9), carried: 7000), 7000, reason: 'set this month');
+    expect(adding(Day(2026, 4, 9), carried: 7000), 0, reason: 'before it was set');
+    expect(march(long, since: Day(2025, 12, 1)).carried, 30000);
+    final gap = [spent(Day(2025, 12, 5), 60000), spent(Day(2026, 2, 5), 70000)];
+    expect(adding(Day(2025, 12, 1), entries: gap), 70000, reason: 'January adds nothing');
   });
 }

@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get commonAdd;
 
+  /// Opens the editor with a new task that is a copy of this one
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get tasksDuplicate;
+
   /// Shared words and actions
   ///
   /// In en, this message translates to:
@@ -1244,6 +1250,12 @@ abstract class AppLocalizations {
   /// **'Your day'**
   String get notifySummaryTitle;
 
+  /// The text of a reminder whose title is hidden, because the user wants to keep it private
+  ///
+  /// In en, this message translates to:
+  /// **'Open Vaelo to see it.'**
+  String get notifyHidden;
+
   /// Tasks
   ///
   /// In en, this message translates to:
@@ -1297,6 +1309,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a task'**
   String get tasksQuickAddAny;
+
+  /// Shown under the quick add field while it is empty. Keep the signs as they are
+  ///
+  /// In en, this message translates to:
+  /// **'Write a time like {time}, #word for a tag, or !, !! and !!! for the priority'**
+  String tasksQuickHelp(String time);
 
   /// Tasks
   ///
@@ -1927,6 +1945,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill up to the target'**
   String get habitsReachTarget;
+
+  /// Setting of a habit: focused time is added in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Focus counts in minutes'**
+  String get habitsFocusMinutes;
+
+  /// Explains how focus sessions count for a habit
+  ///
+  /// In en, this message translates to:
+  /// **'A focus session adds its minutes. Otherwise it counts once.'**
+  String get habitsFocusMinutesDetail;
 
   /// Habits
   ///
@@ -2822,6 +2852,36 @@ abstract class AppLocalizations {
   /// **'Save as file'**
   String get notesSaveAs;
 
+  /// Button that lets the user choose photos for a note
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get notesPhotosAdd;
+
+  /// Says which of the photos of a note is shown
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number} of {count}'**
+  String notesPhotoOf(String number, String count);
+
+  /// Short message with an undo button
+  ///
+  /// In en, this message translates to:
+  /// **'Photo deleted'**
+  String get notesPhotoRemoved;
+
+  /// Shown when no more photos fit. The number is always 20.
+  ///
+  /// In en, this message translates to:
+  /// **'A note holds up to {count} photos'**
+  String notesPhotosFull(String count);
+
+  /// Short message after a problem
+  ///
+  /// In en, this message translates to:
+  /// **'The photos could not be added'**
+  String get notesPhotosFailed;
+
   /// Notes
   ///
   /// In en, this message translates to:
@@ -2906,6 +2966,12 @@ abstract class AppLocalizations {
   /// **'Includes {amount} left from last month'**
   String financeBudgetCarried(String amount);
 
+  /// Below a budget whose rest adds up every month
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} left from earlier months'**
+  String financeBudgetSaved(String amount);
+
   /// Money
   ///
   /// In en, this message translates to:
@@ -2977,6 +3043,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What was left of a budget last month is added to this month.'**
   String get financeCarryOverDetail;
+
+  /// Choice: only what was left last month is added to the budget
+  ///
+  /// In en, this message translates to:
+  /// **'From last month only'**
+  String get financeCarryLast;
+
+  /// Choice: what is left of a budget keeps adding up month after month
+  ///
+  /// In en, this message translates to:
+  /// **'Adds up every month'**
+  String get financeCarryAll;
 
   /// Money
   ///
@@ -3109,6 +3187,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} in renewals still to come this month'**
   String financeUpcomingRenewals(String amount);
+
+  /// Title of the list of accounts where money lies: bank, card, wallet
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get accountsTitle;
+
+  /// Label of the field that says which account an entry belongs to, and a column title
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountsField;
+
+  /// Chosen when an entry belongs to no account
+  ///
+  /// In en, this message translates to:
+  /// **'No account'**
+  String get accountsNone;
+
+  /// Button and title of the editor
+  ///
+  /// In en, this message translates to:
+  /// **'New account'**
+  String get accountsNew;
+
+  /// Title of the editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit account'**
+  String get accountsEdit;
+
+  /// Above the sum of all balances
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts together'**
+  String get accountsTotal;
+
+  /// What lies on an account right now
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get accountsBalance;
+
+  /// Shown while there are no accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Where your money lies'**
+  String get accountsEmptyTitle;
+
+  /// Shown while there are no accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Add your bank accounts, cards and cash to see what is on them.'**
+  String get accountsEmptyMessage;
+
+  /// Hint in the name field of an account
+  ///
+  /// In en, this message translates to:
+  /// **'For example Checking account'**
+  String get accountsNameHint;
+
+  /// Label of the opening balance
+  ///
+  /// In en, this message translates to:
+  /// **'What was on it at the start'**
+  String get accountsOpening;
+
+  /// Explains the opening balance
+  ///
+  /// In en, this message translates to:
+  /// **'Before the first entry you add in Vaelo.'**
+  String get accountsOpeningDetail;
+
+  /// The opening balance is money that is there, opposite of accountsOwes
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get accountsHas;
+
+  /// The opening balance is money that is owed, opposite of accountsHas
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get accountsOwes;
+
+  /// Stands in for the name of an account that no longer exists
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted account'**
+  String get accountsGone;
+
+  /// Shown on an account without entries
+  ///
+  /// In en, this message translates to:
+  /// **'What is paid from or into this account shows up here.'**
+  String get accountsNoMoves;
+
+  /// Question before deleting
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this account?'**
+  String get accountsDeleteTitle;
+
+  /// Explains what deleting an account does
+  ///
+  /// In en, this message translates to:
+  /// **'Its entries stay, but belong to no account any more.'**
+  String get accountsDeleteMessage;
+
+  /// Title of the list of money moved between accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get transfersTitle;
+
+  /// Button and title of the editor for moving money between accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer money'**
+  String get transferNew;
+
+  /// Title of the editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit transfer'**
+  String get transferEdit;
+
+  /// Label of the account that money comes from
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get transferFrom;
+
+  /// Label of the account that money goes to
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get transferTo;
+
+  /// A transfer in a list, with the names of both accounts
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String transferWay(String from, String to);
+
+  /// A transfer that arrived, with the name of the other account
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String transferFromName(String name);
+
+  /// A transfer that left, with the name of the other account
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String transferToName(String name);
+
+  /// Shown when both accounts are the same
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two different accounts'**
+  String get transferSame;
+
+  /// Explains transfers in their editor
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer counts neither as income nor as an expense.'**
+  String get transferNote;
+
+  /// Question before deleting
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this transfer?'**
+  String get transferDeleteTitle;
+
+  /// Title of the sheet that reads a file from a bank
+  ///
+  /// In en, this message translates to:
+  /// **'Bank statement'**
+  String get statementTitle;
+
+  /// Button that lets the user choose a file from a bank
+  ///
+  /// In en, this message translates to:
+  /// **'Import bank statement'**
+  String get statementImport;
+
+  /// Below the button, CSV is the kind of file
+  ///
+  /// In en, this message translates to:
+  /// **'Adds the payments in a CSV file from your bank'**
+  String get statementImportDetail;
+
+  /// Shown when a file holds no payments
+  ///
+  /// In en, this message translates to:
+  /// **'No payments found. Choose a CSV file from your bank.'**
+  String get statementEmpty;
+
+  /// Shown when the chosen columns make no sense
+  ///
+  /// In en, this message translates to:
+  /// **'No payments with these columns'**
+  String get statementNothing;
+
+  /// How many payments the file brings
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new payments} =1{1 new payment} other{{count} new payments}}'**
+  String statementNew(int count);
+
+  /// How many payments of the file are known
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment is already in Vaelo and is left out.} other{{count} payments are already in Vaelo and are left out.}}'**
+  String statementKnown(int count);
+
+  /// Short message with an undo button
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment added} other{{count} payments added}}'**
+  String statementAdded(int count);
+
+  /// Title above the choices of what each column means
+  ///
+  /// In en, this message translates to:
+  /// **'Columns in the file'**
+  String get statementColumns;
+
+  /// Name of a column without a title
+  ///
+  /// In en, this message translates to:
+  /// **'Column {number}'**
+  String statementColumn(String number);
+
+  /// Whether the day or the month comes first
+  ///
+  /// In en, this message translates to:
+  /// **'Order in the date'**
+  String get statementOrder;
+
+  /// Answer to statementOrder
+  ///
+  /// In en, this message translates to:
+  /// **'Day, then month'**
+  String get statementDayFirst;
+
+  /// Answer to statementOrder
+  ///
+  /// In en, this message translates to:
+  /// **'Month, then day'**
+  String get statementMonthFirst;
+
+  /// Some banks have two columns with amounts
+  ///
+  /// In en, this message translates to:
+  /// **'Separate column for income'**
+  String get statementIncome;
+
+  /// Whether these are expenses or income
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts without a minus'**
+  String get statementPlus;
 
   /// Subscriptions
   ///
@@ -3367,6 +3709,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Week'**
   String get calendarWeek;
+
+  /// Shows a single day with its hours, next to Month and Week
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get calendarDay;
+
+  /// Button in the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get calendarPreviousDay;
+
+  /// Button in the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get calendarNextDay;
 
   /// Calendar
   ///
@@ -5924,6 +6284,18 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get settingsThemeDark;
 
+  /// Setting: the dark theme uses real black
+  ///
+  /// In en, this message translates to:
+  /// **'Pure black'**
+  String get settingsPureBlack;
+
+  /// Explains the pure black setting
+  ///
+  /// In en, this message translates to:
+  /// **'Saves power on OLED screens'**
+  String get settingsPureBlackDetail;
+
   /// Settings
   ///
   /// In en, this message translates to:
@@ -6097,6 +6469,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shows an empty card there. On Android 12 and older this also blocks screenshots.'**
   String get settingsHideDetail;
+
+  /// Setting: notifications do not name the task, habit or event
+  ///
+  /// In en, this message translates to:
+  /// **'Hide titles in reminders'**
+  String get settingsHideTitles;
+
+  /// Explains the setting that hides titles in notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications only say that something is due, not what.'**
+  String get settingsHideTitlesDetail;
 
   /// Settings
   ///
@@ -6373,6 +6757,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PDF or text files'**
   String get dataExportPages;
+
+  /// Below the row that saves all notes as one file, if there are notes with photos
+  ///
+  /// In en, this message translates to:
+  /// **'Without photos. A single note can be saved together with its photos.'**
+  String get dataExportNotesPhotos;
 
   /// Saving notes or the journal as a file
   ///
@@ -7885,6 +8275,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Design magazine'**
   String get sampleSubMagazine;
+
+  /// Sample data: name of a bank account
+  ///
+  /// In en, this message translates to:
+  /// **'Checking account'**
+  String get sampleAccountBank;
+
+  /// Sample data: name of the account for cash
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get sampleAccountCash;
+
+  /// Sample data: name of a savings account
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get sampleAccountSavings;
 
   /// Sample data: events
   ///

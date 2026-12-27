@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,8 @@ import '../features/achievements/presentation/xp_history_page.dart';
 import '../features/calendar/presentation/calendar_page.dart';
 import '../features/categories/presentation/categories_page.dart';
 import '../features/dashboard/presentation/today_page.dart';
+import '../features/finance/presentation/account_page.dart';
+import '../features/finance/presentation/accounts_page.dart';
 import '../features/finance/presentation/budgets_page.dart';
 import '../features/finance/presentation/finance_history_page.dart';
 import '../features/finance/presentation/finance_page.dart';
@@ -92,10 +96,25 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/finance/history', (_) => const FinanceHistoryPage()),
       _page('/finance/budgets', (_) => const BudgetsPage()),
       _page('/finance/subscriptions', (_) => const SubscriptionsPage()),
-      _page('/calendar', (state) => CalendarPage(day: _day(state.uri.queryParameters['day']))),
+      _page('/finance/accounts', (_) => const AccountsPage()),
+      _page('/finance/accounts/:id(\\d+)', (state) => AccountPage(id: _id(state))),
+      _page(
+        '/calendar',
+        (state) => CalendarPage(
+          day: _day(state.uri.queryParameters['day']),
+          view:
+              CalendarView.values.asNameMap()[state.uri.queryParameters['view']] ??
+              CalendarView.month,
+        ),
+      ),
       _page(
         '/focus',
-        (state) => FocusPage(taskId: int.tryParse(state.uri.queryParameters['task'] ?? '')),
+        (state) => FocusPage(
+          aim: (
+            taskId: int.tryParse(state.uri.queryParameters['task'] ?? ''),
+            habitId: int.tryParse(state.uri.queryParameters['habit'] ?? ''),
+          ),
+        ),
       ),
       _page('/focus/session', (_) => const FocusSessionPage()),
       _page('/focus/history', (_) => const FocusHistoryPage()),
@@ -128,6 +147,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// Where the four tabs are. Each exists only once, so it is gone to and never
+/// put on top of what is open.
+const _tabs = {'/', '/tasks', '/habits', '/spaces'};
+
+extension OpenRoute on GoRouter {
+  void open(String route) => _tabs.contains(route) ? go(route) : unawaited(push(route));
+}
 
 int _id(GoRouterState state) => int.parse(state.pathParameters['id']!);
 

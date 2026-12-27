@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/app/upkeep.dart';
 import 'package:vaelo/core/database/sealed_backup.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/providers/providers.dart';
@@ -27,6 +29,14 @@ void main() {
       await app.settle(2);
     }
     expect(done(), isTrue);
+  }
+
+  /// Runs [work] like the app does, between frames.
+  Future<T> through<T>(AppHarness app, Future<T> Function() work) async {
+    T? result;
+    unawaited(work().then((value) => result = value));
+    await wait(app, () => result != null);
+    return result as T;
   }
 
   Future<void> addTask(AppHarness app, String title) => app.tester.runAsync(
@@ -73,6 +83,28 @@ void main() {
     await app.tap(find.text('Turn off'));
     expect(app.folders.released, ['content://Copies']);
     expect(copies(), hasLength(8), reason: 'the copies belong to the user');
+    await app.stop();
+  });
+
+  testWidgets('copies are saved while nobody opens the app', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await turnOn(app, 'Night');
+    final upkeep = app.container.read(upkeepProvider);
+    Future<void> run() => through(app, () => upkeep.run().then((_) => true));
+    app.now = _now.add(const Duration(days: 1));
+    await run();
+    expect(app.folders.folders['content://Night'], hasLength(2));
+
+    app.folders.broken = true;
+    app.now = _now.add(const Duration(days: 2));
+    await run();
+    final backup = app.container.read(autoBackupProvider.notifier);
+    expect(app.container.read(autoBackupProvider).value!.failedDay, Day(2026, 7, 24));
+    expect(await through(app, backup.mayTell), isTrue);
+    expect(await through(app, backup.mayTell), isFalse, reason: 'once a day');
+    app.now = _now.add(const Duration(days: 3));
+    expect(await through(app, backup.mayTell), isTrue);
+    expect(app.container.read(autoBackupProvider).value!.failedDay, Day(2026, 7, 24));
     await app.stop();
   });
 
@@ -136,7 +168,7 @@ void main() {
     File('${app.folder.path}/${AutoBackup.fileName}').writeAsStringSync('{"folder":"cont');
     await app.restart(after: const Duration(days: 1));
     await tester.pump(const Duration(seconds: 5));
-    await app.settle(4);
+    await app.waitForMessages();
     await app.go('/settings/data');
     const lost = 'The automatic backup has stopped. Please set it up again.';
     expect(find.text(lost), findsOneWidget);

@@ -56,6 +56,7 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
   late int _perWeek = _savedAmount(HabitCadence.perWeek) ?? 3;
   late int _interval = _savedAmount(HabitCadence.interval) ?? 2;
   late int _target = _habit?.targetCount ?? 1;
+  late bool _focusMinutes = _habit?.focusMinutes ?? false;
   late int? _reminder = _habit?.reminderMinutes;
   late Day _start = _habit?.startDay ?? ref.read(todayProvider);
   bool _submitted = false;
@@ -128,6 +129,7 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
             targetCount: _target,
             // Kept while it is hidden, in case the target grows again.
             unit: _unit.text,
+            focusMinutes: _focusMinutes,
             goalId: _goalId,
             startDay: _start,
             reminderMinutes: _reminder,
@@ -230,7 +232,7 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
                     onChanged: (v) => _set(() => _target = v),
                   ),
                 ),
-                if (_target > 1)
+                if (_target > 1) ...[
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     child: VTextField(
@@ -242,6 +244,17 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
                       textInputAction: TextInputAction.done,
                     ),
                   ),
+                  FormRow(
+                    icon: VIcon.focus,
+                    label: l10n.habitsFocusMinutes,
+                    detail: l10n.habitsFocusMinutesDetail,
+                    trailing: VSwitch(
+                      value: _focusMinutes,
+                      label: l10n.habitsFocusMinutes,
+                      onChanged: (v) => _set(() => _focusMinutes = v),
+                    ),
+                  ),
+                ],
                 FormRow(
                   icon: VIcon.bell,
                   label: l10n.habitsFieldReminder,

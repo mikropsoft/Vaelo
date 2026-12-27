@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import 'app_database.dart';
@@ -23,7 +25,7 @@ extension RawRows on AppDatabase {
   Future<void> eachPageOf(
     String table,
     void Function(List<TableRow> rows) read, {
-    int size = 400,
+    required int size,
   }) async {
     for (var from = 0; ; from += size) {
       final rows = await customSelect(
@@ -35,9 +37,29 @@ extension RawRows on AppDatabase {
     }
   }
 
-  Future<void> insertRow(String table, TableRow row) => customStatement(
-    'INSERT INTO "$table" (${row.keys.map((n) => '"$n"').join(', ')}) '
-    'VALUES (${List.filled(row.length, '?').join(', ')})',
-    row.values.toList(),
-  );
+  /// Writes many rows at once. Rows that come from JSON are welcome.
+  Future<void> insertRows(String table, Iterable<TableRow> rows) {
+    final blobs = {
+      for (final column in allTables.firstWhere((t) => t.actualTableName == table).$columns)
+        if (column.type == DriftSqlType.blob) column.$name,
+    };
+    return batch((b) {
+      for (final row in rows) {
+        b.customStatement(
+          'INSERT INTO "$table" (${row.keys.map((n) => '"$n"').join(', ')}) '
+          'VALUES (${List.filled(row.length, '?').join(', ')})',
+          [
+            for (final MapEntry(:key, :value) in row.entries)
+              blobs.contains(key) && value is String ? base64Decode(value) : value,
+          ],
+        );
+      }
+    });
+  }
 }
+
+/// [row] as JSON can hold it. Pictures become text.
+TableRow jsonRow(TableRow row) => {
+  for (final MapEntry(:key, :value) in row.entries)
+    key: value is Uint8List ? base64Encode(value) : value,
+};

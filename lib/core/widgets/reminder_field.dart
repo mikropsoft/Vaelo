@@ -44,14 +44,25 @@ String reminderLabel(AppLocalizations l10n, int? offset) => switch (offset) {
   _ => l10n.reminderDaysBefore(offset ~/ 1440),
 };
 
+/// Every one of [offsets] in words, or only the first and how many more there
+/// are if [short].
+String remindersLabel(Formats fmt, List<int> offsets, {bool short = false}) {
+  if (offsets.isEmpty) return reminderLabel(fmt.l10n, null);
+  final labels = [for (final offset in offsets) reminderLabel(fmt.l10n, offset)];
+  return short && labels.length > 2
+      ? [labels.first, fmt.l10n.reviewMore(labels.length - 1)].join(fmt.comma)
+      : labels.join(fmt.comma);
+}
+
+/// The minutes before the moment that are offered.
+const _offsets = [0, 5, 15, 30, 60, 120, 1440, 2880, 10080];
+
 /// Chooses how long before the moment to be reminded.
 class ReminderField extends ConsumerWidget {
   const ReminderField({super.key, required this.offset, required this.onChanged});
 
   final int? offset;
   final ValueChanged<int?> onChanged;
-
-  static const _choices = [null, 0, 5, 15, 30, 60, 120, 1440, 2880];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => FormRow(
@@ -64,13 +75,49 @@ class ReminderField extends ConsumerWidget {
         title: context.l10n.reminderField,
         selected: offset,
         options: [
-          for (final choice in _choices)
+          for (final choice in const [null, ..._offsets])
             PickOption(choice, reminderLabel(context.l10n, choice)),
         ],
       );
       if (picked == null || !context.mounted) return;
       if (picked.value != null && !await ensureNotifications(context, ref)) return;
       onChanged(picked.value);
+    },
+  );
+}
+
+/// Chooses several moments to be reminded, up to [most].
+class RemindersField extends ConsumerWidget {
+  const RemindersField({
+    super.key,
+    required this.offsets,
+    required this.most,
+    required this.onChanged,
+  });
+
+  final List<int> offsets;
+  final int most;
+  final ValueChanged<List<int>> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FormRow(
+    icon: VIcon.bell,
+    label: context.l10n.reminderField,
+    value: remindersLabel(context.fmt, offsets, short: true),
+    onTap: () async {
+      final picked = await pickOptions<int>(
+        context,
+        title: context.l10n.reminderField,
+        most: most,
+        selected: {...offsets},
+        options: [
+          for (final choice in {..._offsets, ...offsets}.toList()..sort())
+            PickOption(choice, reminderLabel(context.l10n, choice)),
+        ],
+      );
+      if (picked == null || !context.mounted) return;
+      if (picked.isNotEmpty && !await ensureNotifications(context, ref)) return;
+      onChanged(picked.toList()..sort());
     },
   );
 }

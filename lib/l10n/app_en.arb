@@ -48,6 +48,10 @@
   "@commonAdd": {
     "description": "Shared words and actions"
   },
+  "tasksDuplicate": "Duplicate",
+  "@tasksDuplicate": {
+    "description": "Opens the editor with a new task that is a copy of this one"
+  },
   "commonNone": "None",
   "@commonNone": {
     "description": "Shared words and actions"
@@ -862,6 +866,10 @@
   "@notifySummaryTitle": {
     "description": "Notification title. The text below lists what is planned today"
   },
+  "notifyHidden": "Open Vaelo to see it.",
+  "@notifyHidden": {
+    "description": "The text of a reminder whose title is hidden, because the user wants to keep it private"
+  },
   "tasksTitle": "Tasks",
   "@tasksTitle": {
     "description": "Tasks"
@@ -897,6 +905,15 @@
   "tasksQuickAddAny": "Add a task",
   "@tasksQuickAddAny": {
     "description": "Tasks"
+  },
+  "tasksQuickHelp": "Write a time like {time}, #word for a tag, or !, !! and !!! for the priority",
+  "@tasksQuickHelp": {
+    "description": "Shown under the quick add field while it is empty. Keep the signs as they are",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "tasksNew": "New task",
   "@tasksNew": {
@@ -1427,6 +1444,14 @@
   "habitsReachTarget": "Fill up to the target",
   "@habitsReachTarget": {
     "description": "Habits"
+  },
+  "habitsFocusMinutes": "Focus counts in minutes",
+  "@habitsFocusMinutes": {
+    "description": "Setting of a habit: focused time is added in minutes"
+  },
+  "habitsFocusMinutesDetail": "A focus session adds its minutes. Otherwise it counts once.",
+  "@habitsFocusMinutesDetail": {
+    "description": "Explains how focus sessions count for a habit"
   },
   "habitsFieldStart": "Start date",
   "@habitsFieldStart": {
@@ -2154,6 +2179,39 @@
   "@notesSaveAs": {
     "description": "Notes: menu entry that saves the note as a PDF or text file"
   },
+  "notesPhotosAdd": "Add photos",
+  "@notesPhotosAdd": {
+    "description": "Button that lets the user choose photos for a note"
+  },
+  "notesPhotoOf": "Photo {number} of {count}",
+  "@notesPhotoOf": {
+    "description": "Says which of the photos of a note is shown",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notesPhotoRemoved": "Photo deleted",
+  "@notesPhotoRemoved": {
+    "description": "Short message with an undo button"
+  },
+  "notesPhotosFull": "A note holds up to {count} photos",
+  "@notesPhotosFull": {
+    "description": "Shown when no more photos fit. The number is always 20.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notesPhotosFailed": "The photos could not be added",
+  "@notesPhotosFailed": {
+    "description": "Short message after a problem"
+  },
   "notesFormatQuote": "Quote",
   "@notesFormatQuote": {
     "description": "Notes"
@@ -2228,6 +2286,15 @@
       }
     }
   },
+  "financeBudgetSaved": "Includes {amount} left from earlier months",
+  "@financeBudgetSaved": {
+    "description": "Below a budget whose rest adds up every month",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "financeBudgetOver": "{amount} over budget",
   "@financeBudgetOver": {
     "description": "Money",
@@ -2296,6 +2363,14 @@
   "financeCarryOverDetail": "What was left of a budget last month is added to this month.",
   "@financeCarryOverDetail": {
     "description": "Budgets"
+  },
+  "financeCarryLast": "From last month only",
+  "@financeCarryLast": {
+    "description": "Choice: only what was left last month is added to the budget"
+  },
+  "financeCarryAll": "Adds up every month",
+  "@financeCarryAll": {
+    "description": "Choice: what is left of a budget keeps adding up month after month"
   },
   "financeBudgetField": "Monthly limit for {name}",
   "@financeBudgetField": {
@@ -2394,6 +2469,220 @@
         "type": "String"
       }
     }
+  },
+  "accountsTitle": "Accounts",
+  "@accountsTitle": {
+    "description": "Title of the list of accounts where money lies: bank, card, wallet"
+  },
+  "accountsField": "Account",
+  "@accountsField": {
+    "description": "Label of the field that says which account an entry belongs to, and a column title"
+  },
+  "accountsNone": "No account",
+  "@accountsNone": {
+    "description": "Chosen when an entry belongs to no account"
+  },
+  "accountsNew": "New account",
+  "@accountsNew": {
+    "description": "Button and title of the editor"
+  },
+  "accountsEdit": "Edit account",
+  "@accountsEdit": {
+    "description": "Title of the editor"
+  },
+  "accountsTotal": "All accounts together",
+  "@accountsTotal": {
+    "description": "Above the sum of all balances"
+  },
+  "accountsBalance": "Balance",
+  "@accountsBalance": {
+    "description": "What lies on an account right now"
+  },
+  "accountsEmptyTitle": "Where your money lies",
+  "@accountsEmptyTitle": {
+    "description": "Shown while there are no accounts"
+  },
+  "accountsEmptyMessage": "Add your bank accounts, cards and cash to see what is on them.",
+  "@accountsEmptyMessage": {
+    "description": "Shown while there are no accounts"
+  },
+  "accountsNameHint": "For example Checking account",
+  "@accountsNameHint": {
+    "description": "Hint in the name field of an account"
+  },
+  "accountsOpening": "What was on it at the start",
+  "@accountsOpening": {
+    "description": "Label of the opening balance"
+  },
+  "accountsOpeningDetail": "Before the first entry you add in Vaelo.",
+  "@accountsOpeningDetail": {
+    "description": "Explains the opening balance"
+  },
+  "accountsHas": "Money",
+  "@accountsHas": {
+    "description": "The opening balance is money that is there, opposite of accountsOwes"
+  },
+  "accountsOwes": "Debt",
+  "@accountsOwes": {
+    "description": "The opening balance is money that is owed, opposite of accountsHas"
+  },
+  "accountsGone": "Deleted account",
+  "@accountsGone": {
+    "description": "Stands in for the name of an account that no longer exists"
+  },
+  "accountsNoMoves": "What is paid from or into this account shows up here.",
+  "@accountsNoMoves": {
+    "description": "Shown on an account without entries"
+  },
+  "accountsDeleteTitle": "Delete this account?",
+  "@accountsDeleteTitle": {
+    "description": "Question before deleting"
+  },
+  "accountsDeleteMessage": "Its entries stay, but belong to no account any more.",
+  "@accountsDeleteMessage": {
+    "description": "Explains what deleting an account does"
+  },
+  "transfersTitle": "Transfers",
+  "@transfersTitle": {
+    "description": "Title of the list of money moved between accounts"
+  },
+  "transferNew": "Transfer money",
+  "@transferNew": {
+    "description": "Button and title of the editor for moving money between accounts"
+  },
+  "transferEdit": "Edit transfer",
+  "@transferEdit": {
+    "description": "Title of the editor"
+  },
+  "transferFrom": "From",
+  "@transferFrom": {
+    "description": "Label of the account that money comes from"
+  },
+  "transferTo": "To",
+  "@transferTo": {
+    "description": "Label of the account that money goes to"
+  },
+  "transferWay": "{from} to {to}",
+  "@transferWay": {
+    "description": "A transfer in a list, with the names of both accounts",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFromName": "From {name}",
+  "@transferFromName": {
+    "description": "A transfer that arrived, with the name of the other account",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferToName": "To {name}",
+  "@transferToName": {
+    "description": "A transfer that left, with the name of the other account",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferSame": "Choose two different accounts",
+  "@transferSame": {
+    "description": "Shown when both accounts are the same"
+  },
+  "transferNote": "A transfer counts neither as income nor as an expense.",
+  "@transferNote": {
+    "description": "Explains transfers in their editor"
+  },
+  "transferDeleteTitle": "Delete this transfer?",
+  "@transferDeleteTitle": {
+    "description": "Question before deleting"
+  },
+  "statementTitle": "Bank statement",
+  "@statementTitle": {
+    "description": "Title of the sheet that reads a file from a bank"
+  },
+  "statementImport": "Import bank statement",
+  "@statementImport": {
+    "description": "Button that lets the user choose a file from a bank"
+  },
+  "statementImportDetail": "Adds the payments in a CSV file from your bank",
+  "@statementImportDetail": {
+    "description": "Below the button, CSV is the kind of file"
+  },
+  "statementEmpty": "No payments found. Choose a CSV file from your bank.",
+  "@statementEmpty": {
+    "description": "Shown when a file holds no payments"
+  },
+  "statementNothing": "No payments with these columns",
+  "@statementNothing": {
+    "description": "Shown when the chosen columns make no sense"
+  },
+  "statementNew": "{count, plural, =0{No new payments} =1{1 new payment} other{{count} new payments}}",
+  "@statementNew": {
+    "description": "How many payments the file brings",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statementKnown": "{count, plural, =1{1 payment is already in Vaelo and is left out.} other{{count} payments are already in Vaelo and are left out.}}",
+  "@statementKnown": {
+    "description": "How many payments of the file are known",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statementAdded": "{count, plural, =1{1 payment added} other{{count} payments added}}",
+  "@statementAdded": {
+    "description": "Short message with an undo button",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statementColumns": "Columns in the file",
+  "@statementColumns": {
+    "description": "Title above the choices of what each column means"
+  },
+  "statementColumn": "Column {number}",
+  "@statementColumn": {
+    "description": "Name of a column without a title",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "statementOrder": "Order in the date",
+  "@statementOrder": {
+    "description": "Whether the day or the month comes first"
+  },
+  "statementDayFirst": "Day, then month",
+  "@statementDayFirst": {
+    "description": "Answer to statementOrder"
+  },
+  "statementMonthFirst": "Month, then day",
+  "@statementMonthFirst": {
+    "description": "Answer to statementOrder"
+  },
+  "statementIncome": "Separate column for income",
+  "@statementIncome": {
+    "description": "Some banks have two columns with amounts"
+  },
+  "statementPlus": "Amounts without a minus",
+  "@statementPlus": {
+    "description": "Whether these are expenses or income"
   },
   "subsTitle": "Subscriptions",
   "@subsTitle": {
@@ -2589,6 +2878,18 @@
   "calendarWeek": "Week",
   "@calendarWeek": {
     "description": "Calendar"
+  },
+  "calendarDay": "Day",
+  "@calendarDay": {
+    "description": "Shows a single day with its hours, next to Month and Week"
+  },
+  "calendarPreviousDay": "Previous day",
+  "@calendarPreviousDay": {
+    "description": "Button in the calendar"
+  },
+  "calendarNextDay": "Next day",
+  "@calendarNextDay": {
+    "description": "Button in the calendar"
   },
   "calendarNewEvent": "New event",
   "@calendarNewEvent": {
@@ -4604,6 +4905,14 @@
   "@settingsThemeDark": {
     "description": "Settings"
   },
+  "settingsPureBlack": "Pure black",
+  "@settingsPureBlack": {
+    "description": "Setting: the dark theme uses real black"
+  },
+  "settingsPureBlackDetail": "Saves power on OLED screens",
+  "@settingsPureBlackDetail": {
+    "description": "Explains the pure black setting"
+  },
   "settingsReducedEffects": "Reduce effects",
   "@settingsReducedEffects": {
     "description": "Settings"
@@ -4719,6 +5028,14 @@
   "settingsHideDetail": "Shows an empty card there. On Android 12 and older this also blocks screenshots.",
   "@settingsHideDetail": {
     "description": "Settings"
+  },
+  "settingsHideTitles": "Hide titles in reminders",
+  "@settingsHideTitles": {
+    "description": "Setting: notifications do not name the task, habit or event"
+  },
+  "settingsHideTitlesDetail": "Notifications only say that something is due, not what.",
+  "@settingsHideTitlesDetail": {
+    "description": "Explains the setting that hides titles in notifications"
   },
   "settingsPromise": "How your data is protected",
   "@settingsPromise": {
@@ -4916,6 +5233,10 @@
   "dataExportPages": "PDF or text files",
   "@dataExportPages": {
     "description": "Saving notes or the journal as a file"
+  },
+  "dataExportNotesPhotos": "Without photos. A single note can be saved together with its photos.",
+  "@dataExportNotesPhotos": {
+    "description": "Below the row that saves all notes as one file, if there are notes with photos"
   },
   "exportFormat": "Save as",
   "@exportFormat": {
@@ -6012,6 +6333,18 @@
   "sampleSubMagazine": "Design magazine",
   "@sampleSubMagazine": {
     "description": "Sample data: money"
+  },
+  "sampleAccountBank": "Checking account",
+  "@sampleAccountBank": {
+    "description": "Sample data: name of a bank account"
+  },
+  "sampleAccountCash": "Cash",
+  "@sampleAccountCash": {
+    "description": "Sample data: name of the account for cash"
+  },
+  "sampleAccountSavings": "Savings",
+  "@sampleAccountSavings": {
+    "description": "Sample data: name of a savings account"
   },
   "sampleEventDinner": "Dinner with Maya",
   "@sampleEventDinner": {

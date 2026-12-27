@@ -67,6 +67,7 @@ class Habit {
     required this.schedule,
     required this.targetCount,
     this.unit = '',
+    this.focusMinutes = false,
     required this.goalId,
     required this.startDay,
     required this.reminderMinutes,
@@ -88,6 +89,9 @@ class Habit {
 
   /// What is counted, in the user's own words, or empty.
   final String unit;
+
+  /// Whether focused time counts in minutes. Otherwise a session counts once.
+  final bool focusMinutes;
   final int? goalId;
   final Day startDay;
   final int? reminderMinutes;
@@ -160,6 +164,7 @@ class HabitDraft {
     this.schedule = const HabitSchedule.daily(),
     this.targetCount = 1,
     this.unit = '',
+    this.focusMinutes = false,
     this.goalId,
     required this.startDay,
     this.reminderMinutes,
@@ -174,6 +179,7 @@ class HabitDraft {
   final HabitSchedule schedule;
   final int targetCount;
   final String unit;
+  final bool focusMinutes;
   final int? goalId;
   final Day startDay;
   final int? reminderMinutes;
@@ -190,6 +196,10 @@ abstract interface class HabitRepository {
 
   /// Sets how often the habit was done on [day]; zero removes the record.
   Future<void> setCount(int habitId, Day day, int count);
+
+  /// Adds [amount] to what is there at that moment, so that quick taps in a row
+  /// all count. Returns the new count.
+  Future<int> addCount(int habitId, Day day, int amount);
   Future<void> setArchived(int id, {required bool archived});
 
   /// Pauses from today up to and including [until], or until it is resumed.

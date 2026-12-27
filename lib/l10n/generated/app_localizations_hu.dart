@@ -46,6 +46,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get commonAdd => 'Hozzáadás';
 
   @override
+  String get tasksDuplicate => 'Másolat készítése';
+
+  @override
   String get commonNone => 'Nincs';
 
   @override
@@ -635,6 +638,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notifySummaryTitle => 'A mai napod';
 
   @override
+  String get notifyHidden => 'Nyisd meg a Vaelót a megtekintéshez.';
+
+  @override
   String get tasksTitle => 'Feladatok';
 
   @override
@@ -660,6 +666,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Új feladat';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Írj be időpontot, például $time, címkéhez #szót, fontossághoz !, !! vagy !!! jelet';
+  }
 
   @override
   String get tasksNew => 'Új feladat';
@@ -1043,6 +1054,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Kiegészítés a célig';
+
+  @override
+  String get habitsFocusMinutes => 'A fókusz percben számít';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'A fókuszidő a perceit adja hozzá. Egyébként egyszer számít.';
 
   @override
   String get habitsFieldStart => 'Kezdőnap';
@@ -1572,6 +1590,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notesSaveAs => 'Mentés fájlként';
 
   @override
+  String get notesPhotosAdd => 'Fotók hozzáadása';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return '$number. fotó, összesen $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Fotó törölve';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Egy jegyzetbe legfeljebb $count fotó fér';
+  }
+
+  @override
+  String get notesPhotosFailed => 'A fotókat nem sikerült hozzáadni';
+
+  @override
   String get notesFormatQuote => 'Idézet';
 
   @override
@@ -1620,6 +1657,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Ebből $amount korábbi hónapokból maradt';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount a kereten felül';
   }
@@ -1664,6 +1706,12 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Ami a múlt hónapban megmaradt egy keretből, hozzáadódik ehhez a hónaphoz.';
+
+  @override
+  String get financeCarryLast => 'Csak a múlt hónapból';
+
+  @override
+  String get financeCarryAll => 'Hónapról hónapra gyűlik';
 
   @override
   String financeBudgetField(String name) {
@@ -1735,6 +1783,170 @@ class AppLocalizationsHu extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Még esedékes megújulások ebben a hónapban: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Számlák';
+
+  @override
+  String get accountsField => 'Számla';
+
+  @override
+  String get accountsNone => 'Nincs számla';
+
+  @override
+  String get accountsNew => 'Új számla';
+
+  @override
+  String get accountsEdit => 'Számla szerkesztése';
+
+  @override
+  String get accountsTotal => 'Az összes számla együtt';
+
+  @override
+  String get accountsBalance => 'Egyenleg';
+
+  @override
+  String get accountsEmptyTitle => 'Hol van a pénzed';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Vedd fel a bankszámláidat, kártyáidat és a készpénzt, és látod, mennyi van rajtuk.';
+
+  @override
+  String get accountsNameHint => 'Például Folyószámla';
+
+  @override
+  String get accountsOpening => 'Mennyi volt rajta az elején';
+
+  @override
+  String get accountsOpeningDetail => 'Az első tétel előtt, amelyet a Vaelóban felveszel.';
+
+  @override
+  String get accountsHas => 'Pénz';
+
+  @override
+  String get accountsOwes => 'Tartozás';
+
+  @override
+  String get accountsGone => 'Törölt számla';
+
+  @override
+  String get accountsNoMoves => 'Itt látszik, ami erről a számláról kimegy vagy rá érkezik.';
+
+  @override
+  String get accountsDeleteTitle => 'Törlöd ezt a számlát?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'A tételei megmaradnak, de már egyik számlához sem tartoznak.';
+
+  @override
+  String get transfersTitle => 'Átvezetések';
+
+  @override
+  String get transferNew => 'Pénz átvezetése';
+
+  @override
+  String get transferEdit => 'Átvezetés szerkesztése';
+
+  @override
+  String get transferFrom => 'Honnan';
+
+  @override
+  String get transferTo => 'Hová';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Innen: $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Ide: $name';
+  }
+
+  @override
+  String get transferSame => 'Válassz két különböző számlát';
+
+  @override
+  String get transferNote => 'Az átvezetés nem számít sem bevételnek, sem kiadásnak.';
+
+  @override
+  String get transferDeleteTitle => 'Törlöd ezt az átvezetést?';
+
+  @override
+  String get statementTitle => 'Bankszámlakivonat';
+
+  @override
+  String get statementImport => 'Bankszámlakivonat importálása';
+
+  @override
+  String get statementImportDetail => 'Hozzáadja a bankod CSV-fájljában lévő fizetéseket';
+
+  @override
+  String get statementEmpty => 'Nincs benne fizetés. Válassz egy CSV-fájlt a bankodtól.';
+
+  @override
+  String get statementNothing => 'Ezekkel az oszlopokkal nincs fizetés';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count új fizetés',
+      zero: 'Nincs új fizetés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fizetés már szerepel a Vaelóban, és kimarad.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fizetés hozzáadva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'A fájl oszlopai';
+
+  @override
+  String statementColumn(String number) {
+    return '$number. oszlop';
+  }
+
+  @override
+  String get statementOrder => 'Sorrend a dátumban';
+
+  @override
+  String get statementDayFirst => 'Nap, majd hónap';
+
+  @override
+  String get statementMonthFirst => 'Hónap, majd nap';
+
+  @override
+  String get statementIncome => 'Külön oszlop a bevételeknek';
+
+  @override
+  String get statementPlus => 'Összegek mínuszjel nélkül';
 
   @override
   String get subsTitle => 'Előfizetések';
@@ -1881,6 +2093,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Hét';
+
+  @override
+  String get calendarDay => 'Nap';
+
+  @override
+  String get calendarPreviousDay => 'Előző nap';
+
+  @override
+  String get calendarNextDay => 'Következő nap';
 
   @override
   String get calendarNewEvent => 'Új esemény';
@@ -3365,6 +3586,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsThemeDark => 'Sötét';
 
   @override
+  String get settingsPureBlack => 'Teljesen fekete';
+
+  @override
+  String get settingsPureBlackDetail => 'Kíméli az akkumulátort OLED-kijelzőn';
+
+  @override
   String get settingsReducedEffects => 'Kevesebb effekt';
 
   @override
@@ -3452,6 +3679,13 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Ott üres kártya látszik. Android 12-n és régebbin a képernyőképeket is letiltja.';
+
+  @override
+  String get settingsHideTitles => 'Címek elrejtése az emlékeztetőkben';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Az értesítések csak azt mondják, hogy valami esedékes, azt nem, hogy mi.';
 
   @override
   String get settingsPromise => 'Így védjük az adataidat';
@@ -3597,6 +3831,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF- vagy szövegfájlok';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Fotók nélkül. Egyetlen jegyzet a fotóival együtt is menthető.';
 
   @override
   String get exportFormat => 'Mentés mint';
@@ -4432,6 +4670,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Dizájnmagazin';
+
+  @override
+  String get sampleAccountBank => 'Folyószámla';
+
+  @override
+  String get sampleAccountCash => 'Készpénz';
+
+  @override
+  String get sampleAccountSavings => 'Megtakarítás';
 
   @override
   String get sampleEventDinner => 'Vacsora Majával';

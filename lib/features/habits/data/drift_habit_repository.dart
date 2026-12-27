@@ -5,19 +5,17 @@ import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
-import '../../achievements/data/xp_ledger.dart';
-import '../../achievements/domain/experience.dart';
 import '../domain/habit.dart';
-import '../domain/habit_math.dart';
+import 'habit_counter.dart';
 
 class DriftHabitRepository implements HabitRepository {
   DriftHabitRepository(this._db, this._clock)
-    : _xp = XpLedger(_db, _clock),
+    : _counter = HabitCounter(_db, _clock),
       _trash = TrashStore(_db, _clock);
 
   final AppDatabase _db;
   final Clock _clock;
-  final XpLedger _xp;
+  final HabitCounter _counter;
   final TrashStore _trash;
 
   @override
@@ -58,6 +56,7 @@ class DriftHabitRepository implements HabitRepository {
       schedule: Value(draft.schedule),
       targetCount: Value(draft.targetCount),
       unit: Value(draft.unit.trim()),
+      focusMinutes: Value(draft.focusMinutes),
       goalId: Value(draft.goalId),
       startDay: Value(draft.startDay),
       reminderMinutes: Value(draft.reminderMinutes),
@@ -82,45 +81,10 @@ class DriftHabitRepository implements HabitRepository {
   });
 
   @override
-  Future<void> setCount(int habitId, Day day, int count) => _db.transaction(() async {
-    final now = _clock();
-    if (day.isAfter(Day.of(now))) return;
-    final habit = await _find(habitId);
-    if (habit == null) return;
-    final target = HabitProgress(
-      habit,
-      const [],
-      changes: await _changesOf(habitId),
-    ).targetOn(day);
+  Future<void> setCount(int habitId, Day day, int count) => _counter.set(habitId, day, count);
 
-    if (count <= 0) {
-      await (_db.delete(
-        _db.habitLogs,
-      )..where((l) => l.habitId.equals(habitId) & l.day.equalsValue(day))).go();
-    } else {
-      await _db
-          .into(_db.habitLogs)
-          .insert(
-            HabitLogsCompanion.insert(
-              habitId: habitId,
-              day: day,
-              count: count,
-              loggedAt: now.toUtc(),
-            ),
-            onConflict: DoUpdate(
-              (_) => HabitLogsCompanion(count: Value(count), loggedAt: Value(now.toUtc())),
-              target: [_db.habitLogs.habitId, _db.habitLogs.day],
-            ),
-          );
-    }
-
-    final key = 'habit:$habitId:${day.iso}';
-    if (count >= target) {
-      await _xp.award(key, XpSource.habit, XpRules.habit);
-    } else {
-      await _xp.revoke(key);
-    }
-  });
+  @override
+  Future<int> addCount(int habitId, Day day, int amount) => _counter.add(habitId, day, amount);
 
   @override
   Future<void> setArchived(int id, {required bool archived}) => _db.transaction(() async {
@@ -166,9 +130,6 @@ class DriftHabitRepository implements HabitRepository {
 
   Future<Habit?> _find(int id) =>
       (_db.select(_db.habits)..where((h) => h.id.equals(id))).getSingleOrNull();
-
-  Future<List<HabitChange>> _changesOf(int id) =>
-      (_db.select(_db.habitChanges)..where((c) => c.habitId.equals(id))).get();
 
   /// Remembers the rules that applied until yesterday. A second change on the
   /// same day keeps the first note, which already describes the past.

@@ -21,7 +21,10 @@ enum ReminderAction {
   focusEnd,
 
   /// Nothing by itself. Reminders and widget are brought up to date.
-  refresh;
+  refresh,
+
+  /// What is due once a day. Android sends this one as well.
+  upkeep;
 
   /// Whether it is about one task, habit or event.
   bool get needsReminder => this == done || this == snooze;
@@ -37,6 +40,7 @@ class PlannedReminder {
     required this.body,
     required this.route,
     this.sourceId,
+    this.habitId,
     this.day,
     this.doneLabel,
     this.snoozeLabel,
@@ -56,6 +60,9 @@ class PlannedReminder {
   /// The task, habit or event this is about, and the day of it. For the focus
   /// timer it is the task that it runs for.
   final int? sourceId;
+
+  /// The habit that the focus timer runs for.
+  final int? habitId;
   final Day? day;
 
   /// Texts of the buttons, or null for none.
@@ -76,6 +83,7 @@ class PlannedReminder {
     'body': body,
     'route': route,
     'source': ?sourceId,
+    'habit': ?habitId,
     'day': ?day?.iso,
     'done': ?doneLabel,
     'snooze': ?snoozeLabel,
@@ -96,6 +104,7 @@ class PlannedReminder {
         body: json['body'] as String,
         route: json['route'] as String,
         sourceId: json['source'] as int?,
+        habitId: json['habit'] as int?,
         day: Day.tryParse(json['day'] as String? ?? ''),
         doneLabel: json['done'] as String?,
         snoozeLabel: json['snooze'] as String?,
@@ -113,18 +122,26 @@ class PlannedReminder {
   static String? routeOf(String? payload) => read(0, payload)?.route ?? payload;
 
   /// The same reminder once more, under a number of its own.
-  PlannedReminder again(int id, DateTime when) => PlannedReminder(
-    id: id,
-    topic: topic,
-    when: when,
-    title: title,
-    body: body,
-    route: route,
-    sourceId: sourceId,
-    day: day,
-    doneLabel: doneLabel,
-    snoozeLabel: snoozeLabel,
-    nextLabel: nextLabel,
-    nextStep: nextStep,
-  );
+  PlannedReminder again(int id, DateTime when) => _with(id: id, when: when);
+
+  /// The same reminder in other words.
+  PlannedReminder saying({required String title, required String body}) =>
+      _with(title: title, body: body);
+
+  PlannedReminder _with({int? id, DateTime? when, String? title, String? body}) =>
+      PlannedReminder(
+        id: id ?? this.id,
+        topic: topic,
+        when: when ?? this.when,
+        title: title ?? this.title,
+        body: body ?? this.body,
+        route: route,
+        sourceId: sourceId,
+        habitId: habitId,
+        day: day,
+        doneLabel: doneLabel,
+        snoozeLabel: snoozeLabel,
+        nextLabel: nextLabel,
+        nextStep: nextStep,
+      );
 }

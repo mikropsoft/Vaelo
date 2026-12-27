@@ -7,10 +7,25 @@ import '../../features/settings/domain/app_settings.dart';
 import '../../features/statistics/domain/data_snapshot.dart';
 import '../../features/tasks/domain/task.dart';
 import '../domain/day.dart';
-import '../l10n/formats.dart';
+import '../l10n/l10n.dart';
 import 'planned_reminder.dart';
 
 export 'planned_reminder.dart';
+
+/// What Android calls the reminders about [topic] in its settings.
+String channelName(AppLocalizations l10n, ReminderTopic topic) => switch (topic) {
+  ReminderTopic.tasks => l10n.channelTasks,
+  ReminderTopic.habits => l10n.channelHabits,
+  ReminderTopic.events => l10n.channelEvents,
+  ReminderTopic.subscriptions => l10n.channelSubscriptions,
+  ReminderTopic.focus => l10n.channelFocus,
+  ReminderTopic.budgets => l10n.channelBudgets,
+  ReminderTopic.journal => l10n.channelJournal,
+  ReminderTopic.review => l10n.channelReview,
+  ReminderTopic.backup => l10n.channelBackup,
+  ReminderTopic.goals => l10n.channelGoals,
+  ReminderTopic.summary => l10n.channelSummary,
+};
 
 /// Works out every upcoming reminder from the data. It has no side effects, so
 /// it can be recomputed after any change, reboot or time zone move.
@@ -51,6 +66,7 @@ class ReminderPlanner {
   static const _summaryBase = 500000300;
   static const _goalBase = 600000000;
   static const _milestoneBase = 700000000;
+  static const _extraTaskBase = 800000000;
   static const _snoozeBase = 1000000000;
 
   /// Whether [id] was given out here, and not by the focus timer or a budget.
@@ -71,7 +87,7 @@ class ReminderPlanner {
 
   List<PlannedReminder> plan(DataSnapshot data) {
     final once = _upcoming([
-      ...data.tasks.map(_task).nonNulls,
+      ...data.tasks.expand(_task),
       ...data.events.where((e) => !e.repeats).expand(_event),
       ...data.subscriptions.map(_subscription).nonNulls,
       ...data.goals.expand(_goal),
@@ -89,8 +105,26 @@ class ReminderPlanner {
 
   List<PlannedReminder> _upcoming(List<PlannedReminder> reminders) => [
     for (final reminder in reminders)
-      if (reminder.when.isAfter(now) && _wanted(reminder.topic)) reminder,
+      if (reminder.when.isAfter(now) && _wanted(reminder.topic)) veiled(reminder),
   ]..sort((a, b) => a.when.compareTo(b.when));
+
+  /// [reminder] without what it is about, if the user wants it like that.
+  PlannedReminder veiled(PlannedReminder reminder) =>
+      settings.hideTitles && _personal.contains(reminder.topic)
+      ? reminder.saying(
+          title: channelName(formats.l10n, reminder.topic),
+          body: formats.l10n.notifyHidden,
+        )
+      : reminder;
+
+  /// The topics that name something the user has written.
+  static const _personal = {
+    ReminderTopic.tasks,
+    ReminderTopic.habits,
+    ReminderTopic.events,
+    ReminderTopic.goals,
+    ReminderTopic.subscriptions,
+  };
 
   bool _wanted(ReminderTopic topic) => !settings.mutedTopics.contains(topic);
 
@@ -129,22 +163,27 @@ class ReminderPlanner {
     return minutes == null ? relative : formats.l10n.dayAtTime(relative, formats.time(minutes));
   }
 
-  PlannedReminder? _task(TaskItem item) {
+  Iterable<PlannedReminder> _task(TaskItem item) sync* {
     final task = item.task;
-    if (task.isDone || task.dueDay == null || task.reminderOffset == null) return null;
-    final when = _moment(task.dueDay!, task.dueMinutes, task.reminderOffset!);
-    return PlannedReminder(
-      id: _taskBase + task.id,
-      topic: ReminderTopic.tasks,
-      when: when,
-      title: task.title,
-      body: formats.l10n.notifyTaskBody(_dueText(task.dueDay!, task.dueMinutes, when)),
-      route: '/tasks/${task.id}',
-      sourceId: task.id,
-      day: task.dueDay,
-      doneLabel: formats.l10n.notifyActionDone,
-      snoozeLabel: _snoozeLabel,
-    );
+    final due = task.dueDay;
+    if (task.isDone || due == null) return;
+    for (final (index, offset) in task.reminders.take(Task.maxReminders).indexed) {
+      final when = _moment(due, task.dueMinutes, offset);
+      yield PlannedReminder(
+        id: index == 0
+            ? _taskBase + task.id
+            : _extraTaskBase + task.id * (Task.maxReminders - 1) + index - 1,
+        topic: ReminderTopic.tasks,
+        when: when,
+        title: task.title,
+        body: formats.l10n.notifyTaskBody(_dueText(due, task.dueMinutes, when)),
+        route: '/tasks/${task.id}',
+        sourceId: task.id,
+        day: due,
+        doneLabel: formats.l10n.notifyActionDone,
+        snoozeLabel: _snoozeLabel,
+      );
+    }
   }
 
   Iterable<PlannedReminder> _event(CalendarEvent event) sync* {
@@ -298,7 +337,7 @@ class ReminderPlanner {
         topic: ReminderTopic.summary,
         when: when,
         title: formats.l10n.notifySummaryTitle,
-        body: settings.appLock
+        body: settings.hideTitles
             ? formats.l10n.widgetOpenCount(open.length)
             : [
                 ...open.take(_summaryNames).map((item) => item.title),

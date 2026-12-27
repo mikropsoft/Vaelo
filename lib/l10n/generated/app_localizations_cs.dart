@@ -46,6 +46,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get commonAdd => 'Přidat';
 
   @override
+  String get tasksDuplicate => 'Duplikovat';
+
+  @override
   String get commonNone => 'Žádné';
 
   @override
@@ -647,6 +650,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get notifySummaryTitle => 'Váš den';
 
   @override
+  String get notifyHidden => 'Otevřete Vaelo a uvidíte.';
+
+  @override
   String get tasksTitle => 'Úkoly';
 
   @override
@@ -672,6 +678,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Přidat úkol';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Napište čas jako $time, #slovo pro štítek nebo !, !! a !!! pro prioritu';
+  }
 
   @override
   String get tasksNew => 'Nový úkol';
@@ -1128,6 +1139,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Doplnit do cíle';
+
+  @override
+  String get habitsFocusMinutes => 'Soustředění se počítá v minutách';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Blok soustředění přičte své minuty. Jinak se počítá jednou.';
 
   @override
   String get habitsFieldStart => 'Datum začátku';
@@ -1674,6 +1692,25 @@ class AppLocalizationsCs extends AppLocalizations {
   String get notesSaveAs => 'Uložit jako soubor';
 
   @override
+  String get notesPhotosAdd => 'Přidat fotky';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Fotka $number z $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Fotka smazána';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Do poznámky se vejde až $count fotek';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Fotky se nepodařilo přidat';
+
+  @override
   String get notesFormatQuote => 'Citace';
 
   @override
@@ -1722,6 +1759,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Včetně $amount z dřívějších měsíců';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount nad rozpočet';
   }
@@ -1766,6 +1808,12 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Co z rozpočtu minulý měsíc zbylo, přičte se k tomuto měsíci.';
+
+  @override
+  String get financeCarryLast => 'Jen z minulého měsíce';
+
+  @override
+  String get financeCarryAll => 'Sčítá se každý měsíc';
 
   @override
   String financeBudgetField(String name) {
@@ -1836,6 +1884,179 @@ class AppLocalizationsCs extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Obnovení, která tento měsíc ještě přijdou: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Účty';
+
+  @override
+  String get accountsField => 'Účet';
+
+  @override
+  String get accountsNone => 'Bez účtu';
+
+  @override
+  String get accountsNew => 'Nový účet';
+
+  @override
+  String get accountsEdit => 'Upravit účet';
+
+  @override
+  String get accountsTotal => 'Všechny účty dohromady';
+
+  @override
+  String get accountsBalance => 'Zůstatek';
+
+  @override
+  String get accountsEmptyTitle => 'Kde leží vaše peníze';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Přidejte bankovní účty, karty a hotovost a uvidíte, kolik na nich je.';
+
+  @override
+  String get accountsNameHint => 'Například Běžný účet';
+
+  @override
+  String get accountsOpening => 'Kolik na něm bylo na začátku';
+
+  @override
+  String get accountsOpeningDetail => 'Před prvním záznamem, který ve Vaelo přidáte.';
+
+  @override
+  String get accountsHas => 'Peníze';
+
+  @override
+  String get accountsOwes => 'Dluh';
+
+  @override
+  String get accountsGone => 'Smazaný účet';
+
+  @override
+  String get accountsNoMoves => 'Zde se objeví, co z tohoto účtu odejde nebo na něj přijde.';
+
+  @override
+  String get accountsDeleteTitle => 'Smazat tento účet?';
+
+  @override
+  String get accountsDeleteMessage =>
+      'Jeho záznamy zůstanou, ale nebudou patřit k žádnému účtu.';
+
+  @override
+  String get transfersTitle => 'Převody';
+
+  @override
+  String get transferNew => 'Převést peníze';
+
+  @override
+  String get transferEdit => 'Upravit převod';
+
+  @override
+  String get transferFrom => 'Odkud';
+
+  @override
+  String get transferTo => 'Kam';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Z účtu $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Na účet $name';
+  }
+
+  @override
+  String get transferSame => 'Vyberte dva různé účty';
+
+  @override
+  String get transferNote => 'Převod se nepočítá jako příjem ani jako výdaj.';
+
+  @override
+  String get transferDeleteTitle => 'Smazat tento převod?';
+
+  @override
+  String get statementTitle => 'Výpis z účtu';
+
+  @override
+  String get statementImport => 'Importovat výpis z účtu';
+
+  @override
+  String get statementImportDetail => 'Přidá platby ze souboru CSV z vaší banky';
+
+  @override
+  String get statementEmpty => 'Žádné platby nenalezeny. Vyberte soubor CSV z vaší banky.';
+
+  @override
+  String get statementNothing => 'S těmito sloupci žádné platby nejsou';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nových plateb',
+      many: '$count nové platby',
+      few: '$count nové platby',
+      one: '$count nová platba',
+      zero: 'Žádné nové platby',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plateb už ve Vaelo je a vynechá se.',
+      many: '$count platby už ve Vaelo je a vynechá se.',
+      few: '$count platby už ve Vaelo jsou a vynechají se.',
+      one: '$count platba už ve Vaelo je a vynechá se.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plateb přidáno',
+      many: '$count platby přidáno',
+      few: '$count platby přidány',
+      one: '$count platba přidána',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Sloupce v souboru';
+
+  @override
+  String statementColumn(String number) {
+    return 'Sloupec $number';
+  }
+
+  @override
+  String get statementOrder => 'Pořadí v datu';
+
+  @override
+  String get statementDayFirst => 'Den, pak měsíc';
+
+  @override
+  String get statementMonthFirst => 'Měsíc, pak den';
+
+  @override
+  String get statementIncome => 'Zvláštní sloupec pro příjmy';
+
+  @override
+  String get statementPlus => 'Částky bez mínusu';
 
   @override
   String get subsTitle => 'Předplatné';
@@ -1983,6 +2204,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Týden';
+
+  @override
+  String get calendarDay => 'Den';
+
+  @override
+  String get calendarPreviousDay => 'Předchozí den';
+
+  @override
+  String get calendarNextDay => 'Další den';
 
   @override
   String get calendarNewEvent => 'Nová událost';
@@ -3497,6 +3727,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsThemeDark => 'Tmavý';
 
   @override
+  String get settingsPureBlack => 'Čistě černá';
+
+  @override
+  String get settingsPureBlackDetail => 'Šetří baterii na displejích OLED';
+
+  @override
   String get settingsReducedEffects => 'Omezit efekty';
 
   @override
@@ -3585,6 +3821,13 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Ukáže tam prázdnou kartu. V Androidu 12 a starším to blokuje i snímky obrazovky.';
+
+  @override
+  String get settingsHideTitles => 'Skrýt názvy v připomínkách';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Oznámení řeknou jen, že na něco přišel čas, ne na co.';
 
   @override
   String get settingsPromise => 'Jak jsou vaše data chráněná';
@@ -3736,6 +3979,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dataExportPages => 'Soubory PDF nebo textové';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Bez fotek. Jednotlivou poznámku lze uložit i s jejími fotkami.';
 
   @override
   String get exportFormat => 'Uložit jako';
@@ -4601,6 +4848,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Časopis o designu';
+
+  @override
+  String get sampleAccountBank => 'Běžný účet';
+
+  @override
+  String get sampleAccountCash => 'Hotovost';
+
+  @override
+  String get sampleAccountSavings => 'Úspory';
 
   @override
   String get sampleEventDinner => 'Večeře s Majou';

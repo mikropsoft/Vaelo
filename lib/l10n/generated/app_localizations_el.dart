@@ -46,6 +46,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get commonAdd => 'Προσθήκη';
 
   @override
+  String get tasksDuplicate => 'Δημιουργία αντιγράφου';
+
+  @override
   String get commonNone => 'Κανένα';
 
   @override
@@ -643,6 +646,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get notifySummaryTitle => 'Η μέρα σου';
 
   @override
+  String get notifyHidden => 'Άνοιξε το Vaelo για να το δεις.';
+
+  @override
   String get tasksTitle => 'Εργασίες';
 
   @override
@@ -668,6 +674,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Προσθήκη εργασίας';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Γράψε μια ώρα όπως $time, #λέξη για ετικέτα ή !, !! και !!! για προτεραιότητα';
+  }
 
   @override
   String get tasksNew => 'Νέα εργασία';
@@ -1081,6 +1092,13 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Συμπλήρωση ως τον στόχο';
+
+  @override
+  String get habitsFocusMinutes => 'Η εστίαση μετρά σε λεπτά';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Μια περίοδος εστίασης προσθέτει τα λεπτά της. Αλλιώς μετρά μία φορά.';
 
   @override
   String get habitsFieldStart => 'Ημερομηνία έναρξης';
@@ -1620,6 +1638,25 @@ class AppLocalizationsEl extends AppLocalizations {
   String get notesSaveAs => 'Αποθήκευση ως αρχείο';
 
   @override
+  String get notesPhotosAdd => 'Προσθήκη φωτογραφιών';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Φωτογραφία $number από $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Η φωτογραφία διαγράφηκε';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Μια σημείωση χωρά έως $count φωτογραφίες';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Οι φωτογραφίες δεν προστέθηκαν';
+
+  @override
   String get notesFormatQuote => 'Παράθεση';
 
   @override
@@ -1668,6 +1705,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Μαζί με $amount από προηγούμενους μήνες';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return '$amount πάνω από τον προϋπολογισμό';
   }
@@ -1712,6 +1754,12 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Ό,τι έμεινε από έναν προϋπολογισμό τον προηγούμενο μήνα προστίθεται σε αυτόν.';
+
+  @override
+  String get financeCarryLast => 'Μόνο από τον προηγούμενο μήνα';
+
+  @override
+  String get financeCarryAll => 'Αθροίζεται κάθε μήνα';
 
   @override
   String financeBudgetField(String name) {
@@ -1783,6 +1831,175 @@ class AppLocalizationsEl extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Ανανεώσεις που απομένουν αυτόν τον μήνα: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Λογαριασμοί';
+
+  @override
+  String get accountsField => 'Λογαριασμός';
+
+  @override
+  String get accountsNone => 'Χωρίς λογαριασμό';
+
+  @override
+  String get accountsNew => 'Νέος λογαριασμός';
+
+  @override
+  String get accountsEdit => 'Επεξεργασία λογαριασμού';
+
+  @override
+  String get accountsTotal => 'Όλοι οι λογαριασμοί μαζί';
+
+  @override
+  String get accountsBalance => 'Υπόλοιπο';
+
+  @override
+  String get accountsEmptyTitle => 'Πού βρίσκονται τα χρήματά σου';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Πρόσθεσε λογαριασμούς, κάρτες και μετρητά για να βλέπεις πόσα έχουν.';
+
+  @override
+  String get accountsNameHint => 'Για παράδειγμα Τρεχούμενος';
+
+  @override
+  String get accountsOpening => 'Πόσα είχε στην αρχή';
+
+  @override
+  String get accountsOpeningDetail => 'Πριν από την πρώτη εγγραφή που προσθέτεις στο Vaelo.';
+
+  @override
+  String get accountsHas => 'Χρήματα';
+
+  @override
+  String get accountsOwes => 'Χρέος';
+
+  @override
+  String get accountsGone => 'Διαγραμμένος λογαριασμός';
+
+  @override
+  String get accountsNoMoves =>
+      'Εδώ εμφανίζεται ό,τι φεύγει από αυτόν τον λογαριασμό ή μπαίνει σε αυτόν.';
+
+  @override
+  String get accountsDeleteTitle => 'Διαγραφή αυτού του λογαριασμού;';
+
+  @override
+  String get accountsDeleteMessage =>
+      'Οι εγγραφές του μένουν, αλλά δεν ανήκουν πια σε λογαριασμό.';
+
+  @override
+  String get transfersTitle => 'Μεταφορές';
+
+  @override
+  String get transferNew => 'Μεταφορά χρημάτων';
+
+  @override
+  String get transferEdit => 'Επεξεργασία μεταφοράς';
+
+  @override
+  String get transferFrom => 'Από';
+
+  @override
+  String get transferTo => 'Προς';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Από: $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Προς: $name';
+  }
+
+  @override
+  String get transferSame => 'Διάλεξε δύο διαφορετικούς λογαριασμούς';
+
+  @override
+  String get transferNote => 'Μια μεταφορά δεν μετρά ούτε ως έσοδο ούτε ως έξοδο.';
+
+  @override
+  String get transferDeleteTitle => 'Διαγραφή αυτής της μεταφοράς;';
+
+  @override
+  String get statementTitle => 'Κίνηση λογαριασμού';
+
+  @override
+  String get statementImport => 'Εισαγωγή κίνησης λογαριασμού';
+
+  @override
+  String get statementImportDetail => 'Προσθέτει τις πληρωμές από αρχείο CSV της τράπεζάς σου';
+
+  @override
+  String get statementEmpty =>
+      'Δεν βρέθηκαν πληρωμές. Διάλεξε ένα αρχείο CSV της τράπεζάς σου.';
+
+  @override
+  String get statementNothing => 'Καμία πληρωμή με αυτές τις στήλες';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count νέες πληρωμές',
+      one: '$count νέα πληρωμή',
+      zero: 'Καμία νέα πληρωμή',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count πληρωμές υπάρχουν ήδη στο Vaelo και παραλείπονται.',
+      one: '$count πληρωμή υπάρχει ήδη στο Vaelo και παραλείπεται.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Προστέθηκαν $count πληρωμές',
+      one: 'Προστέθηκε $count πληρωμή',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Στήλες του αρχείου';
+
+  @override
+  String statementColumn(String number) {
+    return 'Στήλη $number';
+  }
+
+  @override
+  String get statementOrder => 'Σειρά στην ημερομηνία';
+
+  @override
+  String get statementDayFirst => 'Ημέρα, μετά μήνας';
+
+  @override
+  String get statementMonthFirst => 'Μήνας, μετά ημέρα';
+
+  @override
+  String get statementIncome => 'Ξεχωριστή στήλη για έσοδα';
+
+  @override
+  String get statementPlus => 'Ποσά χωρίς μείον';
 
   @override
   String get subsTitle => 'Συνδρομές';
@@ -1928,6 +2145,15 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Εβδομάδα';
+
+  @override
+  String get calendarDay => 'Ημέρα';
+
+  @override
+  String get calendarPreviousDay => 'Προηγούμενη ημέρα';
+
+  @override
+  String get calendarNextDay => 'Επόμενη ημέρα';
 
   @override
   String get calendarNewEvent => 'Νέο συμβάν';
@@ -3409,6 +3635,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsThemeDark => 'Σκούρο';
 
   @override
+  String get settingsPureBlack => 'Απόλυτο μαύρο';
+
+  @override
+  String get settingsPureBlackDetail => 'Εξοικονομεί μπαταρία σε οθόνες OLED';
+
+  @override
   String get settingsReducedEffects => 'Λιγότερα εφέ';
 
   @override
@@ -3499,6 +3731,12 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Εκεί εμφανίζεται μια κενή κάρτα. Σε Android 12 και παλαιότερα εμποδίζει και τα στιγμιότυπα οθόνης.';
+
+  @override
+  String get settingsHideTitles => 'Απόκρυψη τίτλων στις υπενθυμίσεις';
+
+  @override
+  String get settingsHideTitlesDetail => 'Οι ειδοποιήσεις λένε μόνο ότι κάτι εκκρεμεί, όχι τι.';
 
   @override
   String get settingsPromise => 'Πώς προστατεύονται τα δεδομένα σου';
@@ -3648,6 +3886,10 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get dataExportPages => 'Αρχεία PDF ή κειμένου';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Χωρίς φωτογραφίες. Μία σημείωση μπορεί να αποθηκευτεί μαζί με τις φωτογραφίες της.';
 
   @override
   String get exportFormat => 'Αποθήκευση ως';
@@ -4501,6 +4743,15 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Περιοδικό design';
+
+  @override
+  String get sampleAccountBank => 'Τρεχούμενος';
+
+  @override
+  String get sampleAccountCash => 'Μετρητά';
+
+  @override
+  String get sampleAccountSavings => 'Αποταμιεύσεις';
 
   @override
   String get sampleEventDinner => 'Βραδινό με τη Μάγια';

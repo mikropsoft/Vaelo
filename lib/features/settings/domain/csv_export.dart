@@ -86,8 +86,10 @@ class CsvExport {
 
   Iterable<List<Object?>> _money() sync* {
     final l = formats.l10n;
+    final accounts = {for (final account in data.accounts) account.id: account.name};
     yield [
       l.csvDate, l.csvType, l.csvAmount, l.csvCurrency, l.csvCategory, l.csvDescription, //
+      if (accounts.isNotEmpty) l.accountsField,
     ];
     for (final entry in data.entries) {
       yield [
@@ -97,6 +99,7 @@ class CsvExport {
         formats.currency,
         _category(entry.categoryId),
         entry.description,
+        if (accounts.isNotEmpty) accounts[entry.accountId],
       ];
     }
   }
@@ -105,12 +108,13 @@ class CsvExport {
     final l = formats.l10n;
     yield [l.csvStart, l.csvEnd, l.csvMinutes, l.csvTask];
     final titles = {for (final item in data.tasks) item.id: item.task.title};
+    final habits = {for (final habit in data.habits) habit.id: habit.name};
     for (final session in data.sessions) {
       yield [
         _moment(session.startedAt),
         _moment(session.endedAt),
         session.elapsedSeconds ~/ 60,
-        titles[session.taskId],
+        titles[session.taskId] ?? habits[session.habitId],
       ];
     }
   }

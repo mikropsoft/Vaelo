@@ -18,46 +18,55 @@ import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/progress.dart';
 import '../../../core/widgets/states.dart';
+import '../../habits/domain/habit.dart';
 import '../../settings/domain/app_settings.dart';
 import '../../tasks/domain/task.dart';
 import '../domain/focus.dart';
+import 'focus_aim.dart';
 import 'focus_clock.dart';
 import 'focus_controller.dart';
 import 'focus_plan_sheet.dart';
 import 'session_tile.dart';
 
 class FocusPage extends ConsumerStatefulWidget {
-  const FocusPage({super.key, this.taskId});
+  const FocusPage({super.key, this.aim = noFocusAim});
 
-  final int? taskId;
+  final FocusAim aim;
 
   @override
   ConsumerState<FocusPage> createState() => _FocusPageState();
 }
 
 class _FocusPageState extends ConsumerState<FocusPage> {
-  late int? _taskId = widget.taskId;
+  late FocusAim _aim = widget.aim;
 
   Future<void> _start() async {
     if (!ref.read(settingsProvider).mutedTopics.contains(ReminderTopic.focus)) {
       await ref.read(notificationGatewayProvider).requestPermission();
     }
-    await ref.read(focusControllerProvider).start(taskId: _taskId);
+    await ref.read(focusControllerProvider).start(aim: _aim);
     if (mounted) await context.push('/focus/session');
   }
 
-  Future<void> _pickTask(List<TaskItem> open) async {
+  Future<void> _pickAim() async {
     final l10n = context.l10n;
-    final picked = await pickOption<int?>(
+    final tasks = ref.read(tasksProvider).value ?? const <TaskItem>[];
+    final habits = ref.read(habitsProvider).value ?? const <Habit>[];
+    final picked = await pickOption<FocusAim>(
       context,
       title: l10n.focusTaskPick,
-      selected: _taskId,
+      selected: _aim,
       options: [
-        PickOption(null, l10n.focusTaskNone, icon: VIcon.focus),
-        for (final item in open) PickOption(item.id, item.task.title, icon: VIcon.tasks),
+        PickOption(noFocusAim, l10n.focusTaskNone, icon: VIcon.focus),
+        for (final habit in habits)
+          if (!habit.isArchived)
+            PickOption((taskId: null, habitId: habit.id), habit.name, icon: VIcon.habits),
+        for (final item in tasks)
+          if (!item.task.isDone)
+            PickOption((taskId: item.id, habitId: null), item.task.title, icon: VIcon.tasks),
       ],
     );
-    if (picked != null && mounted) setState(() => _taskId = picked.value);
+    if (picked?.value case final aim? when mounted) setState(() => _aim = aim);
   }
 
   @override
@@ -70,9 +79,6 @@ class _FocusPageState extends ConsumerState<FocusPage> {
     final finished = ref.watch(finishedPhaseProvider);
     final sessions = ref.watch(sessionsProvider);
     final all = sessions.value ?? const <FocusSession>[];
-    final tasks = ref.watch(tasksProvider).value ?? const <TaskItem>[];
-    final open = tasks.where((t) => !t.task.isDone).toList();
-    final task = tasks.where((t) => t.id == _taskId).firstOrNull;
     final minutesToday = focusMinutesOn(all, today);
 
     return VPage(
@@ -146,10 +152,10 @@ class _FocusPageState extends ConsumerState<FocusPage> {
               child: FormGroup(
                 children: [
                   FormRow(
-                    icon: VIcon.tasks,
+                    icon: _aim.habitId == null ? VIcon.tasks : VIcon.habits,
                     label: l10n.focusTask,
-                    value: task?.task.title ?? l10n.focusTaskNone,
-                    onTap: () => _pickTask(open),
+                    value: ref.watch(focusAimNameProvider(_aim)) ?? l10n.focusTaskNone,
+                    onTap: _pickAim,
                   ),
                   FormRow(
                     icon: VIcon.clock,

@@ -46,6 +46,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonAdd => 'Thêm';
 
   @override
+  String get tasksDuplicate => 'Nhân đôi';
+
+  @override
   String get commonNone => 'Không có';
 
   @override
@@ -627,6 +630,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifySummaryTitle => 'Ngày của bạn';
 
   @override
+  String get notifyHidden => 'Mở Vaelo để xem.';
+
+  @override
   String get tasksTitle => 'Việc';
 
   @override
@@ -652,6 +658,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Thêm việc';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return 'Nhập giờ như $time, #từ cho thẻ, hoặc !, !! và !!! cho mức ưu tiên';
+  }
 
   @override
   String get tasksNew => 'Việc mới';
@@ -1031,6 +1042,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Điền đủ mục tiêu';
+
+  @override
+  String get habitsFocusMinutes => 'Tập trung tính theo phút';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Phiên tập trung cộng số phút của nó. Nếu không, chỉ tính một lần.';
 
   @override
   String get habitsFieldStart => 'Ngày bắt đầu';
@@ -1551,6 +1569,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notesSaveAs => 'Lưu thành tệp';
 
   @override
+  String get notesPhotosAdd => 'Thêm ảnh';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Ảnh $number trên $count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Đã xóa ảnh';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Mỗi ghi chú chứa tối đa $count ảnh';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Không thể thêm ảnh';
+
+  @override
   String get notesFormatQuote => 'Trích dẫn';
 
   @override
@@ -1599,6 +1636,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Gồm $amount còn lại từ các tháng trước';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return 'Vượt ngân sách $amount';
   }
@@ -1642,6 +1684,12 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get financeCarryOverDetail =>
       'Phần ngân sách còn lại của tháng trước được cộng vào tháng này.';
+
+  @override
+  String get financeCarryLast => 'Chỉ từ tháng trước';
+
+  @override
+  String get financeCarryAll => 'Cộng dồn mỗi tháng';
 
   @override
   String financeBudgetField(String name) {
@@ -1712,6 +1760,169 @@ class AppLocalizationsVi extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Gia hạn còn lại trong tháng này: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Tài khoản';
+
+  @override
+  String get accountsField => 'Tài khoản';
+
+  @override
+  String get accountsNone => 'Không có tài khoản';
+
+  @override
+  String get accountsNew => 'Tài khoản mới';
+
+  @override
+  String get accountsEdit => 'Sửa tài khoản';
+
+  @override
+  String get accountsTotal => 'Tất cả tài khoản cộng lại';
+
+  @override
+  String get accountsBalance => 'Số dư';
+
+  @override
+  String get accountsEmptyTitle => 'Tiền của bạn ở đâu';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Thêm tài khoản ngân hàng, thẻ và tiền mặt để biết trong đó có bao nhiêu.';
+
+  @override
+  String get accountsNameHint => 'Ví dụ Tài khoản chính';
+
+  @override
+  String get accountsOpening => 'Số tiền lúc đầu';
+
+  @override
+  String get accountsOpeningDetail => 'Trước khoản đầu tiên bạn thêm vào Vaelo.';
+
+  @override
+  String get accountsHas => 'Tiền';
+
+  @override
+  String get accountsOwes => 'Nợ';
+
+  @override
+  String get accountsGone => 'Tài khoản đã xóa';
+
+  @override
+  String get accountsNoMoves => 'Tiền ra khỏi hoặc vào tài khoản này sẽ hiện ở đây.';
+
+  @override
+  String get accountsDeleteTitle => 'Xóa tài khoản này?';
+
+  @override
+  String get accountsDeleteMessage => 'Các khoản vẫn còn nhưng không thuộc tài khoản nào nữa.';
+
+  @override
+  String get transfersTitle => 'Chuyển khoản';
+
+  @override
+  String get transferNew => 'Chuyển tiền';
+
+  @override
+  String get transferEdit => 'Sửa chuyển khoản';
+
+  @override
+  String get transferFrom => 'Từ';
+
+  @override
+  String get transferTo => 'Đến';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Từ $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Đến $name';
+  }
+
+  @override
+  String get transferSame => 'Chọn hai tài khoản khác nhau';
+
+  @override
+  String get transferNote => 'Chuyển khoản không tính là khoản thu hay khoản chi.';
+
+  @override
+  String get transferDeleteTitle => 'Xóa chuyển khoản này?';
+
+  @override
+  String get statementTitle => 'Sao kê ngân hàng';
+
+  @override
+  String get statementImport => 'Nhập sao kê ngân hàng';
+
+  @override
+  String get statementImportDetail => 'Thêm các khoản thanh toán từ tệp CSV của ngân hàng';
+
+  @override
+  String get statementEmpty => 'Không tìm thấy khoản nào. Hãy chọn tệp CSV của ngân hàng.';
+
+  @override
+  String get statementNothing => 'Không có khoản nào với các cột này';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count khoản mới',
+      zero: 'Không có khoản mới',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count khoản đã có trong Vaelo và sẽ được bỏ qua.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã thêm $count khoản',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Các cột trong tệp';
+
+  @override
+  String statementColumn(String number) {
+    return 'Cột $number';
+  }
+
+  @override
+  String get statementOrder => 'Thứ tự trong ngày tháng';
+
+  @override
+  String get statementDayFirst => 'Ngày rồi đến tháng';
+
+  @override
+  String get statementMonthFirst => 'Tháng rồi đến ngày';
+
+  @override
+  String get statementIncome => 'Cột riêng cho khoản thu';
+
+  @override
+  String get statementPlus => 'Số tiền không có dấu trừ';
 
   @override
   String get subsTitle => 'Gói đăng ký';
@@ -1856,6 +2067,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Tuần';
+
+  @override
+  String get calendarDay => 'Ngày';
+
+  @override
+  String get calendarPreviousDay => 'Ngày trước';
+
+  @override
+  String get calendarNextDay => 'Ngày sau';
 
   @override
   String get calendarNewEvent => 'Sự kiện mới';
@@ -3329,6 +3549,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsThemeDark => 'Tối';
 
   @override
+  String get settingsPureBlack => 'Đen tuyền';
+
+  @override
+  String get settingsPureBlackDetail => 'Tiết kiệm pin trên màn hình OLED';
+
+  @override
   String get settingsReducedEffects => 'Giảm hiệu ứng';
 
   @override
@@ -3417,6 +3643,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Ở đó sẽ hiện một thẻ trống. Trên Android 12 trở xuống, việc chụp màn hình cũng bị chặn.';
+
+  @override
+  String get settingsHideTitles => 'Ẩn tiêu đề trong nhắc nhở';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Thông báo chỉ cho biết có việc cần làm, không nói là việc gì.';
 
   @override
   String get settingsPromise => 'Dữ liệu của bạn được bảo vệ thế nào';
@@ -3561,6 +3794,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dataExportPages => 'Tệp PDF hoặc văn bản';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Không kèm ảnh. Có thể lưu riêng một ghi chú cùng ảnh của nó.';
 
   @override
   String get exportFormat => 'Lưu dưới dạng';
@@ -4399,6 +4636,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Tạp chí thiết kế';
+
+  @override
+  String get sampleAccountBank => 'Tài khoản chính';
+
+  @override
+  String get sampleAccountCash => 'Tiền mặt';
+
+  @override
+  String get sampleAccountSavings => 'Tiết kiệm';
 
   @override
   String get sampleEventDinner => 'Ăn tối với Maya';

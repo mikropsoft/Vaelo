@@ -198,7 +198,10 @@ class AgendaTileCard extends StatelessWidget {
           if (view.open.isEmpty && events.isEmpty)
             _Invite(
               text: view.report.plannedDone > 0 ? l10n.dashClear : l10n.dashAgendaEmpty,
-              onTap: () => showTaskEditor(context, day: view.today),
+              onTap: () => showTaskEditor(
+                context,
+                draft: TaskDraft(title: '', dueDay: view.today),
+              ),
             )
           else if (view.open.isEmpty)
             Text(

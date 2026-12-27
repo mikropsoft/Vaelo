@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,10 +19,12 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../categories/domain/category.dart';
 import '../domain/note.dart';
+import 'note_photos.dart';
 
 enum _NoteView { active, favorites, archived }
 
@@ -79,6 +85,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
 
     return VPage(
       title: l10n.notesTitle,
+      wide: true,
       actions: [
         IconOrb(
           icon: VIcon.checkbox,
@@ -94,6 +101,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
       slivers: [
         PageBox(
           top: 4,
+          slim: true,
           child: VTextField(
             controller: _search,
             hint: l10n.notesSearchHint,
@@ -103,6 +111,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
         ),
         PageBox(
           top: 12,
+          slim: true,
           child: SegmentedGlass(
             value: _view,
             onChanged: (v) => setState(() => _view = v),
@@ -116,25 +125,27 @@ class _NotesPageState extends ConsumerState<NotesPage> {
         SliverPadding(
           padding: const EdgeInsets.symmetric(vertical: 7),
           sliver: SliverToBoxAdapter(
-            child: ChipRail(
-              padding: pageGutter(context),
-              children: [
-                for (final c in ref.watch(categoriesOfProvider(CategoryModule.note)))
-                  VChip(
-                    label: context.categoryName(c),
-                    icon: VIcon.parse(c.icon),
-                    color: context.colors.hue(c.hue),
-                    selected: _categoryId == c.id,
-                    onTap: () =>
-                        setState(() => _categoryId = _categoryId == c.id ? null : c.id),
-                  ),
-                for (final MapEntry(key: id, value: name) in usedTags.entries)
-                  VChip(
-                    label: '#$name',
-                    selected: _tagId == id,
-                    onTap: () => setState(() => _tagId = _tagId == id ? null : id),
-                  ),
-              ],
+            child: Builder(
+              builder: (context) => ChipRail(
+                padding: pageGutter(context),
+                children: [
+                  for (final c in ref.watch(categoriesOfProvider(CategoryModule.note)))
+                    VChip(
+                      label: context.categoryName(c),
+                      icon: VIcon.parse(c.icon),
+                      color: context.colors.hue(c.hue),
+                      selected: _categoryId == c.id,
+                      onTap: () =>
+                          setState(() => _categoryId = _categoryId == c.id ? null : c.id),
+                    ),
+                  for (final MapEntry(key: id, value: name) in usedTags.entries)
+                    VChip(
+                      label: '#$name',
+                      selected: _tagId == id,
+                      onTap: () => setState(() => _tagId = _tagId == id ? null : id),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -194,7 +205,8 @@ class _NotesPageState extends ConsumerState<NotesPage> {
   }
 }
 
-/// Two columns of cards with their natural heights, built lazily.
+/// Columns of cards with their natural heights, built lazily. There are two,
+/// or more where there is room.
 class _NoteColumns extends StatelessWidget {
   const _NoteColumns({required this.notes});
 
@@ -202,17 +214,20 @@ class _NoteColumns extends StatelessWidget {
 
   static double _weight(NoteItem item) =>
       64 +
+      (item.photos.isEmpty ? 0 : 160 / NoteCard.photoAspect(item.photos.first)) +
       item.note.title.length * 0.6 +
       item.note.plainText.length.clamp(0, 160) * 0.7 +
-      item.checks.length.clamp(0, 5) * 24 +
+      item.checks.length.clamp(0, NoteCard.mostChecks) * 48 +
       (item.tags.isEmpty ? 0 : 22);
 
   @override
   Widget build(BuildContext context) {
-    final columns = [<NoteItem>[], <NoteItem>[]];
-    final heights = [0.0, 0.0];
+    final room = MediaQuery.sizeOf(context).width - 2 * pageGutter(context);
+    final count = hasColumns(context) ? (room / 270).floor() : 2;
+    final columns = [for (var i = 0; i < count; i++) <NoteItem>[]];
+    final heights = [for (var i = 0; i < count; i++) 0.0];
     for (final note in notes) {
-      final target = heights[0] <= heights[1] ? 0 : 1;
+      final target = heights.indexOf(heights.reduce(math.min));
       columns[target].add(note);
       heights[target] += _weight(note);
     }
@@ -244,7 +259,13 @@ class _NoteColumns extends StatelessWidget {
 class NoteCard extends ConsumerWidget {
   const NoteCard({super.key, required this.item});
 
+  static const mostChecks = 4;
+  static const _side = 15.0;
+
   final NoteItem item;
+
+  /// A very tall or wide photo would not leave a good card.
+  static double photoAspect(NotePhoto photo) => photo.aspect.clamp(0.8, 2);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -254,86 +275,152 @@ class NoteCard extends ConsumerWidget {
     final category = ref.watch(categoryByIdProvider)[note.categoryId];
     final hue = note.hue ?? category?.hue;
     final open = item.checks.where((c) => !c.done).toList();
-    final preview = [...open, ...item.checks.where((c) => c.done)].take(5);
+    final preview = [...open, ...item.checks.where((c) => c.done)].take(mostChecks);
+    final photo = item.photos.firstOrNull;
 
     return GlassPanel(
       radius: 22,
-      padding: const EdgeInsets.all(15),
+      padding: EdgeInsets.zero,
       tint: hue == null ? null : colors.hue(hue),
       onTap: () => context.push('/notes/${note.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: FitText.words(
-                  note.title.isEmpty && note.plainText.isEmpty && item.checks.isEmpty
-                      ? l10n.notesUntitled
-                      : note.title,
-                  maxLines: 2,
-                  style: context.text.bodyStrong,
-                ),
-              ),
-              if (note.favorite) VIconView(VIcon.star, size: 15, color: colors.warning),
-              if (note.pinned) VIconView(VIcon.pin, size: 15, color: colors.inkSoft),
-            ],
-          ),
-          if (note.plainText.isNotEmpty) ...[
-            const SizedBox(height: 5),
-            Text(
-              note.plainText,
-              maxLines: 6,
-              overflow: TextOverflow.ellipsis,
-              style: context.text.caption,
-            ),
-          ],
-          if (item.checks.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            for (final check in preview)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
+          if (photo != null) _photo(context, photo),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(_side, _side, _side, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    VIconView(
-                      check.done ? VIcon.check : VIcon.minus,
-                      size: 13,
-                      color: check.done ? colors.success : colors.inkFaint,
-                    ),
-                    const SizedBox(width: 6),
                     Expanded(
                       child: FitText.words(
-                        check.content,
-                        maxLines: 1,
-                        style: context.text.caption.copyWith(
-                          color: check.done ? colors.inkFaint : null,
-                          decoration: check.done ? TextDecoration.lineThrough : null,
-                        ),
+                        note.title.isEmpty && note.plainText.isEmpty && item.checks.isEmpty
+                            ? l10n.notesUntitled
+                            : note.title,
+                        maxLines: 2,
+                        style: context.text.bodyStrong,
                       ),
                     ),
+                    if (note.favorite) VIconView(VIcon.star, size: 15, color: colors.warning),
+                    if (note.pinned) VIconView(VIcon.pin, size: 15, color: colors.inkSoft),
                   ],
                 ),
+                if (note.plainText.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    note.plainText,
+                    maxLines: 6,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.caption,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (item.checks.isNotEmpty) ...[
+            for (final check in preview)
+              _CheckRow(key: ValueKey(check.id), check: check, side: _side),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _side),
+              child: Text(
+                l10n.notesChecklistProgress(
+                  '${item.checks.length - open.length}',
+                  '${item.checks.length}',
+                ),
+                style: context.text.micro,
               ),
-            Text(
-              l10n.notesChecklistProgress(
-                '${item.checks.length - open.length}',
-                '${item.checks.length}',
-              ),
-              style: context.text.micro,
             ),
           ],
-          const SizedBox(height: 9),
-          FitText(
-            [
-              context.fmt.relative(Day.of(note.updatedAt), ref.watch(todayProvider)),
-              for (final tag in item.tags.take(2)) '#${tag.name}',
-            ].join('  '),
-            smallest: 10,
-            style: context.text.micro.copyWith(fontWeight: FontWeight.w500),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(_side, 9, _side, _side),
+            child: FitText(
+              [
+                context.fmt.relative(Day.of(note.updatedAt), ref.watch(todayProvider)),
+                for (final tag in item.tags.take(2)) '#${tag.name}',
+              ].join('  '),
+              smallest: 10,
+              style: context.text.micro.copyWith(fontWeight: FontWeight.w500),
+            ),
           ),
         ],
       ),
     );
   }
+
+  Widget _photo(BuildContext context, NotePhoto photo) => ClipRRect(
+    borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+    child: AspectRatio(
+      aspectRatio: photoAspect(photo),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          NotePhotoView(photo),
+          if (item.photos.length > 1)
+            PositionedDirectional(
+              end: 8,
+              bottom: 8,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0x99000000),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  child: Text(
+                    '+${context.fmt.number(item.photos.length - 1)}',
+                    style: context.text.micro.copyWith(color: const Color(0xFFFFFFFF)),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// An item of a checklist that can be ticked off without opening the note.
+class _CheckRow extends ConsumerWidget {
+  const _CheckRow({super.key, required this.check, required this.side});
+
+  final NoteCheck check;
+  final double side;
+
+  static const _box = 20.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    // The box lines up with the text above, while a finger has more room.
+    padding: EdgeInsetsDirectional.only(
+      start: math.max(0, side - (touchSize - _box) / 2),
+      end: side,
+    ),
+    child: Row(
+      children: [
+        VCheck(
+          value: check.done,
+          squared: true,
+          size: _box,
+          label: check.content,
+          onChanged: (done) =>
+              unawaited(ref.read(noteRepositoryProvider).setCheckDone(check.id, done: done)),
+        ),
+        Expanded(
+          child: ExcludeSemantics(
+            child: FitText.words(
+              check.content,
+              maxLines: 2,
+              style: context.text.caption.copyWith(
+                color: check.done ? context.colors.inkFaint : null,
+                decoration: check.done ? TextDecoration.lineThrough : null,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

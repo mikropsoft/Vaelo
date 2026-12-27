@@ -12,6 +12,7 @@ import '../../calendar/data/drift_event_repository.dart';
 import '../../calendar/domain/calendar_event.dart';
 import '../../categories/domain/category.dart';
 import '../../finance/data/drift_finance_repository.dart';
+import '../../finance/domain/account.dart';
 import '../../finance/domain/finance.dart';
 import '../../focus/data/drift_focus_repository.dart';
 import '../../focus/domain/focus.dart';
@@ -117,6 +118,7 @@ class SampleData {
     _goTo(first, 7 * 60);
     final habits = await _createHabits(first);
     final goals = await _createGoals(first);
+    await _createAccounts();
     await _createSubscriptions(first);
 
     for (var day = first; !day.isAfter(_today); day = day.addDays(1)) {
@@ -258,6 +260,19 @@ class SampleData {
     );
   }
 
+  late final int _bank;
+  late final int _cash;
+  late final int _savings;
+
+  Future<void> _createAccounts() async {
+    Future<int> add(String name, Hue hue, String icon, int opening) => _finance.saveAccount(
+      AccountDraft(name: name, hue: hue, icon: icon, openingBalance: _priced(opening)),
+    );
+    _bank = await add(_l10n.sampleAccountBank, Hue.tide, 'bank', 184000);
+    _cash = await add(_l10n.sampleAccountCash, Hue.leaf, 'wallet', 9000);
+    _savings = await add(_l10n.sampleAccountSavings, Hue.gold, 'star', 210000);
+  }
+
   Future<void> _createSubscriptions(Day first) async {
     Future<void> add(String name, int amount, BillingCycle cycle, Hue hue, Day start) =>
         _finance.saveSubscription(
@@ -269,6 +284,7 @@ class SampleData {
             hue: hue,
             startDay: start,
             reminderDays: 1,
+            accountId: _bank,
           ),
         );
     await add(_l10n.sampleSubMusic, 1099, BillingCycle.monthly, Hue.leaf, _today.addDays(-59));
@@ -430,6 +446,7 @@ class SampleData {
       String category, {
       EntryKind kind = EntryKind.expense,
       bool starred = false,
+      bool cash = false,
     }) => _finance.saveEntry(
       LedgerDraft(
         kind: kind,
@@ -441,7 +458,11 @@ class SampleData {
         description: text,
         day: day,
         starred: starred,
+        accountId: cash ? _cash : _bank,
       ),
+    );
+    Future<void> move(int amount, int to) => _finance.saveTransfer(
+      TransferDraft(fromId: _bank, toId: to, amount: _priced(amount), day: day),
     );
     int around(int base) => (base * (0.8 + _random.nextDouble() * 0.4)).round();
 
@@ -450,6 +471,8 @@ class SampleData {
       await add(_l10n.sampleMoneySalary, 342000, 'salary', kind: EntryKind.income);
     }
     if (day.day == 3) await add(_l10n.sampleMoneyRent, 98000, 'housing');
+    if (day.day == 5) await move(35000, _savings);
+    if (_today.difference(day) % 14 == 2) await move(10000, _cash);
     if (_today.difference(day) == 13) {
       await add(
         _l10n.sampleMoneyFreelance,
@@ -468,15 +491,15 @@ class SampleData {
       case DateTime.tuesday:
         await add(_l10n.sampleMoneySupermarket, around(3900), 'groceries');
       case DateTime.wednesday:
-        await add(_l10n.sampleMoneyLunch, around(1250), 'dining');
+        await add(_l10n.sampleMoneyLunch, around(1250), 'dining', cash: true);
       case DateTime.thursday:
-        await add(_l10n.sampleMoneyCoffee, around(780), 'dining');
+        await add(_l10n.sampleMoneyCoffee, around(780), 'dining', cash: true);
         if (_chance(0.35)) await add(_l10n.sampleMoneyPharmacy, around(1600), 'health');
       case DateTime.friday:
         await add(_l10n.sampleMoneyDinner, around(3400), 'dining');
         if (_chance(0.4)) await add(_l10n.sampleMoneyFuel, around(4200), 'transport');
       case DateTime.saturday:
-        await add(_l10n.sampleMoneyMarket, around(2900), 'groceries');
+        await add(_l10n.sampleMoneyMarket, around(2900), 'groceries', cash: true);
         if (_chance(0.5)) await add(_l10n.sampleMoneyCinema, around(1400), 'leisure');
       case DateTime.sunday:
         if (_chance(0.4)) await add(_l10n.sampleMoneyBooks, around(2200), 'leisure');

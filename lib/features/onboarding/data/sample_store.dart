@@ -13,6 +13,8 @@ class SampleStore {
     'tasks',
     'habits',
     'notes',
+    'accounts',
+    'transfers',
     'subscriptions',
     'ledger_entries',
     'budgets',

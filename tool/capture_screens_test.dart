@@ -8,12 +8,12 @@ import 'package:vaelo/features/settings/domain/app_settings.dart';
 
 import '../test/support/app_harness.dart';
 
-/// Renders the real app, filled through its own database, into
-/// `assets/screenshots/raw`.
+/// Renders the real app, filled through its own database, into `build/screens`.
+/// The repository holds the same pictures as WebP, which are much smaller.
 ///
 ///     flutter test tool/capture_screens_test.dart
 void main() {
-  final folder = Platform.environment['VAELO_SCREENS'] ?? 'assets/screenshots/raw';
+  final folder = Platform.environment['VAELO_SCREENS'] ?? 'build/screens';
   setUpAll(() async {
     await loadFonts();
     await loadScriptFonts();
@@ -24,13 +24,15 @@ void main() {
     ThemeChoice theme,
     Map<String, Future<void> Function(AppHarness app)> screens, {
     AppSettings settings = const AppSettings(displayName: 'Alex'),
+    Size size = const Size(411.4286, 914.2857),
+    double ratio = 1080 / 411.4286,
   }) async {
     final app = await AppHarness.start(
       tester,
       now: DateTime(2026, 7, 22, 14, 20),
       samples: true,
-      ratio: 1080 / 411.4286,
-      size: const Size(411.4286, 914.2857),
+      ratio: ratio,
+      size: size,
       padding: const EdgeInsets.only(top: 32, bottom: 18),
       shadows: true,
       settings: settings.copyWith(onboarded: true, theme: theme),
@@ -83,6 +85,8 @@ void main() {
         await tester.enterText(find.byType(EditableText).hitTestable().first, 'gr');
       },
       '34-data': at('/settings/data'),
+      '36-accounts': at('/finance/accounts'),
+      '37-calendar-day': at('/calendar?view=day'),
     });
   });
 
@@ -97,6 +101,16 @@ void main() {
       '28-calendar-light': at('/calendar'),
       '35-statistics-year': item('/statistics', 'Year'),
     });
+  });
+
+  testWidgets('tablet', (tester) async {
+    await shoot(
+      tester,
+      ThemeChoice.dark,
+      {'38-tablet': at('/'), '39-tablet-finance': at('/finance')},
+      size: const Size(1280, 800),
+      ratio: 1.5,
+    );
   });
 
   for (final (code, name, currency, theme, screen, route) in [

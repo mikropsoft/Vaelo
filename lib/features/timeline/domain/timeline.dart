@@ -40,6 +40,7 @@ const _notableFactor = 3;
 
 List<TimelineMoment> buildTimeline(DataSnapshot data) {
   final titles = {for (final item in data.tasks) item.id: item.task.title};
+  final habits = {for (final habit in data.habits) habit.id: habit.name};
   final moments = <TimelineMoment>[
     for (final item in data.tasks)
       if (item.task.completedAt case final at?)
@@ -76,7 +77,7 @@ List<TimelineMoment> buildTimeline(DataSnapshot data) {
         kind: TimelineKind.focus,
         day: session.day,
         at: session.endedAt,
-        title: titles[session.taskId] ?? '',
+        title: titles[session.taskId] ?? habits[session.habitId] ?? '',
         value: session.elapsedSeconds ~/ 60,
         refId: session.id,
       ),
@@ -96,7 +97,7 @@ List<TimelineMoment> buildTimeline(DataSnapshot data) {
           kind: TimelineKind.note,
           day: Day.of(item.note.createdAt),
           at: item.note.createdAt,
-          title: item.note.title.isEmpty ? item.note.plainText : item.note.title,
+          title: item.label,
           refId: item.id,
         ),
     for (final entry in _notableEntries(data.entries))

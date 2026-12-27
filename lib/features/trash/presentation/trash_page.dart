@@ -30,6 +30,8 @@ import 'trash_actions.dart';
       TrashKind.focus => (icon: VIcon.focus, label: l10n.moduleFocus),
       TrashKind.intention => (icon: VIcon.review, label: l10n.reviewIntention),
       TrashKind.category => (icon: VIcon.tag, label: l10n.categoryField),
+      TrashKind.account => (icon: VIcon.bank, label: l10n.accountsField),
+      TrashKind.transfer => (icon: VIcon.transfer, label: l10n.transfersTitle),
     };
 
 /// Everything deleted in the last weeks, ready to come back.

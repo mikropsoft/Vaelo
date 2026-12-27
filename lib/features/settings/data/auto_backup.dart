@@ -21,6 +21,7 @@ class AutoBackupState {
     required this.sealed,
     this.lastDay,
     this.failedDay,
+    this.toldDay,
     this.lost = false,
   });
 
@@ -33,6 +34,7 @@ class AutoBackupState {
     sealed: json['sealed'] as bool,
     lastDay: Day.tryParse(json['lastDay'] as String? ?? ''),
     failedDay: Day.tryParse(json['failedDay'] as String? ?? ''),
+    toldDay: Day.tryParse(json['toldDay'] as String? ?? ''),
     lost: json['lost'] == true,
   );
 
@@ -46,18 +48,23 @@ class AutoBackupState {
   /// Set while the last try has failed.
   final Day? failedDay;
 
+  /// When the user has last been told about that.
+  final Day? toldDay;
+
   /// Whether the folder or the password got lost, so that only the user can get
   /// it going again.
   final bool lost;
 
-  AutoBackupState after({Day? saved, Day? failed, bool lost = false}) => AutoBackupState(
-    folder: folder,
-    name: name,
-    sealed: sealed,
-    lastDay: saved ?? lastDay,
-    failedDay: failed,
-    lost: lost,
-  );
+  AutoBackupState after({Day? saved, Day? failed, Day? told, bool lost = false}) =>
+      AutoBackupState(
+        folder: folder,
+        name: name,
+        sealed: sealed,
+        lastDay: saved ?? lastDay,
+        failedDay: failed,
+        toldDay: told ?? toldDay,
+        lost: lost,
+      );
 
   Map<String, Object?> toJson() => {
     'folder': folder,
@@ -65,6 +72,7 @@ class AutoBackupState {
     'sealed': sealed,
     'lastDay': ?lastDay?.iso,
     'failedDay': ?failedDay?.iso,
+    'toldDay': ?toldDay?.iso,
     if (lost) 'lost': true,
   };
 }
@@ -193,6 +201,16 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
     }
     await _noteBackup(today);
     return AutoBackupResult.saved;
+  }
+
+  /// Whether to say that it does not work, which is enough once a day. It may
+  /// have failed at night, when nobody was there to hear about it.
+  Future<bool> mayTell() async {
+    final now = await future;
+    final today = Day.of(ref.read(clockProvider)());
+    if (now == null || now.toldDay == today) return false;
+    await _store(now.after(failed: now.failedDay, told: today, lost: now.lost));
+    return true;
   }
 
   Future<void> _noteBackup(Day today) =>

@@ -46,6 +46,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get commonAdd => 'Ekle';
 
   @override
+  String get tasksDuplicate => 'Kopyasını oluştur';
+
+  @override
   String get commonNone => 'Yok';
 
   @override
@@ -626,6 +629,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notifySummaryTitle => 'Bugün seni bekleyenler';
 
   @override
+  String get notifyHidden => 'Görmek için Vaelo\'yu aç.';
+
+  @override
   String get tasksTitle => 'Görevler';
 
   @override
@@ -651,6 +657,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tasksQuickAddAny => 'Görev ekle';
+
+  @override
+  String tasksQuickHelp(String time) {
+    return '$time gibi bir saat, etiket için #kelime, öncelik için !, !! veya !!! yaz';
+  }
 
   @override
   String get tasksNew => 'Yeni görev';
@@ -1042,6 +1053,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get habitsReachTarget => 'Hedefe tamamla';
+
+  @override
+  String get habitsFocusMinutes => 'Odak dakika olarak sayılsın';
+
+  @override
+  String get habitsFocusMinutesDetail =>
+      'Odak seansı, süresini dakika olarak ekler. Kapalıyken bir kez sayılır.';
 
   @override
   String get habitsFieldStart => 'Başlangıç tarihi';
@@ -1565,6 +1583,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notesSaveAs => 'Dosya olarak kaydet';
 
   @override
+  String get notesPhotosAdd => 'Fotoğraf ekle';
+
+  @override
+  String notesPhotoOf(String number, String count) {
+    return 'Fotoğraf $number/$count';
+  }
+
+  @override
+  String get notesPhotoRemoved => 'Fotoğraf silindi';
+
+  @override
+  String notesPhotosFull(String count) {
+    return 'Bir nota en fazla $count fotoğraf eklenebilir';
+  }
+
+  @override
+  String get notesPhotosFailed => 'Fotoğraflar eklenemedi';
+
+  @override
   String get notesFormatQuote => 'Alıntı';
 
   @override
@@ -1613,6 +1650,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String financeBudgetSaved(String amount) {
+    return 'Önceki aylardan kalan $amount dahil';
+  }
+
+  @override
   String financeBudgetOver(String amount) {
     return 'Bütçe $amount aşıldı';
   }
@@ -1655,6 +1697,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeCarryOverDetail => 'Bir bütçeden geçen ay ne kaldıysa bu aya eklenir.';
+
+  @override
+  String get financeCarryLast => 'Sadece geçen aydan';
+
+  @override
+  String get financeCarryAll => 'Her ay birikerek artar';
 
   @override
   String financeBudgetField(String name) {
@@ -1725,6 +1773,169 @@ class AppLocalizationsTr extends AppLocalizations {
   String financeUpcomingRenewals(String amount) {
     return 'Bu ay beklenen yenilemeler: $amount';
   }
+
+  @override
+  String get accountsTitle => 'Hesaplar';
+
+  @override
+  String get accountsField => 'Hesap';
+
+  @override
+  String get accountsNone => 'Hesap yok';
+
+  @override
+  String get accountsNew => 'Yeni hesap';
+
+  @override
+  String get accountsEdit => 'Hesabı düzenle';
+
+  @override
+  String get accountsTotal => 'Tüm hesapların toplamı';
+
+  @override
+  String get accountsBalance => 'Bakiye';
+
+  @override
+  String get accountsEmptyTitle => 'Paran nerede duruyor';
+
+  @override
+  String get accountsEmptyMessage =>
+      'Üzerlerinde ne kadar olduğunu görmek için banka hesaplarını, kartlarını ve nakdini ekle.';
+
+  @override
+  String get accountsNameHint => 'Örneğin Vadesiz hesap';
+
+  @override
+  String get accountsOpening => 'Başlangıçtaki tutar';
+
+  @override
+  String get accountsOpeningDetail => 'Vaelo\'ya eklediğin ilk kayıttan önceki tutar.';
+
+  @override
+  String get accountsHas => 'Para';
+
+  @override
+  String get accountsOwes => 'Borç';
+
+  @override
+  String get accountsGone => 'Silinmiş hesap';
+
+  @override
+  String get accountsNoMoves => 'Bu hesaptan ödenen veya hesaba gelen her şey burada görünür.';
+
+  @override
+  String get accountsDeleteTitle => 'Bu hesap silinsin mi?';
+
+  @override
+  String get accountsDeleteMessage => 'Kayıtları kalır ama artık hiçbir hesaba ait olmaz.';
+
+  @override
+  String get transfersTitle => 'Transferler';
+
+  @override
+  String get transferNew => 'Para aktar';
+
+  @override
+  String get transferEdit => 'Transferi düzenle';
+
+  @override
+  String get transferFrom => 'Nereden';
+
+  @override
+  String get transferTo => 'Nereye';
+
+  @override
+  String transferWay(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String transferFromName(String name) {
+    return 'Çıkan hesap: $name';
+  }
+
+  @override
+  String transferToName(String name) {
+    return 'Giren hesap: $name';
+  }
+
+  @override
+  String get transferSame => 'İki farklı hesap seç';
+
+  @override
+  String get transferNote => 'Transferler gelir veya gider sayılmaz.';
+
+  @override
+  String get transferDeleteTitle => 'Bu transfer silinsin mi?';
+
+  @override
+  String get statementTitle => 'Banka ekstresi';
+
+  @override
+  String get statementImport => 'Banka ekstresi içe aktar';
+
+  @override
+  String get statementImportDetail => 'Bankanın CSV dosyasındaki ödemeleri ekler';
+
+  @override
+  String get statementEmpty => 'Ödeme bulunamadı. Bankandan aldığın bir CSV dosyası seç.';
+
+  @override
+  String get statementNothing => 'Bu sütunlarla ödeme bulunamadı';
+
+  @override
+  String statementNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yeni ödeme',
+      zero: 'Yeni ödeme yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ödeme zaten Vaelo\'da var ve atlanacak.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statementAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ödeme eklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statementColumns => 'Dosyadaki sütunlar';
+
+  @override
+  String statementColumn(String number) {
+    return '$number. sütun';
+  }
+
+  @override
+  String get statementOrder => 'Tarihteki sıra';
+
+  @override
+  String get statementDayFirst => 'Önce gün, sonra ay';
+
+  @override
+  String get statementMonthFirst => 'Önce ay, sonra gün';
+
+  @override
+  String get statementIncome => 'Gelir için ayrı sütun';
+
+  @override
+  String get statementPlus => 'Eksi işareti olmayan tutarlar';
 
   @override
   String get subsTitle => 'Abonelikler';
@@ -1871,6 +2082,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Hafta';
+
+  @override
+  String get calendarDay => 'Gün';
+
+  @override
+  String get calendarPreviousDay => 'Önceki gün';
+
+  @override
+  String get calendarNextDay => 'Sonraki gün';
 
   @override
   String get calendarNewEvent => 'Yeni etkinlik';
@@ -3350,6 +3570,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsThemeDark => 'Koyu';
 
   @override
+  String get settingsPureBlack => 'Tam siyah';
+
+  @override
+  String get settingsPureBlackDetail => 'OLED ekranlarda pil tasarrufu sağlar';
+
+  @override
   String get settingsReducedEffects => 'Efektleri azalt';
 
   @override
@@ -3438,6 +3664,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsHideDetail =>
       'Orada boş bir kart görünür. Android 12 ve öncesinde ekran görüntüsü almayı da engeller.';
+
+  @override
+  String get settingsHideTitles => 'Hatırlatıcılarda başlıkları gizle';
+
+  @override
+  String get settingsHideTitlesDetail =>
+      'Bildirimler yalnızca bir şeyin zamanı geldiğini söyler, ne olduğunu değil.';
 
   @override
   String get settingsPromise => 'Verilerin nasıl korunuyor';
@@ -3583,6 +3816,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataExportPages => 'PDF veya metin dosyaları';
+
+  @override
+  String get dataExportNotesPhotos =>
+      'Fotoğraflar olmadan. Tek bir not, fotoğraflarıyla birlikte kaydedilebilir.';
 
   @override
   String get exportFormat => 'Kayıt biçimi';
@@ -4419,6 +4656,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sampleSubMagazine => 'Tasarım dergisi';
+
+  @override
+  String get sampleAccountBank => 'Vadesiz hesap';
+
+  @override
+  String get sampleAccountCash => 'Nakit';
+
+  @override
+  String get sampleAccountSavings => 'Birikim';
 
   @override
   String get sampleEventDinner => 'Maya ile akşam yemeği';

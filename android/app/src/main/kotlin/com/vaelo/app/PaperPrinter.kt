@@ -1,9 +1,12 @@
 package com.vaelo.app
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
@@ -20,6 +23,8 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
+import kotlin.math.max
+import kotlin.math.min
 
 /** Answers lib/features/export/data/paper_printer.dart. */
 class PaperPrinter(activity: Activity, messenger: BinaryMessenger) {
@@ -103,7 +108,25 @@ class PaperPrinter(activity: Activity, messenger: BinaryMessenger) {
             page = null
         }
 
+        /** Photos stand alone between the paragraphs, on the side where reading begins. */
+        private fun addPhoto(content: ByteArray, rightToLeft: Boolean) {
+            val photo = decode(content) ?: return
+            val room = WIDTH - 2 * MARGIN
+            val scale = min(1f, min(room / photo.width, PHOTO_HEIGHT / photo.height))
+            val width = photo.width * scale
+            val height = photo.height * scale
+            open()
+            if (y > MARGIN) y += PHOTO_GAP
+            if (y > MARGIN && y + height > BOTTOM) finish()
+            val canvas = open()
+            val left = if (rightToLeft) WIDTH - MARGIN - width else MARGIN
+            val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+            canvas.drawBitmap(photo, null, RectF(left, y, left + width, y + height), paint)
+            y += height
+        }
+
         fun add(block: Map<String, Any>, rightToLeft: Boolean) {
+            (block["photo"] as? ByteArray)?.let { return addPhoto(it, rightToLeft) }
             val look = lookOf(block["style"] as String)
             val text = textOf(block)
             val layout = layoutOf(text, look, rightToLeft)
@@ -134,6 +157,17 @@ class PaperPrinter(activity: Activity, messenger: BinaryMessenger) {
                 if (line < layout.lineCount) finish()
             }
         }
+    }
+
+    /** Only as large as the paper can show, or the file would grow for nothing. */
+    private fun decode(content: ByteArray): Bitmap? {
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(content, 0, content.size, size)
+        val shrink = max(size.outWidth / (2 * WIDTH), size.outHeight / (2 * PHOTO_HEIGHT.toInt()))
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = Integer.highestOneBit(max(1, shrink))
+        }
+        return BitmapFactory.decodeByteArray(content, 0, content.size, options)
     }
 
     private fun layoutOf(text: CharSequence, look: Look, rightToLeft: Boolean): StaticLayout {
@@ -186,6 +220,8 @@ class PaperPrinter(activity: Activity, messenger: BinaryMessenger) {
         const val MARGIN = 56f
         const val BOTTOM = HEIGHT - MARGIN
         const val LINE = 17f
+        const val PHOTO_HEIGHT = 340f
+        const val PHOTO_GAP = 10f
         val INK = Color.rgb(28, 27, 36)
         val SOFT = Color.rgb(78, 76, 92)
         val FAINT = Color.rgb(120, 118, 134)
