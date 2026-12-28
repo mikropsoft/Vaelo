@@ -681,7 +681,16 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Napište čas jako $time, #slovo pro štítek nebo !, !! a !!! pro prioritu';
+    return 'Napište den jako „zítra“, čas jako $time, #slovo pro štítek nebo !, !! a !!! pro prioritu';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'každý, každé, každou, každá, minulý, minulé, minulou, příští, další, velikonoční, velký, černý |  | dnes | zítra | pozítří | pondělí, v pondělí | úterý, v úterý | středa, ve středu, středu | čtvrtek, ve čtvrtek | pátek, v pátek | sobota, v sobotu, sobotu | neděle, v neděli, neděli';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Úkol přidán: $day';
   }
 
   @override
@@ -1582,6 +1591,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get notesOthers => 'Všechno ostatní';
+
+  @override
+  String get notesSortEdited => 'Naposledy upravené';
 
   @override
   String get notesEmptyTitle => 'Tichá stránka';

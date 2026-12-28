@@ -73,11 +73,18 @@ void main() {
     expect(files.toSet(), {version});
   });
 
-  test('only sharing and the launcher open the app from outside', () {
-    final open = RegExp(
-      r'<(?:activity|receiver|service|provider)\s[^>]*?android:name="([^"]+)"[^>]*?android:exported="true"',
-    ).allMatches(manifest).map((match) => match.group(1));
-    expect(open, ['.MainActivity', '.ShareActivity']);
+  test('only sharing, the launcher and the quick settings open the app from outside', () {
+    final open = {
+      for (final match in RegExp(
+        r'<(?:activity|receiver|service|provider)\s[^>]*?android:name="([^"]+)"[^>]*>',
+      ).allMatches(manifest))
+        if (match[0]!.contains('android:exported="true"')) match[1]!: match[0]!,
+    };
+    expect(open.keys, ['.MainActivity', '.ShareActivity', '.NewTaskTile']);
+    expect(
+      open['.NewTaskTile'],
+      contains('android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"'),
+    );
   });
 
   test('signing secrets stay out of the repository', () {

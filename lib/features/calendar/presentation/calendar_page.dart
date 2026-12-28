@@ -14,6 +14,7 @@ import '../../../core/widgets/month_grid.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/pressable.dart';
+import '../../../core/widgets/side_swipe.dart';
 import '../../../core/widgets/states.dart';
 import '../../statistics/domain/data_snapshot.dart';
 import '../domain/agenda.dart';
@@ -139,26 +140,24 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       start: PageBox(
         child: GlassPanel(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 12),
-          child: Column(
-            children: [
-              MonthSwitcher(month: _month, onChanged: (m) => setState(() => _month = m)),
-              const SizedBox(height: 14),
-              AnimatedSwitcher(
-                duration: Motion.base,
-                child: MonthGrid(
-                  key: ValueKey(_month),
-                  month: _month,
-                  semanticLabel: (day) => l10n.calendarItems(agendaOf(day).length),
-                  onTap: _select,
-                  cellBuilder: (context, day) => DayCell(
-                    day: day,
-                    selected: day == _selected,
-                    today: day == today,
-                    dots: _dots(context, agendaOf(day), day),
-                  ),
+          child: MonthPager(
+            month: _month,
+            onChanged: (m) => setState(() => _month = m),
+            child: AnimatedSwitcher(
+              duration: Motion.base,
+              child: MonthGrid(
+                key: ValueKey(_month),
+                month: _month,
+                semanticLabel: (day) => l10n.calendarItems(agendaOf(day).length),
+                onTap: _select,
+                cellBuilder: (context, day) => DayCell(
+                  day: day,
+                  selected: day == _selected,
+                  today: day == today,
+                  dots: _dots(context, agendaOf(day), day),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -209,55 +208,58 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }) => PageBox(
     child: GlassPanel(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 12),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              IconOrb(
-                icon: VIcon.back,
-                label: labels.$1,
-                size: 42,
-                onTap: () => _select(_selected.addDays(-step)),
-              ),
-              Expanded(
-                child: Text(title, textAlign: TextAlign.center, style: context.text.heading),
-              ),
-              IconOrb(
-                icon: VIcon.forward,
-                label: labels.$2,
-                size: 42,
-                onTap: () => _select(_selected.addDays(step)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          const WeekdayHeader(),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              for (final day in week.days)
+      child: SideSwipe(
+        onStep: (way) => _select(_selected.addDays(way * step)),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                IconOrb(
+                  icon: VIcon.back,
+                  label: labels.$1,
+                  size: 42,
+                  onTap: () => _select(_selected.addDays(-step)),
+                ),
                 Expanded(
-                  child: Pressable(
-                    onTap: () => _select(day),
-                    scale: 0.9,
-                    excludeChildSemantics: true,
-                    semanticLabel: context.fmt.fullDate(day),
-                    child: SizedBox(
-                      height: touchSize,
-                      child: Center(
-                        child: DayCell(
-                          day: day,
-                          selected: day == _selected,
-                          today: day == today,
-                          dots: _dots(context, agendas[day]!, day),
+                  child: Text(title, textAlign: TextAlign.center, style: context.text.heading),
+                ),
+                IconOrb(
+                  icon: VIcon.forward,
+                  label: labels.$2,
+                  size: 42,
+                  onTap: () => _select(_selected.addDays(step)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const WeekdayHeader(),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                for (final day in week.days)
+                  Expanded(
+                    child: Pressable(
+                      onTap: () => _select(day),
+                      scale: 0.9,
+                      excludeChildSemantics: true,
+                      semanticLabel: context.fmt.fullDate(day),
+                      child: SizedBox(
+                        height: touchSize,
+                        child: Center(
+                          child: DayCell(
+                            day: day,
+                            selected: day == _selected,
+                            today: day == today,
+                            dots: _dots(context, agendas[day]!, day),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );

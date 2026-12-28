@@ -12,6 +12,7 @@ import 'glass.dart';
 import 'month_grid.dart';
 import 'overlays.dart';
 import 'pressable.dart';
+import 'side_swipe.dart';
 
 /// The answer of a picker that can also clear the value.
 class Picked<T> {
@@ -115,20 +116,23 @@ class _DaySheetState extends State<_DaySheet> {
             },
           ),
           const SizedBox(height: 14),
-          MonthSwitcher(month: _month, onChanged: (month) => setState(() => _month = month)),
-          const SizedBox(height: 8),
-          AnimatedSize(
-            duration: Motion.base,
-            curve: Motion.ease,
-            alignment: Alignment.topCenter,
-            child: MonthGrid(
-              month: _month,
-              onTap: _choose,
-              cellBuilder: (context, day) => DayCell(
-                day: day,
-                selected: day == widget.initial,
-                today: day == widget.today,
-                enabled: _allowed(day),
+          MonthPager(
+            month: _month,
+            gap: 8,
+            onChanged: (month) => setState(() => _month = month),
+            child: AnimatedSize(
+              duration: Motion.base,
+              curve: Motion.ease,
+              alignment: Alignment.topCenter,
+              child: MonthGrid(
+                month: _month,
+                onTap: _choose,
+                cellBuilder: (context, day) => DayCell(
+                  day: day,
+                  selected: day == widget.initial,
+                  today: day == widget.today,
+                  enabled: _allowed(day),
+                ),
               ),
             ),
           ),
@@ -136,6 +140,44 @@ class _DaySheetState extends State<_DaySheet> {
       ),
     );
   }
+}
+
+/// A month below its name, which the arrows and a swipe to the side change.
+class MonthPager extends StatelessWidget {
+  const MonthPager({
+    super.key,
+    required this.month,
+    required this.onChanged,
+    this.last,
+    this.gap = 14,
+    required this.child,
+  });
+
+  final Day month;
+  final ValueChanged<Day> onChanged;
+
+  /// Latest month that can be shown.
+  final Day? last;
+  final double gap;
+
+  /// The days of [month].
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SideSwipe(
+    onStep: (step) {
+      final next = month.addMonths(step);
+      if (MonthSwitcher.reaches(next, last)) onChanged(next);
+    },
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MonthSwitcher(month: month, last: last, onChanged: onChanged),
+        SizedBox(height: gap),
+        child,
+      ],
+    ),
+  );
 }
 
 /// The month name between two arrows.
@@ -157,10 +199,13 @@ class MonthSwitcher extends StatelessWidget {
   /// Latest month that can be shown.
   final Day? last;
 
+  static bool reaches(Day month, Day? last) =>
+      last == null || !month.isAfter(last.startOfMonth);
+
   @override
   Widget build(BuildContext context) {
     final next = month.addMonths(1);
-    final canAdvance = last == null || !next.isAfter(last!.startOfMonth);
+    final canAdvance = reaches(next, last);
     return Row(
       children: [
         IconOrb(

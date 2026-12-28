@@ -682,7 +682,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Пишите время вроде $time, #слово для метки или !, !! и !!! для приоритета';
+    return 'Пишите день вроде «завтра», время вроде $time, #слово для метки или !, !! и !!! для приоритета';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'каждый, каждую, каждое, прошлый, прошлую, прошлое, следующий, следующую, следующее, чёрная, чёрную, на |  | сегодня | завтра | послезавтра | понедельник, в понедельник | вторник, во вторник | в среду | четверг, в четверг | пятница, в пятницу, пятницу | суббота, в субботу, субботу | воскресенье, в воскресенье';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Задача добавлена: $day';
   }
 
   @override
@@ -1584,6 +1593,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notesOthers => 'Всё остальное';
+
+  @override
+  String get notesSortEdited => 'Недавно изменённые';
 
   @override
   String get notesEmptyTitle => 'Тихая страница';

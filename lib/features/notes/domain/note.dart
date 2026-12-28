@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../../core/domain/hue.dart';
+import '../../../core/utils/typed_text.dart';
 import '../../tasks/domain/task.dart' show Tag;
 
 enum NoteKind { text, checklist }
@@ -201,6 +202,34 @@ class NoteDraft {
     checks: checks,
     tags: tags,
   );
+}
+
+/// How the notes are arranged. Pinned ones stay on top of the others.
+enum NoteOrder {
+  edited,
+  newest,
+  title;
+
+  List<NoteItem> arrange(Iterable<NoteItem> notes) => notes.toList()..sort(_compare);
+
+  int _compare(NoteItem a, NoteItem b) {
+    final first = switch (this) {
+      edited => 0,
+      newest => b.note.createdAt.compareTo(a.note.createdAt),
+      title => _byTitle(_titleKey(a), _titleKey(b)),
+    };
+    if (first != 0) return first;
+    final byEdit = b.note.updatedAt.compareTo(a.note.updatedAt);
+    return byEdit != 0 ? byEdit : b.id.compareTo(a.id);
+  }
+
+  /// Notes without a word come last.
+  static int _byTitle(String a, String b) =>
+      a.isEmpty || b.isEmpty ? (a.isEmpty ? 1 : 0) - (b.isEmpty ? 1 : 0) : a.compareTo(b);
+
+  /// Folding a title takes longer than comparing it, and is needed only once.
+  static final _titles = Expando<String>();
+  static String _titleKey(NoteItem item) => _titles[item] ??= searchKey(item.label.trim());
 }
 
 abstract interface class NoteRepository {

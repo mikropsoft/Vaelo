@@ -677,7 +677,16 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Γράψε μια ώρα όπως $time, #λέξη για ετικέτα ή !, !! και !!! για προτεραιότητα';
+    return 'Γράψε μια μέρα όπως «αύριο», μια ώρα όπως $time, #λέξη για ετικέτα ή !, !! και !!! για προτεραιότητα';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'κάθε, επόμενη, επόμενο, προηγούμενη, περασμένη, περασμένο, η, μεγάλη, μεγάλο, μαύρη | φορά, τάξη, έκδοση, δόση, θέση | σήμερα | αύριο | μεθαύριο | Δευτέρα, τη Δευτέρα, την Δευτέρα | Τρίτη, την Τρίτη | Τετάρτη, την Τετάρτη | Πέμπτη, την Πέμπτη | Παρασκευή, την Παρασκευή | Σάββατο, το Σάββατο | Κυριακή, την Κυριακή';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Η εργασία προστέθηκε: $day';
   }
 
   @override
@@ -1527,6 +1536,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get notesOthers => 'Όλες οι άλλες';
+
+  @override
+  String get notesSortEdited => 'Τελευταία τροποποίηση';
 
   @override
   String get notesEmptyTitle => 'Μια ήσυχη σελίδα';

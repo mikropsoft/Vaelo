@@ -81,6 +81,9 @@ class Task {
     return last != null && next.isAfter(last) ? null : next;
   }
 
+  /// The next day it can be put off to, which is never before the one it has.
+  Day postponed(Day today) => (dueDay?.isAfter(today) ?? false ? dueDay! : today).addDays(1);
+
   bool isOverdue(DateTime now) {
     if (isDone || dueDay == null) return false;
     final today = Day.of(now);
@@ -255,6 +258,9 @@ abstract interface class TaskRepository {
   Future<void> setDone(int id, {required bool done});
   Future<void> setAllDone(Iterable<int> ids, {required bool done});
   Future<void> setSubtaskDone(int subtaskId, {required bool done});
+
+  /// Puts a step below the others.
+  Future<void> addSubtask(int taskId, String title);
 
   /// Moves tasks to [day] and returns what is needed to take that back. A
   /// repeating task only moves this one occurrence.

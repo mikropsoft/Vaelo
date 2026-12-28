@@ -73,6 +73,33 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('swiping back puts a task off by a day', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [TaskDraft(title: 'Call Ada', dueDay: _today.addDays(5))]);
+    await app.go('/tasks');
+    await app.tap(find.textContaining('Upcoming').first);
+    Future<void> swipe() async {
+      await tester.drag(find.text('Call Ada'), const Offset(-300, 0));
+      await app.settle();
+    }
+
+    await swipe();
+    expect(stored(app).single.dueDay, _today.addDays(6));
+    expect(find.text('Moved to Tuesday'), findsOneWidget);
+    await app.tap(find.text('Undo'));
+    expect(stored(app).single.dueDay, _today.addDays(5));
+
+    await tester.runAsync(
+      () => app.container.read(taskRepositoryProvider).reschedule([
+        stored(app).single.id,
+      ], _today.addDays(1)),
+    );
+    await app.settle();
+    await swipe();
+    expect(stored(app).single.dueDay, _today.addDays(2));
+    await app.stop();
+  });
+
   testWidgets('the chosen order is kept', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     await add(app, [
@@ -184,6 +211,72 @@ void main() {
     expect(find.text('Call Ada'), findsOneWidget, reason: 'the editor goes on from there');
     await app.tap(find.text('Save').last);
     expect(stored(app).singleWhere((t) => t.title == 'Call Ada').dueMinutes, 540);
+    await app.stop();
+  });
+
+  testWidgets('a day in the line is read, and taken back with a tap', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await app.go('/tasks');
+    await app.tap(field(0));
+    await tester.enterText(field(0), 'Call Ada tomorrow 9:00');
+    await app.settle();
+    expect(find.textContaining('Tomorrow at 9:00'), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await app.settle();
+    final task = stored(app).single;
+    expect((task.title, task.dueDay, task.dueMinutes), ('Call Ada', _today.addDays(1), 540));
+    expect(find.text('Task added: Tomorrow'), findsOneWidget, reason: 'this list is for today');
+
+    await app.tap(field(0));
+    await tester.enterText(field(0), 'Watch Friday');
+    await app.settle();
+    await app.tap(label('No date'));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await app.settle();
+    final film = stored(app).singleWhere((t) => t.title != 'Call Ada');
+    expect((film.title, film.dueDay), ('Watch Friday', _today));
+
+    await tester.enterText(field(0), 'Pay rent Friday');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await app.settle();
+    final rent = stored(app).singleWhere((t) => t.title == 'Pay rent');
+    expect(rent.dueDay, _today.addDays(2), reason: 'the choice was for one task');
+    await app.stop();
+  });
+
+  testWidgets('a task gets steps and another day on its own page', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [TaskDraft(title: 'Move house', dueDay: _today)]);
+    await app.go('/tasks/${stored(app).single.id}');
+    List<String> steps() => [
+      for (final step in app.container.read(tasksProvider).value!.single.subtasks) step.title,
+    ];
+    await app.tap(field(0));
+    for (final step in ['Boxes', '  ', 'Van']) {
+      await tester.enterText(field(0), step);
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await app.settle();
+    }
+    expect(steps(), ['Boxes', 'Van']);
+    expect(find.text('0 of 2 steps'), findsOneWidget);
+    await tester.enterText(field(0), 'Keys');
+    await app.settle(2);
+    await app.tap(label('Add'));
+    expect(steps(), ['Boxes', 'Van', 'Keys']);
+
+    await app.tap(find.text('Due date'));
+    await app.tap(find.text('Tomorrow').last);
+    expect(stored(app).single.dueDay, _today.addDays(1));
+    await app.tap(find.text('Undo'));
+    expect(stored(app).single.dueDay, _today);
+
+    await app.tap(find.text('Mark as done'));
+    await app.dismissCelebrations();
+    expect(
+      find.byType(EditableText).hitTestable(),
+      findsNothing,
+      reason: 'what is done needs no more steps',
+    );
     await app.stop();
   });
 

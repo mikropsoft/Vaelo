@@ -230,65 +230,67 @@ class _HistoryState extends ConsumerState<_History> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MonthSwitcher(
+          MonthPager(
             month: _month,
             last: today,
             onChanged: (m) => setState(() => _month = m),
-          ),
-          const SizedBox(height: 14),
-          AnimatedSize(
-            duration: Motion.base,
-            curve: Motion.ease,
-            alignment: Alignment.topCenter,
-            child: MonthGrid(
-              month: _month,
-              semanticLabel: (day) =>
-                  progress.isDoneOn(day) ? l10n.habitsDone : l10n.habitsNotDone,
-              onTap: (day) {
-                if (day.isAfter(today)) return;
-                if (progress.targetOn(day) > 1) {
-                  showHabitCount(context, habitId: progress.habit.id, day: day);
-                  return;
-                }
-                ref
-                    .read(habitRepositoryProvider)
-                    .setCount(
-                      progress.habit.id,
-                      day,
-                      progress.isDoneOn(day) ? 0 : progress.targetOn(day),
-                    );
-              },
-              cellBuilder: (context, day) {
-                final share = (progress.countOn(day) / progress.targetOn(day))
-                    .clamp(0, 1)
-                    .toDouble();
-                final missed = share == 0 && progress.isScheduledOn(day) && day.isBefore(today);
-                return AnimatedContainer(
-                  duration: Motion.quick,
-                  width: 35,
-                  height: 35,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: share == 0
-                        ? (missed ? colors.ink.withValues(alpha: 0.06) : null)
-                        : color.withValues(alpha: 0.3 + 0.7 * share),
-                    border: day == today ? Border.all(color: colors.accent, width: 1.4) : null,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${day.day}',
-                      textScaler: TextScaler.noScaling,
-                      style: context.text.label.copyWith(
-                        color: share == 1
-                            ? const Color(0xFFFFFFFF)
-                            : day.isAfter(today)
-                            ? colors.inkFaint.withValues(alpha: 0.5)
-                            : colors.inkSoft,
+            child: AnimatedSize(
+              duration: Motion.base,
+              curve: Motion.ease,
+              alignment: Alignment.topCenter,
+              child: MonthGrid(
+                month: _month,
+                semanticLabel: (day) =>
+                    progress.isDoneOn(day) ? l10n.habitsDone : l10n.habitsNotDone,
+                onTap: (day) {
+                  if (day.isAfter(today)) return;
+                  if (progress.targetOn(day) > 1) {
+                    showHabitCount(context, habitId: progress.habit.id, day: day);
+                    return;
+                  }
+                  ref
+                      .read(habitRepositoryProvider)
+                      .setCount(
+                        progress.habit.id,
+                        day,
+                        progress.isDoneOn(day) ? 0 : progress.targetOn(day),
+                      );
+                },
+                cellBuilder: (context, day) {
+                  final share = (progress.countOn(day) / progress.targetOn(day))
+                      .clamp(0, 1)
+                      .toDouble();
+                  final missed =
+                      share == 0 && progress.isScheduledOn(day) && day.isBefore(today);
+                  return AnimatedContainer(
+                    duration: Motion.quick,
+                    width: 35,
+                    height: 35,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: share == 0
+                          ? (missed ? colors.ink.withValues(alpha: 0.06) : null)
+                          : color.withValues(alpha: 0.3 + 0.7 * share),
+                      border: day == today
+                          ? Border.all(color: colors.accent, width: 1.4)
+                          : null,
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${day.day}',
+                        textScaler: TextScaler.noScaling,
+                        style: context.text.label.copyWith(
+                          color: share == 1
+                              ? const Color(0xFFFFFFFF)
+                              : day.isAfter(today)
+                              ? colors.inkFaint.withValues(alpha: 0.5)
+                              : colors.inkSoft,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
           const SizedBox(height: 8),

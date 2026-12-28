@@ -674,7 +674,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Scrivi un orario come $time, #parola per un\'etichetta oppure !, !! e !!! per la priorità';
+    return 'Scrivi un giorno come «domani», un orario come $time, #parola per un\'etichetta oppure !, !! e !!! per la priorità';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'ogni, scorso, scorsa, prossimo, prossima, di, il, la | scorso, scorsa, prossimo, prossima, santo | oggi | domani | dopodomani, dopo domani | lunedì, questo lunedì | martedì, questo martedì | mercoledì, questo mercoledì | giovedì, questo giovedì | venerdì, questo venerdì | sabato, questo sabato | domenica, questa domenica';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Attività aggiunta: $day';
   }
 
   @override
@@ -1514,6 +1523,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notesOthers => 'Tutto il resto';
+
+  @override
+  String get notesSortEdited => 'Ultima modifica';
 
   @override
   String get notesEmptyTitle => 'Una pagina tranquilla';

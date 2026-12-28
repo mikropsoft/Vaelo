@@ -674,7 +674,16 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Napiši vrijeme kao $time, #riječ za oznaku ili !, !! i !!! za prioritet';
+    return 'Napiši dan kao „sutra”, vrijeme kao $time, #riječ za oznaku ili !, !! i !!! za prioritet';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'svaki, svaku, svake, prošli, prošlu, sljedeći, sljedeću, idući, iduću, veliki, crni |  | danas | sutra | prekosutra | ponedjeljak, u ponedjeljak | utorak, u utorak | srijeda, u srijedu, srijedu | četvrtak, u četvrtak | petak, u petak | subota, u subotu, subotu | nedjelja, u nedjelju, nedjelju';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Zadatak dodan: $day';
   }
 
   @override
@@ -1553,6 +1562,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get notesOthers => 'Sve ostalo';
+
+  @override
+  String get notesSortEdited => 'Zadnje uređeno';
 
   @override
   String get notesEmptyTitle => 'Tiha stranica';

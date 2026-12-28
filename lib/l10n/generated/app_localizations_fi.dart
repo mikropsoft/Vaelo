@@ -672,7 +672,16 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Kirjoita kellonaika kuten $time, #sana tunnisteeksi tai !, !! ja !!! tärkeydeksi';
+    return 'Kirjoita päivä kuten ”huomenna”, kellonaika kuten $time, #sana tunnisteeksi tai !, !! ja !!! tärkeydeksi';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'joka, viime, ensi, seuraava, edellinen |  | tänään | huomenna | ylihuomenna | maanantai, maanantaina | tiistai, tiistaina | keskiviikko, keskiviikkona | torstai, torstaina | perjantai, perjantaina | lauantai, lauantaina | sunnuntai, sunnuntaina';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Tehtävä lisätty: $day';
   }
 
   @override
@@ -1506,6 +1515,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get notesOthers => 'Kaikki muut';
+
+  @override
+  String get notesSortEdited => 'Viimeksi muokattu';
 
   @override
   String get notesEmptyTitle => 'Hiljainen sivu';

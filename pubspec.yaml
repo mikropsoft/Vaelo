@@ -1,7 +1,7 @@
 name: vaelo
 description: "Vaelo - an offline-first daily command center for tasks, habits, goals, notes, money and focus."
 publish_to: 'none'
-version: 1.4.0+5
+version: 1.5.0+6
 
 environment:
   sdk: ^3.14.0

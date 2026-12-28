@@ -669,7 +669,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Írj be időpontot, például $time, címkéhez #szót, fontossághoz !, !! vagy !!! jelet';
+    return 'Írj be napot, például „holnap”, időpontot, például $time, címkéhez #szót, fontossághoz !, !! vagy !!! jelet';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'minden, múlt, jövő, következő, előző, fekete |  | ma | holnap | holnapután | hétfő, hétfőn | kedd, kedden | szerda, szerdán | csütörtök, csütörtökön | péntek, pénteken | szombat, szombaton | vasárnap';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Feladat hozzáadva: $day';
   }
 
   @override
@@ -1480,6 +1489,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get notesOthers => 'Minden más';
+
+  @override
+  String get notesSortEdited => 'Utoljára szerkesztett';
 
   @override
   String get notesEmptyTitle => 'Egy csendes oldal';

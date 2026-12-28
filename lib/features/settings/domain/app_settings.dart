@@ -4,6 +4,7 @@ import '../../../core/domain/day.dart';
 import '../../achievements/domain/achievement.dart' show Aura;
 import '../../finance/domain/money_months.dart';
 import '../../focus/domain/focus.dart';
+import '../../notes/domain/note.dart' show NoteOrder;
 import '../../tasks/domain/task_filters.dart' show TaskOrder;
 
 enum ThemeChoice { system, light, dark }
@@ -114,6 +115,7 @@ class AppSettings {
     this.allDayReminderMinutes = 9 * 60,
     this.focusPlan = const FocusPlan(),
     this.taskOrder = TaskOrder.own,
+    this.noteOrder = NoteOrder.edited,
     this.dashboard = const DashboardLayout(),
     this.moneyMonths = const MoneyMonths(),
     this.dayHours = const DayHours(),
@@ -183,6 +185,7 @@ class AppSettings {
         keepAwake: map['focusKeepAwake'] == 'true',
       ),
       taskOrder: enumOr('taskOrder', TaskOrder.values, defaults.taskOrder),
+      noteOrder: enumOr('noteOrder', NoteOrder.values, defaults.noteOrder),
       dashboard: dashboard,
       moneyMonths: MoneyMonths(
         startDay: intOr('moneyStartDay', defaults.moneyMonths.startDay).clamp(1, 31),
@@ -255,6 +258,7 @@ class AppSettings {
   final int allDayReminderMinutes;
   final FocusPlan focusPlan;
   final TaskOrder taskOrder;
+  final NoteOrder noteOrder;
   final DashboardLayout dashboard;
   final MoneyMonths moneyMonths;
   final DayHours dayHours;
@@ -289,6 +293,7 @@ class AppSettings {
     'focusAutoStart': '${focusPlan.autoStart}',
     'focusKeepAwake': '${focusPlan.keepAwake}',
     'taskOrder': taskOrder.name,
+    'noteOrder': noteOrder.name,
     'dashboard': dashboard.encode(),
     'moneyStartDay': '${moneyMonths.startDay}',
     'moneyCarryOver': switch (moneyMonths.carryOver) {
@@ -324,6 +329,7 @@ class AppSettings {
     int? allDayReminderMinutes,
     FocusPlan? focusPlan,
     TaskOrder? taskOrder,
+    NoteOrder? noteOrder,
     DashboardLayout? dashboard,
     MoneyMonths? moneyMonths,
     DayHours? dayHours,
@@ -351,6 +357,7 @@ class AppSettings {
     allDayReminderMinutes: allDayReminderMinutes ?? this.allDayReminderMinutes,
     focusPlan: focusPlan ?? this.focusPlan,
     taskOrder: taskOrder ?? this.taskOrder,
+    noteOrder: noteOrder ?? this.noteOrder,
     dashboard: dashboard ?? this.dashboard,
     moneyMonths: moneyMonths ?? this.moneyMonths,
     dayHours: dayHours ?? this.dayHours,

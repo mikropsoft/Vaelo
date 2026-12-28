@@ -75,7 +75,7 @@ android {
 }
 
 // Release APKs carry the name and version of the app, for example
-// build/app/outputs/apk/release/Vaelo-v1.4.0.apk, and with --split-per-abi the
+// build/app/outputs/apk/release/Vaelo-v1.5.0.apk, and with --split-per-abi the
 // kind of phone they are for. One that is not signed with the release key says
 // so in its name, so that it is never published by mistake.
 androidComponents {

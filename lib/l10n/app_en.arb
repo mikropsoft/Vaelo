@@ -906,11 +906,24 @@
   "@tasksQuickAddAny": {
     "description": "Tasks"
   },
-  "tasksQuickHelp": "Write a time like {time}, #word for a tag, or !, !! and !!! for the priority",
+  "tasksQuickHelp": "Write a day like “tomorrow”, a time like {time}, #word for a tag, or !, !! and !!! for the priority",
   "@tasksQuickHelp": {
     "description": "Shown under the quick add field while it is empty. Keep the signs as they are",
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksQuickDays": "every, each, last, next, the, black, good, cyber, palm, easter | school | today | tomorrow | day after tomorrow, the day after tomorrow | monday, on monday, this monday | tuesday, on tuesday, this tuesday | wednesday, on wednesday, this wednesday | thursday, on thursday, this thursday | friday, on friday, this friday | saturday, on saturday, this saturday | sunday, on sunday, this sunday",
+  "@tasksQuickDays": {
+    "description": "Not shown. The words for days that the quick add field understands, in groups split by |. First the words before which, then those after which a day is part of the title, such as every Monday. Then today, tomorrow, the day after tomorrow and Monday to Sunday. Commas split other ways to write the same, also with a word like on. Leave out what more often means something else"
+  },
+  "tasksQuickAdded": "Task added: {day}",
+  "@tasksQuickAdded": {
+    "description": "Shown after a task was added for a day that is not in view",
+    "placeholders": {
+      "day": {
         "type": "String"
       }
     }
@@ -2029,6 +2042,10 @@
   "notesOthers": "Everything else",
   "@notesOthers": {
     "description": "Notes"
+  },
+  "notesSortEdited": "Last edited",
+  "@notesSortEdited": {
+    "description": "Notes: sorted by when they were last edited"
   },
   "notesEmptyTitle": "A quiet page",
   "@notesEmptyTitle": {

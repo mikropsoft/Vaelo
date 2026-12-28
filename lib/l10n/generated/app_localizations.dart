@@ -1313,8 +1313,20 @@ abstract class AppLocalizations {
   /// Shown under the quick add field while it is empty. Keep the signs as they are
   ///
   /// In en, this message translates to:
-  /// **'Write a time like {time}, #word for a tag, or !, !! and !!! for the priority'**
+  /// **'Write a day like “tomorrow”, a time like {time}, #word for a tag, or !, !! and !!! for the priority'**
   String tasksQuickHelp(String time);
+
+  /// Not shown. The words for days that the quick add field understands, in groups split by |. First the words before which, then those after which a day is part of the title, such as every Monday. Then today, tomorrow, the day after tomorrow and Monday to Sunday. Commas split other ways to write the same, also with a word like on. Leave out what more often means something else
+  ///
+  /// In en, this message translates to:
+  /// **'every, each, last, next, the, black, good, cyber, palm, easter | school | today | tomorrow | day after tomorrow, the day after tomorrow | monday, on monday, this monday | tuesday, on tuesday, this tuesday | wednesday, on wednesday, this wednesday | thursday, on thursday, this thursday | friday, on friday, this friday | saturday, on saturday, this saturday | sunday, on sunday, this sunday'**
+  String get tasksQuickDays;
+
+  /// Shown after a task was added for a day that is not in view
+  ///
+  /// In en, this message translates to:
+  /// **'Task added: {day}'**
+  String tasksQuickAdded(String day);
 
   /// Tasks
   ///
@@ -2647,6 +2659,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything else'**
   String get notesOthers;
+
+  /// Notes: sorted by when they were last edited
+  ///
+  /// In en, this message translates to:
+  /// **'Last edited'**
+  String get notesSortEdited;
 
   /// Notes
   ///

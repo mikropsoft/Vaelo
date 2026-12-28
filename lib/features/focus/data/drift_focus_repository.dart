@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/row_memory.dart';
 import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/trash.dart';
@@ -21,13 +22,11 @@ class DriftFocusRepository implements FocusRepository {
   final XpLedger _xp;
   final HabitCounter _habits;
   final TrashStore _trash;
+  late final _sessions = RowMemory(_db, _db.focusSessions, orderBy: 'started_at DESC');
 
   @override
-  Stream<List<FocusSession>> watchSessions() => _db.observe(
-    [_db.focusSessions],
-    () =>
-        (_db.select(_db.focusSessions)..orderBy([(s) => OrderingTerm.desc(s.startedAt)])).get(),
-  );
+  Stream<List<FocusSession>> watchSessions() =>
+      _db.observe([_db.focusSessions], _sessions.load);
 
   @override
   Stream<ActiveFocus?> watchActive() => _db.observe([_db.activeFocusRows], loadActive);

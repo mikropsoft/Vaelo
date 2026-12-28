@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/row_memory.dart';
 import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/trash.dart';
@@ -15,14 +16,10 @@ class DriftFinanceRepository implements FinanceRepository {
   final AppDatabase _db;
   final Clock _clock;
   final TrashStore _trash;
+  late final _entries = RowMemory(_db, _db.ledgerEntries, orderBy: 'day DESC, id DESC');
 
   @override
-  Stream<List<LedgerEntry>> watchEntries() => _db.observe(
-    [_db.ledgerEntries],
-    () => (_db.select(
-      _db.ledgerEntries,
-    )..orderBy([(e) => OrderingTerm.desc(e.day), (e) => OrderingTerm.desc(e.id)])).get(),
-  );
+  Stream<List<LedgerEntry>> watchEntries() => _db.observe([_db.ledgerEntries], _entries.load);
 
   @override
   Stream<List<Budget>> watchBudgets() =>

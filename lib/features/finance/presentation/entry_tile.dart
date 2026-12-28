@@ -72,7 +72,12 @@ class EntryTile extends ConsumerWidget {
                         ),
                         if (entry.starred) ...[
                           const SizedBox(width: 6),
-                          VIconView(VIcon.star, size: 14, color: colors.warning),
+                          VIconView(
+                            VIcon.star,
+                            size: 14,
+                            color: colors.warning,
+                            semanticLabel: context.l10n.financeFieldStarred,
+                          ),
                         ],
                         if (entry.subscriptionDue != null) ...[
                           const SizedBox(width: 6),

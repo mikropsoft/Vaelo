@@ -30,6 +30,7 @@ class _AppLockState extends ConsumerState<AppLock> with WidgetsBindingObserver {
 
   /// Since when the app has not been visible. Asking for the PIN hides it too.
   DateTime? _awaySince;
+  late final Stopwatch _away = ref.read(stopwatchProvider)();
 
   bool get _wanted => ref.read(settingsProvider).appLock;
 
@@ -50,7 +51,11 @@ class _AppLockState extends ConsumerState<AppLock> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.hidden || AppLifecycleState.paused:
-        _awaySince ??= ref.read(clockProvider)();
+        if (_awaySince != null) break;
+        _awaySince = ref.read(clockProvider)();
+        _away
+          ..reset()
+          ..start();
       case AppLifecycleState.resumed:
         _return();
       case AppLifecycleState.inactive || AppLifecycleState.detached:
@@ -63,9 +68,10 @@ class _AppLockState extends ConsumerState<AppLock> with WidgetsBindingObserver {
     _awaySince = null;
     if (since == null || ref.read(ownerGateProvider).justAsked || !_wanted) return;
     final away = ref.read(clockProvider)().difference(since);
-    // The clock of the phone may have been set back.
+    // The clock of the phone may have been set back, and the stopwatch stands
+    // still while the phone sleeps. Whoever knows of more time is right.
     final grace = Duration(seconds: ref.read(settingsProvider).lockAfterSeconds);
-    if (!_closed && (away.isNegative || away >= grace)) {
+    if (!_closed && (away.isNegative || away >= grace || _away.elapsed >= grace)) {
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() => _closed = true);
     }

@@ -681,7 +681,16 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Napíšte čas ako $time, #slovo pre štítok alebo !, !! a !!! pre prioritu';
+    return 'Napíšte deň ako „zajtra“, čas ako $time, #slovo pre štítok alebo !, !! a !!! pre prioritu';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'každý, každú, každá, minulý, minulú, budúci, budúcu, ďalší, ďalšiu, veľkonočný, veľký, čierny |  | dnes | zajtra | pozajtra | pondelok, v pondelok | utorok, v utorok | streda, v stredu, stredu | štvrtok, vo štvrtok | piatok, v piatok | sobota, v sobotu, sobotu | nedeľa, v nedeľu, nedeľu';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Úloha pridaná: $day';
   }
 
   @override
@@ -1572,6 +1581,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get notesOthers => 'Všetko ostatné';
+
+  @override
+  String get notesSortEdited => 'Naposledy upravené';
 
   @override
   String get notesEmptyTitle => 'Tichá stránka';

@@ -660,7 +660,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return '$time gibi bir saat, etiket için #kelime, öncelik için !, !! veya !!! yaz';
+    return '“yarın” gibi bir gün, $time gibi bir saat, etiket için #kelime, öncelik için !, !! veya !!! yaz';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'her, geçen, önceki, sonraki, kara, efsane | namazı, namazına, namazından, pazarı, pazarına | bugün | yarın | öbür gün, yarından sonra | pazartesi, pazartesi günü, bu pazartesi | salı, salı günü, bu salı | çarşamba, çarşamba günü, bu çarşamba | perşembe, perşembe günü, bu perşembe | cuma, cuma günü, bu cuma | cumartesi, cumartesi günü, bu cumartesi | pazar günü, bu pazar';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Görev eklendi: $day';
   }
 
   @override
@@ -1473,6 +1482,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notesOthers => 'Diğerleri';
+
+  @override
+  String get notesSortEdited => 'Son düzenlenen';
 
   @override
   String get notesEmptyTitle => 'Sessiz bir sayfa';

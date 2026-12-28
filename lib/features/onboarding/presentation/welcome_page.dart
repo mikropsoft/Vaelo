@@ -110,10 +110,10 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
       final backup = await openBackup(context, ref);
       if (backup == null || !mounted) return;
       setState(() => _preparing = true);
-      await service.restore(backup.json, keepCopy: false);
+      await service.replaceWith(backup, keepCopy: false);
       unlocks.reset();
       reminders.invalidate();
-      await save((s) => s.copyWith(onboarded: true, lastBackup: () => backup.summary.day));
+      await save((s) => s.copyWith(onboarded: true, lastBackup: () => backup.day));
       return;
     } on BackupFailure catch (failure) {
       problem = backupProblemText(l10n, failure.problem);

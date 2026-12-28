@@ -40,11 +40,11 @@ Vaelo replaces a folder of separate productivity apps with one place where every
 | Module | What it does |
 | --- | --- |
 | **Today** | A sun that travels across your day, open tasks, habits, focus time, goals, money and mood. Tiles can be hidden and reordered. |
-| **Tasks** | Priorities, categories, tags, steps, due times, several reminders for each task, search, filters, sorting and drag to reorder. A single line such as `Call Ada 18:30 #home !!` sets the time, the tag and the priority. Repeating tasks can come on every last Friday, end on a date or after a number of times, and count from the day you finish them. Several tasks can be finished, moved or deleted at once, and one occurrence can move or be skipped without changing the others. |
+| **Tasks** | Priorities, categories, tags, steps, due times, several reminders for each task, search, filters, sorting and drag to reorder. A single line such as `Call Ada tomorrow 18:30 #home !!` sets the day, the time, the tag and the priority, in each of the 30 languages. Repeating tasks can come on every last Friday, end on a date or after a number of times, and count from the day you finish them. Several tasks can be finished, moved or deleted at once, and one occurrence can move or be skipped without changing the others. |
 | **Habits** | Daily, chosen weekdays, every few days or times per week, measurable targets with a unit such as glasses or pages, minutes that the focus timer counts for you, streaks, success rates, calendar, notes, your own order, breaks that protect a streak and an archive. |
 | **Goals** | Short and long term goals with milestones or numbers that rise or fall, linked tasks and habits, progress over time. A value can be added for an earlier day. |
-| **Notes** | Rich text, checklists and photos that save while you type, items to tick off right in the list, undo and redo, colors, tags, search, pins, favorites and an archive. |
-| **Money** | Income and expenses in one of 76 currencies, regular income, categories, monthly budgets that can carry over what is left, charts and a searchable history. The month can begin on payday. Accounts show what is on your bank account, your cards and in your wallet, with transfers between them. Payments can be read from the CSV file of a bank, and what is already there is left out. |
+| **Notes** | Rich text, checklists and photos that save while you type, items to tick off right in the list, undo and redo, colors, tags, search, sorting, pins, favorites and an archive. |
+| **Money** | Income and expenses in one of 76 currencies, regular income, categories, monthly budgets that can carry over what is left, charts and a searchable history that adds up what it shows, also for a single account. The month can begin on payday. Accounts show what is on your bank account, your cards and in your wallet, with transfers between them. Payments can be read from the CSV file of a bank, and what is already there is left out. |
 | **Subscriptions** | Renewal reminders and yearly cost. Every renewal is booked as an expense exactly once. |
 | **Calendar** | Events, also repeating ones, tasks, goals, habits and renewals by month, week or day, where the day shows its hours and what overlaps. A repeating event can be changed on a single date or from one date on, and calendars can be read from and saved to `.ics` files. The week starts on the day you choose. |
 | **Focus** | A Pomodoro timer that stays correct in the background and after the app was closed. It can be paused from its notification, go on by itself and keep the screen on. |
@@ -55,14 +55,14 @@ Vaelo replaces a folder of separate productivity apps with one place where every
 | **Statistics** | Day, week, month and year, always computed from the same data as the other screens. |
 | **Search** | One search through tasks, habits, goals, notes, money, subscriptions, events, journal and weekly reviews. It marks what it found and shows the place in the text. |
 | **Reminders** | Buttons to finish or postpone right from the notification, titles that can stay hidden, a notice when a budget runs low, and optional reminders for goals, the journal, the weekly review, a backup and an overview of the day. |
-| **Home screen** | A widget with your day and one with your habits, both to tick off, and one that adds a task, a note or an expense or starts the focus timer. The same four are behind a long press on the icon. |
+| **Home screen** | A widget with your day and one with your habits, both to tick off, and one that adds a task, a note or an expense or starts the focus timer. The same four are behind a long press on the icon, and a tile in the quick settings starts a new task. |
 | **Your data** | App lock, backups with or without a password, a daily automatic backup in a folder you choose with copies of the last days, weeks and months, export as CSV, PDF or text, a trash that keeps deleted entries for 30 days and a full reset. |
 
 Light, dark and system themes, pure black for OLED screens, seven color moods and a *Reduce effects* switch for older phones are included. On tablets and wide windows the pages use two columns. The interface is written from scratch and uses neither Material nor Cupertino widgets.
 
 ## Download
 
-1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.4.0.apk`.
+1. Open the [latest release](../../releases/latest) on your Android phone and download `Vaelo-v1.5.0.apk`.
 2. Open the file. Android may ask you once to allow installs from your browser or file manager.
 3. Start Vaelo and begin with an empty day or with sample data to look around.
 
@@ -214,9 +214,9 @@ cd android && ./gradlew :app:testDebugUnitTest
 flutter build apk --release
 ```
 
-The result is `build/app/outputs/apk/release/Vaelo-v1.4.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.) It runs on phones and tablets with an ARM processor, which is all of them today. For an emulator on an Intel or AMD computer use a debug build. Add `--split-per-abi --target-platform android-arm,android-arm64` for a smaller APK for each kind of phone.
+The result is `build/app/outputs/apk/release/Vaelo-v1.5.0.apk`. The name takes the version from `pubspec.yaml`. (Flutter also puts a copy called `app-release.apk` into `flutter-apk`, because its own tools look for that name.) It runs on phones and tablets with an ARM processor, which is all of them today. For an emulator on an Intel or AMD computer use a debug build. Add `--split-per-abi --target-platform android-arm,android-arm64` for a smaller APK for each kind of phone.
 
-Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.4.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
+Without a key of your own the APK is signed with the Android debug key and called `Vaelo-v1.5.0-debug-key.apk`. That is fine for trying it out, but not for publishing. To sign it properly, create a keystore and keep it outside the repository:
 
 ```bash
 keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
@@ -226,7 +226,7 @@ keytool -genkeypair -v -keystore /path/to/vaelo-release.jks -alias vaelo \
 Copy `android/key.properties.example` to `android/key.properties`, fill in your values and build again. Keystores and `key.properties` are ignored by Git. Check the signature with:
 
 ```bash
-apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.4.0.apk
+apksigner verify --print-certs build/app/outputs/apk/release/Vaelo-v1.5.0.apk
 ```
 
 Keep the keystore and its password safe. Android accepts updates only if they are signed with the same key.

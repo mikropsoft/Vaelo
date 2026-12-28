@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -9,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/app/vaelo_app.dart';
 import 'package:vaelo/app/vault_rescue.dart';
 import 'package:vaelo/core/database/app_database.dart';
+import 'package:vaelo/core/database/backup_service.dart';
 import 'package:vaelo/core/domain/failures.dart';
 import 'package:vaelo/core/providers/providers.dart';
 
@@ -86,7 +86,7 @@ void main() {
     Object trouble,
     Future<void> Function(
       FakeFileStore files,
-      List<String?> replaced,
+      List<BackupContent?> replaced,
       Future<void> Function(String text) tap,
     )
     steps, {
@@ -95,7 +95,7 @@ void main() {
     bool opensAgain = false,
   }) async {
     var broken = true;
-    final replaced = <String?>[];
+    final replaced = <BackupContent?>[];
     final files = FakeFileStore();
     final folder = Directory.systemTemp.createTempSync('vaelo_rescue');
     addTearDown(() => folder.deleteSync(recursive: true));
@@ -169,7 +169,7 @@ void main() {
       await tap('Restore backup');
       expect(find.textContaining('is put aside for 30 days'), findsOneWidget);
       await tap('Restore backup');
-      expect(jsonDecode(replaced.single!), isA<Map<String, dynamic>>());
+      expect(replaced.single!.rows, greaterThan(100));
     });
   });
 

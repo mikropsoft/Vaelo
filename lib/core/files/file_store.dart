@@ -8,9 +8,13 @@ abstract interface class FileStore {
   /// Returns false if the user backed out.
   Future<bool> save(String name, Uint8List content, {required String mimeType});
 
-  /// Returns null if the user backed out.
+  /// Returns null if the user backed out. Throws for a file that is larger than
+  /// anything Vaelo writes itself, as a video would not fit into the memory.
   Future<Uint8List?> open();
 }
+
+/// More than a backup with thousands of photos.
+const mostFileBytes = 512 << 20;
 
 class SystemFileStore implements FileStore {
   const SystemFileStore();
@@ -31,6 +35,9 @@ class SystemFileStore implements FileStore {
     final file = await FilePicker.pickFile();
     if (file == null) return null;
     try {
+      if ((await file.length() ?? 0) > mostFileBytes) {
+        throw const FormatException('The file is too large');
+      }
       return await file.readAsBytes();
     } finally {
       // The picker may keep a readable copy, which must not stay behind.

@@ -50,6 +50,9 @@ import '../utils/clock.dart';
 
 final clockProvider = Provider<Clock>((ref) => DateTime.now);
 
+/// Measures time that nobody can change by setting the clock of the phone.
+final stopwatchProvider = Provider<Stopwatch Function()>((ref) => Stopwatch.new);
+
 /// The current minute. Everything that depends on "now" listens to this.
 class NowNotifier extends Notifier<DateTime> {
   Timer? _timer;

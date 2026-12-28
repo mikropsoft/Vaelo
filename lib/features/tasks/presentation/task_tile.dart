@@ -39,6 +39,7 @@ class TaskTile extends ConsumerWidget {
     final l10n = context.l10n;
     final task = item.task;
     final now = ref.watch(nowProvider);
+    final today = ref.watch(todayProvider);
     final overdue = task.isOverdue(now);
     final priority = priorityColor(colors, task.priority);
 
@@ -116,7 +117,7 @@ class TaskTile extends ConsumerWidget {
       ),
       secondaryBackground: _SwipeHint(
         icon: VIcon.calendar,
-        label: l10n.dayTomorrow,
+        label: context.fmt.relative(task.postponed(today), today),
         color: colors.warning,
         alignment: AlignmentDirectional.centerEnd,
       ),

@@ -671,7 +671,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Write a time like $time, #word for a tag, or !, !! and !!! for the priority';
+    return 'Write a day like “tomorrow”, a time like $time, #word for a tag, or !, !! and !!! for the priority';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'every, each, last, next, the, black, good, cyber, palm, easter | school | today | tomorrow | day after tomorrow, the day after tomorrow | monday, on monday, this monday | tuesday, on tuesday, this tuesday | wednesday, on wednesday, this wednesday | thursday, on thursday, this thursday | friday, on friday, this friday | saturday, on saturday, this saturday | sunday, on sunday, this sunday';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Task added: $day';
   }
 
   @override
@@ -1503,6 +1512,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notesOthers => 'Everything else';
+
+  @override
+  String get notesSortEdited => 'Last edited';
 
   @override
   String get notesEmptyTitle => 'A quiet page';

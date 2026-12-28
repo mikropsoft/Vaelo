@@ -164,6 +164,22 @@ class DriftTaskRepository implements TaskRepository {
   )..where((s) => s.id.equals(subtaskId))).write(SubtasksCompanion(done: Value(done)));
 
   @override
+  Future<void> addSubtask(int taskId, String title) => _db.transaction(() async {
+    if (title.trim().isEmpty || await _find(taskId) == null) return;
+    final steps = await _subtasksOf(taskId);
+    await _db
+        .into(_db.subtasks)
+        .insert(
+          SubtasksCompanion.insert(
+            taskId: taskId,
+            title: title.trim(),
+            done: false,
+            sortOrder: steps.isEmpty ? 0 : steps.last.sortOrder + 1,
+          ),
+        );
+  });
+
+  @override
   Future<List<TaskMove>> reschedule(Iterable<int> ids, Day day) => _db.transaction(() async {
     final now = _clock();
     final moves = <TaskMove>[];

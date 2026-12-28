@@ -114,6 +114,44 @@ void main() {
     expect(undated.reminders, isEmpty, reason: 'nothing to remind of without a date');
   });
 
+  test('words written in a note that is gone are kept in a new one', () async {
+    final v = TestVault();
+    const draft = NoteDraft(
+      kind: NoteKind.checklist,
+      title: 'Trip',
+      checks: [NoteCheckDraft(content: 'Tent')],
+      tags: ['summer'],
+    );
+    final first = await v.notes.save(draft);
+    await v.notes.delete(first);
+    final second = await v.notes.save(draft.withId(first));
+    expect(second, isNot(first));
+    final note = (await v.notes.watchAll().first).single;
+    expect((note.id, note.note.title, note.checks.single.content), (second, 'Trip', 'Tent'));
+    expect(note.tags.single.name, 'summer');
+    expect(
+      await v.trash.watchAll().first,
+      hasLength(1),
+      reason: 'the old one can still return',
+    );
+  });
+
+  test('a note goes to the trash by what it begins with', () async {
+    final v = TestVault();
+    final id = await v.notes.save(
+      const NoteDraft(
+        kind: NoteKind.checklist,
+        checks: [
+          NoteCheckDraft(content: 'Milk'),
+          NoteCheckDraft(content: 'Bread'),
+        ],
+      ),
+    );
+    await v.notes.delete(id);
+    expect((await v.trash.watchAll().first).single.title, 'Milk');
+    expect(await v.notes.delete(id), isNull);
+  });
+
   group('pictures in notes', () {
     final picture = Uint8List.fromList([for (var i = 0; i < 5000; i++) i * 7 % 256]);
     PhotoDraft photo() => PhotoDraft(content: picture, width: 40, height: 30);

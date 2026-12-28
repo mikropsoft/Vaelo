@@ -683,7 +683,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'اكتب وقتًا مثل $time، أو #كلمة للوسم، أو ! و!! و!!! للأولوية';
+    return 'اكتب يومًا مثل «غدًا»، أو وقتًا مثل $time، أو #كلمة للوسم، أو ! و!! و!!! للأولوية';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'كل, هذا, طوال, صلاة, خطبة, مسجد, آخر, أيام, نفس | الماضي, الماضية, القادم, القادمة, المقبل, المقبلة | اليوم | غدا | بعد غد, بعد الغد | الاثنين, يوم الاثنين | الثلاثاء, يوم الثلاثاء | الأربعاء, يوم الأربعاء | الخميس, يوم الخميس | الجمعة, يوم الجمعة | السبت, يوم السبت | الأحد, يوم الأحد';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'أُضيفت المهمة: $day';
   }
 
   @override
@@ -1563,6 +1572,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notesOthers => 'كل ما عداها';
+
+  @override
+  String get notesSortEdited => 'آخر تعديل';
 
   @override
   String get notesEmptyTitle => 'صفحة هادئة';

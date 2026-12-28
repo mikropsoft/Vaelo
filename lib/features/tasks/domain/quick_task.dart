@@ -1,20 +1,62 @@
 import '../../../core/domain/day.dart';
 import '../../../core/utils/typed_text.dart';
+import 'day_words.dart';
 import 'task.dart';
 
-/// What a single line says about a new task: "Call Ada 18:30 #home !!".
+/// What a single line says about a new task: "Call Ada tomorrow 18:30 #home !!".
 ///
-/// Only signs that mean the same in every language are read.
+/// Days are read in the user's language, everything else by signs that mean the
+/// same in all of them.
 class QuickTask {
   const QuickTask({
     required this.title,
+    this.day,
+    this.dayText,
     this.minutes,
     this.priority = TaskPriority.none,
     this.tags = const [],
   });
 
-  factory QuickTask.read(String line) {
-    final words = line.trim().split(_gap);
+  /// Without [today] no day is read. The user may also say that the words of
+  /// [notDay] belong to the title.
+  factory QuickTask.read(
+    String line, {
+    DayWords words = const DayWords(),
+    Day? today,
+    String? notDay,
+  }) {
+    final (:day, :text, :rest) = _splitDay(line.trim().split(_gap), words, today, notDay);
+    final quick = QuickTask._signs(rest, day, text);
+    // A line of nothing but signs is meant as it stands.
+    return quick.title.isEmpty ? QuickTask(title: line.trim()) : quick;
+  }
+
+  static ({Day? day, String? text, List<String> rest}) _splitDay(
+    List<String> line,
+    DayWords words,
+    Day? today,
+    String? notDay,
+  ) {
+    if (today != null) {
+      for (var i = 0, next = 1; i < line.length; i = next, next = i + 1) {
+        final found = words.find(line, i, today);
+        if (found == null) continue;
+        final text = line.sublist(i, i + found.length).join(' ');
+        if (text == notDay) {
+          next = i + found.length;
+          continue;
+        }
+        return (
+          day: found.day,
+          text: text,
+          rest: [...line.take(i), ...line.skip(i + found.length)],
+        );
+      }
+    }
+    return (day: null, text: null, rest: line);
+  }
+
+  factory QuickTask._signs(List<String> words, Day? day, String? dayText) {
     final rest = <String>[];
     final tags = <String, String>{};
     int? minutes;
@@ -38,10 +80,10 @@ class QuickTask {
         rest.add(word);
       }
     }
-    // A line of nothing but signs is meant as it stands.
-    if (rest.isEmpty) return QuickTask(title: line.trim());
     return QuickTask(
       title: rest.join(' '),
+      day: day,
+      dayText: dayText,
       minutes: minutes,
       priority: priority,
       tags: [...tags.values],
@@ -49,6 +91,10 @@ class QuickTask {
   }
 
   final String title;
+  final Day? day;
+
+  /// The words that [day] was read from.
+  final String? dayText;
   final int? minutes;
   final TaskPriority priority;
   final List<String> tags;
@@ -59,7 +105,8 @@ class QuickTask {
     return (minutes ?? 0) > now.hour * 60 + now.minute ? today : today.addDays(1);
   }
 
-  bool get isPlain => minutes == null && priority == TaskPriority.none && tags.isEmpty;
+  bool get isPlain =>
+      day == null && minutes == null && priority == TaskPriority.none && tags.isEmpty;
 
   static final _gap = RegExp(r'\s+');
   static const _priorities = {

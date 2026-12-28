@@ -60,7 +60,7 @@ Future<void> importStatement(BuildContext context, WidgetRef ref) async {
         : StatementPlan.guess(
             statement,
             months: months,
-            monthFirst: DateFormat.yMd(locale).pattern?.startsWith('M') ?? false,
+            monthFirst: context.fmt.numericDatePattern.startsWith('M'),
           );
     if (plan == null) {
       return Toasts.show(context, l10n.statementEmpty, icon: VIcon.info);

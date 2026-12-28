@@ -676,7 +676,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Scrie o oră ca $time, #cuvânt pentru o etichetă sau !, !! și !!! pentru prioritate';
+    return 'Scrie o zi ca „mâine”, o oră ca $time, #cuvânt pentru o etichetă sau !, !! și !!! pentru prioritate';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'fiecare, câteva, două, trei, patru, cinci, șase, multe, puține, ultimele, primele, următoarele, alte, de, pe | trecută, trecut, viitoare, viitor | azi, astăzi | mâine | poimâine | luni | marți | miercuri | joi | vineri | sâmbătă | duminică';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Sarcină adăugată: $day';
   }
 
   @override
@@ -1529,6 +1538,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get notesOthers => 'Tot restul';
+
+  @override
+  String get notesSortEdited => 'Ultima editare';
 
   @override
   String get notesEmptyTitle => 'O pagină liniștită';

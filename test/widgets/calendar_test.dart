@@ -6,6 +6,7 @@ import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/widgets/overlays.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/calendar/presentation/time_grid.dart';
+import 'package:vaelo/features/settings/domain/app_settings.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 
 import '../support/app_harness.dart';
@@ -78,6 +79,47 @@ void main() {
     expect(find.text('Thu, Jul 23'), findsOneWidget);
     expect(block('Lunch'), findsNothing);
     expect(find.byType(TimeGrid), findsOneWidget);
+    await app.stop();
+  });
+
+  testWidgets('a swipe turns the page of the calendar', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    Future<void> swipe(double by) async {
+      await tester.drag(find.text('16').first, Offset(by, 0));
+      await app.settle();
+    }
+
+    await app.go('/calendar');
+    await swipe(-150);
+    expect(find.text('August 2026'), findsOneWidget);
+    await swipe(150);
+    expect(find.text('July 2026'), findsOneWidget);
+    await swipe(-30);
+    expect(find.text('July 2026'), findsOneWidget, reason: 'too short to be meant');
+
+    await app.go('/calendar?view=day');
+    await tester.drag(find.text('24').first, const Offset(-150, 0));
+    await app.settle();
+    expect(find.text('Thu, Jul 23'), findsOneWidget);
+
+    await app.go('/journal');
+    await tester.drag(find.text('16').first, const Offset(-150, 0));
+    await app.settle();
+    expect(find.text('July 2026'), findsOneWidget, reason: 'nobody has lived August yet');
+    await app.stop();
+  });
+
+  testWidgets('pages turn the other way where words run to the left', (tester) async {
+    final app = await AppHarness.start(
+      tester,
+      now: _now,
+      settings: const AppSettings(onboarded: true, localeCode: 'ar'),
+    );
+    await app.go('/calendar');
+    final formats = app.container.read(formatsProvider);
+    await tester.drag(find.text('16').first, const Offset(150, 0));
+    await app.settle();
+    expect(find.text(formats.monthYear(Day(2026, 8, 1))), findsOneWidget);
     await app.stop();
   });
 

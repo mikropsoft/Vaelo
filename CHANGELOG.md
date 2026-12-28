@@ -1,33 +1,27 @@
 # Changelog
 
-## 1.4.0
+## 1.5.0
 
 **New**
 
-- Accounts: see what is on your bank account, your cards and in your wallet, and move money between them.
-- Payments can be read from the CSV file of a bank. Vaelo recognizes the columns, shows what it found and leaves out what is already there.
-- Notes can hold photos. They are stored encrypted, belong to every backup and are printed when you save a note as a PDF.
-- The calendar shows a single day with its hours, and what overlaps stands side by side.
-- A task takes several reminders.
-- Write a task in one line: "Call Ada 18:30 #home !!" sets the time, the tag and the priority.
-- A habit can count the minutes of the focus timer.
-- What is left of a budget can add up month after month.
-- Tablets and wide windows show two columns.
-- Pure black for OLED screens.
-- Reminders can hide their titles, so that nobody reads them on your lock screen. If you use the app lock this is already switched on, and you can change it in the settings.
-- Tasks can be duplicated, and a habit can take a break for just today without losing its streak.
-- Items of a checklist can be ticked off in the list of notes, and steps and items can be dragged into another order.
+- Write the day into a task: "Call Ada tomorrow 18:30", "Pay the rent Friday" or "Dentist March 12". Vaelo understands this in all 30 languages and shows the day it has read. One tap puts the words back into the title.
+- A tile in the quick settings of your phone starts a new task from anywhere.
+- The history of your money adds up what it shows, and can be narrowed down to one account.
+- Entries can be duplicated, for everything you pay again and again.
+- Steps are added right on the page of a task, and a tap on its date moves it.
+- Notes can be sorted by the last change, by age or by title.
+- Swipe sideways to turn the page of the calendar, of the journal, of a habit and wherever you choose a day.
+- Tap the open tab again to return to its top.
 
 **Better**
 
-- Automatic backups are saved and renewals are booked even on days you do not open the app.
-- Large backups are restored more quickly, and a copy that is interrupted never leaves a broken file in your folder.
-- Guessing the password of a backup is now about nine times slower. Backups of older versions still open.
-- The download is about a third smaller. Phones and tablets are supported as before, only emulators with an Intel processor are not.
+- Opening and restoring a large backup no longer freezes the screen.
+- Lists stay quick after years of use. Sorting thousands of tasks by title, counting them and reading thousands of payments takes much less time.
+- The app lock no longer relies on the clock of the phone alone.
+- A file that is far too large for a backup or an import is turned down instead of filling up the memory.
+- Screen readers name the star and the pin on notes and payments.
 
 **Fixed**
 
-- Statistics count your money from payday on, like the page about money.
-- Tapping the overview of the day opens Today, and not the page you saw last.
-- Two quick taps on a habit no longer count as one.
-- Titles at the top of a page are no longer cut with very large text.
+- Swiping a task away that is due in a few days moved it closer, to tomorrow. It now moves to the day after its own.
+- A note that was deleted elsewhere while it was open no longer loses what you typed.

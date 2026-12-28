@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io' show gzip;
+import 'dart:isolate';
 
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../domain/day.dart';
@@ -11,12 +13,16 @@ import 'app_database.dart';
 import 'migrations.dart';
 import 'raw_rows.dart';
 
-class BackupSummary {
-  const BackupSummary({required this.createdAt, required this.rows});
-  final DateTime createdAt;
-  final int rows;
+/// What a backup holds, read once and brought to the current schema.
+class BackupContent {
+  const BackupContent._(this._createdAt, this._sequences, this._tables);
 
-  Day get day => Day.of(createdAt.toLocal());
+  final DateTime _createdAt;
+  final Map<String, int> _sequences;
+  final TableRows _tables;
+
+  Day get day => Day.of(_createdAt.toLocal());
+  int get rows => _tables.values.fold(0, (sum, rows) => sum + rows.length);
 }
 
 /// Writes the whole database to JSON and restores it again.
@@ -53,8 +59,7 @@ class BackupService {
     for (final table in _tables) {
       text.write('$separator\n"${table.actualTableName}":[');
       separator = '';
-      final size = table == _db.notePhotos ? 8 : 400;
-      await _db.eachPageOf(table.actualTableName, size: size, (rows) {
+      await _db.eachPageOf(table.actualTableName, size: _pageOf(table), (rows) {
         for (final row in rows) {
           text.write('$separator\n${jsonEncode(jsonRow(row))}');
           separator = ',';
@@ -67,31 +72,46 @@ class BackupService {
     return text.toString();
   });
 
-  /// Checks that [raw] is a backup this version can read.
-  static BackupSummary inspect(String raw) {
-    final backup = _parse(raw);
-    return BackupSummary(
-      createdAt: backup.createdAt,
-      rows: backup.tables.values.fold(0, (sum, rows) => sum + rows.length),
-    );
-  }
+  /// How many rows are handled between two frames.
+  int _pageOf(TableInfo<Table, dynamic> table) => table == _db.notePhotos ? 8 : 400;
 
-  /// Replaces everything with the content of [raw] and keeps a safety copy of
-  /// what was there. If anything is wrong the current data stays exactly as it
-  /// was. The app lock and what belongs to it never get weaker than they are.
-  Future<void> restore(String raw, {bool keepCopy = true}) async {
-    final backup = _parse(raw);
+  /// Checks that [raw] is a backup this version can read, and reads it.
+  static Future<BackupContent> read(String raw) => _aside(raw.length, () => _parse(raw));
+
+  /// The same for a file as it was saved.
+  static Future<BackupContent> readFile(Uint8List bytes) =>
+      _aside(bytes.length, () => _parse(_decode(bytes)));
+
+  static Future<BackupContent> _unpack(Uint8List packed) =>
+      _aside(packed.length * _packedBy, () => _parse(_decode(gzip.decode(packed))));
+
+  /// Large ones would hold up the screen, small ones are not worth the way.
+  static Future<T> _aside<T>(int size, T Function() work) async =>
+      size < _large ? work() : await Isolate.run(work);
+
+  static const _large = 512 * 1024;
+
+  /// How much smaller a copy without photos usually gets.
+  static const _packedBy = 8;
+
+  Future<void> restore(String raw, {bool keepCopy = true}) async =>
+      replaceWith(await read(raw), keepCopy: keepCopy);
+
+  /// Replaces everything with [backup] and keeps a safety copy of what was
+  /// there. If anything is wrong the current data stays exactly as it was. The
+  /// app lock and what belongs to it never get weaker than they are.
+  Future<void> replaceWith(BackupContent backup, {bool keepCopy = true}) async {
     final before = keepCopy ? await _db.select(_db.settingRows).get() : const <Object>[];
-    final copy = before.isEmpty ? null : await export();
+    final copy = before.isEmpty ? null : await _pack(await export());
     try {
       await _db.transaction(() async {
         await _db.customStatement('PRAGMA defer_foreign_keys = ON');
         final protection = await _protection();
         await _clear();
         for (final table in _tables) {
-          await _insertRows(table, backup.tables[table.actualTableName] ?? const []);
+          await _insertRows(table, backup._tables[table.actualTableName] ?? const []);
         }
-        for (final MapEntry(key: table, value: last) in backup.sequences.entries) {
+        for (final MapEntry(key: table, value: last) in backup._sequences.entries) {
           await _raiseSequence(table, last);
         }
         final broken = await _db.customSelect('PRAGMA foreign_key_check').get();
@@ -141,7 +161,7 @@ class BackupService {
   Future<void> undoRestore() async {
     final copy = await _db.select(_db.safetyCopies).getSingleOrNull();
     if (copy == null) return;
-    await restore(utf8.decode(gzip.decode(copy.content)));
+    await replaceWith(await _unpack(copy.content));
   }
 
   /// The safety copy is kept as long as things in the trash.
@@ -152,16 +172,14 @@ class BackupService {
     )..where((c) => c.createdAt.isSmallerThanValue(limit))).go();
   }
 
-  Future<void> _keepCopy(String json) async {
+  static Future<Uint8List> _pack(String json) =>
+      _aside(json.length, () => Uint8List.fromList(gzip.encode(utf8.encode(json))));
+
+  Future<void> _keepCopy(Uint8List packed) async {
     await _db.delete(_db.safetyCopies).go();
     await _db
         .into(_db.safetyCopies)
-        .insert(
-          SafetyCopiesCompanion.insert(
-            createdAt: _clock().toUtc(),
-            content: Uint8List.fromList(gzip.encode(utf8.encode(json))),
-          ),
-        );
+        .insert(SafetyCopiesCompanion.insert(createdAt: _clock().toUtc(), content: packed));
   }
 
   /// Numbers of deleted rows are never given out again, also after a restore.
@@ -207,14 +225,19 @@ class BackupService {
         );
       }
     }
-    if (rows.isNotEmpty) await _db.insertRows(table.actualTableName, rows);
+    for (final some in rows.slices(_pageOf(table))) {
+      await _db.insertRows(table.actualTableName, some);
+    }
   }
 
   /// Reads every row through the typed mappers, so values that would crash the
   /// app later are caught before the restore is committed.
   Future<void> _verifyReadable() async {
     for (final table in _tables) {
-      if (table != _db.notePhotos) await _db.select(table).get();
+      if (table == _db.notePhotos) continue;
+      for (var from = 0, read = _pageOf(table); read == _pageOf(table); from += read) {
+        read = (await (_db.select(table)..limit(_pageOf(table), offset: from)).get()).length;
+      }
     }
     final photo = await _db
         .customSelect(
@@ -229,9 +252,15 @@ class BackupService {
     }
   }
 
-  static ({DateTime createdAt, Map<String, int> sequences, TableRows tables}) _parse(
-    String raw,
-  ) {
+  static String _decode(List<int> bytes) {
+    try {
+      return utf8.decode(bytes);
+    } on FormatException {
+      throw const BackupFailure(BackupProblem.notJson);
+    }
+  }
+
+  static BackupContent _parse(String raw) {
     final Object? json;
     try {
       json = jsonDecode(raw);
@@ -266,7 +295,7 @@ class BackupService {
           ],
       };
       upgradeRows(rows, from: schema);
-      return (createdAt: createdAt, sequences: Map<String, int>.from(sequences), tables: rows);
+      return BackupContent._(createdAt, Map<String, int>.from(sequences), rows);
     } on TypeError {
       throw const BackupFailure(BackupProblem.corrupted);
     }

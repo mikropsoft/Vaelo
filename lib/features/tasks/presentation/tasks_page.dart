@@ -54,6 +54,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   final _quickFocus = FocusNode();
   bool _searching = false;
 
+  /// Words of the quick field that look like a day but belong to the title.
+  String? _notDay;
+
   /// Order while a drag is being saved, so the row does not jump back.
   List<int>? _pendingOrder;
 
@@ -84,18 +87,32 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     if (done && mounted) setState(() => _picked = null);
   }
 
+  QuickTask _readQuick() => QuickTask.read(
+    _quick.text,
+    words: ref.read(dayWordsProvider),
+    today: ref.read(todayProvider),
+    notDay: _notDay,
+  );
+
+  void _clearQuick() {
+    _quick.clear();
+    _notDay = null;
+  }
+
   /// The task that the quick field describes.
   TaskDraft _quickDraft(TaskView view) {
-    final quick = QuickTask.read(_quick.text);
+    final quick = _readQuick();
     final today = ref.read(todayProvider);
     return TaskDraft(
       title: quick.title,
       priority: quick.priority,
-      dueDay: switch (view) {
-        TaskView.today => today,
-        TaskView.upcoming => today.addDays(1),
-        _ => quick.minutes == null ? null : quick.dayAfter(ref.read(nowProvider)),
-      },
+      dueDay:
+          quick.day ??
+          switch (view) {
+            TaskView.today => today,
+            TaskView.upcoming => today.addDays(1),
+            _ => quick.minutes == null ? null : quick.dayAfter(ref.read(nowProvider)),
+          },
       dueMinutes: quick.minutes,
       tags: quick.tags,
     );
@@ -104,14 +121,28 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   Future<void> _quickAdd(TaskView view) async {
     final draft = _quickDraft(view);
     if (draft.title.isEmpty) return _quickEdit(view);
-    _quick.clear();
+    _clearQuick();
     await ref.read(taskRepositoryProvider).save(draft);
+    if (!mounted) return;
     _quickFocus.requestFocus();
+    final today = ref.read(todayProvider);
+    final day = draft.dueDay;
+    final hidden = switch (view) {
+      TaskView.today => day != today,
+      TaskView.upcoming => day == today,
+      _ => false,
+    };
+    if (day == null || !hidden) return;
+    Toasts.show(
+      context,
+      context.l10n.tasksQuickAdded(context.fmt.relative(day, today)),
+      icon: VIcon.calendar,
+    );
   }
 
   Future<void> _quickEdit(TaskView view) async {
     final draft = _quickDraft(view);
-    _quick.clear();
+    _clearQuick();
     await showTaskEditor(context, draft: draft);
   }
 
@@ -233,7 +264,14 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                 curve: Motion.ease,
                 alignment: AlignmentDirectional.topStart,
                 child: _quickFocus.hasFocus
-                    ? _QuickPreview(line: _quick.text, draft: _quickDraft(filter.view))
+                    ? _QuickPreview(
+                        line: _quick.text,
+                        draft: _quickDraft(filter.view),
+                        onNoDay: switch (_readQuick().dayText) {
+                          null => null,
+                          final text => () => setState(() => _notDay = text),
+                        },
+                      )
                     : const SizedBox(width: double.infinity),
               ),
             ),
@@ -427,10 +465,13 @@ class _TasksPageState extends ConsumerState<TasksPage> {
 
 /// What Vaelo has read out of the quick field, or how to write it.
 class _QuickPreview extends ConsumerWidget {
-  const _QuickPreview({required this.line, required this.draft});
+  const _QuickPreview({required this.line, required this.draft, required this.onNoDay});
 
   final String line;
   final TaskDraft draft;
+
+  /// Says that no day was meant. Null if the line has none.
+  final VoidCallback? onNoDay;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -438,14 +479,19 @@ class _QuickPreview extends ConsumerWidget {
     final fmt = context.fmt;
     final colors = context.colors;
     final chips = [
-      if (draft.dueMinutes case final minutes?)
+      if (draft.dueMinutes != null || onNoDay != null)
         VChip(
-          label: l10n.dayAtTime(
+          label: switch ((
             fmt.relative(draft.dueDay!, ref.watch(todayProvider)),
-            fmt.time(minutes),
-          ),
-          icon: VIcon.clock,
+            draft.dueMinutes,
+          )) {
+            (final day, final minutes?) => l10n.dayAtTime(day, fmt.time(minutes)),
+            (final day, _) => day,
+          },
+          icon: draft.dueMinutes == null ? VIcon.calendar : VIcon.clock,
           selected: true,
+          onRemove: onNoDay,
+          removeLabel: l10n.tasksNoDate,
         ),
       if (draft.priority != TaskPriority.none)
         VChip(
@@ -463,7 +509,14 @@ class _QuickPreview extends ConsumerWidget {
         width: double.infinity,
         child: line.trim().isEmpty
             ? Text(l10n.tasksQuickHelp(fmt.time(18 * 60 + 30)), style: context.text.caption)
-            : Wrap(spacing: 8, runSpacing: 8, children: chips),
+            : TextFieldTapRegion(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: chips,
+                ),
+              ),
       ),
     );
   }
@@ -540,11 +593,7 @@ class _ViewRail extends ConsumerWidget {
     final l10n = context.l10n;
     final filter = ref.watch(taskFilterProvider);
     final today = Day.of(now);
-    int count(TaskView view) =>
-        TaskFilter(view: view)
-            .apply(items, now)
-            .where((t) => view == TaskView.done || !t.task.isDone)
-            .length;
+    final counts = TaskView.count(items, now);
     String label(TaskView view) => switch (view) {
       TaskView.today => l10n.tasksViewToday,
       TaskView.upcoming => l10n.tasksViewUpcoming,
@@ -559,7 +608,7 @@ class _ViewRail extends ConsumerWidget {
         for (final view in TaskView.values)
           Builder(
             builder: (context) {
-              final n = count(view);
+              final n = counts[view]!;
               return VChip(
                 label: n == 0 ? label(view) : '${label(view)}  ${context.fmt.number(n)}',
                 selected: filter.view == view,

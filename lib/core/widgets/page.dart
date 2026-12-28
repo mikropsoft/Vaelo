@@ -10,6 +10,7 @@ import '../theme/theme.dart';
 import 'aurora_background.dart';
 import 'buttons.dart';
 import 'fit_text.dart';
+import 'to_top.dart';
 
 /// Side padding that also centers content on wide screens.
 double pageGutter(BuildContext context) {
@@ -113,7 +114,7 @@ class VPage extends StatelessWidget {
       ],
     );
 
-    if (isTab) return scroll;
+    if (isTab) return ToTop(controller: controller, child: scroll);
     return Stack(
       children: [
         const Positioned.fill(child: AuroraBackground()),

@@ -26,17 +26,28 @@ import 'subscription_editor.dart';
 Future<void> showEntryEditor(
   BuildContext context, {
   LedgerEntry? entry,
+  LedgerDraft? template,
   EntryKind kind = EntryKind.expense,
   int? accountId,
 }) => showVSheet<void>(
   context,
-  builder: (context) => EntryEditor(entry: entry, kind: kind, accountId: accountId),
+  builder: (context) =>
+      EntryEditor(entry: entry, template: template, kind: kind, accountId: accountId),
 );
 
 class EntryEditor extends ConsumerStatefulWidget {
-  const EntryEditor({super.key, this.entry, this.kind = EntryKind.expense, this.accountId});
+  const EntryEditor({
+    super.key,
+    this.entry,
+    this.template,
+    this.kind = EntryKind.expense,
+    this.accountId,
+  });
 
   final LedgerEntry? entry;
+
+  /// What a new entry starts with.
+  final LedgerDraft? template;
   final EntryKind kind;
 
   /// The account of a new entry, or null for the one that is used the most.
@@ -48,16 +59,24 @@ class EntryEditor extends ConsumerStatefulWidget {
 
 class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
   late final _entry = widget.entry;
+  late final _template = widget.template;
   late final _amount = TextEditingController(
-    text: _entry == null ? '' : ref.read(formatsProvider).amountInput(_entry.amount),
+    text: switch (_entry?.amount ?? _template?.amount) {
+      null || 0 => '',
+      final amount => ref.read(formatsProvider).amountInput(amount),
+    },
   );
-  late final _description = TextEditingController(text: _entry?.description ?? '');
-  late EntryKind _kind = _entry?.kind ?? widget.kind;
-  late int? _categoryId = _entry?.categoryId;
-  late int? _accountId = _entry == null
-      ? widget.accountId ?? ref.read(usualAccountProvider)
-      : _entry.accountId;
-  late Day _day = _entry?.day ?? ref.read(todayProvider);
+  late final _description = TextEditingController(
+    text: _entry?.description ?? _template?.description ?? '',
+  );
+  late EntryKind _kind = _entry?.kind ?? _template?.kind ?? widget.kind;
+  late int? _categoryId = _entry?.categoryId ?? _template?.categoryId;
+  late int? _accountId = _entry != null
+      ? _entry.accountId
+      : _template != null
+      ? _template.accountId
+      : widget.accountId ?? ref.read(usualAccountProvider);
+  late Day _day = _entry?.day ?? _template?.day ?? ref.read(todayProvider);
   late bool _starred = _entry?.starred ?? false;
   bool _submitted = false;
   bool _changed = false;
@@ -122,19 +141,30 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
     if (deleted && mounted) Navigator.of(context).pop();
   }
 
+  /// What the form says, as the start of something else.
+  LedgerDraft _copy(Day day) => LedgerDraft(
+    kind: _kind,
+    amount: context.fmt.readAmount(_amount.text) ?? 0,
+    categoryId: _categoryId,
+    description: _description.text,
+    day: day,
+    accountId: _accountId,
+  );
+
   /// Continues as something that books itself on every due day.
   void _repeat() {
     final navigator = Navigator.of(context);
-    final template = LedgerDraft(
-      kind: _kind,
-      amount: context.fmt.readAmount(_amount.text) ?? 0,
-      categoryId: _categoryId,
-      description: _description.text,
-      day: _day,
-      accountId: _accountId,
-    );
+    final template = _copy(_day);
     navigator.pop();
     showSubscriptionEditor(navigator.context, template: template);
+  }
+
+  /// Continues with a new entry of today that is like this one.
+  void _duplicate() {
+    final navigator = Navigator.of(context);
+    final template = _copy(ref.read(todayProvider));
+    navigator.pop();
+    showEntryEditor(navigator.context, template: template);
   }
 
   @override
@@ -155,7 +185,24 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
         title: _entry == null ? l10n.financeAdd : l10n.financeEdit,
         trailing: _entry == null
             ? null
-            : IconOrb(icon: VIcon.trash, label: l10n.commonDelete, size: 42, onTap: _delete),
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconOrb(
+                    icon: VIcon.copy,
+                    label: l10n.tasksDuplicate,
+                    size: 42,
+                    onTap: _duplicate,
+                  ),
+                  const SizedBox(width: 6),
+                  IconOrb(
+                    icon: VIcon.trash,
+                    label: l10n.commonDelete,
+                    size: 42,
+                    onTap: _delete,
+                  ),
+                ],
+              ),
         footer: VButton(label: l10n.commonSave, expand: true, onTap: _save),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -193,7 +240,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
             AmountField(
               controller: _amount,
               label: l10n.financeFieldAmount,
-              autofocus: _entry == null,
+              autofocus: _entry == null && _template == null,
               error: _submitted && (amount == null || amount <= 0)
                   ? l10n.financeAmountInvalid
                   : null,

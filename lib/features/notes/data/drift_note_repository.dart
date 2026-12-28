@@ -68,8 +68,13 @@ class DriftNoteRepository implements NoteRepository {
       hue: Value(draft.hue),
       updatedAt: Value(now),
     );
+    // A note that was deleted while someone still writes in it begins anew.
+    final old = draft.id;
+    if (old != null) await _db.claim('notes', old);
     final int id;
-    if (draft.id == null) {
+    if (old != null && await _write(old, fields) > 0) {
+      id = old;
+    } else {
       id = await _db
           .into(_db.notes)
           .insert(
@@ -79,10 +84,6 @@ class DriftNoteRepository implements NoteRepository {
               createdAt: Value(now),
             ),
           );
-    } else {
-      id = draft.id!;
-      await _db.claim('notes', id);
-      await (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(fields);
     }
 
     await (_db.delete(_db.noteChecks)..where((c) => c.noteId.equals(id))).go();
@@ -108,17 +109,15 @@ class DriftNoteRepository implements NoteRepository {
     _db.noteChecks,
   )..where((c) => c.id.equals(checkId))).write(NoteChecksCompanion(done: Value(done)));
 
-  /// Everything about the pictures but what they show.
-  Future<List<NotePhoto>> _photos() async {
+  /// Everything about the pictures but what they show, for all notes or the
+  /// one with the id [of].
+  Future<List<NotePhoto>> _photos({int? of}) async {
     final p = _db.notePhotos;
-    final rows =
-        await (_db.selectOnly(p)
-              ..addColumns([p.id, p.noteId, p.width, p.height, p.sortOrder])
-              ..orderBy([
-                OrderingTerm(expression: p.sortOrder),
-                OrderingTerm(expression: p.id),
-              ]))
-            .get();
+    final query = _db.selectOnly(p)
+      ..addColumns([p.id, p.noteId, p.width, p.height, p.sortOrder])
+      ..orderBy([OrderingTerm(expression: p.sortOrder), OrderingTerm(expression: p.id)]);
+    if (of != null) query.where(p.noteId.equals(of));
+    final rows = await query.get();
     return [
       for (final row in rows)
         NotePhoto(
@@ -204,13 +203,24 @@ class DriftNoteRepository implements NoteRepository {
     ),
   );
 
-  Future<void> _write(int id, NotesCompanion fields) =>
+  /// Returns how many notes there are with this [id], which is one or none.
+  Future<int> _write(int id, NotesCompanion fields) =>
       (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(fields);
 
   @override
   Future<int?> delete(int id) async {
-    final note = (await watchAll().first).firstWhereOrNull((n) => n.id == id);
-    if (note == null) return null;
+    final row = await (_db.select(_db.notes)..where((n) => n.id.equals(id))).getSingleOrNull();
+    if (row == null) return null;
+    final checks =
+        await (_db.select(_db.noteChecks)
+              ..where((c) => c.noteId.equals(id))
+              ..orderBy([(c) => OrderingTerm(expression: c.sortOrder)]))
+            .get();
+    final note = NoteItem(
+      note: row,
+      checks: checks,
+      photos: await _photos(of: id),
+    );
     if (!note.isBlank) return _trash.discard(TrashKind.note, id, title: note.label);
     await _db.transaction(() async {
       await (_db.delete(_db.notes)..where((n) => n.id.equals(id))).go();

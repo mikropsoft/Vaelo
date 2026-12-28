@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -6,7 +7,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:vaelo/app/vault_rescue.dart';
+import 'package:vaelo/core/database/app_database.dart';
 import 'package:vaelo/core/database/aside_vaults.dart';
+import 'package:vaelo/core/database/backup_service.dart';
 import 'package:vaelo/core/database/vault_trouble.dart';
 import 'package:vaelo/core/domain/failures.dart';
 import 'package:vaelo/core/providers/providers.dart';
@@ -94,8 +97,21 @@ void main() {
 
   test('a backup that does not fit leaves the old data where it is', () async {
     await save('Old');
+    final lost = await BackupService.read(
+      jsonEncode({
+        'app': 'vaelo',
+        'format': BackupService.formatVersion,
+        'schema': AppDatabase.currentSchema,
+        'createdAt': '2026-03-09T10:00:00Z',
+        'tables': {
+          'subtasks': [
+            {'id': 1, 'task_id': 777, 'title': 'lost', 'done': 0, 'sort_order': 0},
+          ],
+        },
+      }),
+    );
     await expectLater(
-      app.read(replaceVaultProvider)('{"app":"vaelo"}', keepOld: true),
+      app.read(replaceVaultProvider)(lost, keepOld: true),
       throwsA(isA<BackupFailure>()),
     );
     expect(await app.read(asideVaultsProvider).all(), isEmpty);

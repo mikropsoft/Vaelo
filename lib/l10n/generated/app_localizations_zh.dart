@@ -648,7 +648,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return '可以输入 $time 这样的时间，用 #词语 添加标签，用 !、!! 和 !!! 设置优先级';
+    return '可以输入“明天”这样的日期、$time 这样的时间，用 #词语 添加标签，用 !、!! 和 !!! 设置优先级，中间用空格隔开';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      '每, 上, 下, 每个, 上个, 下个 |  | 今天 | 明天 | 后天 | 星期一, 周一, 礼拜一 | 星期二, 周二, 礼拜二 | 星期三, 周三, 礼拜三 | 星期四, 周四, 礼拜四 | 星期五, 周五, 礼拜五 | 星期六, 周六, 礼拜六 | 星期日, 星期天, 周日, 礼拜天';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return '已添加任务：$day';
   }
 
   @override
@@ -1431,6 +1440,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notesOthers => '其他';
+
+  @override
+  String get notesSortEdited => '最近编辑';
 
   @override
   String get notesEmptyTitle => '安静的一页';
@@ -5274,7 +5286,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String tasksQuickHelp(String time) {
-    return '可以輸入 $time 這樣的時間，用 #詞語 加上標籤，用 !、!! 和 !!! 設定優先順序';
+    return '可以輸入「明天」這樣的日期、$time 這樣的時間，用 #詞語 加上標籤，用 !、!! 和 !!! 設定優先順序，中間用空格隔開';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      '每, 上, 下, 每個, 上個, 下個 |  | 今天 | 明天 | 後天 | 星期一, 週一, 禮拜一 | 星期二, 週二, 禮拜二 | 星期三, 週三, 禮拜三 | 星期四, 週四, 禮拜四 | 星期五, 週五, 禮拜五 | 星期六, 週六, 禮拜六 | 星期日, 星期天, 週日, 禮拜天';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return '已加入任務：$day';
   }
 
   @override
@@ -6057,6 +6078,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get notesOthers => '其他';
+
+  @override
+  String get notesSortEdited => '最近編輯';
 
   @override
   String get notesEmptyTitle => '安靜的一頁';

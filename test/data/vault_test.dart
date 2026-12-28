@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:vaelo/core/database/app_database.dart';
+import 'package:vaelo/core/database/backup_service.dart';
 import 'package:vaelo/core/database/migrations.dart';
 import 'package:vaelo/core/database/open_database.dart';
 import 'package:vaelo/core/domain/failures.dart';
@@ -51,6 +52,46 @@ void main() {
     expect((await v.settings.load()).displayName, 'Ada');
     Object? tables(String raw) => (jsonDecode(raw) as Map<String, dynamic>)['tables'];
     expect(tables(await v.backup.export()), tables(json));
+  });
+
+  test('a backup of many years is read beside the screen and comes back whole', () async {
+    final v = TestVault();
+    final words = 'What was done and what comes next. ' * 20;
+    await v.db.batch((b) {
+      for (var i = 0; i < 1500; i++) {
+        b.insert(
+          v.db.tasks,
+          TasksCompanion.insert(
+            title: 'Task $i',
+            description: words,
+            priority: TaskPriority.none,
+            sortOrder: i.toDouble(),
+            createdAt: v.now,
+            updatedAt: v.now,
+          ),
+        );
+      }
+    });
+    await v.settings.save(const AppSettings(onboarded: true));
+    final json = await v.backup.export();
+    expect(json.length, greaterThan(1 << 20));
+
+    final content = await BackupService.readFile(utf8.encode(json));
+    expect(content.day, v.today);
+    expect(content.rows, greaterThan(1500));
+    await v.tasks.deleteAll([1, 2, 3]);
+    await v.backup.replaceWith(content);
+    expect(await v.tasks.watchAll().first, hasLength(1500));
+    await v.backup.undoRestore();
+    expect(await v.tasks.watchAll().first, hasLength(1497));
+
+    // What is wrong with a large file is told the same way.
+    final cut = json.substring(0, json.length - 10);
+    await expectLater(BackupService.read(cut), backupProblem(BackupProblem.notJson));
+    await expectLater(
+      BackupService.readFile(Uint8List(1 << 20)..fillRange(0, 1 << 20, 0xFF)),
+      backupProblem(BackupProblem.notJson),
+    );
   });
 
   test('a damaged backup changes nothing', () async {

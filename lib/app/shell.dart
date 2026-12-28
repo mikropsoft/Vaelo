@@ -3,22 +3,42 @@ import 'package:go_router/go_router.dart';
 
 import '../core/theme/theme.dart';
 import '../core/widgets/aurora_background.dart';
+import '../core/widgets/to_top.dart';
 import '../features/dashboard/presentation/create_sheet.dart';
 import 'dock.dart';
 
 /// The four tabs, the light they share and the dock floating above them.
-class AppShell extends StatelessWidget {
+class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.shell, required this.branches});
 
   final StatefulNavigationShell shell;
   final List<Widget> branches;
 
-  void _select(int index) =>
-      shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  late final _tops = [for (final _ in widget.branches) ToTopSignal()];
+
+  @override
+  void dispose() {
+    for (final top in _tops) {
+      top.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Goes to a tab, or back to the top of the one that is open.
+  void _select(int index) {
+    final open = index == widget.shell.currentIndex;
+    widget.shell.goBranch(index, initialLocation: open);
+    if (open) _tops[index].send();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final index = shell.currentIndex;
+    final index = widget.shell.currentIndex;
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return PopScope(
       canPop: index == 0,
@@ -36,7 +56,13 @@ class AppShell extends StatelessWidget {
             ),
           ),
           Positioned.fill(
-            child: _TabStack(index: index, children: branches),
+            child: _TabStack(
+              index: index,
+              children: [
+                for (final (i, branch) in widget.branches.indexed)
+                  ToTopScope(signal: _tops[i], child: branch),
+              ],
+            ),
           ),
           Positioned(
             left: 0,

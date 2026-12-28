@@ -650,7 +650,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return '$time 같은 시간, 태그는 #단어, 우선순위는 !, !!, !!!로 입력하세요';
+    return '‘내일’ 같은 날, $time 같은 시간, 태그는 #단어, 우선순위는 !, !!, !!!로 입력하세요';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      '매주, 지난주, 다음주, 주, 다음, 지난, 매 |  | 오늘 | 내일 | 모레 | 월요일, 월요일에, 이번 월요일 | 화요일, 화요일에, 이번 화요일 | 수요일, 수요일에, 이번 수요일 | 목요일, 목요일에, 이번 목요일 | 금요일, 금요일에, 이번 금요일 | 토요일, 토요일에, 이번 토요일 | 일요일, 일요일에, 이번 일요일';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return '할 일 추가됨: $day';
   }
 
   @override
@@ -1437,6 +1446,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notesOthers => '나머지';
+
+  @override
+  String get notesSortEdited => '최근 수정순';
 
   @override
   String get notesEmptyTitle => '조용한 페이지';

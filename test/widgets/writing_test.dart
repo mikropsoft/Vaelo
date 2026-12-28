@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
@@ -10,6 +11,7 @@ import 'package:vaelo/features/export/domain/paper.dart';
 import 'package:vaelo/features/journal/domain/journal.dart';
 import 'package:vaelo/features/notes/domain/note.dart';
 import 'package:vaelo/features/notes/domain/rich_document.dart';
+import 'package:vaelo/features/notes/presentation/notes_page.dart';
 
 import '../support/app_harness.dart';
 
@@ -44,6 +46,49 @@ void main() {
     expect(find.text('First thought'), findsNothing);
     await app.go('/notes');
     expect(app.container.read(notesProvider).value, isEmpty, reason: 'nothing is left of it');
+    await app.stop();
+  });
+
+  testWidgets('notes are arranged as asked, and it stays that way', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    final notes = app.container.read(noteRepositoryProvider);
+    await tester.runAsync(() async {
+      for (final title in ['Beta', 'Alpha', 'Gamma']) {
+        await notes.save(NoteDraft(kind: NoteKind.text, title: title));
+        app.now = app.now.add(const Duration(minutes: 1));
+      }
+      await notes.save(const NoteDraft(id: 1, kind: NoteKind.text, title: 'Beta', body: ''));
+      await notes.setFavorite(2, favorite: true);
+    });
+    await app.dismissCelebrations();
+    await app.go('/notes');
+    // The cards stand in two columns, and are read from the top.
+    List<String> shown() {
+      final cards = {
+        for (final card in find.byType(NoteCard).evaluate())
+          (card.widget as NoteCard).item.note.title: tester.getTopLeft(
+            find.byWidget(card.widget),
+          ),
+      };
+      return cards.keys.sorted((a, b) {
+        final (p, q) = (cards[a]!, cards[b]!);
+        return p.dy == q.dy ? p.dx.compareTo(q.dx) : p.dy.compareTo(q.dy);
+      });
+    }
+
+    Future<void> sortBy(String order) async {
+      await app.tap(find.bySemanticsLabel('Sort by'));
+      await app.tap(find.text(order));
+    }
+
+    expect(shown(), ['Beta', 'Gamma', 'Alpha']);
+    expect(find.bySemanticsLabel(RegExp('Favorites')), findsWidgets);
+    await sortBy('Title');
+    expect(shown(), ['Alpha', 'Beta', 'Gamma']);
+    await sortBy('Newest first');
+    expect(shown(), ['Gamma', 'Alpha', 'Beta']);
+    await app.restart();
+    expect(app.container.read(settingsProvider).noteOrder, NoteOrder.newest);
     await app.stop();
   });
 

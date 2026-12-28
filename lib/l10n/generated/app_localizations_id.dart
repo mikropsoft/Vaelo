@@ -669,7 +669,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Tulis jam seperti $time, #kata untuk tag, atau !, !! dan !!! untuk prioritas';
+    return 'Tulis hari seperti “besok”, jam seperti $time, #kata untuk tag, atau !, !! dan !!! untuk prioritas';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'setiap, tiap | lalu, depan, kemarin | hari ini | besok | lusa | senin, hari senin | selasa, hari selasa | rabu, hari rabu | kamis, hari kamis | jumat, hari jumat | sabtu, hari sabtu | hari minggu';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Tugas ditambahkan: $day';
   }
 
   @override
@@ -1493,6 +1502,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notesOthers => 'Lainnya';
+
+  @override
+  String get notesSortEdited => 'Terakhir diedit';
 
   @override
   String get notesEmptyTitle => 'Halaman yang tenang';

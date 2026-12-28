@@ -179,6 +179,20 @@ void main() {
     expect((await v.tasks.watchPostponements().first).length, 1);
   });
 
+  test('putting a task off never brings it closer', () async {
+    final v = TestVault();
+    final today = v.today;
+    for (final (due, next) in [
+      (null, 1), (-3, 1), (0, 1), (1, 2), (6, 7), //
+    ]) {
+      final id = await v.tasks.save(
+        TaskDraft(title: 'Call', dueDay: due == null ? null : today.addDays(due)),
+      );
+      final task = (await v.tasks.watchAll().first).singleWhere((t) => t.id == id).task;
+      expect(task.postponed(today), today.addDays(next), reason: '$due');
+    }
+  });
+
   test('dragging changes the order and survives new tasks', () async {
     final v = TestVault();
     final ids = [for (final t in 'abc'.split('')) await v.tasks.save(TaskDraft(title: t))];
@@ -215,6 +229,35 @@ void main() {
     expect(names(const TaskFilter(view: TaskView.upcoming)), {'Soon'});
     expect(names(const TaskFilter(view: TaskView.all, query: 'DEEP')), {'Now'});
     expect(names(const TaskFilter(view: TaskView.all, query: 'work now')), {'Now'});
+    expect(TaskView.count(all, v.now), {
+      for (final view in TaskView.values)
+        view: TaskFilter(view: view)
+            .apply(all, v.now)
+            .where((t) => view == TaskView.done || !t.task.isDone)
+            .length,
+    });
+  });
+
+  test('a new step goes below the others', () async {
+    final v = TestVault();
+    final id = await v.tasks.save(
+      const TaskDraft(
+        title: 'Trip',
+        subtasks: [
+          SubtaskDraft(title: 'Pack'),
+          SubtaskDraft(title: 'Go'),
+        ],
+      ),
+    );
+    await v.tasks.addSubtask(id, ' Return ');
+    await v.tasks.addSubtask(id, '  ');
+    await v.tasks.addSubtask(id + 1, 'Nowhere');
+    final steps = (await v.tasks.watchAll().first).single.subtasks;
+    expect(steps.map((s) => (s.title, s.done)), [
+      ('Pack', false),
+      ('Go', false),
+      ('Return', false),
+    ]);
   });
 
   test('deleting a task removes its parts but keeps its focus sessions', () async {

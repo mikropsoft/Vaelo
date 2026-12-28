@@ -42,6 +42,34 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('a second tap on a tab leads back to its top', (tester) async {
+    final app = await AppHarness.start(tester, now: _now, samples: true);
+    await app.dismissCelebrations();
+    await app.go('/tasks');
+    double top() => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(CustomScrollView).hitTestable(),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position
+        .pixels;
+    await tester.drag(find.byType(CustomScrollView).hitTestable(), const Offset(0, -300));
+    await app.settle();
+    final scrolled = top();
+    expect(scrolled, greaterThan(100));
+
+    await app.tap(label('Habits').hitTestable().last);
+    await app.tap(label('Tasks').hitTestable().last);
+    expect(top(), scrolled, reason: 'another tab keeps its place');
+    await app.tap(label('Tasks').hitTestable().last);
+    expect(top(), 0);
+    await app.stop();
+  });
+
   testWidgets('the way back closes a celebration and leaves the page', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     await app.go('/notes');

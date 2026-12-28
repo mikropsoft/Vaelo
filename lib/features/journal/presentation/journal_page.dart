@@ -138,29 +138,24 @@ class _JournalPageState extends ConsumerState<JournalPage> {
             index: 1,
             child: GlassPanel(
               padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 14),
-              child: Column(
-                children: [
-                  MonthSwitcher(
-                    month: month,
-                    last: today,
-                    onChanged: (m) => setState(() => _month = m),
+              child: MonthPager(
+                month: month,
+                last: today,
+                onChanged: (m) => setState(() => _month = m),
+                child: MonthGrid(
+                  month: month,
+                  semanticLabel: (day) => switch (byDay[day]?.entry.mood) {
+                    final mood? => moodLabel(l10n, mood),
+                    null => '',
+                  },
+                  onTap: (day) => _open(day, today),
+                  cellBuilder: (context, day) => _DayMood(
+                    day: day,
+                    item: byDay[day],
+                    isToday: day == today,
+                    future: day.isAfter(today),
                   ),
-                  const SizedBox(height: 14),
-                  MonthGrid(
-                    month: month,
-                    semanticLabel: (day) => switch (byDay[day]?.entry.mood) {
-                      final mood? => moodLabel(l10n, mood),
-                      null => '',
-                    },
-                    onTap: (day) => _open(day, today),
-                    cellBuilder: (context, day) => _DayMood(
-                      day: day,
-                      item: byDay[day],
-                      isToday: day == today,
-                      future: day.isAfter(today),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

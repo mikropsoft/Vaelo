@@ -288,6 +288,45 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('setting the clock back does not keep the lock open', (tester) async {
+    final app = await AppHarness.start(
+      tester,
+      now: _now,
+      settings: const AppSettings(onboarded: true, appLock: true, lockAfterSeconds: 300),
+    );
+    void leaveAndReturn(Duration away, {required Duration byTheClock}) {
+      for (final state in const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      app
+        ..sinceBoot += away
+        ..now = app.now.add(byTheClock);
+      for (final state in const [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+    }
+
+    app
+      ..now = app.now.add(const Duration(minutes: 1))
+      ..system.answer = UnlockResult.cancelled;
+    const minute = Duration(minutes: 1);
+    leaveAndReturn(minute, byTheClock: minute);
+    await app.settle();
+    expect(find.text('Vaelo is locked'), findsNothing);
+    leaveAndReturn(minute * 30, byTheClock: minute);
+    await app.settle();
+    expect(find.text('Vaelo is locked'), findsOneWidget);
+    await app.stop();
+  });
+
   testWidgets('a new phone can begin with a backup', (tester) async {
     final app = await AppHarness.start(tester, now: _now, settings: const AppSettings());
     await app.tap(find.text('Get started'));

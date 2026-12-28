@@ -81,6 +81,61 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('the history adds up what it shows, and an entry is copied', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await tester.runAsync(() async {
+      final money = app.container.read(financeRepositoryProvider);
+      final bank = await money.saveAccount(
+        const AccountDraft(name: 'Bank', hue: Hue.sky, icon: 'bank'),
+      );
+      for (final (kind, amount, text, account) in [
+        (EntryKind.income, 900000, 'Wages', bank),
+        (EntryKind.expense, 40000, 'Shoes', bank),
+        (EntryKind.expense, 5000, 'Coffee', null),
+      ]) {
+        await money.saveEntry(
+          LedgerDraft(
+            kind: kind,
+            amount: amount,
+            description: text,
+            day: Day(2026, 7, 20),
+            accountId: account,
+            starred: text == 'Shoes',
+          ),
+        );
+      }
+    });
+    await app.dismissCelebrations();
+    await app.go('/finance/history');
+    for (final sum in [r'$900.00', r'$45.00', r'$855.00']) {
+      expect(find.text(sum), findsOneWidget);
+    }
+    expect(find.bySemanticsLabel(RegExp('Important')), findsWidgets);
+
+    await app.tap(find.text('Bank').first);
+    expect(find.text('Coffee'), findsNothing);
+    expect(find.text(r'$860.00'), findsOneWidget);
+    await app.tap(find.text('Expenses').first);
+    expect(find.text('Left over'), findsNothing);
+    expect(find.text(r'$40.00'), findsOneWidget);
+
+    await app.tap(find.text('Shoes'));
+    await app.tap(find.bySemanticsLabel('Duplicate'));
+    expect(find.text('New entry'), findsWidgets);
+    await app.tap(find.text('Save'));
+    await app.dismissCelebrations();
+    final shoes = app.container
+        .read(entriesProvider)
+        .value!
+        .where((e) => e.description == 'Shoes');
+    expect(shoes.map((e) => (e.day, e.amount, e.accountId, e.starred)), [
+      (Day(2026, 7, 22), 40000, 1, false),
+      (Day(2026, 7, 20), 40000, 1, true),
+    ]);
+    expect(find.text(r'$80.00'), findsOneWidget);
+    await app.stop();
+  });
+
   testWidgets('a transfer needs two accounts', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     await tester.runAsync(() async {

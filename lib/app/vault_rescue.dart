@@ -17,7 +17,7 @@ import '../features/settings/presentation/backup_flow.dart';
 import 'boot_screens.dart';
 
 typedef ReplaceVault = Future<void> Function(
-  String? backup, {
+  BackupContent? backup, {
   required bool keepOld,
   bool newRoom,
 });
@@ -50,9 +50,9 @@ final replaceVaultProvider = Provider<ReplaceVault>((ref) {
   };
 });
 
-Future<void> _fill(AppDatabase db, DateTime Function() clock, String backup) async {
+Future<void> _fill(AppDatabase db, DateTime Function() clock, BackupContent backup) async {
   try {
-    await BackupService(db, clock).restore(backup);
+    await BackupService(db, clock).replaceWith(backup);
   } finally {
     await db.close();
   }
@@ -130,15 +130,15 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
     final replace = ref.read(replaceVaultProvider);
     final backup = await openBackup(context, ref);
     if (backup == null || !mounted) return;
-    final date = fmt.date(backup.summary.day);
-    final rows = l10n.dataRows(backup.summary.rows);
+    final date = fmt.date(backup.day);
+    final rows = l10n.dataRows(backup.rows);
     final agreed = await _agree(
       l10n.dataRestore,
       _keepOld
           ? l10n.vaultRestoreAside(AsideVaults.keepDays, date, rows)
           : l10n.vaultRestoreMessage(date, rows),
     );
-    if (agreed) await replace(backup.json, keepOld: _keepOld, newRoom: _newRoom);
+    if (agreed) await replace(backup, keepOld: _keepOld, newRoom: _newRoom);
   });
 
   Future<void> _startOver() => _guard(() async {

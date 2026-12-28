@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/row_memory.dart';
 import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/trash.dart';
@@ -17,6 +18,7 @@ class DriftHabitRepository implements HabitRepository {
   final Clock _clock;
   final HabitCounter _counter;
   final TrashStore _trash;
+  late final _logs = RowMemory(_db, _db.habitLogs, orderBy: 'day');
 
   @override
   Stream<List<Habit>> watchHabits() => _db.observe(
@@ -30,10 +32,7 @@ class DriftHabitRepository implements HabitRepository {
   );
 
   @override
-  Stream<List<HabitLog>> watchLogs() => _db.observe(
-    [_db.habitLogs],
-    () => (_db.select(_db.habitLogs)..orderBy([(l) => OrderingTerm(expression: l.day)])).get(),
-  );
+  Stream<List<HabitLog>> watchLogs() => _db.observe([_db.habitLogs], _logs.load);
 
   @override
   Stream<List<HabitChange>> watchChanges() =>

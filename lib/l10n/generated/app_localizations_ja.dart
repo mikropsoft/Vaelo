@@ -649,7 +649,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return '$timeのような時刻、タグは#言葉、優先度は!、!!、!!!で入力できます';
+    return '「明日」のような日、$timeのような時刻、タグは#言葉、優先度は!、!!、!!!を空白で区切って入力できます';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      '毎週, 先週, 来週, 毎週の, 先週の, 来週の |  | 今日, きょう | 明日, あした | 明後日, あさって | 月曜日, 月曜 | 火曜日, 火曜 | 水曜日, 水曜 | 木曜日, 木曜 | 金曜日, 金曜 | 土曜日, 土曜 | 日曜日, 日曜';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'タスクを追加：$day';
   }
 
   @override
@@ -1440,6 +1449,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notesOthers => 'その他';
+
+  @override
+  String get notesSortEdited => '編集日順';
 
   @override
   String get notesEmptyTitle => '静かなページ';

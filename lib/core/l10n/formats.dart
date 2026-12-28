@@ -177,6 +177,19 @@ class Formats {
   /// The whole name on its own, not bent and not made to begin a line.
   String plainWeekday(int weekday) =>
       DateFormat.EEEE(locale).dateSymbols.STANDALONEWEEKDAYS[weekday % 7];
+
+  /// The whole names of the months, also as they stand in a date.
+  late final Map<String, int> monthNames = {
+    for (final names in [
+      DateFormat.MMMM(locale).dateSymbols.MONTHS,
+      DateFormat.MMMM(locale).dateSymbols.STANDALONEMONTHS,
+    ])
+      for (final (index, name) in names.indexed) name: index + 1,
+  };
+
+  /// How the language writes a date in numbers, such as d.M.y.
+  String get numericDatePattern => DateFormat.yMd(locale).pattern ?? '';
+
   String narrowWeekday(int weekday) => _day('EEEEE', Day(2024, 1, weekday));
 
   String range(DayRange range) => range.start == range.end

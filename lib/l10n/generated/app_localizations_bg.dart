@@ -673,7 +673,16 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Напишете час като $time, #дума за етикет или !, !! и !!! за приоритет';
+    return 'Напишете ден като „утре“, час като $time, #дума за етикет или !, !! и !!! за приоритет';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'всеки, всяка, минал, миналия, миналата, следващия, следващата, другия, другата, черен, черния, разпети |  | днес | утре | вдругиден | понеделник, в понеделник | вторник, във вторник | сряда, в сряда | четвъртък, в четвъртък | петък, в петък | събота, в събота | неделя, в неделя';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Задачата е добавена: $day';
   }
 
   @override
@@ -1539,6 +1548,9 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get notesOthers => 'Всичко останало';
+
+  @override
+  String get notesSortEdited => 'Последно променени';
 
   @override
   String get notesEmptyTitle => 'Тиха страница';

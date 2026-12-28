@@ -46,6 +46,9 @@ class AppHarness {
   late ProviderContainer container = _wire();
   final _frame = GlobalKey();
 
+  /// How long the phone has been on, which setting its clock does not change.
+  Duration sinceBoot = Duration.zero;
+
   DateTime get now => _now.single;
   set now(DateTime value) => _now[0] = value;
 
@@ -98,6 +101,7 @@ class AppHarness {
       databaseProvider.overrideWithValue(db),
       clockProvider.overrideWithValue(() => now),
       notificationGatewayProvider.overrideWithValue(gateway),
+      stopwatchProvider.overrideWithValue(() => FakeStopwatch(() => sinceBoot)),
       systemBridgeProvider.overrideWithValue(system),
       fileStoreProvider.overrideWithValue(files),
       appFolderProvider.overrideWithValue(() async => folder),

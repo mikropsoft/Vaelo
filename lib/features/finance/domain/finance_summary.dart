@@ -25,6 +25,19 @@ class BudgetStatus {
   };
 }
 
+/// What [entries] brought in and took out together.
+({int income, int expense}) totalsOf(Iterable<LedgerEntry> entries) {
+  var (income, expense) = (0, 0);
+  for (final entry in entries) {
+    if (entry.kind == EntryKind.income) {
+      income += entry.amount;
+    } else {
+      expense += entry.amount;
+    }
+  }
+  return (income: income, expense: expense);
+}
+
 /// Money figures for a span of days.
 ///
 /// Only ledger entries count as spending. A renewal becomes a ledger entry on

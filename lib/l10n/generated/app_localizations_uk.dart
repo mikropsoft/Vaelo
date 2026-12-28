@@ -681,7 +681,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Пишіть час на зразок $time, #слово для мітки або !, !! і !!! для пріоритету';
+    return 'Пишіть день на зразок «завтра», час на зразок $time, #слово для мітки або !, !! і !!! для пріоритету';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'кожен, кожний, кожну, кожної, кожного, минулий, минулу, наступний, наступну, чорна, чорну, на |  | сьогодні | завтра | післязавтра | понеділок, у понеділок, в понеділок | вівторок, у вівторок, в вівторок | середа, у середу, в середу | четвер, у четвер, в четвер | п\'ятниця, у п\'ятницю, в п\'ятницю | субота, у суботу, в суботу | неділя, у неділю, в неділю';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Завдання додано: $day';
   }
 
   @override
@@ -1583,6 +1592,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get notesOthers => 'Усе інше';
+
+  @override
+  String get notesSortEdited => 'Нещодавно змінені';
 
   @override
   String get notesEmptyTitle => 'Тиха сторінка';

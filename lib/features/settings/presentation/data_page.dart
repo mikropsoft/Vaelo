@@ -164,19 +164,19 @@ class _DataPageState extends ConsumerState<DataPage> {
     final update = ref.read(updateSettingsProvider);
     final backup = await openBackup(context, ref);
     if (backup == null || !mounted) return;
-    final day = backup.summary.day;
+    final day = backup.day;
     final ok = await confirmAction(
       context,
       title: l10n.dataRestoreTitle,
       message:
-          '${l10n.dataRestoreMessage(fmt.date(day), l10n.dataRows(backup.summary.rows))}'
+          '${l10n.dataRestoreMessage(fmt.date(day), l10n.dataRows(backup.rows))}'
           '\n\n${l10n.dataRestoreUndoNote(TrashItem.keepDays)}',
       confirmLabel: l10n.dataRestoreConfirm,
       icon: VIcon.download,
     );
     if (!ok || !await ownerAgrees(ref)) return;
     await _replacing(() async {
-      await service.restore(backup.json);
+      await service.replaceWith(backup);
       await update((s) => s.copyWith(lastBackup: () => day));
     });
     if (mounted) Toasts.show(context, l10n.dataRestored, icon: VIcon.shield);

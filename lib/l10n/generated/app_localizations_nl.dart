@@ -673,7 +673,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Typ een tijd zoals $time, #woord voor een label of !, !! en !!! voor de prioriteit';
+    return 'Typ een dag zoals ‘morgen’, een tijd zoals $time, #woord voor een label of !, !! en !!! voor de prioriteit';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'elke, iedere, vorige, afgelopen, volgende, goede, de, een, witte, goede, tweede |  | vandaag | morgen | overmorgen | maandag, op maandag | dinsdag, op dinsdag | woensdag, op woensdag | donderdag, op donderdag | vrijdag, op vrijdag | zaterdag, op zaterdag | zondag, op zondag';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Taak toegevoegd: $day';
   }
 
   @override
@@ -1509,6 +1518,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get notesOthers => 'Al het andere';
+
+  @override
+  String get notesSortEdited => 'Laatst bewerkt';
 
   @override
   String get notesEmptyTitle => 'Een stille pagina';

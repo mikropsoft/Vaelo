@@ -674,7 +674,16 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Skriv et tidspunkt som $time, #ord for et tag eller !, !! og !!! for prioriteten';
+    return 'Skriv en dag som “i morgen”, et tidspunkt som $time, #ord for et tag eller !, !! og !!! for prioriteten';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'hver, sidste, næste, forrige, god |  | i dag, idag | i morgen, imorgen | i overmorgen, overmorgen | mandag, på mandag | tirsdag, på tirsdag | onsdag, på onsdag | torsdag, på torsdag | fredag, på fredag | lørdag, på lørdag | søndag, på søndag';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Opgave tilføjet: $day';
   }
 
   @override
@@ -1491,6 +1500,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get notesOthers => 'Alt andet';
+
+  @override
+  String get notesSortEdited => 'Sidst redigeret';
 
   @override
   String get notesEmptyTitle => 'En stille side';

@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../domain/day_words.dart';
 import '../domain/recurrence.dart';
 import '../domain/task.dart';
 import '../domain/task_filters.dart';
@@ -42,6 +45,16 @@ String monthWeekdayLabel(Formats fmt, MonthWeekday day) => fmt.l10n.tasksRepeatN
   const ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][day.weekday - 1],
   fmt.plainWeekday(day.weekday),
 );
+
+/// The words for days in the language of the user.
+final dayWordsProvider = Provider((ref) {
+  final fmt = ref.watch(formatsProvider);
+  return DayWords.parse(
+    fmt.l10n.tasksQuickDays,
+    months: fmt.monthNames,
+    pattern: fmt.numericDatePattern,
+  );
+});
 
 /// When a repeating task ends.
 String repeatEndLabel(Formats fmt, {Day? until, int? times}) => switch ((until, times)) {

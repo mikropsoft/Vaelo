@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +19,7 @@ import '../../../core/widgets/page.dart';
 import '../../../core/widgets/progress.dart';
 import '../../../core/widgets/reminder_field.dart';
 import '../../../core/widgets/states.dart';
+import '../../../core/widgets/text_field.dart';
 import '../domain/task.dart';
 import 'task_actions.dart';
 import 'task_editor.dart';
@@ -98,7 +101,7 @@ class TaskDetailPage extends ConsumerWidget {
           top: 6,
           child: Entrance(child: _Headline(item: item)),
         ),
-        if (item.subtasks.isNotEmpty)
+        if (item.subtasks.isNotEmpty || !task.isDone)
           PageBox(
             top: 16,
             child: Entrance(index: 1, child: _Steps(item: item)),
@@ -152,14 +155,40 @@ class _Headline extends StatelessWidget {
   }
 }
 
-class _Steps extends ConsumerWidget {
+class _Steps extends ConsumerStatefulWidget {
   const _Steps({required this.item});
 
   final TaskItem item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Steps> createState() => _StepsState();
+}
+
+class _StepsState extends ConsumerState<_Steps> {
+  final _new = TextEditingController();
+  final _newFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _new.dispose();
+    _newFocus.dispose();
+    super.dispose();
+  }
+
+  /// Adds the step and stays ready for the next one.
+  void _add() {
+    _newFocus.requestFocus();
+    final title = _new.text;
+    if (title.trim().isEmpty) return;
+    _new.clear();
+    unawaited(ref.read(taskRepositoryProvider).addSubtask(widget.item.id, title));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final item = widget.item;
+    final steps = item.subtasks;
     return GlassPanel(
       padding: const EdgeInsetsDirectional.fromSTEB(10, 18, 18, 10),
       child: Column(
@@ -170,20 +199,23 @@ class _Steps extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(child: Text(l10n.tasksFieldSteps, style: context.text.heading)),
-                Text(
-                  l10n.tasksStepsProgress('${item.subtasksDone}', '${item.subtasks.length}'),
-                  style: context.text.caption,
-                ),
+                if (steps.isNotEmpty)
+                  Text(
+                    l10n.tasksStepsProgress('${item.subtasksDone}', '${steps.length}'),
+                    style: context.text.caption,
+                  ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 10),
-            child: ProgressBar(value: item.subtasksDone / item.subtasks.length),
-          ),
-          const SizedBox(height: 8),
-          for (final step in item.subtasks)
+          if (steps.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 10),
+              child: ProgressBar(value: item.subtasksDone / steps.length),
+            ),
+            const SizedBox(height: 8),
+          ],
+          for (final step in steps)
             Row(
               children: [
                 VCheck(
@@ -208,6 +240,24 @@ class _Steps extends ConsumerWidget {
                   ),
                 ),
               ],
+            ),
+          if (!item.task.isDone)
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: 10,
+                top: steps.isEmpty ? 0 : 6,
+                bottom: 8,
+              ),
+              child: VTextField(
+                controller: _new,
+                focusNode: _newFocus,
+                hint: l10n.tasksStepHint,
+                icon: VIcon.branch,
+                maxLength: 160,
+                textInputAction: TextInputAction.next,
+                onSubmitted: (_) => _add(),
+                suffix: IconOrb(icon: VIcon.plus, label: l10n.commonAdd, size: 38, onTap: _add),
+              ),
             ),
         ],
       ),
@@ -245,6 +295,7 @@ class _Facts extends ConsumerWidget {
                   fmt.relative(task.dueDay!, today),
                   if (task.dueMinutes != null) fmt.time(task.dueMinutes!),
                 ].join(fmt.comma),
+          onTap: task.isDone ? null : () => moveTasks(context, ref, [task]),
         ),
         FormRow(
           icon: VIcon.flag,

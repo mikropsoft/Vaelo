@@ -2,7 +2,45 @@ import '../../../core/domain/day.dart';
 import '../../../core/utils/typed_text.dart';
 import 'task.dart';
 
-enum TaskView { today, upcoming, overdue, all, done }
+enum TaskView {
+  today,
+  upcoming,
+  overdue,
+  all,
+  done;
+
+  /// Whether [task] is shown here at [now], which is on [today].
+  bool holds(Task task, DateTime now, Day today) => switch (this) {
+    TaskView.today =>
+      task.isDone
+          ? task.completedDay == today
+          : task.dueDay != null && !task.dueDay!.isAfter(today),
+    TaskView.upcoming => !task.isDone && task.dueDay != null && task.dueDay!.isAfter(today),
+    TaskView.overdue =>
+      !task.isDone &&
+          task.dueDay != null &&
+          !task.dueDay!.isAfter(today) &&
+          (task.dueDay != today || task.isOverdue(now)),
+    TaskView.all => !task.isDone,
+    TaskView.done => task.isDone,
+  };
+
+  /// How much there is in each view. What is done only counts among the done.
+  static Map<TaskView, int> count(List<TaskItem> items, DateTime now) {
+    final today = Day.of(now);
+    final counts = {for (final view in values) view: 0};
+    for (final TaskItem(:task) in items) {
+      if (task.isDone) {
+        counts[done] = counts[done]! + 1;
+        continue;
+      }
+      for (final view in values) {
+        if (view.holds(task, now, today)) counts[view] = counts[view]! + 1;
+      }
+    }
+    return counts;
+  }
+}
 
 /// How open tasks are sorted. Their [own] order is the one from dragging.
 enum TaskOrder {
@@ -17,7 +55,7 @@ enum TaskOrder {
       own => 0,
       due => _byDue(a, b),
       priority => b.priority.index.compareTo(a.priority.index),
-      title => searchKey(a.title).compareTo(searchKey(b.title)),
+      title => _titleKey(a).compareTo(_titleKey(b)),
       newest => b.createdAt.compareTo(a.createdAt),
     };
     if (first != 0) return first;
@@ -27,6 +65,10 @@ enum TaskOrder {
     }
     return a.sortOrder.compareTo(b.sortOrder);
   }
+
+  /// Folding a title takes longer than comparing it, and is needed only once.
+  static final _titles = Expando<String>();
+  static String _titleKey(Task task) => _titles[task] ??= searchKey(task.title);
 
   /// Tasks without a date come last, and those without a time after the ones
   /// that have one.
@@ -82,17 +124,7 @@ class TaskFilter {
     final search = TextSearch(query);
     final result = items.where((item) {
       final task = item.task;
-      final inView = switch (view) {
-        TaskView.today =>
-          task.isDone
-              ? task.completedDay == today
-              : task.dueDay != null && !task.dueDay!.isAfter(today),
-        TaskView.upcoming => !task.isDone && task.dueDay != null && task.dueDay!.isAfter(today),
-        TaskView.overdue => task.isOverdue(now),
-        TaskView.all => !task.isDone,
-        TaskView.done => task.isDone,
-      };
-      if (!inView) return false;
+      if (!view.holds(task, now, today)) return false;
       if (priority != null && task.priority != priority) return false;
       if (categoryId != null && task.categoryId != categoryId) return false;
       if (tagId != null && !item.tags.any((t) => t.id == tagId)) return false;

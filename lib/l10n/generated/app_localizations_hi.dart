@@ -672,7 +672,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return '$time जैसा समय, टैग के लिए #शब्द या प्राथमिकता के लिए !, !! और !!! लिखें';
+    return '“कल” जैसा दिन, $time जैसा समय, टैग के लिए #शब्द या प्राथमिकता के लिए !, !! और !!! लिखें';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'हर, प्रत्येक, पिछले, अगले, पिछला, अगला | का, की, के | आज | आने वाला कल, कल | परसों | सोमवार, सोमवार को | मंगलवार, मंगलवार को | बुधवार, बुधवार को | गुरुवार, गुरुवार को, बृहस्पतिवार | शुक्रवार, शुक्रवार को | शनिवार, शनिवार को | रविवार, रविवार को, इतवार';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'काम जोड़ा गया: $day';
   }
 
   @override
@@ -1501,6 +1510,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notesOthers => 'बाकी सब';
+
+  @override
+  String get notesSortEdited => 'हाल में बदले गए';
 
   @override
   String get notesEmptyTitle => 'एक शांत पन्ना';

@@ -19,6 +19,7 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
@@ -56,7 +57,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
   List<NoteItem> _filter(List<NoteItem> notes) {
     final search = TextSearch(_search.text);
     final nameOf = ref.watch(categoryNamesProvider(context.l10n));
-    return [
+    return ref.watch(settingsProvider.select((s) => s.noteOrder)).arrange([
       for (final item in notes)
         if (switch (_view) {
               _NoteView.active => !item.note.isArchived,
@@ -67,7 +68,24 @@ class _NotesPageState extends ConsumerState<NotesPage> {
             (_tagId == null || item.tags.any((t) => t.id == _tagId)) &&
             search.finds(item, () => item.texts, more: nameOf(item.note.categoryId)))
           item,
-    ];
+    ]);
+  }
+
+  Future<void> _sort() async {
+    final l10n = context.l10n;
+    final picked = await pickOption<NoteOrder>(
+      context,
+      title: l10n.tasksSort,
+      selected: ref.read(settingsProvider).noteOrder,
+      options: [
+        PickOption(NoteOrder.edited, l10n.notesSortEdited, icon: VIcon.pen),
+        PickOption(NoteOrder.newest, l10n.tasksSortNewest, icon: VIcon.calendar),
+        PickOption(NoteOrder.title, l10n.tasksSortTitle, icon: VIcon.notes),
+      ],
+    );
+    if (picked?.value case final order?) {
+      await ref.read(updateSettingsProvider)((s) => s.copyWith(noteOrder: order));
+    }
   }
 
   @override
@@ -107,6 +125,15 @@ class _NotesPageState extends ConsumerState<NotesPage> {
             hint: l10n.notesSearchHint,
             icon: VIcon.search,
             textCapitalization: TextCapitalization.none,
+            suffix: all.length < 2
+                ? null
+                : IconOrb(
+                    icon: VIcon.filter,
+                    label: l10n.tasksSort,
+                    size: 38,
+                    quiet: true,
+                    onTap: _sort,
+                  ),
           ),
         ),
         PageBox(
@@ -304,8 +331,20 @@ class NoteCard extends ConsumerWidget {
                         style: context.text.bodyStrong,
                       ),
                     ),
-                    if (note.favorite) VIconView(VIcon.star, size: 15, color: colors.warning),
-                    if (note.pinned) VIconView(VIcon.pin, size: 15, color: colors.inkSoft),
+                    if (note.favorite)
+                      VIconView(
+                        VIcon.star,
+                        size: 15,
+                        color: colors.warning,
+                        semanticLabel: l10n.notesFavorites,
+                      ),
+                    if (note.pinned)
+                      VIconView(
+                        VIcon.pin,
+                        size: 15,
+                        color: colors.inkSoft,
+                        semanticLabel: l10n.notesPinned,
+                      ),
                   ],
                 ),
                 if (note.plainText.isNotEmpty) ...[

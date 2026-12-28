@@ -18,12 +18,14 @@ import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/progress.dart';
 import '../../../core/widgets/states.dart';
+import '../domain/finance.dart';
 import '../domain/finance_summary.dart';
 import 'accounts_card.dart';
 import 'budget_widgets.dart';
 import 'entry_editor.dart';
 import 'entry_tile.dart';
 import 'finance_providers.dart';
+import 'money_flow.dart';
 import 'price_label.dart';
 
 class FinancePage extends ConsumerStatefulWidget {
@@ -184,21 +186,11 @@ class _MonthHero extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _Flow(
-                  icon: VIcon.arrowDownLeft,
-                  color: colors.success,
-                  label: l10n.financeIncomes,
-                  amount: fmt.money(summary.income),
-                ),
+                child: MoneyFlow(kind: EntryKind.income, amount: summary.income),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _Flow(
-                  icon: VIcon.arrowUpRight,
-                  color: colors.accent,
-                  label: l10n.financeExpenses,
-                  amount: fmt.money(summary.expense),
-                ),
+                child: MoneyFlow(kind: EntryKind.expense, amount: summary.expense),
               ),
             ],
           ),
@@ -225,40 +217,6 @@ class _MonthHero extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Flow extends StatelessWidget {
-  const _Flow({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.amount,
-  });
-
-  final VIcon icon;
-  final Color color;
-  final String label;
-  final String amount;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      IconBadge(icon: icon, color: color, size: 36),
-      const SizedBox(width: 10),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FitText(label, style: context.text.caption),
-            FitText(
-              amount,
-              style: context.text.bodyStrong.copyWith(fontFeatures: tabularFigures),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
 }
 
 class _Budgets extends StatelessWidget {

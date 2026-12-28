@@ -13,6 +13,7 @@ import 'package:vaelo/features/search/presentation/search_page.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
+import 'package:vaelo/features/tasks/presentation/task_detail_page.dart';
 
 import '../support/app_harness.dart';
 
@@ -34,8 +35,8 @@ void main() {
     await tester.enterText(field(0), task.title.toUpperCase());
     await app.settle();
     await app.tap(find.text(task.title).first);
-    expect(find.text('Task'), findsWidgets);
-    expect(find.byType(EditableText).hitTestable(), findsNothing);
+    expect(find.byType(TaskDetailPage).hitTestable(), findsOneWidget);
+    expect(find.byType(SearchPage).hitTestable(), findsNothing);
     await app.stop();
   });
 

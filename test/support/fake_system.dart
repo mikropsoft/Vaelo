@@ -43,6 +43,20 @@ class FakeSystemBridge implements SystemBridge {
   Future<void> setShortcuts(Map<AppEntry, String> labels) async => shortcuts = labels;
 }
 
+/// Reads the time that has passed from the test.
+class FakeStopwatch extends Stopwatch {
+  FakeStopwatch(this._time);
+
+  final Duration Function() _time;
+  late Duration _from = _time();
+
+  @override
+  void reset() => _from = _time();
+
+  @override
+  Duration get elapsed => _time() - _from;
+}
+
 /// Files the user has saved, and the one they would choose next.
 class FakeFileStore implements FileStore {
   final Map<String, Uint8List> saved = {};

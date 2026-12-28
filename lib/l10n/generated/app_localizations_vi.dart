@@ -661,7 +661,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Nhập giờ như $time, #từ cho thẻ, hoặc !, !! và !!! cho mức ưu tiên';
+    return 'Nhập ngày như “ngày mai”, giờ như $time, #từ cho thẻ, hoặc !, !! và !!! cho mức ưu tiên';
+  }
+
+  @override
+  String get tasksQuickDays =>
+      'lần, người, mỗi, bài, phần, tập, vòng, tầng, ngày, sáng, chương | tuần, trước, sau, hàng | hôm nay | ngày mai | ngày kia, ngày mốt | thứ hai, vào thứ hai, thứ hai này | thứ ba, vào thứ ba, thứ ba này | thứ tư, vào thứ tư, thứ tư này | thứ năm, vào thứ năm, thứ năm này | thứ sáu, vào thứ sáu, thứ sáu này | thứ bảy, vào thứ bảy, thứ bảy này | chủ nhật, vào chủ nhật, chủ nhật này';
+
+  @override
+  String tasksQuickAdded(String day) {
+    return 'Đã thêm việc: $day';
   }
 
   @override
@@ -1460,6 +1469,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notesOthers => 'Còn lại';
+
+  @override
+  String get notesSortEdited => 'Sửa gần đây';
 
   @override
   String get notesEmptyTitle => 'Một trang yên tĩnh';
