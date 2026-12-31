@@ -20,14 +20,12 @@ enum TrashKind {
   eventDate,
 }
 
-/// Something the user deleted. [content] holds its rows as JSON.
+/// Something the user deleted. What it was made of stays in the database.
 class TrashItem {
   const TrashItem({
     required this.id,
     required this.kind,
     required this.title,
-    required this.content,
-    required this.schema,
     required this.deletedAt,
   });
 
@@ -37,8 +35,6 @@ class TrashItem {
   final int id;
   final TrashKind kind;
   final String title;
-  final String content;
-  final int schema;
   final DateTime deletedAt;
 }
 

@@ -10,6 +10,7 @@ import '../core/system/owner_gate.dart';
 import '../core/system/system_bridge.dart';
 import '../core/widgets/buttons.dart';
 import '../core/widgets/overlays.dart';
+import '../features/settings/domain/app_settings.dart';
 import 'boot_screens.dart';
 import 'router.dart';
 
@@ -98,7 +99,7 @@ class _AppLockState extends ConsumerState<AppLock> with WidgetsBindingObserver {
     // Without a screen lock there is nothing left to ask for, and staying
     // closed would shut the owner out for good.
     final text = context.l10n.lockGone;
-    await ref.read(updateSettingsProvider)((s) => s.copyWith(appLock: false));
+    await ref.read(updateSettingsProvider)((s) => s.having(Setting.appLock, false));
     final app = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
     if (app != null && app.mounted) Toasts.show(app, text, icon: VIcon.lock);
   }

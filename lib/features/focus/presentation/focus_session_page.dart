@@ -80,16 +80,19 @@ class _FocusSessionPageState extends ConsumerState<FocusSessionPage> {
     final controller = ref.read(focusControllerProvider);
     if (active.phase != FocusPhase.focus) return controller.finish();
     final seconds = active.elapsed(ref.read(clockProvider)()).inSeconds;
-    final ok = await confirmAction(
-      context,
-      title: l10n.focusFinishTitle,
-      message: seconds < FocusRepository.minimumSeconds
-          ? l10n.focusFinishShortMessage
-          : l10n.focusFinishMessage(fmt.duration(seconds ~/ 60)),
-      confirmLabel: l10n.focusFinish,
-      icon: VIcon.stop,
-      destructive: false,
-    );
+    final early = !active.isOpen || seconds < FocusRepository.minimumSeconds;
+    final ok =
+        !early ||
+        await confirmAction(
+          context,
+          title: l10n.focusFinishTitle,
+          message: seconds < FocusRepository.minimumSeconds
+              ? l10n.focusFinishShortMessage
+              : l10n.focusFinishMessage(fmt.duration(seconds ~/ 60)),
+          confirmLabel: l10n.focusFinish,
+          icon: VIcon.stop,
+          destructive: false,
+        );
     if (!ok) return;
     await controller.finish();
     if (mounted && ref.read(finishedPhaseProvider) == null) Navigator.of(context).pop();
@@ -211,10 +214,10 @@ class _Running extends ConsumerWidget {
           active: !active.isPaused,
           child: FocusClock(
             active: active,
-            builder: (context, remaining, progress) {
+            builder: (context, time, progress) {
               final size = [room.width - 24, room.height * 0.46, 310.0].reduce(math.min);
               return ProgressRing(
-                value: 1 - progress,
+                value: active.isOpen ? progress : 1 - progress,
                 size: math.max(size, 190),
                 stroke: 14,
                 colors: focusing ? null : (colors.success, colors.aura.end),
@@ -222,11 +225,11 @@ class _Running extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      fmt.countdown(remaining),
+                      fmt.countdown(time),
                       textScaler: TextScaler.noScaling,
                       style: context.text.hero.copyWith(
                         fontSize:
-                            (remaining.inHours > 0 ? 54 : 68) *
+                            (time.inHours > 0 ? 54 : 68) *
                             (size < 280 ? math.max(size, 190) / 280 : 1),
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -237,6 +240,8 @@ class _Running extends ConsumerWidget {
                       child: FitText(
                         endsAt == null
                             ? l10n.focusPausedState
+                            : active.isOpen
+                            ? l10n.focusSince(fmt.timeOf(active.startedAt))
                             : l10n.focusEndsAt(fmt.timeOf(endsAt)),
                         style: context.text.caption,
                       ),
@@ -395,7 +400,7 @@ class _Finished extends ConsumerWidget {
     final focused = finished.phase == FocusPhase.focus;
     final next = finished.next;
     final xp = (ref.watch(xpProvider).value ?? const <XpEvent>[])
-        .where((e) => e.key == 'focus:${session?.id}')
+        .where((e) => session != null && e.key == XpSource.focus.keyOf(session.id))
         .firstOrNull
         ?.amount;
     return _Spread(

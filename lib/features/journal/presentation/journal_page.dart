@@ -204,11 +204,7 @@ class _JournalPageState extends ConsumerState<JournalPage> {
               itemBuilder: (context, i) {
                 final item = visible[i];
                 final entry = item.entry;
-                final words = [
-                  entry.highlight,
-                  entry.reflection,
-                  for (final answer in item.answers) answer.answer,
-                ].where((t) => t.isNotEmpty).firstOrNull;
+                final words = item.texts.where((t) => t.isNotEmpty).firstOrNull;
                 return Padding(
                   key: ValueKey(entry.id),
                   padding: const EdgeInsets.only(bottom: 10),

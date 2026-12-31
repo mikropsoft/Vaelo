@@ -4,5 +4,19 @@
     <!-- The names of the widgets in the list of the launcher. The tile in the
          quick settings shares the last one. -->
     <string name="widget_habits">Habits</string>
+    <string name="widget_events">Calendar</string>
+    <string name="widget_budget">Budgets</string>
     <string name="widget_quick_add">Quick add</string>
+    <!-- What the widgets show there before they are added. -->
+    <string name="preview_today">Today</string>
+    <string name="preview_task_1">Water the plants</string>
+    <string name="preview_task_2">Buy groceries for the week</string>
+    <string name="preview_task_3">Call grandma</string>
+    <string name="preview_habit_1">Morning walk</string>
+    <string name="preview_habit_2">Drink water</string>
+    <string name="preview_habit_3">Read 20 pages</string>
+    <string name="preview_event_1">Dentist</string>
+    <string name="preview_event_2">Dinner with Maya</string>
+    <string name="preview_budget_1">Groceries</string>
+    <string name="preview_budget_2">Eating out</string>
 </resources>

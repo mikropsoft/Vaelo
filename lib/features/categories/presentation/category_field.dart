@@ -38,36 +38,42 @@ class CategoryField extends ConsumerWidget {
       label: context.l10n.categoryField,
       value: context.categoryName(category),
       onTap: () async {
-        const createNew = -1;
-        const none = -2;
-        final l10n = context.l10n;
-        final picked = await pickOption<int>(
-          context,
-          title: l10n.categoryField,
-          selected: categoryId ?? none,
-          options: [
-            PickOption(none, l10n.categoryNone, icon: VIcon.close),
-            for (final c in ref.read(categoriesOfProvider(module)))
-              PickOption(
-                c.id,
-                categoryLabel(l10n, c),
-                icon: VIcon.parse(c.icon),
-                color: context.colors.hueInk(c.hue),
-              ),
-            PickOption(createNew, l10n.categoryNew, icon: VIcon.plus),
-          ],
-        );
-        if (picked == null) return;
-        if (picked.value == createNew) {
-          if (!context.mounted) return;
-          final id = await showCategoryEditor(context, module: module);
-          if (id != null) onChanged(id);
-        } else {
-          onChanged(picked.value == none ? null : picked.value);
-        }
+        final picked = await pickCategory(context, ref, module, selected: categoryId);
+        if (picked != null) onChanged(picked.value);
       },
     );
   }
+}
+
+/// Asks for a category of [module], or for none. Null if the user backed out.
+Future<Picked<int?>?> pickCategory(
+  BuildContext context,
+  WidgetRef ref,
+  CategoryModule module, {
+  int? selected,
+}) async {
+  const createNew = -1;
+  final l10n = context.l10n;
+  final picked = await pickOption<int?>(
+    context,
+    title: l10n.categoryField,
+    selected: selected,
+    options: [
+      PickOption(null, l10n.categoryNone, icon: VIcon.close),
+      for (final c in ref.read(categoriesOfProvider(module)))
+        PickOption(
+          c.id,
+          categoryLabel(l10n, c),
+          icon: VIcon.parse(c.icon),
+          color: context.colors.hueInk(c.hue),
+        ),
+      PickOption(createNew, l10n.categoryNew, icon: VIcon.plus),
+    ],
+  );
+  if (picked?.value != createNew) return picked;
+  if (!context.mounted) return null;
+  final id = await showCategoryEditor(context, module: module);
+  return id == null ? null : Picked(id);
 }
 
 Future<int?> showCategoryEditor(

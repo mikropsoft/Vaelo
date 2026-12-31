@@ -12,14 +12,17 @@ class DriftSettingsRepository implements SettingsRepository {
   @override
   Future<AppSettings> load() async {
     final rows = await _db.select(_db.settingRows).get();
-    return AppSettings.fromMap({for (final row in rows) row.key: row.value});
+    return AppSettings({for (final row in rows) row.key: row.value});
   }
 
   @override
-  Future<void> save(AppSettings settings) => _db.batch((b) {
-    b.insertAllOnConflictUpdate(_db.settingRows, [
-      for (final MapEntry(:key, :value) in settings.toMap().entries)
-        SettingRowsCompanion.insert(key: key, value: value),
-    ]);
+  Future<void> save(AppSettings settings) => _db.transaction(() async {
+    final before = (await load()).rows;
+    final changed = [
+      for (final MapEntry(:key, :value) in settings.rows.entries)
+        if (before[key] != value) SettingRowsCompanion.insert(key: key, value: value),
+    ];
+    if (changed.isEmpty) return;
+    await _db.batch((b) => b.insertAllOnConflictUpdate(_db.settingRows, changed));
   });
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/tasks/domain/task.dart';
+import '../domain/tag.dart';
 import '../icons/icon_view.dart';
 import '../l10n/l10n.dart';
 import '../providers/providers.dart';

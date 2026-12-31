@@ -73,6 +73,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get commonOff => 'Isključeno';
 
   @override
+  String get commonOn => 'Uključeno';
+
+  @override
   String get commonDecrease => 'Smanji';
 
   @override
@@ -136,6 +139,18 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Još nije spremljeno. Vaelo i dalje pokušava.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tekstova koji nisu bili spremljeni sada su bilješke.',
+      few: '$count teksta koja nisu bila spremljena sada su bilješke.',
+      one: 'Tekst koji nije bio spremljen sada je bilješka.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +443,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get reminderField => 'Podsjetnik';
 
   @override
+  String get reminderAdd => 'Dodaj vrijeme';
+
+  @override
   String get reminderNone => 'Bez podsjetnika';
 
   @override
@@ -494,6 +512,48 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Ukloni oznaku $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Još nema oznaka';
+
+  @override
+  String get tagsEmptyMessage => 'Ovdje se skupljaju oznake koje daješ zadacima i bilješkama.';
+
+  @override
+  String get tagsPageDetail => 'Preimenuj, spoji ili ukloni';
+
+  @override
+  String get tagsEdit => 'Uredi oznaku';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Spoji s #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Sve s oznakom #$tag umjesto nje dobiva #$name.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Ukloniti #$name posvuda?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Zadaci i bilješke ostaju.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zadataka',
+      few: '$count zadatka',
+      one: '$count zadatak',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -674,12 +734,16 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Napiši dan kao „sutra”, vrijeme kao $time, #riječ za oznaku ili !, !! i !!! za prioritet';
+    return 'Upiši dan kao „sutra”, ritam kao „svaki ponedjeljak”, vrijeme kao $time, #riječ za oznaku ili !, !! i !!! za prioritet';
   }
 
   @override
   String get tasksQuickDays =>
       'svaki, svaku, svake, prošli, prošlu, sljedeći, sljedeću, idući, iduću, veliki, crni |  | danas | sutra | prekosutra | ponedjeljak, u ponedjeljak | utorak, u utorak | srijeda, u srijedu, srijedu | četvrtak, u četvrtak | petak, u petak | subota, u subotu, subotu | nedjelja, u nedjelju, nedjelju';
+
+  @override
+  String get tasksQuickRepeats =>
+      'svaki dan, dnevno, svakog dana | svaki tjedan, tjedno, svakog tjedna | svaki mjesec, mjesečno, svakog mjeseca | svake godine, godišnje | svaki radni dan, radnim danom | svaki ponedjeljak, svakog ponedjeljka, ponedjeljkom | svaki utorak, svakog utorka, utorkom | svaku srijedu, svake srijede, srijedom | svaki četvrtak, svakog četvrtka, četvrtkom | svaki petak, svakog petka, petkom | svaku subotu, svake subote, subotom | svaku nedjelju, svake nedjelje, nedjeljom | svaka # dana, svakih # dana | svaka # tjedna, svakih # tjedana | svaka # mjeseca, svakih # mjeseci';
 
   @override
   String tasksQuickAdded(String day) {
@@ -965,6 +1029,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Nijedan zadatak ne kasni.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Svaki zadatak ima datum';
+
+  @override
+  String get tasksEmptyUndatedMessage => 'Ideje i zadaci za jednom čekaju ovdje, bez datuma.';
+
+  @override
   String get tasksEmptyAllTitle => 'Počni s jednim zadatkom';
 
   @override
@@ -1002,6 +1072,44 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Poništi filtre';
+
+  @override
+  String filterRemove(String name) {
+    return 'Ukloni filtar: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Spremljeni filtri';
+
+  @override
+  String get tasksFilterName => 'Spremi ovaj filtar kao…';
+
+  @override
+  String get tasksChange => 'Promijeni';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zadataka promijenjeno',
+      few: '$count zadatka promijenjena',
+      one: '$count zadatak promijenjen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Procijenjeno vrijeme';
+
+  @override
+  String get tasksNoPlanned => 'Bez procjene';
+
+  @override
+  String get tasksSwipePostpone => 'Odgodi';
+
+  @override
+  String get tasksSwipeMove => 'Odaberi drugi dan';
 
   @override
   String get tasksSort => 'Poredaj po';
@@ -1598,6 +1706,66 @@ class AppLocalizationsHr extends AppLocalizations {
   String get notesItemRemove => 'Ukloni stavku';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ukloni $count gotovih stavki',
+      few: 'Ukloni $count gotove stavke',
+      one: 'Ukloni $count gotovu stavku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki uklonjeno',
+      few: '$count stavke uklonjene',
+      one: '$count stavka uklonjena',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Premještaj gotove stavke dolje';
+
+  @override
+  String get notesToChecklist => 'Pretvori u popis';
+
+  @override
+  String get notesToText => 'Pretvori u tekst';
+
+  @override
+  String get notesNowChecklist => 'Bilješka je sada popis';
+
+  @override
+  String get notesNowText => 'Popis je sada tekst';
+
+  @override
+  String get notesMakeTask => 'Napravi od toga zadatak';
+
+  @override
+  String get notesMakeTasks => 'Napravi zadatke od stavki';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zadataka dodano',
+      few: '$count zadatka dodana',
+      one: '$count zadatak dodan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Nema otvorenih stavki';
+
+  @override
   String get notesUntitled => 'Bez naslova';
 
   @override
@@ -1685,8 +1853,8 @@ class AppLocalizationsHr extends AppLocalizations {
   String get notesPhotoRemoved => 'Fotografija je izbrisana';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'U bilješku stane do $count fotografija';
+  String photosFull(String count) {
+    return 'Ovdje stane najviše $count fotografija';
   }
 
   @override
@@ -1868,6 +2036,45 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Izdvoji dio';
+
+  @override
+  String get entryPartAddDetail => 'Na primjer sapun među namirnicama';
+
+  @override
+  String get entryPartsTooMuch => 'Dijelovi su veći od iznosa';
+
+  @override
+  String get entryReceipt => 'Račun';
+
+  @override
+  String get rulesTitle => 'Pravila kategorija';
+
+  @override
+  String get rulesIntro => 'Plaćanja iz tvoje banke s ovim riječima sama dobivaju kategoriju.';
+
+  @override
+  String get rulesNew => 'Novo pravilo';
+
+  @override
+  String get rulesWords => 'Riječi u plaćanju';
+
+  @override
+  String get rulesWordsHint => 'Na primjer naziv trgovine';
+
+  @override
+  String get rangeAny => 'Bilo kada';
+
+  @override
+  String get rangeOwn => 'Odaberi dane';
+
+  @override
+  String get rangeFirst => 'Prvi dan';
+
+  @override
+  String get rangeLast => 'Zadnji dan';
+
+  @override
   String get accountsTitle => 'Računi';
 
   @override
@@ -1970,10 +2177,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get statementImport => 'Uvezi bankovni izvadak';
 
   @override
-  String get statementImportDetail => 'Dodaje plaćanja iz CSV datoteke tvoje banke';
+  String get statementImportDetail =>
+      'Dodaje plaćanja iz datoteke tvoje banke: CSV, OFX, QIF, CAMT ili MT940';
 
   @override
-  String get statementEmpty => 'Nema pronađenih plaćanja. Odaberi CSV datoteku svoje banke.';
+  String get statementEmpty =>
+      'Nema pronađenih plaćanja. Odaberi datoteku CSV, OFX, QIF, CAMT ili MT940 svoje banke.';
 
   @override
   String get statementNothing => 'Nema plaćanja s ovim stupcima';
@@ -2076,6 +2285,14 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get subsPaused => 'Pauzirano';
+
+  @override
+  String get subsOver => 'Završeno';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number od $total';
+  }
 
   @override
   String get subsEmptyTitle => 'Još se ništa ne obnavlja';
@@ -2385,6 +2602,11 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Od $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Ritam';
 
   @override
@@ -2404,6 +2626,18 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Dnevni cilj';
+
+  @override
+  String get focusOpenEnded => 'Štoperica';
+
+  @override
+  String get focusOpenEndedDetail => 'Broji dok ne završiš';
+
+  @override
+  String get focusPresets => 'Tvoji ritmovi';
+
+  @override
+  String get focusPresetName => 'Spremi ovaj ritam kao…';
 
   @override
   String get focusAutoStart => 'Nastavi samo od sebe';
@@ -2478,6 +2712,18 @@ class AppLocalizationsHr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Dodaj sesiju';
+
+  @override
+  String get focusSessionEdit => 'Uredi sesiju';
+
+  @override
+  String get focusSessionLength => 'Vrijeme fokusa';
+
+  @override
+  String get focusSessionAhead => 'Ova bi sesija završila u budućnosti';
 
   @override
   String get focusAverage => 'Prosjek po aktivnom danu';
@@ -2565,6 +2811,36 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Tri pitanja';
+
+  @override
+  String get journalOwnQuestions => 'Tvoja vlastita pitanja';
+
+  @override
+  String get journalOwnIntro => 'Dnevnik ih postavlja svaki dan.';
+
+  @override
+  String get journalQuestionNew => 'Novo pitanje';
+
+  @override
+  String get journalQuestionEdit => 'Uredi pitanje';
+
+  @override
+  String get journalQuestionHint => 'Na primjer: Što me nasmijalo?';
+
+  @override
+  String get journalQuestionDrop => 'Prestani pitati';
+
+  @override
+  String get journalQuestionsAside => 'Više se ne pita';
+
+  @override
+  String get journalQuestionAgain => 'Pitaj ponovno';
+
+  @override
+  String get journalVaeloQuestions => 'Pitanja iz Vaela';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Tri svaki dan, uvijek druga';
 
   @override
   String get journalAnswerHint => 'Tvoj odgovor';
@@ -3167,6 +3443,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get timelineNoteWritten => 'Napisana bilješka';
 
   @override
+  String get timelineEvent => 'Događaj';
+
+  @override
+  String get timelineReview => 'Osvrt na tjedan';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Primljeno $amount';
   }
@@ -3500,6 +3782,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get shareTitle => 'Što da od ovoga nastane?';
 
   @override
+  String get shareUnknown => 'Vaelo ne može otvoriti ovu datoteku.';
+
+  @override
   String get spark1 => 'Jedna gotova stvar vrijedi više od pet započetih.';
 
   @override
@@ -3643,16 +3928,8 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count trenutaka',
-      few: '$count trenutka',
-      one: '$count trenutak',
-      zero: 'Još ništa',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Od $date';
   }
 
   @override
@@ -3753,6 +4030,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsDayHoursDetail => 'Luk na stranici Danas ide od prvog do drugog vremena.';
 
   @override
+  String get settingsSwipeRight => 'Povlačenje zadatka udesno';
+
+  @override
+  String get settingsSwipeLeft => 'Povlačenje zadatka ulijevo';
+
+  @override
   String get settingsDayStart => 'Moj dan počinje u';
 
   @override
@@ -3771,6 +4054,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsLockAfter => 'Zaključaj nakon';
 
   @override
+  String get settingsHideButtons => 'Podsjetnici bez gumba';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Tko ne otvori aplikaciju, ne može ništa označiti ni odgoditi.';
+
+  @override
   String get settingsLockAtOnce => 'Odmah';
 
   @override
@@ -3781,11 +4071,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Ondje prikazuje praznu karticu. Na Androidu 12 i starijem to blokira i snimke zaslona.';
 
   @override
-  String get settingsHideTitles => 'Sakrij naslove u podsjetnicima';
+  String get settingsHideTitles => 'Sakrij naslove u podsjetnicima i widgetima';
 
   @override
-  String get settingsHideTitlesDetail =>
-      'Obavijesti govore samo da je nešto na redu, ne i što.';
+  String get settingsHideTitlesDetail => 'Kažu samo da nešto čeka, a ne što.';
 
   @override
   String get settingsPromise => 'Kako su tvoji podaci zaštićeni';
@@ -3889,11 +4178,19 @@ class AppLocalizationsHr extends AppLocalizations {
   String get dataRestoreDetail => 'Zamjenjuje ono što je na ovom uređaju';
 
   @override
+  String get dataRestoreParts => 'Što se treba vratiti?';
+
+  @override
   String get dataRestoreTitle => 'Vratiti ovu kopiju?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Kopija od $date ($rows). Zamjenjuje se sve što je sada u aplikaciji Vaelo.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Ono što sigurnosna kopija od $date ima za ove dijelove zamjenjuje ono što je sada ondje: $parts. Sve ostalo ostaje kako jest.';
   }
 
   @override
@@ -3964,37 +4261,38 @@ class AppLocalizationsHr extends AppLocalizations {
   String get calendarFileExport => 'Izvezi kalendar';
 
   @override
-  String get calendarFileExportDetail => 'Datoteka za druge kalendare (.ics)';
+  String get calendarFileExportDetail =>
+      'Događaji i otvoreni zadaci za druge kalendarske aplikacije (.ics)';
 
   @override
   String get calendarFileImport => 'Uvezi kalendar';
 
   @override
-  String get calendarFileImportDetail => 'Dodaje događaje iz .ics datoteke';
+  String get calendarFileImportDetail => 'Dodaje događaje i zadatke iz datoteke .ics';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Dodati $count događaja?',
-      few: 'Dodati $count događaja?',
-      one: 'Dodati $count događaj?',
+      other: 'Dodati $count stavki?',
+      few: 'Dodati $count stavke?',
+      one: 'Dodati $count stavku?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Ono što je već u tvom kalendaru ostaje kako jest.';
+  String get calendarFileMessage => 'Ono što je već u Vaelu ostaje kako jest.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count događaja već je u tvom kalendaru i preskače se.',
-      few: '$count događaja već su u tvom kalendaru i preskaču se.',
-      one: '$count događaj već je u tvom kalendaru i preskače se.',
+      other: '$count stavki već je ovdje i preskače se.',
+      few: '$count stavke već su ovdje i preskaču se.',
+      one: '$count stavka već je ovdje i preskače se.',
     );
     return '$_temp0';
   }
@@ -4005,11 +4303,11 @@ class AppLocalizationsHr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count događaja ponavlja se na način koji Vaelo ne poznaje. Dodaju se samo njihovi prvi datumi.',
+          '$count stavki ponavlja se na način koji Vaelo ne poznaje. Dodaju se samo njihovi prvi datumi.',
       few:
-          '$count događaja ponavljaju se na način koji Vaelo ne poznaje. Dodaju se samo njihovi prvi datumi.',
+          '$count stavke ponavljaju se na način koji Vaelo ne poznaje. Dodaju se samo njihovi prvi datumi.',
       one:
-          '$count događaj ponavlja se na način koji Vaelo ne poznaje. Dodaje se samo njegov prvi datum.',
+          '$count stavka ponavlja se na način koji Vaelo ne poznaje. Dodaje se samo njezin prvi datum.',
     );
     return '$_temp0';
   }
@@ -4019,15 +4317,15 @@ class AppLocalizationsHr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count događaja dodano',
-      few: '$count događaja dodana',
-      one: '$count događaj dodan',
+      other: '$count stavki dodano',
+      few: '$count stavke dodane',
+      one: '$count stavka dodana',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'U ovoj datoteci nema novih događaja.';
+  String get calendarFileNone => 'U ovoj datoteci nema ničega novog.';
 
   @override
   String get calendarFileError => 'Ova datoteka nije kalendar.';
@@ -4076,6 +4374,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Ta lozinka ne otvara ovu kopiju.';
+
+  @override
+  String get dataErrorTooLarge => 'Ova je datoteka prevelika za Vaelo.';
 
   @override
   String get passwordField => 'Lozinka';
@@ -4220,6 +4521,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get searchNothingMessage => 'Pokušaj s drugom ili kraćom riječi.';
 
   @override
+  String get searchRecent => 'Nedavna pretraživanja';
+
+  @override
+  String get searchForget => 'Očisti';
+
+  @override
   String get widgetAllDone => 'Za danas je sve gotovo';
 
   @override
@@ -4321,6 +4628,15 @@ class AppLocalizationsHr extends AppLocalizations {
   String get csvTarget => 'Cilj';
 
   @override
+  String get csvProgress => 'Napredak u postocima';
+
+  @override
+  String get csvRating => 'Ocjena';
+
+  @override
+  String get csvText => 'Tekst';
+
+  @override
   String get csvType => 'Vrsta';
 
   @override
@@ -4370,6 +4686,22 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Licence otvorenog koda';
+
+  @override
+  String get errorsTitle => 'Popis pogrešaka';
+
+  @override
+  String get errorsNote =>
+      'Ovaj popis ostaje na tvojem telefonu. Navodi samo mjesto u aplikaciji na kojem je nešto pošlo po zlu i ne sadrži ništa što pišeš. Ako prijaviš problem, možeš ga spremiti i poslati uz prijavu.';
+
+  @override
+  String get errorsEmptyTitle => 'Nema pogrešaka';
+
+  @override
+  String get errorsEmptyMessage => 'Ako nešto pođe po zlu, zapisuje se ovdje.';
+
+  @override
+  String get errorsClear => 'Očisti popis';
 
   @override
   String aboutLicensesCount(int count) {

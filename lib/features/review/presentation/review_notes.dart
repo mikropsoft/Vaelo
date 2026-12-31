@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
+import '../../../core/domain/lost_text.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
@@ -30,7 +31,8 @@ class _ReviewNotesState extends ConsumerState<ReviewNotes> with WidgetsBindingOb
   late final _wins = TextEditingController(text: _initial?.wins ?? '');
   late final _lessons = TextEditingController(text: _initial?.lessons ?? '');
   late String _last;
-  late final _saver = AutoSave(capture: _capture, onChanged: _onSaveState);
+  late final AutoSave _saver;
+  late final String _name = ref.read(formatsProvider).date(widget.week);
   bool _toldFailure = false;
 
   String get _content => '${_wins.text}\u0000${_lessons.text}';
@@ -39,6 +41,12 @@ class _ReviewNotesState extends ConsumerState<ReviewNotes> with WidgetsBindingOb
   void initState() {
     super.initState();
     _repository = ref.read(reviewRepositoryProvider);
+    _name;
+    _saver = AutoSave(
+      capture: _capture,
+      onChanged: _onSaveState,
+      onLost: ref.read(unsavedTextsProvider).keep,
+    );
     _last = _content;
     WidgetsBinding.instance.addObserver(this);
     _wins.addListener(_touch);
@@ -65,9 +73,12 @@ class _ReviewNotesState extends ConsumerState<ReviewNotes> with WidgetsBindingOb
     _saver.touch();
   }
 
-  Future<void> Function() _capture() {
+  Unsaved _capture() {
     final (wins, lessons) = (_wins.text, _lessons.text);
-    return () => _repository.saveReview(weekStart: widget.week, wins: wins, lessons: lessons);
+    return (
+      write: () => _repository.saveReview(weekStart: widget.week, wins: wins, lessons: lessons),
+      text: LostText(title: _name, text: '$wins\n$lessons'),
+    );
   }
 
   void _onSaveState() {

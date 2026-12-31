@@ -1,8 +1,9 @@
 import 'dart:typed_data';
 
 import '../../../core/domain/hue.dart';
+import '../../../core/domain/photo.dart';
+import '../../../core/domain/tag.dart';
 import '../../../core/utils/typed_text.dart';
-import '../../tasks/domain/task.dart' show Tag;
 
 enum NoteKind { text, checklist }
 
@@ -60,38 +61,16 @@ class NoteCheck {
 
 /// A picture in a note. What it shows is loaded on its own, see
 /// [NoteRepository.photo].
-class NotePhoto {
+class NotePhoto extends Photo {
   const NotePhoto({
-    required this.id,
+    required super.id,
     required this.noteId,
-    required this.width,
-    required this.height,
-    required this.sortOrder,
+    required super.width,
+    required super.height,
+    required super.sortOrder,
   });
 
-  final int id;
   final int noteId;
-  final int width;
-  final int height;
-  final int sortOrder;
-
-  double get aspect => width / height;
-}
-
-/// A picture on its way into a note, already made smaller.
-class PhotoDraft {
-  const PhotoDraft({
-    required this.content,
-    required this.width,
-    required this.height,
-    this.sortOrder,
-  });
-  final Uint8List content;
-  final int width;
-  final int height;
-
-  /// Null for a place at the end.
-  final int? sortOrder;
 }
 
 class NoteItem {
@@ -191,6 +170,11 @@ class NoteDraft {
       plainText.isEmpty &&
       checks.every((c) => c.content.trim().isEmpty);
 
+  /// Everything that was written, without its title.
+  String get wholeText => kind == NoteKind.text
+      ? plainText
+      : [for (final check in checks) check.content].join('\n');
+
   NoteDraft withId(int? id) => NoteDraft(
     id: id,
     kind: kind,
@@ -236,6 +220,10 @@ abstract interface class NoteRepository {
   Stream<List<NoteItem>> watchAll();
 
   Future<int> save(NoteDraft draft);
+
+  /// Makes a copy with everything in it and returns its number. Null if the
+  /// note is gone.
+  Future<int?> duplicate(int id);
   Future<void> setCheckDone(int checkId, {required bool done});
 
   Future<NotePhoto> addPhoto(int noteId, PhotoDraft photo);

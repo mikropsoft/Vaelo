@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/failures.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 import 'package:vaelo/core/l10n/formats.dart';
 import 'package:vaelo/features/achievements/domain/experience.dart';
 import 'package:vaelo/features/calendar/domain/agenda.dart';
@@ -11,7 +12,6 @@ import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/onboarding/data/sample_data.dart';
 import 'package:vaelo/features/onboarding/data/sample_store.dart';
 import 'package:vaelo/features/search/domain/search.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 
 import '../support/test_vault.dart';
@@ -260,8 +260,18 @@ void main() {
       expect(await store.watchAny().first, isFalse);
       expect(
         [
-          data.tasks, data.habits, data.goals, data.notes, data.entries, data.subscriptions, //
-          data.budgets, data.events, data.sessions, data.journal, data.reviews, data.intentions,
+          data.tasks,
+          data.habits,
+          data.goals,
+          data.notes,
+          data.entries,
+          data.subscriptions, //
+          data.budgets,
+          data.events,
+          data.sessions,
+          data.journal,
+          data.reviews,
+          data.intentions,
           data.xp, data.unlocks,
         ].expand((rows) => rows),
         isEmpty,

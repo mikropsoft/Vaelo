@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
+import '../../../core/domain/recurrence.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
@@ -19,7 +20,6 @@ import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_field.dart';
 import '../../goals/presentation/goal_field.dart';
-import '../domain/recurrence.dart';
 import '../domain/task.dart';
 import 'recurrence_sheet.dart';
 import 'task_labels.dart';
@@ -62,6 +62,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
   late List<int> _reminders = [?_draft.reminderOffset, ..._draft.extraReminders];
   late Recurrence? _recurrence = _draft.recurrence;
   late RepeatEnd _repeatEnd = (until: _draft.untilDay, times: _draft.timesLeft);
+  late int? _planned = _draft.plannedMinutes;
   late List<String> _tags = _draft.tags;
   late final List<_StepField> _steps = [
     for (final step in _draft.subtasks) _StepField(step.title, id: step.id, done: step.done),
@@ -134,6 +135,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
             recurrence: _recurrence,
             untilDay: _repeatEnd.until,
             timesLeft: _repeatEnd.times,
+            plannedMinutes: _planned,
             tags: _tags,
             subtasks: [
               for (final step in _steps)
@@ -167,6 +169,22 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
   Future<void> _pickTime() async {
     final picked = await pickTime(context, initial: _dueMinutes, clearable: true);
     if (picked != null) _set(() => _dueMinutes = picked.value);
+  }
+
+  Future<void> _pickPlanned() async {
+    final l10n = context.l10n;
+    final fmt = context.fmt;
+    final picked = await pickOption<int?>(
+      context,
+      title: l10n.tasksFieldPlanned,
+      selected: _planned,
+      options: [
+        PickOption(null, l10n.tasksNoPlanned),
+        for (final minutes in {...plannedChoices, ?_planned}.toList()..sort())
+          PickOption(minutes, fmt.duration(minutes)),
+      ],
+    );
+    if (picked != null) _set(() => _planned = picked.value);
   }
 
   Future<void> _pickRepeatEnd() async {
@@ -242,7 +260,6 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
                   ),
                   RemindersField(
                     offsets: _reminders,
-                    most: Task.maxReminders,
                     onChanged: (v) => _set(() => _reminders = v),
                   ),
                 ],
@@ -263,6 +280,12 @@ class _TaskEditorState extends ConsumerState<TaskEditor> with SaveOnce {
                     ),
                     onTap: _pickRepeatEnd,
                   ),
+                FormRow(
+                  icon: VIcon.focus,
+                  label: l10n.tasksFieldPlanned,
+                  value: _planned == null ? l10n.tasksNoPlanned : fmt.duration(_planned!),
+                  onTap: _pickPlanned,
+                ),
               ],
             ),
             const SizedBox(height: 18),

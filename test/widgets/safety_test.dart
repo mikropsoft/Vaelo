@@ -1,14 +1,22 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaelo/app/error_watch.dart';
+import 'package:vaelo/core/database/key_store.dart';
+import 'package:vaelo/core/database/open_database.dart';
 import 'package:vaelo/core/database/sealed_backup.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/failures.dart';
+import 'package:vaelo/core/domain/lost_text.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/system/system_bridge.dart';
+import 'package:vaelo/core/utils/error_log.dart';
+import 'package:vaelo/core/utils/packing.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 
@@ -126,7 +134,10 @@ void main() {
     await other.tap(find.text('Restore backup'));
     await tester.enterText(field(0), "it's a secret");
     await other.tap(find.text('Open'));
-    await _wait(other, () => find.text('Restore this backup?').evaluate().isNotEmpty);
+    await _wait(other, () => find.text('What should come back?').evaluate().isNotEmpty);
+    await other.settle();
+    await other.tap(find.text('Done').last);
+    expect(find.textContaining('Everything currently in Vaelo is replaced'), findsOneWidget);
     await other.tap(find.text('Restore').last);
     await other.settle();
     expect(other.container.read(tasksProvider).value, hasLength(tasks));
@@ -135,7 +146,98 @@ void main() {
     await other.tap(find.text('Restore').last);
     await other.settle();
     expect(other.container.read(tasksProvider).value, isEmpty);
+
+    // Only the goals and the habits this time.
+    await other.tap(find.text('Restore backup'));
+    await tester.enterText(field(0), "it's a secret");
+    await other.tap(find.text('Open'));
+    await _wait(other, () => find.text('What should come back?').evaluate().isNotEmpty);
+    await other.settle();
+    for (final part in [
+      'Tasks',
+      'Notes',
+      'Calendar',
+      'Money',
+      'Journal',
+      'Focus',
+      'Settings',
+    ]) {
+      await other.tap(find.text(part).last);
+    }
+    await other.tap(find.text('Done').last);
+    expect(find.textContaining('for these parts replaces'), findsOneWidget);
+    expect(find.textContaining('Habits, Goals'), findsOneWidget);
+    await other.tap(find.text('Restore').last);
+    await other.settle();
+    expect(other.container.read(tasksProvider).value, isEmpty);
+    expect(other.container.read(goalsProvider).value, isNotEmpty);
+    expect(other.container.read(notesProvider).value, isEmpty);
     await other.stop();
+  });
+
+  testWidgets('words that were not saved before the app ended become a note', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final app = await AppHarness.start(tester, now: _now);
+    await tester.runAsync(() async {
+      await loadVaultKey(roomOf(app.folder, vaultFileName), databaseExists: false);
+      final texts = app.container.read(unsavedTextsProvider);
+      await texts.keep((
+        write: () => throw StateError('The disk is full'),
+        text: const LostText(title: 'Trip', text: 'Pack the blue bag'),
+      ));
+    });
+    await app.restart();
+    await _wait(app, () => find.textContaining('is now a note').evaluate().isNotEmpty);
+    final note = app.container.read(notesProvider).value!.single.note;
+    expect((note.title, note.plainText), ('Trip', 'Pack the blue bag'));
+    await app.restart();
+    await app.settle();
+    expect(app.container.read(notesProvider).value, hasLength(1));
+    await app.stop();
+  });
+
+  testWidgets('errors are listed, saved and cleared by the user alone', (tester) async {
+    addTearDown(errorLog.clear);
+    errorLog
+      ..clear()
+      ..add(StateError('No element'), StackTrace.current, during: 'testing');
+    final app = await AppHarness.start(tester, now: _now);
+    await app.go('/settings/about');
+    await app.scrollTo(find.text('Error list'));
+    await app.tap(find.text('Error list'));
+    expect(find.textContaining('StateError: No element'), findsOneWidget);
+    await app.tap(find.text('Save as file'));
+    final MapEntry(key: name, value: file) = app.files.saved.entries.single;
+    expect(name, 'vaelo-errors-2026-07-22.txt');
+    expect(utf8.decode(file), contains('testing'));
+    await app.tap(find.text('Clear list'));
+    expect(find.text('No errors'), findsOneWidget);
+    await app.stop();
+  });
+
+  testWidgets('a part that cannot be drawn says so, wherever it is', (tester) async {
+    await tester.pumpWidget(const BrokenPart());
+    expect(find.textContaining('That did not work'), findsOneWidget);
+    await tester.pumpWidget(
+      const Center(child: SizedBox(width: 40, height: 20, child: BrokenPart())),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Back'), findsNothing);
+  });
+
+  testWidgets('a page that cannot be drawn has a way back', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await app.go('/settings/about');
+    final page = tester.element(find.text('Error list', skipOffstage: false));
+    unawaited(
+      Navigator.of(page)
+          .push(PageRouteBuilder<void>(pageBuilder: (_, _, _) => const BrokenPart())),
+    );
+    await app.settle();
+    expect(find.textContaining('That did not work'), findsOneWidget);
+    await app.tap(find.text('Back'));
+    expect(find.textContaining('That did not work'), findsNothing);
+    await app.stop();
   });
 
   testWidgets('a backup without a password is a readable file', (tester) async {
@@ -156,8 +258,8 @@ void main() {
   test('a sealed file that was cut off or changed is refused', () async {
     final folder = Directory.systemTemp.createTempSync('vaelo_sealed');
     addTearDown(() => folder.deleteSync(recursive: true));
-    final file = await SealedBackup.seal('{"a": "äöü 漢字"}', 'pass word', folder);
-    expect(await SealedBackup.open(file, 'pass word', folder), '{"a": "äöü 漢字"}');
+    final file = await SealedBackup.seal(packText('{"a": "äöü 漢字"}'), 'pass word', folder);
+    expect(utf8.decode(await SealedBackup.open(file, 'pass word', folder)), '{"a": "äöü 漢字"}');
     for (final broken in [
       Uint8List.sublistView(file, 0, file.length ~/ 2),
       Uint8List.fromList(file)..fillRange(file.length - 200, file.length, 7),
@@ -171,7 +273,7 @@ void main() {
   });
 
   group('the lock', () {
-    const locked = AppSettings(onboarded: true, appLock: true);
+    final locked = AppSettings().having(Setting.onboarded, true).having(Setting.appLock, true);
     void leave(AppHarness app) {
       app.tester.binding
         ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)

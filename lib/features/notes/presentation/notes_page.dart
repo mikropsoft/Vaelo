@@ -19,15 +19,32 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/photos.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../categories/domain/category.dart';
+import '../../settings/domain/app_settings.dart';
 import '../domain/note.dart';
-import 'note_photos.dart';
 
 enum _NoteView { active, favorites, archived }
+
+typedef _NoteFilter = ({_NoteView view, int? categoryId, int? tagId});
+
+const _noFilter = (view: _NoteView.active, categoryId: null, tagId: null);
+
+/// How the page was left, until the app is closed.
+class _NoteFilterNotifier extends Notifier<_NoteFilter> {
+  @override
+  _NoteFilter build() => _noFilter;
+
+  void set(_NoteFilter filter) => state = filter;
+}
+
+final _noteFilterProvider = NotifierProvider<_NoteFilterNotifier, _NoteFilter>(
+  _NoteFilterNotifier.new,
+);
 
 class NotesPage extends ConsumerStatefulWidget {
   const NotesPage({super.key});
@@ -38,9 +55,6 @@ class NotesPage extends ConsumerStatefulWidget {
 
 class _NotesPageState extends ConsumerState<NotesPage> {
   final _search = TextEditingController();
-  _NoteView _view = _NoteView.active;
-  int? _categoryId;
-  int? _tagId;
 
   @override
   void initState() {
@@ -54,18 +68,25 @@ class _NotesPageState extends ConsumerState<NotesPage> {
     super.dispose();
   }
 
-  List<NoteItem> _filter(List<NoteItem> notes) {
+  void _set({_NoteView? view, int? categoryId, int? tagId}) =>
+      ref.read(_noteFilterProvider.notifier).set((
+        view: view ?? ref.read(_noteFilterProvider).view,
+        categoryId: categoryId,
+        tagId: tagId,
+      ));
+
+  List<NoteItem> _filter(List<NoteItem> notes, _NoteFilter filter) {
     final search = TextSearch(_search.text);
     final nameOf = ref.watch(categoryNamesProvider(context.l10n));
     return ref.watch(settingsProvider.select((s) => s.noteOrder)).arrange([
       for (final item in notes)
-        if (switch (_view) {
+        if (switch (filter.view) {
               _NoteView.active => !item.note.isArchived,
               _NoteView.favorites => item.note.favorite && !item.note.isArchived,
               _NoteView.archived => item.note.isArchived,
             } &&
-            (_categoryId == null || item.note.categoryId == _categoryId) &&
-            (_tagId == null || item.tags.any((t) => t.id == _tagId)) &&
+            (filter.categoryId == null || item.note.categoryId == filter.categoryId) &&
+            (filter.tagId == null || item.tags.any((t) => t.id == filter.tagId)) &&
             search.finds(item, () => item.texts, more: nameOf(item.note.categoryId)))
           item,
     ]);
@@ -84,7 +105,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
       ],
     );
     if (picked?.value case final order?) {
-      await ref.read(updateSettingsProvider)((s) => s.copyWith(noteOrder: order));
+      await ref.read(updateSettingsProvider)((s) => s.having(Setting.noteOrder, order));
     }
   }
 
@@ -97,7 +118,15 @@ class _NotesPageState extends ConsumerState<NotesPage> {
       for (final n in all)
         for (final t in n.tags) t.id: t.name,
     };
-    final visible = _filter(all);
+    final categories = ref.watch(categoriesOfProvider(CategoryModule.note));
+    final left = ref.watch(_noteFilterProvider);
+    // What it was filtered by may be gone by now.
+    final (:view, :categoryId, :tagId) = (
+      view: left.view,
+      categoryId: categories.any((c) => c.id == left.categoryId) ? left.categoryId : null,
+      tagId: usedTags.containsKey(left.tagId) ? left.tagId : null,
+    );
+    final visible = _filter(all, (view: view, categoryId: categoryId, tagId: tagId));
     final pinned = visible.where((n) => n.note.pinned).toList();
     final others = visible.where((n) => !n.note.pinned).toList();
 
@@ -140,8 +169,8 @@ class _NotesPageState extends ConsumerState<NotesPage> {
           top: 12,
           slim: true,
           child: SegmentedGlass(
-            value: _view,
-            onChanged: (v) => setState(() => _view = v),
+            value: view,
+            onChanged: (v) => _set(view: v, categoryId: categoryId, tagId: tagId),
             segments: [
               Segment(_NoteView.active, l10n.notesActive),
               Segment(_NoteView.favorites, l10n.notesFavorites),
@@ -156,20 +185,20 @@ class _NotesPageState extends ConsumerState<NotesPage> {
               builder: (context) => ChipRail(
                 padding: pageGutter(context),
                 children: [
-                  for (final c in ref.watch(categoriesOfProvider(CategoryModule.note)))
+                  for (final c in categories)
                     VChip(
                       label: context.categoryName(c),
                       icon: VIcon.parse(c.icon),
                       color: context.colors.hue(c.hue),
-                      selected: _categoryId == c.id,
+                      selected: categoryId == c.id,
                       onTap: () =>
-                          setState(() => _categoryId = _categoryId == c.id ? null : c.id),
+                          _set(categoryId: categoryId == c.id ? null : c.id, tagId: tagId),
                     ),
                   for (final MapEntry(key: id, value: name) in usedTags.entries)
                     VChip(
                       label: '#$name',
-                      selected: _tagId == id,
-                      onTap: () => setState(() => _tagId = _tagId == id ? null : id),
+                      selected: tagId == id,
+                      onTap: () => _set(categoryId: categoryId, tagId: tagId == id ? null : id),
                     ),
                 ],
               ),
@@ -185,7 +214,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
             ),
           )
         else if (visible.isEmpty)
-          PageBox(child: _empty(context, all.isEmpty))
+          PageBox(child: _empty(context, (view: view, categoryId: categoryId, tagId: tagId)))
         else ...[
           if (pinned.isNotEmpty) ...[
             PageBox(child: SectionHeader(title: l10n.notesPinned, top: 0)),
@@ -201,16 +230,21 @@ class _NotesPageState extends ConsumerState<NotesPage> {
     );
   }
 
-  Widget _empty(BuildContext context, bool noNotes) {
+  Widget _empty(BuildContext context, _NoteFilter filter) {
     final l10n = context.l10n;
-    if (_search.text.trim().isNotEmpty || _categoryId != null || _tagId != null) {
+    if (_search.text.trim().isNotEmpty || filter.categoryId != null || filter.tagId != null) {
       return EmptyState(
         icon: VIcon.search,
         title: l10n.commonNoResults,
         message: l10n.commonNoResultsMessage,
+        actionLabel: l10n.tasksFilterReset,
+        onAction: () {
+          _search.clear();
+          _set();
+        },
       );
     }
-    return switch (_view) {
+    return switch (filter.view) {
       _NoteView.active => EmptyState(
         icon: VIcon.notes,
         title: l10n.notesEmptyTitle,
@@ -396,7 +430,7 @@ class NoteCard extends ConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          NotePhotoView(photo),
+          PhotoView(photo),
           if (item.photos.length > 1)
             PositionedDirectional(
               end: 8,

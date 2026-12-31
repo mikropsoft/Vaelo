@@ -66,6 +66,7 @@ void main() {
     expect(app.container.read(settingsProvider).lastBackup, Day(2026, 7, 22));
 
     for (var i = 0; i < 9; i++) {
+      await addTask(app, 'Day $i');
       await app.restart(after: const Duration(days: 1));
       await tester.pump(const Duration(seconds: 5));
       await app.settle();
@@ -93,18 +94,27 @@ void main() {
     Future<void> run() => through(app, () => upkeep.run().then((_) => true));
     app.now = _now.add(const Duration(days: 1));
     await run();
+    expect(app.folders.folders['content://Night'], hasLength(1), reason: 'nothing is new');
+    expect(app.container.read(settingsProvider).lastBackup, Day(2026, 7, 23));
+    app.folders.folders['content://Night']!.clear();
+    app.now = _now.add(const Duration(days: 1, hours: 24));
+    await run();
+    expect(app.folders.folders['content://Night'], hasLength(1), reason: 'the copy was gone');
+    await addTask(app, 'New');
+    app.now = _now.add(const Duration(days: 3));
+    await run();
     expect(app.folders.folders['content://Night'], hasLength(2));
 
     app.folders.broken = true;
-    app.now = _now.add(const Duration(days: 2));
+    app.now = _now.add(const Duration(days: 4));
     await run();
     final backup = app.container.read(autoBackupProvider.notifier);
-    expect(app.container.read(autoBackupProvider).value!.failedDay, Day(2026, 7, 24));
+    expect(app.container.read(autoBackupProvider).value!.failedDay, Day(2026, 7, 26));
     expect(await through(app, backup.mayTell), isTrue);
     expect(await through(app, backup.mayTell), isFalse, reason: 'once a day');
-    app.now = _now.add(const Duration(days: 3));
+    app.now = _now.add(const Duration(days: 5));
     expect(await through(app, backup.mayTell), isTrue);
-    expect(app.container.read(autoBackupProvider).value!.failedDay, Day(2026, 7, 24));
+    expect(app.container.read(autoBackupProvider).value!.failedDay, Day(2026, 7, 26));
     await app.stop();
   });
 
@@ -117,6 +127,7 @@ void main() {
     await tester.enterText(field(1), 'a long secret');
     await app.tap(find.text('Save with password'));
     await wait(app, () => find.text('Automatic backup is on').evaluate().isNotEmpty);
+    await addTask(app, 'New');
     await app.restart(after: const Duration(days: 1));
     await tester.pump(const Duration(seconds: 5));
     final folder = app.folders.folders['content://Safe']!;
@@ -199,7 +210,7 @@ void main() {
       tester,
       now: _now,
       samples: true,
-      settings: const AppSettings(onboarded: true, appLock: true),
+      settings: AppSettings().having(Setting.onboarded, true).having(Setting.appLock, true),
     );
     await turnOn(app, 'Kept');
     app.folders.next = (folder: 'content://Copies', name: 'Copies');
@@ -210,6 +221,7 @@ void main() {
     // Whoever holds the phone could otherwise replace or stop everything.
     final tasks = app.container.read(tasksProvider).value!.length;
     await app.tap(find.text('Restore backup'));
+    await app.tap(find.text('Done').last);
     await app.tap(find.text('Restore').last);
     expect(app.container.read(tasksProvider).value, hasLength(tasks));
     await app.tap(find.text('Automatic backup'));
@@ -264,7 +276,7 @@ void main() {
     final app = await AppHarness.start(
       tester,
       now: _now,
-      settings: const AppSettings(onboarded: true, appLock: true),
+      settings: AppSettings().having(Setting.onboarded, true).having(Setting.appLock, true),
     );
     await app.go('/settings');
     await app.scrollTo(find.text('Lock after'));
@@ -292,7 +304,10 @@ void main() {
     final app = await AppHarness.start(
       tester,
       now: _now,
-      settings: const AppSettings(onboarded: true, appLock: true, lockAfterSeconds: 300),
+      settings: AppSettings()
+          .having(Setting.onboarded, true)
+          .having(Setting.appLock, true)
+          .having(Setting.lockAfterSeconds, 300),
     );
     void leaveAndReturn(Duration away, {required Duration byTheClock}) {
       for (final state in const [
@@ -328,7 +343,7 @@ void main() {
   });
 
   testWidgets('a new phone can begin with a backup', (tester) async {
-    final app = await AppHarness.start(tester, now: _now, settings: const AppSettings());
+    final app = await AppHarness.start(tester, now: _now, settings: AppSettings());
     await app.tap(find.text('Get started'));
     await app.tap(find.text('Continue'));
     app.files.next = utf8.encode('not a backup');

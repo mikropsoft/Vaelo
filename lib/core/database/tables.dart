@@ -13,6 +13,7 @@ import '../../features/notes/domain/note.dart';
 import '../../features/review/domain/weekly_review.dart';
 import '../../features/tasks/domain/task.dart';
 import '../domain/hue.dart';
+import '../domain/tag.dart';
 import '../domain/trash.dart';
 import 'converters.dart';
 
@@ -48,6 +49,7 @@ class Goals extends Table with _Id {
   TextColumn get unit => text()();
   DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get completedDay => text().map(dayConverter).nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
 }
 
@@ -95,6 +97,7 @@ class Tasks extends Table with _Id {
   TextColumn get untilDay => text().map(dayConverter).nullable()();
   IntColumn get timesLeft => integer().nullable()();
   TextColumn get seriesDay => text().map(dayConverter).nullable()();
+  IntColumn get plannedMinutes => integer().nullable()();
   DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get completedDay => text().map(dayConverter).nullable()();
   IntColumn get spawnedFromId =>
@@ -150,6 +153,8 @@ class Habits extends Table with _Id {
       integer().nullable().references(Goals, #id, onDelete: KeyAction.setNull)();
   TextColumn get startDay => text().map(dayConverter)();
   IntColumn get reminderMinutes => integer().nullable()();
+  TextColumn get extraReminders =>
+      text().map(const OffsetsConverter()).withDefault(const Constant(''))();
   DateTimeColumn get archivedAt => dateTime().nullable()();
   IntColumn get sortOrder => integer()();
   DateTimeColumn get createdAt => dateTime()();
@@ -272,11 +277,13 @@ class Subscriptions extends Table with _Id {
   IntColumn get amount => integer()();
   TextColumn get kind => textEnum<EntryKind>().withDefault(Constant(EntryKind.expense.name))();
   TextColumn get cycle => textEnum<BillingCycle>()();
+  IntColumn get interval => integer().withDefault(const Constant(1))();
   IntColumn get categoryId =>
       integer().nullable().references(Categories, #id, onDelete: KeyAction.setNull)();
   TextColumn get hue => textEnum<Hue>()();
   TextColumn get startDay => text().map(dayConverter)();
   TextColumn get nextDue => text().map(dayConverter)();
+  TextColumn get untilDay => text().map(dayConverter).nullable()();
   IntColumn get reminderDays => integer().nullable()();
   BoolColumn get paused => boolean()();
   IntColumn get accountId =>
@@ -308,6 +315,40 @@ class LedgerEntries extends Table with _Id {
   ];
 }
 
+/// What an entry spent on other things than its own category. The rest of the
+/// amount stays there.
+@TableIndex(name: 'entry_parts_entry', columns: {#entryId})
+@UseRowClass(EntryPart)
+class EntryParts extends Table with _Id {
+  IntColumn get entryId =>
+      integer().references(LedgerEntries, #id, onDelete: KeyAction.cascade)();
+  IntColumn get categoryId =>
+      integer().nullable().references(Categories, #id, onDelete: KeyAction.setNull)();
+  IntColumn get amount => integer()();
+}
+
+/// Pictures of receipts, kept like those of notes.
+@TableIndex(name: 'entry_photos_entry', columns: {#entryId})
+@UseRowClass(EntryPhoto)
+class EntryPhotos extends Table with _Id {
+  IntColumn get entryId =>
+      integer().references(LedgerEntries, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get content => blob()();
+  IntColumn get width => integer()();
+  IntColumn get height => integer()();
+  IntColumn get sortOrder => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Payments from the bank whose text contains [words] belong to a category.
+@UseRowClass(CategoryRule)
+class CategoryRules extends Table with _Id {
+  TextColumn get words => text().customConstraint('NOT NULL UNIQUE COLLATE NOCASE')();
+  IntColumn get categoryId =>
+      integer().references(Categories, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 @UseRowClass(Budget)
 class Budgets extends Table with _Id {
   IntColumn get categoryId =>
@@ -329,6 +370,8 @@ class CalendarEvents extends Table with _Id {
   IntColumn get endMinutes => integer().nullable()();
   TextColumn get hue => textEnum<Hue>()();
   IntColumn get reminderOffset => integer().nullable()();
+  TextColumn get extraReminders =>
+      text().map(const OffsetsConverter()).withDefault(const Constant(''))();
   TextColumn get recurrence => text().map(const RecurrenceConverter()).nullable()();
   TextColumn get untilDay => text().map(dayConverter).nullable()();
   TextColumn get skippedDays => text().nullable().map(const DaySetConverter())();
@@ -393,6 +436,29 @@ class JournalAnswers extends Table with _Id {
   ];
 }
 
+/// Questions the user has added to the journal.
+@UseRowClass(JournalQuestion)
+class JournalQuestions extends Table with _Id {
+  TextColumn get question => text()();
+  IntColumn get sortOrder => integer()();
+  DateTimeColumn get archivedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+@UseRowClass(OwnAnswer)
+class OwnAnswers extends Table with _Id {
+  IntColumn get entryId =>
+      integer().references(JournalEntries, #id, onDelete: KeyAction.cascade)();
+  IntColumn get questionId =>
+      integer().references(JournalQuestions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get answer => text()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {entryId, questionId},
+  ];
+}
+
 @UseRowClass(WeeklyReview)
 class WeeklyReviews extends Table with _Id {
   TextColumn get weekStart => text().map(dayConverter).unique()();
@@ -430,7 +496,7 @@ class AchievementUnlocks extends Table {
 
 /// Deleted things with everything that belonged to them, until they are
 /// restored or removed for good.
-@UseRowClass(TrashItem)
+@DataClassName('TrashRow')
 class TrashItems extends Table with _Id {
   TextColumn get kind => textEnum<TrashKind>()();
   TextColumn get title => text()();
@@ -458,6 +524,16 @@ class SampleMarks extends Table {
 
   @override
   Set<Column> get primaryKey => {source, rowId};
+}
+
+/// What only concerns this phone, such as the notices it has already shown. It
+/// is never part of a backup.
+class DeviceRows extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
 }
 
 class SettingRows extends Table {

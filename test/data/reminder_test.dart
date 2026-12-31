@@ -7,14 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/app/home_widget.dart';
 import 'package:vaelo/app/reminder_actions.dart';
-import 'package:vaelo/core/database/app_database.dart' show SettingRowsCompanion;
+import 'package:vaelo/app/widget_content.dart';
+import 'package:vaelo/core/database/app_database.dart' show DeviceRowsCompanion;
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 import 'package:vaelo/core/l10n/formats.dart';
+import 'package:vaelo/core/notifications/notification_id.dart';
 import 'package:vaelo/core/notifications/reminder_planner.dart';
 import 'package:vaelo/core/notifications/reminder_sync.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/system/focus_alarm.dart';
+import 'package:vaelo/features/achievements/domain/achievement.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/focus/domain/focus.dart';
@@ -23,7 +27,6 @@ import 'package:vaelo/features/goals/domain/goal.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/journal/domain/journal.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 
 import '../support/fake_gateway.dart';
@@ -34,12 +37,14 @@ void main() {
   final formats = Formats(l10n: english, currency: 'USD', use24Hour: true);
 
   /// Without the reminder to back up, which is always there.
-  const quiet = AppSettings(onboarded: true, mutedTopics: {ReminderTopic.backup});
+  final quiet = AppSettings().having(Setting.onboarded, true).having(Setting.mutedTopics, {
+    ReminderTopic.backup,
+  });
 
-  Future<List<PlannedReminder>> plan(TestVault v, [AppSettings settings = quiet]) async =>
+  Future<List<PlannedReminder>> plan(TestVault v, [AppSettings? settings]) async =>
       ReminderPlanner(
         now: v.now,
-        settings: settings,
+        settings: settings ?? quiet,
         formats: formats,
       ).plan(await v.snapshot());
 
@@ -66,10 +71,9 @@ void main() {
       expect(habits.last.day, v.today.addDays(59));
       final journal = await plan(
         v,
-        const AppSettings(
-          mutedTopics: {ReminderTopic.backup, ReminderTopic.habits},
-          journalMinutes: 1260,
-        ),
+        AppSettings()
+            .having(Setting.mutedTopics, {ReminderTopic.backup, ReminderTopic.habits})
+            .having(Setting.journalMinutes, 1260),
       );
       expect(journal, hasLength(60));
       expect(journal.map((r) => r.id).toSet(), hasLength(60));
@@ -92,7 +96,7 @@ void main() {
       final reminders = await plan(v);
       expect(reminders, hasLength(10));
       expect(reminders.map((r) => r.id).toSet(), hasLength(10));
-      expect(reminders.every((r) => ReminderPlanner.owns(r.id)), isTrue);
+      expect(reminders.every((r) => NotificationId.isPlanned(r.id)), isTrue);
       final due = v.today.addDays(3).at(600);
       expect(
         reminders
@@ -108,7 +112,7 @@ void main() {
       final v = TestVault();
       await habit(v);
       await task(v, 'See the doctor');
-      final reminders = await plan(v, quiet.copyWith(hideTitles: true));
+      final reminders = await plan(v, quiet.having(Setting.hideTitles, true));
       expect(reminders, isNotEmpty);
       for (final reminder in reminders) {
         final said = reminder.title + reminder.body;
@@ -125,11 +129,10 @@ void main() {
       expect((await plan(v)).first.day, v.today.addDays(10));
 
       await v.journal.save(JournalDraft(day: v.today, highlight: 'Sun'));
-      final settings = quiet.copyWith(
-        journalMinutes: () => 1260,
-        reviewMinutes: () => 1080,
-        mutedTopics: {ReminderTopic.backup, ReminderTopic.habits},
-      );
+      final settings = quiet
+          .having(Setting.journalMinutes, 1260)
+          .having(Setting.reviewMinutes, 1080)
+          .having(Setting.mutedTopics, {ReminderTopic.backup, ReminderTopic.habits});
       final rest = await plan(v, settings);
       expect(rest.first.topic, ReminderTopic.journal);
       expect(rest.first.when, v.today.addDays(1).at(1260));
@@ -158,12 +161,15 @@ void main() {
 
     test('asks for a backup a month after the last one', () async {
       final v = TestVault();
-      expect(await plan(v, const AppSettings()), isEmpty, reason: 'nothing to lose yet');
+      expect(await plan(v, AppSettings()), isEmpty, reason: 'nothing to lose yet');
       await v.tasks.setDone(await v.tasks.save(const TaskDraft(title: 'A')), done: true);
-      final first = (await plan(v, const AppSettings())).single;
+      final first = (await plan(v, AppSettings())).single;
       expect(first.day ?? Day.of(first.when), v.today.addDays(30));
       expect(first.body, english.notifyBackupNever);
-      final later = await plan(v, AppSettings(lastBackup: v.today.addDays(-40)));
+      final later = await plan(
+        v,
+        AppSettings().having(Setting.lastBackup, v.today.addDays(-40)),
+      );
       expect(Day.of(later.single.when), v.today.addDays(20));
     });
 
@@ -331,7 +337,7 @@ void main() {
     });
 
     test('begins the next phase by itself while the app is closed', () async {
-      await v.settings.save(quiet.copyWith(focusPlan: const FocusPlan(autoStart: true)));
+      await v.settings.save(quiet.having(Setting.focusPlan, const FocusPlan(autoStart: true)));
       final app = await open();
       await app.read(focusControllerProvider).start();
       final alarm = File('${folder.path}/${FocusAlarm.fileName}');
@@ -371,8 +377,8 @@ void main() {
       final old = await v.tasks.save(const TaskDraft(title: 'Old'));
       await v.tasks.delete(old);
       await v.db
-          .into(v.db.settingRows)
-          .insert(SettingRowsCompanion.insert(key: 'budgetNotice:all:2026-02-01', value: '1'));
+          .into(v.db.deviceRows)
+          .insert(DeviceRowsCompanion.insert(key: 'budgetNotice:all:2026-02-01', value: '1'));
       v.now = v.now.add(const Duration(days: 40));
       await habit(v);
       await answerAlone(ReminderAction.upkeep, null, v.db, overrides: around().cast());
@@ -384,7 +390,7 @@ void main() {
       expect(gateway.scheduled, isNotEmpty);
       expect(File('${folder.path}/${HomeWidget.fileName}').existsSync(), isFalse);
       final notes = [
-        for (final row in await v.db.select(v.db.settingRows).get())
+        for (final row in await v.db.select(v.db.deviceRows).get())
           if (row.key.startsWith('budgetNotice:')) row.key,
       ];
       expect(notes, ['budgetNotice:all:2026-04-01'], reason: 'old ones are gone');
@@ -500,7 +506,10 @@ void main() {
     );
     expect(all.last.route, '/goals/$id');
     expect(all.map((r) => r.id).toSet(), hasLength(4));
-    final muted = quiet.copyWith(mutedTopics: {ReminderTopic.backup, ReminderTopic.goals});
+    final muted = quiet.having(Setting.mutedTopics, {
+      ReminderTopic.backup,
+      ReminderTopic.goals,
+    });
     expect(await plan(v, muted), isEmpty);
 
     final planner = ReminderPlanner(now: v.now, settings: quiet, formats: formats);
@@ -511,7 +520,7 @@ void main() {
 
   test('the morning tells what the day holds', () async {
     final v = TestVault();
-    final settings = quiet.copyWith(summaryMinutes: () => 480);
+    final settings = quiet.having(Setting.summaryMinutes, 480);
     expect(await plan(v, settings), isEmpty, reason: 'an empty day needs no words');
     for (var i = 1; i <= 7; i++) {
       await v.tasks.save(TaskDraft(title: 'Task $i', dueDay: v.today.addDays(1)));
@@ -522,14 +531,24 @@ void main() {
       first.body,
       'Task 7  ·  Task 6  ·  Task 5  ·  Task 4  ·  Task 3  ·  ${english.reviewMore(2)}',
     );
-    final hidden = (await plan(v, settings.copyWith(hideTitles: true))).first;
+    final hidden = (await plan(v, settings.having(Setting.hideTitles, true))).first;
     expect(hidden.body, english.widgetOpenCount(7), reason: 'names stay inside');
+  });
+
+  test('reminders have no buttons if the lock should not be passed by', () async {
+    final v = TestVault();
+    await task(v, 'Call Mum');
+    final wish = quiet.having(Setting.hideButtons, true);
+    expect((await plan(v, wish)).single.doneLabel, isNotNull, reason: 'there is no lock');
+    final reminder = (await plan(v, wish.having(Setting.appLock, true))).single;
+    expect((reminder.doneLabel, reminder.snoozeLabel), (null, null));
+    expect(reminder.route, startsWith('/tasks/'));
   });
 
   test('a reminder comes back after the chosen time', () async {
     final v = TestVault();
     await task(v, 'Call Mum');
-    final settings = quiet.copyWith(snoozeMinutes: 15);
+    final settings = quiet.having(Setting.snoozeMinutes, 15);
     final reminder = (await plan(v, settings)).single;
     expect(reminder.snoozeLabel, english.notifyActionSnooze(formats.duration(15)));
     final again = ReminderPlanner(
@@ -541,21 +560,31 @@ void main() {
   });
 
   group('the home screen widget', () {
-    Future<Map<String, dynamic>> describe(TestVault v, {bool hidden = false}) async =>
+    Future<Map<String, dynamic>> describe(TestVault v, [AppSettings? settings]) async =>
         jsonDecode(
           jsonEncode(
-            HomeWidget.describe(
+            WidgetContent(
               await v.snapshot(),
+              categories: {
+                for (final category in await v.categories.watchAll().first)
+                  category.id: category,
+              },
               now: v.now,
               formats: formats,
-              hidden: hidden,
-            ),
+              settings: settings ?? AppSettings(),
+            ).toJson(),
           ),
         ) as Map<String, dynamic>;
 
+    Future<Map<String, dynamic>> part(TestVault v, String name, {int offset = 0}) async =>
+        (((await describe(v))['days'] as Map)[v.today.addDays(offset).iso] as Map)[name]
+            as Map<String, dynamic>;
+
     test('shows the open things of a week', () async {
       final v = TestVault();
-      await v.tasks.save(TaskDraft(title: 'Call Mum', dueDay: v.today, dueMinutes: 1080));
+      final call = await v.tasks.save(
+        TaskDraft(title: 'Call Mum', dueDay: v.today, dueMinutes: 1080),
+      );
       await v.tasks.setDone(
         await v.tasks.save(TaskDraft(title: 'Shop', dueDay: v.today)),
         done: true,
@@ -566,9 +595,17 @@ void main() {
         'title': formats.weekdayDate(v.today),
         'count': '1/2',
         'items': [
-          {'time': '18:00', 'title': 'Call Mum', 'tap': isNotEmpty, 'last': true},
+          {
+            'time': '18:00',
+            'title': 'Call Mum',
+            'route': '/tasks/$call',
+            'tap': isNotEmpty,
+            'last': true,
+          },
         ],
         'habits': {'title': english.navHabits, 'message': english.widgetFree},
+        'events': {'title': english.moduleCalendar, 'message': english.widgetFree},
+        'budget': {'title': english.financeBudgets, 'message': english.financeBudgetsEmpty},
       });
       final [late] = (days[v.today.addDays(1).iso] as Map)['items'] as List;
       expect(late, containsPair('late', true), reason: 'it is still open the day after');
@@ -608,7 +645,11 @@ void main() {
       expect(habits['count'], '1/2');
       final [open, done] = habits['items'] as List<dynamic>;
       expect(open, containsPair('title', 'Read  0/8'));
-      expect(done, {'title': 'Read', 'done': true}, reason: 'those that are done stay');
+      expect(done, {
+        'title': 'Read',
+        'route': '/habits/$read',
+        'done': true,
+      }, reason: 'those that are done stay');
       expect(jsonEncode(habits), isNot(contains('Call Mum')));
     });
 
@@ -642,12 +683,90 @@ void main() {
       expect(file.existsSync(), isTrue);
     });
 
-    test('names nothing while the app is locked', () async {
+    test('names nothing while the app is locked or hides its titles', () async {
       final v = TestVault();
       await v.tasks.save(TaskDraft(title: 'Secret', dueDay: v.today));
-      final content = jsonEncode(await describe(v, hidden: true));
-      expect(content, isNot(contains('Secret')));
-      expect(content, contains(english.widgetOpenCount(1)));
+      await v.events.save(
+        EventDraft(title: 'Secret', startDay: v.today, endDay: v.today, hue: Hue.sky),
+      );
+      await v.finance.setBudget(categoryId: null, amount: 777000);
+      expect(jsonEncode(await describe(v)), allOf(contains('Secret'), contains('777')));
+      for (final setting in [Setting.appLock, Setting.hideTitles]) {
+        final content = jsonEncode(await describe(v, AppSettings().having(setting, true)));
+        expect(content, isNot(anyOf(contains('Secret'), contains('777'))));
+        expect(content, contains(english.widgetOpenCount(2)));
+        expect(content, contains(english.notifyHidden));
+      }
+    });
+
+    test('lists what comes next in the calendar', () async {
+      final v = TestVault();
+      Future<void> event(String title, int from, {int? until, int? at}) => v.events.save(
+        EventDraft(
+          title: title,
+          startDay: v.today.addDays(from),
+          endDay: v.today.addDays(until ?? from),
+          startMinutes: at,
+          endMinutes: at == null ? null : at + 30,
+          hue: Hue.sky,
+        ),
+      );
+      await event('Dentist', 1, at: 570);
+      await event('Trip', -1, until: 2);
+      await event('Dinner', 0, at: 1200);
+      final now = (await part(v, 'events'))['items'] as List;
+      expect(now.map((i) => ((i as Map)['time'], i['title'])), [
+        (english.dayToday, 'Trip'),
+        ('20:00', 'Dinner'),
+        ('${english.dayTomorrow} 09:30', 'Dentist'),
+      ]);
+      expect((now.last as Map)['route'], '/calendar?day=${v.today.addDays(1).iso}');
+      final later = (await part(v, 'events', offset: 1))['items'] as List;
+      expect(later.map((i) => ((i as Map)['time'], i['title'])), [
+        (english.dayToday, 'Trip'),
+        ('09:30', 'Dentist'),
+      ]);
+    });
+
+    test('tells how much of a budget is left', () async {
+      final v = TestVault();
+      await v.finance.setBudget(categoryId: null, amount: 100000);
+      await v.finance.saveEntry(
+        LedgerDraft(kind: EntryKind.expense, amount: 65000, day: v.today),
+      );
+      final [calm] = (await part(v, 'budget'))['items'] as List;
+      expect(calm, {
+        'title': english.financeOverallBudget,
+        'time': english.financeBudgetLeft(formats.money(35000)),
+        'used': 65,
+        'route': '/finance/budgets',
+      });
+      await v.finance.saveEntry(
+        LedgerDraft(kind: EntryKind.expense, amount: 50000, day: v.today),
+      );
+      final [over] = (await part(v, 'budget'))['items'] as List;
+      expect(over, containsPair('time', english.financeBudgetOver(formats.money(15000))));
+      expect(over, allOf(containsPair('used', 100), containsPair('late', true)));
+    });
+
+    test('wears the colors of the app', () async {
+      final v = TestVault();
+      Future<(Map<String, dynamic>, Map<String, dynamic>)> look(AppSettings settings) async {
+        final {'light': Map<String, dynamic> light, 'dark': Map<String, dynamic> dark} =
+            (await describe(v, settings))['look'] as Map<String, dynamic>;
+        return (light, dark);
+      }
+
+      final usual = AppSettings();
+      final (light, dark) = await look(usual);
+      expect(light['surface'], isNot(dark['surface']), reason: 'as the phone is');
+      final (day, night) = await look(usual.having(Setting.theme, ThemeChoice.dark));
+      expect(day, night, reason: 'the app is always dark');
+      expect(day, dark);
+      final (_, black) = await look(usual.having(Setting.pureBlack, true));
+      expect(black['surface'], 0xFF000000);
+      final (green, _) = await look(usual.having(Setting.aura, Aura.values.last));
+      expect(green['accent'], isNot(light['accent']));
     });
   });
 }

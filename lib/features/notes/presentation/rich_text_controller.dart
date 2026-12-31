@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../../core/domain/hue.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/clock.dart';
+import '../domain/note_links.dart';
 import '../domain/rich_document.dart';
 
 const _bullet = '• ';
@@ -69,6 +70,17 @@ class RichTextController extends TextEditingController {
     // Nothing else tells about formatting that has changed on its own.
     notifyListeners();
   }
+
+  /// Goes on with [other] in place of what is here now.
+  void show(RichDocument other) => _asOneStep(() {
+    document.restore(other.text, other.masks);
+    _typing = null;
+    super.value = TextEditingValue(
+      text: other.text,
+      selection: TextSelection.collapsed(offset: other.text.length),
+    );
+    notifyListeners();
+  });
 
   /// Makes everything that [change] does one step.
   void _asOneStep(VoidCallback change) {
@@ -210,15 +222,26 @@ class RichTextController extends TextEditingController {
     final open = withComposing && value.isComposingRangeValid
         ? value.composing
         : TextRange.empty;
+    final links = _links;
+    final cuts = [
+      open.start,
+      open.end,
+      for (final link in links) ...[link.start, link.end],
+    ];
+    final linkColor = context.colors.accent;
     return TextSpan(
       style: style,
       children: [
         for (final run in document.runs)
-          for (final part in _splitAt(run.start, run.end, open))
+          for (final part in _splitAt(run.start, run.end, cuts))
             TextSpan(
               text: document.text.substring(part.start, part.end),
               style: _partStyle(
-                markStyle(context, run.mask),
+                links.any((link) => part.start >= link.start && part.end <= link.end)
+                    ? (markStyle(context, run.mask) ?? const TextStyle()).copyWith(
+                        color: linkColor,
+                      )
+                    : markStyle(context, run.mask),
                 composing: part.start >= open.start && part.end <= open.end,
               ),
             ),
@@ -226,11 +249,26 @@ class RichTextController extends TextEditingController {
     );
   }
 
-  static List<TextRange> _splitAt(int start, int end, TextRange open) {
+  /// Looking for them takes longer than drawing, and is needed only once for
+  /// each text.
+  List<TextLink> get _links {
+    if (!identical(_linkedText, document.text)) {
+      _linkedText = document.text;
+      _foundLinks = linksIn(document.text);
+    }
+    return _foundLinks;
+  }
+
+  String? _linkedText;
+  List<TextLink> _foundLinks = const [];
+
+  static List<TextRange> _splitAt(int start, int end, List<int> places) {
     final cuts = [
       start,
-      for (final cut in [open.start, open.end])
-        if (cut > start && cut < end) cut,
+      ...{
+        for (final cut in places)
+          if (cut > start && cut < end) cut,
+      }.toList()..sort(),
       end,
     ];
     return [for (var i = 1; i < cuts.length; i++) TextRange(start: cuts[i - 1], end: cuts[i])];

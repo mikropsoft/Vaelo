@@ -37,7 +37,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Takes text that other apps share and passes it on to the app. -->
+        <!-- Takes texts, photos and files from other apps and passes them on. -->
         <activity
             android:name=".ShareActivity"
             android:excludeFromRecents="true"
@@ -48,6 +48,45 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="text/calendar" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <!-- Calendars, bank statements and backups in the files app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="text/calendar" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/ofx" />
+                <data android:mimeType="application/x-ofx" />
+                <data android:mimeType="application/vnd.intu.qfx" />
+                <data android:mimeType="application/qif" />
+                <data android:mimeType="application/x-qif" />
+            </intent-filter>
+            <!-- Android has no type of its own for these, only their name. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:host="*"
+                    android:mimeType="application/octet-stream"
+                    android:scheme="content" />
+                <data android:pathPattern=".*\\.vaelo" />
+                <data android:pathPattern=".*\\..*\\.vaelo" />
+                <data android:pathPattern=".*\\.ofx" />
+                <data android:pathPattern=".*\\.qif" />
+                <data android:pathPattern=".*\\.sta" />
             </intent-filter>
         </activity>
 
@@ -76,6 +115,28 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/habits_widget" />
+        </receiver>
+        <receiver
+            android:name=".EventsWidget"
+            android:exported="false"
+            android:label="@string/widget_events">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/events_widget" />
+        </receiver>
+        <receiver
+            android:name=".BudgetWidget"
+            android:exported="false"
+            android:label="@string/widget_budget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/budget_widget" />
         </receiver>
         <receiver
             android:name=".QuickAddWidget"

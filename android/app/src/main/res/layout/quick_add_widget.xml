@@ -1,35 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
-    android:clipToOutline="true"
-    android:gravity="center"
-    android:orientation="horizontal"
-    android:padding="6dp">
+    android:layout_height="match_parent">
 
+    <!-- An image, as its color follows the choice in the app. -->
     <ImageView
-        android:id="@+id/quick_task"
-        style="@style/WidgetButton"
+        android:id="@+id/widget_surface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:contentDescription="@null"
-        android:src="@drawable/shortcut_task" />
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_background" />
 
-    <ImageView
-        android:id="@+id/quick_note"
-        style="@style/WidgetButton"
-        android:contentDescription="@null"
-        android:src="@drawable/shortcut_note" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="6dp">
 
-    <ImageView
-        android:id="@+id/quick_expense"
-        style="@style/WidgetButton"
-        android:contentDescription="@null"
-        android:src="@drawable/shortcut_expense" />
+        <ImageView
+            android:id="@+id/quick_task"
+            style="@style/WidgetButton"
+            android:contentDescription="@null"
+            android:src="@drawable/shortcut_task" />
 
-    <ImageView
-        android:id="@+id/quick_focus"
-        style="@style/WidgetButton"
-        android:contentDescription="@null"
-        android:src="@drawable/shortcut_focus" />
-</LinearLayout>
+        <ImageView
+            android:id="@+id/quick_note"
+            style="@style/WidgetButton"
+            android:contentDescription="@null"
+            android:src="@drawable/shortcut_note" />
+
+        <ImageView
+            android:id="@+id/quick_expense"
+            style="@style/WidgetButton"
+            android:contentDescription="@null"
+            android:src="@drawable/shortcut_expense" />
+
+        <ImageView
+            android:id="@+id/quick_focus"
+            style="@style/WidgetButton"
+            android:contentDescription="@null"
+            android:src="@drawable/shortcut_focus" />
+    </LinearLayout>
+</FrameLayout>

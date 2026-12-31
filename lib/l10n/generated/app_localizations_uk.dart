@@ -73,6 +73,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get commonOff => 'Вимкнено';
 
   @override
+  String get commonOn => 'Увімкнено';
+
+  @override
   String get commonDecrease => 'Зменшити';
 
   @override
@@ -136,6 +139,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Ще не збережено. Vaelo продовжує спроби.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count тексту, які не вдалося зберегти, тепер стали нотатками.',
+      many: '$count текстів, які не вдалося зберегти, тепер стали нотатками.',
+      few: '$count тексти, які не вдалося зберегти, тепер стали нотатками.',
+      one: 'Текст, який не вдалося зберегти, тепер став нотаткою.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +444,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get reminderField => 'Нагадування';
 
   @override
+  String get reminderAdd => 'Додати час';
+
+  @override
   String get reminderNone => 'Без нагадування';
 
   @override
@@ -497,6 +516,49 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Прибрати мітку $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Міток ще немає';
+
+  @override
+  String get tagsEmptyMessage => 'Тут збираються мітки, які ви даєте завданням і нотаткам.';
+
+  @override
+  String get tagsPageDetail => 'Перейменувати, об’єднати або прибрати';
+
+  @override
+  String get tagsEdit => 'Змінити мітку';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Об’єднати з #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Усе з міткою #$tag отримає замість неї #$name.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Прибрати #$name звідусіль?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Самі завдання й нотатки залишаться.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count завдання',
+      many: '$count завдань',
+      few: '$count завдання',
+      one: '$count завдання',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -681,12 +743,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Пишіть день на зразок «завтра», час на зразок $time, #слово для мітки або !, !! і !!! для пріоритету';
+    return 'Напишіть день, як-от «завтра», повтор, як-от «щопонеділка», час, як-от $time, #слово як мітку або !, !! і !!! як пріоритет';
   }
 
   @override
   String get tasksQuickDays =>
       'кожен, кожний, кожну, кожної, кожного, минулий, минулу, наступний, наступну, чорна, чорну, на |  | сьогодні | завтра | післязавтра | понеділок, у понеділок, в понеділок | вівторок, у вівторок, в вівторок | середа, у середу, в середу | четвер, у четвер, в четвер | п\'ятниця, у п\'ятницю, в п\'ятницю | субота, у суботу, в суботу | неділя, у неділю, в неділю';
+
+  @override
+  String get tasksQuickRepeats =>
+      'щодня, кожного дня, кожен день | щотижня, кожного тижня, кожен тиждень | щомісяця, кожного місяця, кожен місяць | щороку, кожного року, кожен рік | кожного робочого дня, у будні, по буднях | щопонеділка, кожного понеділка, кожен понеділок | щовівторка, кожного вівторка, кожен вівторок | щосереди, кожної середи, кожну середу | щочетверга, кожного четверга, кожен четвер | щоп’ятниці, щопʼятниці, щоп\'ятниці, кожної п’ятниці, кожну п’ятницю | щосуботи, кожної суботи, кожну суботу | щонеділі, кожної неділі, кожну неділю | кожні # дні, кожні # днів | кожні # тижні, кожні # тижнів | кожні # місяці, кожні # місяців';
 
   @override
   String tasksQuickAdded(String day) {
@@ -983,6 +1049,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Прострочених завдань немає.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Кожне завдання має дату';
+
+  @override
+  String get tasksEmptyUndatedMessage => 'Ідеї та завдання на колись чекають тут без дати.';
+
+  @override
   String get tasksEmptyAllTitle => 'Почніть з одного завдання';
 
   @override
@@ -1021,6 +1093,45 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Скинути фільтри';
+
+  @override
+  String filterRemove(String name) {
+    return 'Прибрати фільтр: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Збережені фільтри';
+
+  @override
+  String get tasksFilterName => 'Зберегти фільтр як…';
+
+  @override
+  String get tasksChange => 'Змінити';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Змінено $count завдання',
+      many: 'Змінено $count завдань',
+      few: 'Змінено $count завдання',
+      one: 'Змінено $count завдання',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Оцінка часу';
+
+  @override
+  String get tasksNoPlanned => 'Без оцінки';
+
+  @override
+  String get tasksSwipePostpone => 'Відкласти';
+
+  @override
+  String get tasksSwipeMove => 'Вибрати інший день';
 
   @override
   String get tasksSort => 'Сортувати';
@@ -1629,6 +1740,69 @@ class AppLocalizationsUk extends AppLocalizations {
   String get notesItemRemove => 'Прибрати пункт';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Прибрати $count готового пункту',
+      many: 'Прибрати $count готових пунктів',
+      few: 'Прибрати $count готові пункти',
+      one: 'Прибрати $count готовий пункт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Прибрано $count пункту',
+      many: 'Прибрано $count пунктів',
+      few: 'Прибрано $count пункти',
+      one: 'Прибрано $count пункт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Переносити готове вниз';
+
+  @override
+  String get notesToChecklist => 'Перетворити на список';
+
+  @override
+  String get notesToText => 'Перетворити на текст';
+
+  @override
+  String get notesNowChecklist => 'Нотатка тепер список';
+
+  @override
+  String get notesNowText => 'Список тепер текст';
+
+  @override
+  String get notesMakeTask => 'Зробити завданням';
+
+  @override
+  String get notesMakeTasks => 'Зробити завдання з пунктів';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Додано $count завдання',
+      many: 'Додано $count завдань',
+      few: 'Додано $count завдання',
+      one: 'Додано $count завдання',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Немає відкритих пунктів';
+
+  @override
   String get notesUntitled => 'Без назви';
 
   @override
@@ -1716,8 +1890,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get notesPhotoRemoved => 'Фото видалено';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'У нотатці вміщується до $count фото';
+  String photosFull(String count) {
+    return 'Сюди вміщується не більше $count фото';
   }
 
   @override
@@ -1899,6 +2073,45 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Відокремити частину';
+
+  @override
+  String get entryPartAddDetail => 'Наприклад, мило серед продуктів';
+
+  @override
+  String get entryPartsTooMuch => 'Частини більші за загальну суму';
+
+  @override
+  String get entryReceipt => 'Чек';
+
+  @override
+  String get rulesTitle => 'Правила категорій';
+
+  @override
+  String get rulesIntro => 'Платежі з вашого банку з цими словами самі отримують категорію.';
+
+  @override
+  String get rulesNew => 'Нове правило';
+
+  @override
+  String get rulesWords => 'Слова в платежі';
+
+  @override
+  String get rulesWordsHint => 'Наприклад, назва магазину';
+
+  @override
+  String get rangeAny => 'За весь час';
+
+  @override
+  String get rangeOwn => 'Вибрати дні';
+
+  @override
+  String get rangeFirst => 'Перший день';
+
+  @override
+  String get rangeLast => 'Останній день';
+
+  @override
   String get accountsTitle => 'Рахунки';
 
   @override
@@ -2001,10 +2214,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get statementImport => 'Імпорт банківської виписки';
 
   @override
-  String get statementImportDetail => 'Додає платежі з файлу CSV вашого банку';
+  String get statementImportDetail =>
+      'Додає платежі з файлу вашого банку: CSV, OFX, QIF, CAMT або MT940';
 
   @override
-  String get statementEmpty => 'Платежів не знайдено. Виберіть файл CSV вашого банку.';
+  String get statementEmpty =>
+      'Платежів не знайдено. Виберіть файл CSV, OFX, QIF, CAMT або MT940 із вашого банку.';
 
   @override
   String get statementNothing => 'З цими стовпцями платежів немає';
@@ -2111,6 +2326,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get subsPaused => 'На паузі';
+
+  @override
+  String get subsOver => 'Завершено';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number із $total';
+  }
 
   @override
   String get subsEmptyTitle => 'Поки що нічого не продовжується';
@@ -2421,6 +2644,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Від $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Ритм';
 
   @override
@@ -2440,6 +2668,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Ціль на день';
+
+  @override
+  String get focusOpenEnded => 'Секундомір';
+
+  @override
+  String get focusOpenEndedDetail => 'Рахує час, доки ви не закінчите';
+
+  @override
+  String get focusPresets => 'Ваші ритми';
+
+  @override
+  String get focusPresetName => 'Зберегти ритм як…';
 
   @override
   String get focusAutoStart => 'Продовжувати автоматично';
@@ -2516,6 +2756,18 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Додати сеанс';
+
+  @override
+  String get focusSessionEdit => 'Змінити сеанс';
+
+  @override
+  String get focusSessionLength => 'Час фокусу';
+
+  @override
+  String get focusSessionAhead => 'Цей сеанс закінчився б у майбутньому';
 
   @override
   String get focusAverage => 'У середньому за активний день';
@@ -2604,6 +2856,36 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Три запитання';
+
+  @override
+  String get journalOwnQuestions => 'Ваші запитання';
+
+  @override
+  String get journalOwnIntro => 'Щоденник ставить їх щодня.';
+
+  @override
+  String get journalQuestionNew => 'Нове запитання';
+
+  @override
+  String get journalQuestionEdit => 'Змінити запитання';
+
+  @override
+  String get journalQuestionHint => 'Наприклад: Що мене розсмішило?';
+
+  @override
+  String get journalQuestionDrop => 'Більше не питати';
+
+  @override
+  String get journalQuestionsAside => 'Більше не ставляться';
+
+  @override
+  String get journalQuestionAgain => 'Питати знову';
+
+  @override
+  String get journalVaeloQuestions => 'Запитання від Vaelo';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Три щодня, завжди різні';
 
   @override
   String get journalAnswerHint => 'Ваша відповідь';
@@ -3211,6 +3493,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get timelineNoteWritten => 'Написано нотатку';
 
   @override
+  String get timelineEvent => 'Подія';
+
+  @override
+  String get timelineReview => 'Погляд на минулий тиждень';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Отримано $amount';
   }
@@ -3549,6 +3837,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get shareTitle => 'Що з цього зробити?';
 
   @override
+  String get shareUnknown => 'Vaelo не може відкрити цей файл.';
+
+  @override
   String get spark1 => 'Одна закінчена справа краща за п\'ять початих.';
 
   @override
@@ -3695,17 +3986,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count миті',
-      many: '$count митей',
-      few: '$count миті',
-      one: '$count мить',
-      zero: 'Поки що порожньо',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Від $date';
   }
 
   @override
@@ -3808,6 +4090,12 @@ class AppLocalizationsUk extends AppLocalizations {
       'Дуга на екрані Сьогодні йде від першого часу до другого.';
 
   @override
+  String get settingsSwipeRight => 'Змахування завдання праворуч';
+
+  @override
+  String get settingsSwipeLeft => 'Змахування завдання ліворуч';
+
+  @override
   String get settingsDayStart => 'Мій день починається о';
 
   @override
@@ -3827,6 +4115,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsLockAfter => 'Блокувати через';
 
   @override
+  String get settingsHideButtons => 'Нагадування без кнопок';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Не відкривши застосунок, ніхто не зможе нічого позначити чи відкласти.';
+
+  @override
   String get settingsLockAtOnce => 'Одразу';
 
   @override
@@ -3837,11 +4132,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Там показується порожня картка. В Android 12 і старіших це забороняє й знімки екрана.';
 
   @override
-  String get settingsHideTitles => 'Ховати назви в нагадуваннях';
+  String get settingsHideTitles => 'Приховувати назви в нагадуваннях і віджетах';
 
   @override
-  String get settingsHideTitlesDetail =>
-      'Сповіщення кажуть лише, що щось пора зробити, але не що.';
+  String get settingsHideTitlesDetail => 'Вони кажуть лише, що щось чекає, але не що саме.';
 
   @override
   String get settingsPromise => 'Як захищено ваші дані';
@@ -3944,11 +4238,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dataRestoreDetail => 'Замінює те, що є на цьому пристрої';
 
   @override
+  String get dataRestoreParts => 'Що повернути?';
+
+  @override
   String get dataRestoreTitle => 'Відновити цю копію?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Копія від $date ($rows). Усе, що зараз є у Vaelo, буде замінено.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Те, що є в копії від $date для цих розділів, замінить нинішній вміст: $parts. Усе інше залишиться як є.';
   }
 
   @override
@@ -4020,39 +4322,40 @@ class AppLocalizationsUk extends AppLocalizations {
   String get calendarFileExport => 'Експорт календаря';
 
   @override
-  String get calendarFileExportDetail => 'Файл для інших календарів (.ics)';
+  String get calendarFileExportDetail =>
+      'Події та відкриті завдання для інших календарів (.ics)';
 
   @override
   String get calendarFileImport => 'Імпорт календаря';
 
   @override
-  String get calendarFileImportDetail => 'Додає події з файлу .ics';
+  String get calendarFileImportDetail => 'Додає події та завдання з файлу .ics';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Додати $count події?',
-      many: 'Додати $count подій?',
-      few: 'Додати $count події?',
-      one: 'Додати $count подію?',
+      other: 'Додати $count запису?',
+      many: 'Додати $count записів?',
+      few: 'Додати $count записи?',
+      one: 'Додати $count запис?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Те, що вже є в календарі, залишиться як є.';
+  String get calendarFileMessage => 'Те, що вже є у Vaelo, залишиться як є.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count події вже є в календарі, їх буде пропущено.',
-      many: '$count подій уже є в календарі, їх буде пропущено.',
-      few: '$count події вже є в календарі, їх буде пропущено.',
-      one: '$count подія вже є в календарі, її буде пропущено.',
+      other: '$count запису вже є, їх буде пропущено.',
+      many: '$count записів уже є, їх буде пропущено.',
+      few: '$count записи вже є, їх буде пропущено.',
+      one: '$count запис уже є, його буде пропущено.',
     );
     return '$_temp0';
   }
@@ -4062,10 +4365,13 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count події повторюються так, як Vaelo не вміє. Буде додано лише перші дати.',
-      many: '$count подій повторюються так, як Vaelo не вміє. Буде додано лише перші дати.',
-      few: '$count події повторюються так, як Vaelo не вміє. Буде додано лише перші дати.',
-      one: '$count подія повторюється так, як Vaelo не вміє. Буде додано лише першу дату.',
+      other:
+          '$count запису повторюються так, як Vaelo не вміє. Буде додано лише їхні перші дати.',
+      many:
+          '$count записів повторюються так, як Vaelo не вміє. Буде додано лише їхні перші дати.',
+      few:
+          '$count записи повторюються так, як Vaelo не вміє. Буде додано лише їхні перші дати.',
+      one: '$count запис повторюється так, як Vaelo не вміє. Буде додано лише його першу дату.',
     );
     return '$_temp0';
   }
@@ -4075,16 +4381,16 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Додано $count події',
-      many: 'Додано $count подій',
-      few: 'Додано $count події',
-      one: 'Додано $count подію',
+      other: 'Додано $count запису',
+      many: 'Додано $count записів',
+      few: 'Додано $count записи',
+      one: 'Додано $count запис',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'У цьому файлі немає нових подій.';
+  String get calendarFileNone => 'У цьому файлі немає нічого нового.';
 
   @override
   String get calendarFileError => 'Цей файл не календар.';
@@ -4131,6 +4437,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Цей пароль не відкриває копію.';
+
+  @override
+  String get dataErrorTooLarge => 'Цей файл завеликий для Vaelo.';
 
   @override
   String get passwordField => 'Пароль';
@@ -4276,6 +4585,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get searchNothingMessage => 'Спробуйте інше або коротше слово.';
 
   @override
+  String get searchRecent => 'Недавні пошуки';
+
+  @override
+  String get searchForget => 'Очистити';
+
+  @override
   String get widgetAllDone => 'На сьогодні все готово';
 
   @override
@@ -4378,6 +4693,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get csvTarget => 'Ціль';
 
   @override
+  String get csvProgress => 'Поступ у відсотках';
+
+  @override
+  String get csvRating => 'Оцінка';
+
+  @override
+  String get csvText => 'Текст';
+
+  @override
   String get csvType => 'Тип';
 
   @override
@@ -4427,6 +4751,22 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Ліцензії відкритого коду';
+
+  @override
+  String get errorsTitle => 'Список помилок';
+
+  @override
+  String get errorsNote =>
+      'Цей список залишається у вашому телефоні. У ньому вказано лише місце в застосунку, де щось пішло не так, і немає нічого з того, що ви написали. Якщо ви повідомляєте про проблему, його можна зберегти й додати.';
+
+  @override
+  String get errorsEmptyTitle => 'Помилок немає';
+
+  @override
+  String get errorsEmptyMessage => 'Якщо щось піде не так, це буде записано тут.';
+
+  @override
+  String get errorsClear => 'Очистити список';
 
   @override
   String aboutLicensesCount(int count) {

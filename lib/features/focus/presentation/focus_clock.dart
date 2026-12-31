@@ -19,7 +19,7 @@ class FocusClock extends ConsumerStatefulWidget {
   const FocusClock({super.key, required this.active, required this.builder});
 
   final ActiveFocus active;
-  final Widget Function(BuildContext context, Duration remaining, double progress) builder;
+  final Widget Function(BuildContext context, Duration time, double progress) builder;
 
   @override
   ConsumerState<FocusClock> createState() => _FocusClockState();
@@ -57,7 +57,7 @@ class _FocusClockState extends ConsumerState<FocusClock> {
     final now = ref.read(clockProvider)();
     return widget.builder(
       context,
-      widget.active.remaining(now),
+      widget.active.shown(now),
       widget.active.progress(now).clamp(0, 1),
     );
   }

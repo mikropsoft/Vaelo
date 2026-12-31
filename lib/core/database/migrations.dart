@@ -17,12 +17,19 @@ const Map<int, MigrationStep> migrationSteps = {
   3: _databaseTo3,
   4: _databaseTo4,
   5: _databaseTo5,
+  6: _databaseTo6,
 };
 
 /// The same changes for rows that were written by an older version, in a
 /// backup or in the trash. New tables and columns that may be empty or have a
 /// default need nothing; everything else has to be filled in here.
-const Map<int, BackupStep> backupSteps = {2: _rowsTo2, 3: _rowsTo3, 4: _rowsTo4, 5: _rowsTo5};
+const Map<int, BackupStep> backupSteps = {
+  2: _rowsTo2,
+  3: _rowsTo3,
+  4: _rowsTo4,
+  5: _rowsTo5,
+  6: _rowsTo6,
+};
 
 Future<void> _databaseTo2(AppDatabase db, Migrator m) async {
   final schema = Schema2(database: db);
@@ -93,6 +100,38 @@ Future<void> _databaseTo5(AppDatabase db, Migrator m) async {
 }
 
 void _rowsTo5(TableRows tables) {}
+
+/// What only concerned one phone was kept among the settings.
+const _ofThisDevice = ['remindersRenewed', 'device24Hour', 'budgetNotice:%', 'budgetClose:%'];
+
+Future<void> _databaseTo6(AppDatabase db, Migrator m) async {
+  final schema = Schema6(database: db);
+  await m.addColumn(schema.goals, schema.goals.sortOrder);
+  await m.addColumn(schema.tasks, schema.tasks.plannedMinutes);
+  await m.addColumn(schema.habits, schema.habits.extraReminders);
+  await m.addColumn(schema.subscriptions, schema.subscriptions.interval);
+  await m.addColumn(schema.subscriptions, schema.subscriptions.untilDay);
+  await m.createTable(schema.entryParts);
+  await m.createIndex(schema.entryPartsEntry);
+  await m.createTable(schema.entryPhotos);
+  await m.createIndex(schema.entryPhotosEntry);
+  await m.createTable(schema.categoryRules);
+  await m.addColumn(schema.calendarEvents, schema.calendarEvents.extraReminders);
+  await m.createTable(schema.journalQuestions);
+  await m.createTable(schema.ownAnswers);
+  await m.createTable(schema.deviceRows);
+  final moved = _ofThisDevice.map((key) => "key LIKE '$key'").join(' OR ');
+  await db.customStatement(
+    'INSERT INTO device_rows SELECT key, value FROM setting_rows WHERE $moved',
+  );
+  await db.customStatement('DELETE FROM setting_rows WHERE $moved');
+}
+
+void _rowsTo6(TableRows tables) {
+  tables['setting_rows']?.removeWhere(
+    (row) => _ofThisDevice.any((key) => '${row['key']}'.startsWith(key.replaceAll('%', ''))),
+  );
+}
 
 /// Brings rows of an older schema up to date.
 void upgradeRows(TableRows tables, {required int from}) {

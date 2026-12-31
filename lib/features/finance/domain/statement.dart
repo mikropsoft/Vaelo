@@ -105,8 +105,8 @@ class Statement {
   }
 
   static bool looksLikeDate(String cell, [Map<String, int> months = const {}]) =>
-      _dateOf(cell, months, monthFirst: false) != null ||
-      _dateOf(cell, months, monthFirst: true) != null;
+      dateOf(cell, months: months, monthFirst: false) != null ||
+      dateOf(cell, months: months, monthFirst: true) != null;
 
   static final _yearFirst = RegExp(r'^(\d{4})[-./ ]?(\d{2})[-./ ]?(\d{2})(?:\D.*)?$');
   static final _yearLast = RegExp(r'^(\d{1,2})[-./ ](\d{1,2})[-./ ](\d{4}|\d{2})(?:[ ,T].*)?$');
@@ -115,7 +115,11 @@ class Statement {
     unicode: true,
   );
 
-  static Day? _dateOf(String cell, Map<String, int> months, {required bool monthFirst}) {
+  static Day? dateOf(
+    String cell, {
+    Map<String, int> months = const {},
+    bool monthFirst = false,
+  }) {
     final text = asciiDigits(cell.trim());
     int part(RegExpMatch match, int group) => int.parse(match[group]!);
     int fullYear(int year) => year < 100 ? 2000 + year : year;
@@ -206,7 +210,7 @@ class StatementPlan {
         texts,
         (i) => column(i).toSet().fold(0, (sum, cell) => sum + cell.length),
       ),
-      monthFirst: _monthFirst(column(dates.first), monthFirst),
+      monthFirst: readsMonthFirst(column(dates.first), usual: monthFirst),
       // A list of nothing but amounts above zero is one of things bought.
       flipped: amount == null,
     );
@@ -243,7 +247,8 @@ class StatementPlan {
 
   static final _shortDate = RegExp(r'^(\d{1,2})[-./ ](\d{1,2})[-./ ]\d');
 
-  static bool _monthFirst(List<String> dates, bool usual) {
+  /// Whether the [dates] begin with the month, or as [usual] if both would do.
+  static bool readsMonthFirst(List<String> dates, {required bool usual}) {
     for (final date in dates) {
       final match = _shortDate.firstMatch(asciiDigits(date));
       if (match == null) continue;
@@ -274,7 +279,7 @@ class StatementPlan {
   }) {
     final drafts = <LedgerDraft>[];
     for (final row in statement.rows) {
-      final date = Statement._dateOf(row[day], months, monthFirst: monthFirst);
+      final date = Statement.dateOf(row[day], months: months, monthFirst: monthFirst);
       if (date == null) continue;
       final received = switch (income) {
         final column? when !_isNothing(row[column]) => row[column],
@@ -291,7 +296,7 @@ class StatementPlan {
           kind: comesIn ? EntryKind.income : EntryKind.expense,
           amount: value,
           day: date,
-          description: _short(text.replaceAll(RegExp(r'\s+'), ' ')),
+          description: shortText(text.replaceAll(RegExp(r'\s+'), ' ')),
           accountId: accountId,
         ),
       );
@@ -299,13 +304,37 @@ class StatementPlan {
     return drafts;
   }
 
-  static String _short(String text) {
-    const most = 120;
-    if (text.length <= most) return text;
-    // Never through the middle of a letter that takes two units.
-    final end = text.codeUnitAt(most - 1) & 0xFC00 == 0xD800 ? most - 1 : most;
-    return text.substring(0, end).trimRight();
+  Map<String, dynamic> toJson() => {
+    'day': day,
+    'amount': amount,
+    'income': income,
+    'description': description,
+    'monthFirst': monthFirst,
+    'flipped': flipped,
+  };
+
+  /// Null if [json] is not about a table with so many [columns].
+  static StatementPlan? fromJson(Map<String, dynamic> json, {required int columns}) {
+    final plan = StatementPlan(
+      day: json['day'] as int,
+      amount: json['amount'] as int,
+      income: json['income'] as int?,
+      description: json['description'] as int?,
+      monthFirst: json['monthFirst'] as bool,
+      flipped: json['flipped'] as bool,
+    );
+    final used = [plan.day, plan.amount, ?plan.income, ?plan.description];
+    return used.every((column) => column >= 0 && column < columns) ? plan : null;
   }
+}
+
+/// The start of a description that is longer than an entry can hold.
+String shortText(String text) {
+  const most = 120;
+  if (text.length <= most) return text;
+  // Never through the middle of a letter that takes two units.
+  final end = text.codeUnitAt(most - 1) & 0xFC00 == 0xD800 ? most - 1 : most;
+  return text.substring(0, end).trimRight();
 }
 
 /// [found] without what is already there. Two equal payments on one day are
@@ -331,15 +360,23 @@ List<LedgerDraft> newPayments(List<LedgerDraft> found, Iterable<LedgerEntry> kno
   return fresh;
 }
 
-/// Learns from [known] which category payments of the same kind had.
+/// Knows which category a payment belongs to: from what the user has said, or
+/// else from what payments of the same kind had before.
 class CategoryGuess {
-  CategoryGuess(Iterable<LedgerEntry> known) {
+  CategoryGuess(Iterable<LedgerEntry> known, {Iterable<KindRule> rules = const []})
+    : _rules = [
+        for (final rule in rules)
+          if (searchKey(rule.words).trim() case final words when words.isNotEmpty)
+            (words: words, kind: rule.kind, categoryId: rule.categoryId),
+      ] {
     for (final entry in known.sortedBy<num>((e) => e.id)) {
+      if (entry.parts.isNotEmpty) continue;
       final key = _key(entry.kind, entry.description);
       if (entry.categoryId case final category? when key != null) _byText[key] = category;
     }
   }
 
+  final List<KindRule> _rules;
   final _byText = <(EntryKind, String), int>{};
 
   /// Banks add numbers of shops, cards and receipts to the name.
@@ -350,5 +387,14 @@ class CategoryGuess {
     return words.isEmpty ? null : (kind, words);
   }
 
-  int? of(EntryKind kind, String description) => _byText[_key(kind, description)];
+  int? of(EntryKind kind, String description) {
+    final text = searchKey(description);
+    for (final rule in _rules) {
+      if (rule.kind == kind && text.contains(rule.words)) return rule.categoryId;
+    }
+    return _byText[_key(kind, description)];
+  }
 }
+
+/// A [CategoryRule] and what kind of money its category is for.
+typedef KindRule = ({String words, EntryKind kind, int categoryId});

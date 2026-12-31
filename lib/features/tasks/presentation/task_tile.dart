@@ -11,10 +11,11 @@ import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../domain/task.dart';
+import '../domain/task_filters.dart';
 import 'task_actions.dart';
 import 'task_labels.dart';
 
-/// A task on its own pane. Swipe forward to complete, back to move it on.
+/// A task on its own pane. What a swipe to either side does is up to the user.
 class TaskTile extends ConsumerWidget {
   const TaskTile({
     super.key,
@@ -99,28 +100,41 @@ class TaskTile extends ConsumerWidget {
     );
 
     if (!swipe || task.isDone || onSelect != null) return tile;
+    final (forward, back) = ref.watch(
+      settingsProvider.select((s) => (s.swipeForward, s.swipeBack)),
+    );
+    final direction = switch ((forward, back)) {
+      (TaskSwipe.none, TaskSwipe.none) => null,
+      (_, TaskSwipe.none) => DismissDirection.startToEnd,
+      (TaskSwipe.none, _) => DismissDirection.endToStart,
+      _ => DismissDirection.horizontal,
+    };
+    if (direction == null) return tile;
+    Widget hint(TaskSwipe swipe, AlignmentDirectional alignment) => _SwipeHint(
+      look: swipeLook(
+        context,
+        swipe,
+        postponed: context.fmt.relative(task.postponed(today), today),
+      ),
+      alignment: alignment,
+    );
     return Dismissible(
       key: ValueKey('swipe-${task.id}'),
+      direction: direction,
       confirmDismiss: (direction) async {
-        if (direction == DismissDirection.startToEnd) {
-          await toggleTask(context, ref, task);
-        } else {
-          await postponeTask(context, ref, task);
-        }
+        final swipe = direction == DismissDirection.startToEnd ? forward : back;
+        await swipeTask(context, ref, item, swipe);
         return false;
       },
-      background: _SwipeHint(
-        icon: VIcon.check,
-        label: l10n.commonDone,
-        color: colors.success,
-        alignment: AlignmentDirectional.centerStart,
+      background: hint(
+        direction == DismissDirection.endToStart ? back : forward,
+        direction == DismissDirection.endToStart
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
       ),
-      secondaryBackground: _SwipeHint(
-        icon: VIcon.calendar,
-        label: context.fmt.relative(task.postponed(today), today),
-        color: colors.warning,
-        alignment: AlignmentDirectional.centerEnd,
-      ),
+      secondaryBackground: direction == DismissDirection.horizontal
+          ? hint(back, AlignmentDirectional.centerEnd)
+          : null,
       child: tile,
     );
   }
@@ -171,6 +185,8 @@ class _Meta extends ConsumerWidget {
       if (item.subtasks.isNotEmpty)
         _MetaPart(icon: VIcon.branch, text: '${item.subtasksDone}/${item.subtasks.length}'),
       if (task.recurrence != null) const _MetaPart(icon: VIcon.repeat),
+      if (task.plannedMinutes case final planned? when !task.isDone)
+        _MetaPart(icon: VIcon.focus, text: fmt.duration(planned)),
       if (category != null)
         _MetaPart(
           icon: VIcon.parse(category.icon),
@@ -223,22 +239,15 @@ class _MetaPart extends StatelessWidget {
 }
 
 class _SwipeHint extends StatelessWidget {
-  const _SwipeHint({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.alignment,
-  });
+  const _SwipeHint({required this.look, required this.alignment});
 
-  final VIcon icon;
-  final String label;
-  final Color color;
+  final ({VIcon icon, String label, Color color}) look;
   final AlignmentDirectional alignment;
 
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.18),
+      color: look.color.withValues(alpha: 0.18),
       borderRadius: BorderRadius.circular(22),
     ),
     padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -246,9 +255,9 @@ class _SwipeHint extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        VIconView(icon, color: color),
+        VIconView(look.icon, color: look.color),
         const SizedBox(width: 8),
-        Text(label, style: context.text.label.copyWith(color: color)),
+        Text(look.label, style: context.text.label.copyWith(color: look.color)),
       ],
     ),
   );

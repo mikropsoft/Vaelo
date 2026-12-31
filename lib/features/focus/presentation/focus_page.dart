@@ -15,17 +15,15 @@ import '../../../core/widgets/form.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
-import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/progress.dart';
 import '../../../core/widgets/states.dart';
-import '../../habits/domain/habit.dart';
 import '../../settings/domain/app_settings.dart';
-import '../../tasks/domain/task.dart';
 import '../domain/focus.dart';
 import 'focus_aim.dart';
 import 'focus_clock.dart';
 import 'focus_controller.dart';
 import 'focus_plan_sheet.dart';
+import 'focus_presets.dart';
 import 'session_tile.dart';
 
 class FocusPage extends ConsumerStatefulWidget {
@@ -49,24 +47,8 @@ class _FocusPageState extends ConsumerState<FocusPage> {
   }
 
   Future<void> _pickAim() async {
-    final l10n = context.l10n;
-    final tasks = ref.read(tasksProvider).value ?? const <TaskItem>[];
-    final habits = ref.read(habitsProvider).value ?? const <Habit>[];
-    final picked = await pickOption<FocusAim>(
-      context,
-      title: l10n.focusTaskPick,
-      selected: _aim,
-      options: [
-        PickOption(noFocusAim, l10n.focusTaskNone, icon: VIcon.focus),
-        for (final habit in habits)
-          if (!habit.isArchived)
-            PickOption((taskId: null, habitId: habit.id), habit.name, icon: VIcon.habits),
-        for (final item in tasks)
-          if (!item.task.isDone)
-            PickOption((taskId: item.id, habitId: null), item.task.title, icon: VIcon.tasks),
-      ],
-    );
-    if (picked?.value case final aim? when mounted) setState(() => _aim = aim);
+    final aim = await pickFocusAim(context, ref, _aim);
+    if (aim != null && mounted) setState(() => _aim = aim);
   }
 
   @override
@@ -161,7 +143,7 @@ class _FocusPageState extends ConsumerState<FocusPage> {
                     icon: VIcon.clock,
                     label: l10n.focusPlanTitle,
                     value: [
-                      fmt.duration(plan.focusMinutes),
+                      plan.openEnded ? l10n.focusOpenEnded : fmt.duration(plan.focusMinutes),
                       fmt.duration(plan.shortBreakMinutes),
                       '×${plan.rounds}',
                     ].join(' · '),
@@ -170,6 +152,10 @@ class _FocusPageState extends ConsumerState<FocusPage> {
                 ],
               ),
             ),
+          ),
+        if (active == null && finished == null)
+          const SliverToBoxAdapter(
+            child: Padding(padding: EdgeInsets.only(top: 8), child: FocusPresetRail()),
           ),
         PageBox(
           top: 14,
@@ -231,7 +217,7 @@ class _RunningCard extends ConsumerWidget {
       onTap: () => context.push('/focus/session'),
       child: FocusClock(
         active: active,
-        builder: (context, remaining, progress) => Row(
+        builder: (context, time, progress) => Row(
           children: [
             ProgressRing(value: progress, size: 76, stroke: 7),
             const SizedBox(width: 18),
@@ -244,7 +230,7 @@ class _RunningCard extends ConsumerWidget {
                     style: context.text.labelSoft,
                   ),
                   Text(
-                    context.fmt.countdown(remaining),
+                    context.fmt.countdown(time),
                     style: context.text.display.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),

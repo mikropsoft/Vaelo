@@ -73,6 +73,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get commonOff => 'Vypnuto';
 
   @override
+  String get commonOn => 'Zapnuto';
+
+  @override
   String get commonDecrease => 'Snížit';
 
   @override
@@ -136,6 +139,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Zatím neuloženo. Vaelo to zkouší dál.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count textů, které se neuložily, je teď v poznámkách.',
+      many: '$count textu, které se neuložily, je teď v poznámkách.',
+      few: '$count texty, které se neuložily, jsou teď poznámky.',
+      one: 'Text, který se neuložil, je teď poznámka.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +444,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get reminderField => 'Připomínka';
 
   @override
+  String get reminderAdd => 'Přidat čas';
+
+  @override
   String get reminderNone => 'Bez připomínky';
 
   @override
@@ -498,6 +517,49 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Odebrat štítek $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Zatím žádné štítky';
+
+  @override
+  String get tagsEmptyMessage => 'Štítky, které dáte úkolům a poznámkám, najdete tady.';
+
+  @override
+  String get tagsPageDetail => 'Přejmenovat, sloučit nebo odebrat';
+
+  @override
+  String get tagsEdit => 'Upravit štítek';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Sloučit s #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Vše se štítkem #$tag dostane místo něj #$name.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Odebrat #$name všude?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Samotné úkoly a poznámky zůstanou.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count úkolů',
+      many: '$count úkolu',
+      few: '$count úkoly',
+      one: '$count úkol',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -681,12 +743,16 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Napište den jako „zítra“, čas jako $time, #slovo pro štítek nebo !, !! a !!! pro prioritu';
+    return 'Napište den jako „zítra“, rytmus jako „každé pondělí“, čas jako $time, #slovo pro štítek nebo !, !! a !!! pro prioritu';
   }
 
   @override
   String get tasksQuickDays =>
       'každý, každé, každou, každá, minulý, minulé, minulou, příští, další, velikonoční, velký, černý |  | dnes | zítra | pozítří | pondělí, v pondělí | úterý, v úterý | středa, ve středu, středu | čtvrtek, ve čtvrtek | pátek, v pátek | sobota, v sobotu, sobotu | neděle, v neděli, neděli';
+
+  @override
+  String get tasksQuickRepeats =>
+      'každý den, denně | každý týden, týdně | každý měsíc, měsíčně | každý rok, ročně | každý pracovní den, v pracovní dny | každé pondělí | každé úterý | každou středu | každý čtvrtek | každý pátek | každou sobotu | každou neděli | každé # dny, každých # dní, každých # dnů | každé # týdny, každých # týdnů | každé # měsíce, každých # měsíců';
 
   @override
   String tasksQuickAdded(String day) {
@@ -983,6 +1049,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Žádný úkol není po termínu.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Každý úkol má datum';
+
+  @override
+  String get tasksEmptyUndatedMessage => 'Nápady a úkoly na někdy počkají tady bez data.';
+
+  @override
   String get tasksEmptyAllTitle => 'Začněte jedním úkolem';
 
   @override
@@ -1021,6 +1093,45 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Zrušit filtry';
+
+  @override
+  String filterRemove(String name) {
+    return 'Odebrat filtr: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Uložené filtry';
+
+  @override
+  String get tasksFilterName => 'Uložit tento filtr jako…';
+
+  @override
+  String get tasksChange => 'Změnit';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count úkolů změněno',
+      many: '$count úkolu změněno',
+      few: '$count úkoly změněny',
+      one: '$count úkol změněn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Odhadovaný čas';
+
+  @override
+  String get tasksNoPlanned => 'Bez odhadu';
+
+  @override
+  String get tasksSwipePostpone => 'Odložit';
+
+  @override
+  String get tasksSwipeMove => 'Vybrat jiný den';
 
   @override
   String get tasksSort => 'Řadit podle';
@@ -1628,6 +1739,69 @@ class AppLocalizationsCs extends AppLocalizations {
   String get notesItemRemove => 'Odebrat položku';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Odebrat $count hotových položek',
+      many: 'Odebrat $count hotové položky',
+      few: 'Odebrat $count hotové položky',
+      one: 'Odebrat $count hotovou položku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count položek odebráno',
+      many: '$count položky odebráno',
+      few: '$count položky odebrány',
+      one: '$count položka odebrána',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Přesouvat hotové položky dolů';
+
+  @override
+  String get notesToChecklist => 'Změnit na seznam';
+
+  @override
+  String get notesToText => 'Změnit na text';
+
+  @override
+  String get notesNowChecklist => 'Poznámka je teď seznam';
+
+  @override
+  String get notesNowText => 'Seznam je teď text';
+
+  @override
+  String get notesMakeTask => 'Udělat z ní úkol';
+
+  @override
+  String get notesMakeTasks => 'Udělat z položek úkoly';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count úkolů přidáno',
+      many: '$count úkolu přidáno',
+      few: '$count úkoly přidány',
+      one: '$count úkol přidán',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Není tu žádná otevřená položka';
+
+  @override
   String get notesUntitled => 'Bez názvu';
 
   @override
@@ -1715,8 +1889,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get notesPhotoRemoved => 'Fotka smazána';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'Do poznámky se vejde až $count fotek';
+  String photosFull(String count) {
+    return 'Víc než $count fotek se sem nevejde';
   }
 
   @override
@@ -1898,6 +2072,45 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Oddělit část';
+
+  @override
+  String get entryPartAddDetail => 'Například mýdlo mezi potravinami';
+
+  @override
+  String get entryPartsTooMuch => 'Části dávají víc než celková částka';
+
+  @override
+  String get entryReceipt => 'Účtenka';
+
+  @override
+  String get rulesTitle => 'Pravidla kategorií';
+
+  @override
+  String get rulesIntro => 'Platby z vaší banky s těmito slovy dostanou kategorii samy.';
+
+  @override
+  String get rulesNew => 'Nové pravidlo';
+
+  @override
+  String get rulesWords => 'Slova v platbě';
+
+  @override
+  String get rulesWordsHint => 'Například název obchodu';
+
+  @override
+  String get rangeAny => 'Kdykoli';
+
+  @override
+  String get rangeOwn => 'Vybrat dny';
+
+  @override
+  String get rangeFirst => 'První den';
+
+  @override
+  String get rangeLast => 'Poslední den';
+
+  @override
   String get accountsTitle => 'Účty';
 
   @override
@@ -1999,10 +2212,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get statementImport => 'Importovat výpis z účtu';
 
   @override
-  String get statementImportDetail => 'Přidá platby ze souboru CSV z vaší banky';
+  String get statementImportDetail =>
+      'Přidá platby ze souboru z vaší banky: CSV, OFX, QIF, CAMT nebo MT940';
 
   @override
-  String get statementEmpty => 'Žádné platby nenalezeny. Vyberte soubor CSV z vaší banky.';
+  String get statementEmpty =>
+      'Žádné platby nenalezeny. Vyberte soubor CSV, OFX, QIF, CAMT nebo MT940 z vaší banky.';
 
   @override
   String get statementNothing => 'S těmito sloupci žádné platby nejsou';
@@ -2109,6 +2324,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get subsPaused => 'Pozastavené';
+
+  @override
+  String get subsOver => 'Ukončeno';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number z $total';
+  }
 
   @override
   String get subsEmptyTitle => 'Zatím se nic neobnovuje';
@@ -2419,6 +2642,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Od $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Rytmus';
 
   @override
@@ -2438,6 +2666,18 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Denní cíl';
+
+  @override
+  String get focusOpenEnded => 'Stopky';
+
+  @override
+  String get focusOpenEndedDetail => 'Počítají nahoru, dokud neskončíte';
+
+  @override
+  String get focusPresets => 'Vaše rytmy';
+
+  @override
+  String get focusPresetName => 'Uložit tento rytmus jako…';
 
   @override
   String get focusAutoStart => 'Pokračovat samo';
@@ -2514,6 +2754,18 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Přidat blok';
+
+  @override
+  String get focusSessionEdit => 'Upravit blok';
+
+  @override
+  String get focusSessionLength => 'Doba soustředění';
+
+  @override
+  String get focusSessionAhead => 'Tento blok by skončil v budoucnosti';
 
   @override
   String get focusAverage => 'Průměr na aktivní den';
@@ -2601,6 +2853,36 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Tři otázky';
+
+  @override
+  String get journalOwnQuestions => 'Vaše vlastní otázky';
+
+  @override
+  String get journalOwnIntro => 'Deník se na ně ptá každý den.';
+
+  @override
+  String get journalQuestionNew => 'Nová otázka';
+
+  @override
+  String get journalQuestionEdit => 'Upravit otázku';
+
+  @override
+  String get journalQuestionHint => 'Například: Co mě rozesmálo?';
+
+  @override
+  String get journalQuestionDrop => 'Přestat se ptát';
+
+  @override
+  String get journalQuestionsAside => 'Už se neptá';
+
+  @override
+  String get journalQuestionAgain => 'Ptát se znovu';
+
+  @override
+  String get journalVaeloQuestions => 'Otázky od Vaelo';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Tři každý den, vždy jiné';
 
   @override
   String get journalAnswerHint => 'Vaše odpověď';
@@ -3213,6 +3495,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timelineNoteWritten => 'Napsaná poznámka';
 
   @override
+  String get timelineEvent => 'Událost';
+
+  @override
+  String get timelineReview => 'Ohlédnutí za týdnem';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Přijato $amount';
   }
@@ -3549,6 +3837,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get shareTitle => 'Co z toho má být?';
 
   @override
+  String get shareUnknown => 'Vaelo tento soubor neumí otevřít.';
+
+  @override
   String get spark1 => 'Jedna dokončená věc je víc než pět začatých.';
 
   @override
@@ -3695,17 +3986,8 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count okamžiků',
-      many: '$count okamžiku',
-      few: '$count okamžiky',
-      one: '$count okamžik',
-      zero: 'Zatím nic',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Od $date';
   }
 
   @override
@@ -3807,6 +4089,12 @@ class AppLocalizationsCs extends AppLocalizations {
       'Oblouk na stránce Dnes vede od prvního času ke druhému.';
 
   @override
+  String get settingsSwipeRight => 'Přejetí po úkolu doprava';
+
+  @override
+  String get settingsSwipeLeft => 'Přejetí po úkolu doleva';
+
+  @override
   String get settingsDayStart => 'Můj den začíná v';
 
   @override
@@ -3825,6 +4113,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsLockAfter => 'Zamknout po';
 
   @override
+  String get settingsHideButtons => 'Připomínky bez tlačítek';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Kdo neotevře aplikaci, nemůže nic odškrtnout ani odložit.';
+
+  @override
   String get settingsLockAtOnce => 'Okamžitě';
 
   @override
@@ -3835,11 +4130,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Ukáže tam prázdnou kartu. V Androidu 12 a starším to blokuje i snímky obrazovky.';
 
   @override
-  String get settingsHideTitles => 'Skrýt názvy v připomínkách';
+  String get settingsHideTitles => 'Skrýt názvy v připomínkách a widgetech';
 
   @override
-  String get settingsHideTitlesDetail =>
-      'Oznámení řeknou jen, že na něco přišel čas, ne na co.';
+  String get settingsHideTitlesDetail => 'Řeknou jen, že na něco přišel čas, ne na co.';
 
   @override
   String get settingsPromise => 'Jak jsou vaše data chráněná';
@@ -3942,11 +4236,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dataRestoreDetail => 'Nahradí to, co je v tomto zařízení';
 
   @override
+  String get dataRestoreParts => 'Co se má vrátit?';
+
+  @override
   String get dataRestoreTitle => 'Obnovit tuto zálohu?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Záloha z $date ($rows). Všechno, co teď ve Vaelo je, se nahradí.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Co má záloha z $date pro tyto části, nahradí to, co tam je teď: $parts. Všechno ostatní zůstane, jak je.';
   }
 
   @override
@@ -4018,39 +4320,39 @@ class AppLocalizationsCs extends AppLocalizations {
   String get calendarFileExport => 'Exportovat kalendář';
 
   @override
-  String get calendarFileExportDetail => 'Soubor pro jiné kalendáře (.ics)';
+  String get calendarFileExportDetail => 'Události a otevřené úkoly pro jiné kalendáře (.ics)';
 
   @override
   String get calendarFileImport => 'Importovat kalendář';
 
   @override
-  String get calendarFileImportDetail => 'Přidá události ze souboru .ics';
+  String get calendarFileImportDetail => 'Přidá události a úkoly ze souboru .ics';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Přidat $count událostí?',
-      many: 'Přidat $count události?',
-      few: 'Přidat $count události?',
-      one: 'Přidat $count událost?',
+      other: 'Přidat $count položek?',
+      many: 'Přidat $count položky?',
+      few: 'Přidat $count položky?',
+      one: 'Přidat $count položku?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Co už v kalendáři máte, zůstane, jak je.';
+  String get calendarFileMessage => 'Co už ve Vaelo je, zůstane, jak je.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count událostí už v kalendáři máte a vynechá se.',
-      many: '$count události už v kalendáři máte a vynechá se.',
-      few: '$count události už v kalendáři máte a vynechají se.',
-      one: '$count událost už v kalendáři máte a vynechá se.',
+      other: '$count položek už tu je a vynechá se.',
+      many: '$count položky už tu je a vynechá se.',
+      few: '$count položky už tu jsou a vynechají se.',
+      one: '$count položka už tu je a vynechá se.',
     );
     return '$_temp0';
   }
@@ -4061,13 +4363,12 @@ class AppLocalizationsCs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count událostí se opakuje způsobem, který Vaelo nezná. Přidají se jen jejich první data.',
-      many:
-          '$count události se opakuje způsobem, který Vaelo nezná. Přidají se jen první data.',
+          '$count položek se opakuje způsobem, který Vaelo nezná. Přidají se jen jejich první data.',
+      many: '$count položky se opakuje způsobem, který Vaelo nezná. Přidají se jen první data.',
       few:
-          '$count události se opakují způsobem, který Vaelo nezná. Přidají se jen jejich první data.',
+          '$count položky se opakují způsobem, který Vaelo nezná. Přidají se jen jejich první data.',
       one:
-          '$count událost se opakuje způsobem, který Vaelo nezná. Přidá se jen její první datum.',
+          '$count položka se opakuje způsobem, který Vaelo nezná. Přidá se jen její první datum.',
     );
     return '$_temp0';
   }
@@ -4077,16 +4378,16 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count událostí přidáno',
-      many: '$count události přidáno',
-      few: '$count události přidány',
-      one: '$count událost přidána',
+      other: '$count položek přidáno',
+      many: '$count položky přidáno',
+      few: '$count položky přidány',
+      one: '$count položka přidána',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'V tomto souboru nejsou žádné nové události.';
+  String get calendarFileNone => 'V tomto souboru není nic nového.';
 
   @override
   String get calendarFileError => 'Tento soubor není kalendář.';
@@ -4134,6 +4435,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Toto heslo zálohu neotevře.';
+
+  @override
+  String get dataErrorTooLarge => 'Tento soubor je pro Vaelo příliš velký.';
 
   @override
   String get passwordField => 'Heslo';
@@ -4280,6 +4584,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get searchNothingMessage => 'Zkuste jiné nebo kratší slovo.';
 
   @override
+  String get searchRecent => 'Poslední hledání';
+
+  @override
+  String get searchForget => 'Vymazat';
+
+  @override
   String get widgetAllDone => 'Na dnešek je vše hotovo';
 
   @override
@@ -4382,6 +4692,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get csvTarget => 'Cíl';
 
   @override
+  String get csvProgress => 'Pokrok v procentech';
+
+  @override
+  String get csvRating => 'Hodnocení';
+
+  @override
+  String get csvText => 'Text';
+
+  @override
   String get csvType => 'Typ';
 
   @override
@@ -4431,6 +4750,22 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Licence open source';
+
+  @override
+  String get errorsTitle => 'Seznam chyb';
+
+  @override
+  String get errorsNote =>
+      'Tento seznam zůstává v telefonu. Uvádí jen místo v aplikaci, kde se něco pokazilo, a neobsahuje nic, co jste napsali. Když nahlásíte problém, můžete ho uložit a poslat s sebou.';
+
+  @override
+  String get errorsEmptyTitle => 'Žádné chyby';
+
+  @override
+  String get errorsEmptyMessage => 'Když se něco pokazí, zapíše se to sem.';
+
+  @override
+  String get errorsClear => 'Vymazat seznam';
 
   @override
   String aboutLicensesCount(int count) {

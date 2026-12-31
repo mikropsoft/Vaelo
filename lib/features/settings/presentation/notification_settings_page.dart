@@ -104,7 +104,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
       ],
     );
     if (picked?.value case final minutes?) {
-      await update((s) => s.copyWith(snoozeMinutes: minutes));
+      await update((s) => s.having(Setting.snoozeMinutes, minutes));
     }
   }
 
@@ -158,10 +158,9 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
                     value: !settings.mutedTopics.contains(topic),
                     label: label,
                     onChanged: (v) => update(
-                      (s) => s.copyWith(
-                        mutedTopics: v
-                            ? ({...s.mutedTopics}..remove(topic))
-                            : {...s.mutedTopics, topic},
+                      (s) => s.having(
+                        Setting.mutedTopics,
+                        v ? ({...s.mutedTopics}..remove(topic)) : {...s.mutedTopics, topic},
                       ),
                     ),
                   ),
@@ -174,7 +173,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
                 onTap: () => _pickTime(
                   settings.summaryMinutes,
                   8 * 60,
-                  (s, minutes) => s.copyWith(summaryMinutes: () => minutes),
+                  (s, minutes) => s.having(Setting.summaryMinutes, minutes),
                 ),
               ),
               FormRow(
@@ -185,7 +184,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
                 onTap: () => _pickTime(
                   settings.journalMinutes,
                   21 * 60,
-                  (s, minutes) => s.copyWith(journalMinutes: () => minutes),
+                  (s, minutes) => s.having(Setting.journalMinutes, minutes),
                 ),
               ),
               FormRow(
@@ -196,7 +195,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
                 onTap: () => _pickTime(
                   settings.reviewMinutes,
                   18 * 60,
-                  (s, minutes) => s.copyWith(reviewMinutes: () => minutes),
+                  (s, minutes) => s.having(Setting.reviewMinutes, minutes),
                 ),
               ),
             ],
@@ -217,7 +216,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
                     initial: settings.allDayReminderMinutes,
                   );
                   if (picked?.value case final minutes?) {
-                    await update((s) => s.copyWith(allDayReminderMinutes: minutes));
+                    await update((s) => s.having(Setting.allDayReminderMinutes, minutes));
                   }
                 },
               ),

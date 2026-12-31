@@ -163,7 +163,8 @@ class LocalNotificationGateway implements NotificationGateway {
     required String channelName,
     required String title,
     required String body,
-    required DateTime? endsAt,
+    DateTime? endsAt,
+    DateTime? since,
     required String route,
     Map<ReminderAction, String> buttons = const {},
   }) => _plugin.show(
@@ -178,13 +179,13 @@ class LocalNotificationGateway implements NotificationGateway {
         importance: Importance.low,
         priority: Priority.low,
         color: _tint,
-        ongoing: endsAt != null,
+        ongoing: (endsAt ?? since) != null,
         autoCancel: false,
         onlyAlertOnce: true,
-        usesChronometer: endsAt != null,
+        usesChronometer: (endsAt ?? since) != null,
         chronometerCountDown: endsAt != null,
-        showWhen: endsAt != null,
-        when: endsAt?.millisecondsSinceEpoch,
+        showWhen: (endsAt ?? since) != null,
+        when: (endsAt ?? since)?.millisecondsSinceEpoch,
         timeoutAfter: endsAt
             ?.difference(DateTime.now())
             .inMilliseconds

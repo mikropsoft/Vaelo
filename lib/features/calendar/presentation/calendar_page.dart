@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
@@ -16,21 +17,21 @@ import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/side_swipe.dart';
 import '../../../core/widgets/states.dart';
-import '../../statistics/domain/data_snapshot.dart';
+import '../../settings/domain/app_settings.dart';
 import '../domain/agenda.dart';
 import '../domain/day_lanes.dart';
 import 'agenda_tile.dart';
 import 'event_editor.dart';
 import 'time_grid.dart';
 
-enum CalendarView { month, week, day }
-
 class CalendarPage extends ConsumerStatefulWidget {
-  const CalendarPage({super.key, this.day, this.view = CalendarView.month});
+  const CalendarPage({super.key, this.day, this.view});
 
   /// The day to open, for example from a reminder.
   final Day? day;
-  final CalendarView view;
+
+  /// Null for the one that was open last.
+  final CalendarView? view;
 
   @override
   ConsumerState<CalendarPage> createState() => _CalendarPageState();
@@ -39,8 +40,21 @@ class CalendarPage extends ConsumerStatefulWidget {
 class _CalendarPageState extends ConsumerState<CalendarPage> {
   late Day _selected = widget.day ?? ref.read(todayProvider);
   late Day _month = _selected.startOfMonth;
-  late CalendarView _view = widget.view;
-  final _kinds = {...AgendaKind.values};
+  late CalendarView _view = widget.view ?? ref.read(settingsProvider).calendarView;
+
+  Set<AgendaKind> get _kinds => ref.watch(settingsProvider.select((s) => s.calendarKinds));
+
+  void _show(CalendarView view) {
+    setState(() => _view = view);
+    ref.read(updateSettingsProvider)((s) => s.having(Setting.calendarView, view));
+  }
+
+  void _toggle(AgendaKind kind) => ref.read(updateSettingsProvider)(
+    (s) => s.having(Setting.calendarKinds, {
+      for (final one in AgendaKind.values)
+        if (s.calendarKinds.contains(one) != (one == kind)) one,
+    }),
+  );
 
   void _select(Day day) => setState(() {
     _selected = day;
@@ -79,7 +93,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           slim: true,
           child: SegmentedGlass(
             value: _view,
-            onChanged: (view) => setState(() => _view = view),
+            onChanged: _show,
             segments: [
               Segment(CalendarView.month, l10n.calendarMonth),
               Segment(CalendarView.week, l10n.calendarWeek),
@@ -98,9 +112,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     VChip(
                       label: _kindLabel(l10n, kind),
                       selected: _kinds.contains(kind),
-                      onTap: () => setState(
-                        () => _kinds.contains(kind) ? _kinds.remove(kind) : _kinds.add(kind),
-                      ),
+                      onTap: () => _toggle(kind),
                     ),
                 ],
               ),

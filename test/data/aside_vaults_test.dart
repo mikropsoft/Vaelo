@@ -15,6 +15,8 @@ import 'package:vaelo/core/domain/failures.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 
+import '../support/test_vault.dart';
+
 /// The encrypted database as a real file, when it does not open any more.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -97,7 +99,7 @@ void main() {
 
   test('a backup that does not fit leaves the old data where it is', () async {
     await save('Old');
-    final lost = await BackupService.read(
+    final lost = await readText(
       jsonEncode({
         'app': 'vaelo',
         'format': BackupService.formatVersion,

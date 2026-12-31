@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
+import '../../../core/domain/lost_text.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
@@ -21,6 +22,7 @@ import '../../../core/widgets/unsaved_guard.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/journal.dart';
 import 'journal_labels.dart';
+import 'journal_questions_sheet.dart';
 import 'mood_face.dart';
 
 class JournalEntryPage extends ConsumerWidget {
@@ -31,7 +33,8 @@ class JournalEntryPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final journal = ref.watch(journalProvider);
-    if (!journal.hasValue) {
+    final questions = ref.watch(journalQuestionsProvider);
+    if (!journal.hasValue || !questions.hasValue) {
       return VPage(
         title: context.l10n.journalTitle,
         slivers: const [PageBox(child: LoadingState())],
@@ -61,39 +64,64 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
   /// Today's questions, plus any older ones that were answered.
   late final Map<JournalPrompt, TextEditingController> _answers = {
     for (final prompt in {
-      ...JournalPrompt.forDay(widget.day),
+      if (ref.read(settingsProvider).journalPrompts) ...JournalPrompt.forDay(widget.day),
       for (final answer in _initial?.answers ?? const <JournalAnswer>[]) answer.prompt,
     })
       prompt: TextEditingController(
         text: _initial?.answers.where((a) => a.prompt == prompt).firstOrNull?.answer ?? '',
       ),
   };
+
+  /// The answers to the user's own questions by the number of the question,
+  /// also to those that are no longer asked.
+  late final Map<int, TextEditingController> _own = {
+    for (final (:question, :answer)
+        in _initial?.own ?? const <({JournalQuestion question, String answer})>[])
+      question.id: TextEditingController(text: answer),
+  };
   late Mood? _mood = _initial?.entry.mood;
   late int? _rating = _initial?.entry.rating;
 
-  late final _saver = AutoSave(capture: _capture, onChanged: _onSaveState);
+  late final AutoSave _saver;
+  late final String _name = ref.read(formatsProvider).fullDate(widget.day);
   bool _toldFailure = false;
 
   Iterable<TextEditingController> get _controllers => [
     _highlight,
     _reflection,
     ..._answers.values,
+    ..._own.values,
   ];
 
   @override
   void initState() {
     super.initState();
     _repository = ref.read(journalRepositoryProvider);
+    _name;
+    _saver = AutoSave(
+      capture: _capture,
+      onChanged: _onSaveState,
+      onLost: ref.read(unsavedTextsProvider).keep,
+    );
     WidgetsBinding.instance.addObserver(this);
-    for (final controller in _controllers) {
-      var last = controller.text;
-      controller.addListener(() {
-        if (controller.text == last) return;
-        last = controller.text;
-        _saver.touch();
-      });
-    }
+    _controllers.forEach(_watch);
   }
+
+  void _watch(TextEditingController controller) {
+    var last = controller.text;
+    controller.addListener(() {
+      if (controller.text == last) return;
+      last = controller.text;
+      _saver.touch();
+    });
+  }
+
+  TextEditingController _ownAnswer(JournalQuestion question) =>
+      _own.putIfAbsent(question.id, () {
+        final controller = TextEditingController();
+        _watch(controller);
+        return controller;
+      });
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -119,7 +147,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
     _toldFailure = _saver.failed;
   }
 
-  Future<void> Function() _capture() {
+  Unsaved _capture() {
     final draft = JournalDraft(
       day: widget.day,
       mood: _mood,
@@ -127,8 +155,18 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
       highlight: _highlight.text,
       reflection: _reflection.text,
       answers: {for (final e in _answers.entries) e.key: e.value.text},
+      own: {for (final e in _own.entries) e.key: e.value.text},
     );
-    return () => _repository.save(draft);
+    return (
+      write: () => _repository.save(draft),
+      text: LostText(
+        title: _name,
+        text: [
+          for (final controller in _controllers)
+            if (controller.text.trim().isNotEmpty) controller.text.trim(),
+        ].join('\n\n'),
+      ),
+    );
   }
 
   Future<void> _delete(int id) async {
@@ -206,12 +244,32 @@ class _EntryFormState extends ConsumerState<_EntryForm> with WidgetsBindingObser
             maxLength: 300,
           ),
         ),
-        PageBox(child: SectionHeader(title: l10n.journalQuestions)),
-        for (final MapEntry(key: prompt, value: controller) in _answers.entries)
+        PageBox(
+          child: SectionHeader(
+            title: l10n.journalQuestions,
+            trailing: IconOrb(
+              icon: VIcon.pen,
+              label: l10n.journalOwnQuestions,
+              size: 40,
+              quiet: true,
+              onTap: () =>
+                  showVSheet<void>(context, builder: (_) => const JournalQuestionsSheet()),
+            ),
+          ),
+        ),
+        for (final (label, controller) in [
+          for (final question
+              in ref.watch(journalQuestionsProvider).value ?? const <JournalQuestion>[])
+            if (!question.isArchived || _own.containsKey(question.id))
+              (question.question, _ownAnswer(question)),
+          for (final MapEntry(key: prompt, value: controller) in _answers.entries)
+            (promptLabel(l10n, prompt), controller),
+        ])
           PageBox(
+            key: ObjectKey(controller),
             bottom: 16,
             child: FormBlock(
-              label: promptLabel(l10n, prompt),
+              label: label,
               child: VTextField(
                 controller: controller,
                 hint: l10n.journalAnswerHint,

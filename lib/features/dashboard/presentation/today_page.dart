@@ -18,13 +18,22 @@ import '../domain/today_overview.dart';
 import 'create_sheet.dart';
 import 'customize_sheet.dart';
 import 'day_arc.dart';
+import 'day_tiles.dart';
+import 'plan_tiles.dart';
+import 'progress_tiles.dart';
 import 'sparks.dart';
-import 'today_tiles.dart';
+import 'today_tile.dart';
 
 final todayOverviewProvider = Provider<AsyncValue<TodayOverview>>((ref) {
   final now = ref.watch(nowProvider);
   final hours = ref.watch(settingsProvider.select((s) => s.dayHours));
-  return ref.watch(snapshotProvider).whenData((data) => TodayOverview(data, now, hours: hours));
+  final whole = ref.watch(snapshotProvider);
+  if (whole.hasValue || whole.hasError) {
+    return whole.whenData((data) => TodayOverview(data, now, hours: hours));
+  }
+  return ref
+      .watch(firstSnapshotProvider)
+      .whenData((data) => TodayOverview(data, now, hours: hours, isWhole: false));
 });
 
 class TodayPage extends ConsumerWidget {
@@ -99,6 +108,9 @@ class TodayPage extends ConsumerWidget {
 /// Null when a tile has nothing to say right now.
 Widget? buildTile(BuildContext context, DashboardTile tile, TodayOverview view) =>
     switch (tile) {
+      DashboardTile.money when !view.isWhole => _WaitingTile(context.l10n.dashMoney),
+      DashboardTile.mood when !view.isWhole => _WaitingTile(context.l10n.dashMood),
+      DashboardTile.intentions when !view.isWhole => _WaitingTile(context.l10n.dashIntentions),
       DashboardTile.agenda => AgendaTileCard(view: view),
       DashboardTile.overdue => view.overdue.isEmpty ? null : OverdueCard(view: view),
       DashboardTile.habits => HabitsCard(view: view),
@@ -110,6 +122,17 @@ Widget? buildTile(BuildContext context, DashboardTile tile, TodayOverview view) 
       DashboardTile.memories => view.memories.isEmpty ? null : MemoriesCard(view: view),
       DashboardTile.spark => SparkCard(day: view.today),
     };
+
+/// Holds the place of a tile whose data is still being read.
+class _WaitingTile extends StatelessWidget {
+  const _WaitingTile(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) =>
+      TodayTile(title: title, child: const SizedBox(height: 52));
+}
 
 class _Hero extends StatelessWidget {
   const _Hero({required this.view});

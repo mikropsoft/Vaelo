@@ -362,7 +362,9 @@ class SegmentedGlass<T> extends StatelessWidget {
                       radius: height / 2,
                       child: Center(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: segments.length > 3 ? 3 : 6,
+                          ),
                           child: AnimatedDefaultTextStyle(
                             duration: Motion.base,
                             style: segment.value == value

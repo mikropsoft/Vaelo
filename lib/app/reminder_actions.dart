@@ -2,21 +2,23 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     show NotificationResponse;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../core/database/app_database.dart';
+import '../core/database/device_store.dart';
 import '../core/database/open_database.dart';
+import '../core/domain/data_snapshot.dart';
 import '../core/notifications/planned_reminder.dart';
 import '../core/notifications/reminder_sync.dart';
 import '../core/providers/providers.dart';
+import '../core/utils/trouble.dart';
 import '../features/focus/presentation/focus_controller.dart';
 import '../features/settings/domain/app_settings.dart';
-import '../features/statistics/domain/data_snapshot.dart';
 import 'budget_watch.dart';
+import 'error_watch.dart';
 import 'home_widget.dart';
 import 'upkeep.dart';
 
@@ -121,17 +123,18 @@ void onReminderAction(NotificationResponse response) {
   final action = ReminderAction.values.asNameMap()[response.actionId];
   final reminder = PlannedReminder.read(response.id ?? 0, response.payload);
   if (action == null || action.needsReminder && reminder == null) return;
-  _queue = _queue.then((_) => answerFromOutside(action, reminder)).catchError((
-    Object error,
-    StackTrace stack,
-  ) {
-    FlutterError.reportError(
-      FlutterErrorDetails(exception: error, stack: stack, library: 'vaelo reminders'),
-    );
-  });
+  if (!_watched) {
+    DartPluginRegistrant.ensureInitialized();
+    watchForErrors();
+    _watched = true;
+  }
+  _queue = _queue
+      .then((_) => answerFromOutside(action, reminder))
+      .catchError((Object error, StackTrace stack) => reportTrouble(error, stack, 'reminders'));
 }
 
 Future<void> _queue = Future.value();
+bool _watched = false;
 
 /// Passes [action] on to the app if it is running, and takes care of it alone
 /// otherwise.
@@ -169,16 +172,14 @@ Future<void> answerAlone(
   AppDatabase db, {
   List<Override> overrides = const [],
 }) async {
-  final clock = await (db.select(
-    db.settingRows,
-  )..where((r) => r.key.equals(ReminderSync.clockKey))).getSingleOrNull();
+  final use24Hour = await DeviceStore(db).read(DeviceStore.use24Hour) == 'true';
 
   Future<void> inside(Future<void> Function(ProviderContainer container) work) async {
     final container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
         databaseProvider.overrideWithValue(db),
-        use24HourProvider.overrideWithValue(clock?.value == 'true'),
+        use24HourProvider.overrideWithValue(use24Hour),
         ...overrides,
       ],
     );

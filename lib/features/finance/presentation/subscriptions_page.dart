@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
@@ -23,6 +24,18 @@ String cycleSuffix(AppLocalizations l10n, BillingCycle cycle) => switch (cycle) 
   BillingCycle.quarterly => l10n.subsPerQuarterShort,
   BillingCycle.yearly => l10n.subsPerYearShort,
 };
+
+/// How often it comes, with a number of its own if that is not every time.
+String cycleLabel(AppLocalizations l10n, BillingCycle cycle, int interval) =>
+    switch ((cycle, interval)) {
+      (BillingCycle.weekly, 1) => l10n.tasksRepeatWeekly,
+      (BillingCycle.weekly, _) => l10n.tasksRepeatWeeks(interval),
+      (BillingCycle.monthly, 1) => l10n.tasksRepeatMonthly,
+      (BillingCycle.monthly, _) => l10n.tasksRepeatMonths(interval),
+      (BillingCycle.quarterly, _) => l10n.tasksRepeatMonths(3 * interval),
+      (BillingCycle.yearly, 1) => l10n.tasksRepeatYearly,
+      (BillingCycle.yearly, _) => l10n.tasksRepeatYears(interval),
+    };
 
 class SubscriptionsPage extends ConsumerWidget {
   const SubscriptionsPage({super.key});
@@ -61,11 +74,12 @@ class SubscriptionsPage extends ConsumerWidget {
               }
               List<Subscription> due(EntryKind kind) => [
                 for (final sub in all)
-                  if (!sub.paused && sub.kind == kind) sub,
+                  if (sub.isRunning && sub.kind == kind) sub,
               ]..sort((a, b) => a.nextDue.compareTo(b.nextDue));
               final active = due(EntryKind.expense);
               final incomes = due(EntryKind.income);
-              final paused = all.where((s) => s.paused).toList();
+              final paused = all.where((s) => s.paused && !s.isOver).toList();
+              final over = all.where((s) => s.isOver).toList();
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -104,12 +118,18 @@ class SubscriptionsPage extends ConsumerWidget {
                         child: _SubscriptionTile(sub: sub),
                       ),
                     ),
-                  if (paused.isNotEmpty) SectionHeader(title: l10n.subsPaused),
-                  for (final sub in paused)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _SubscriptionTile(sub: sub),
-                    ),
+                  for (final (title, list) in [
+                    (l10n.subsPaused, paused),
+                    (l10n.subsOver, over),
+                  ])
+                    if (list.isNotEmpty) ...[
+                      SectionHeader(title: title),
+                      for (final sub in list)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _SubscriptionTile(sub: sub),
+                        ),
+                    ],
                 ],
               );
             },
@@ -130,7 +150,12 @@ class _SubscriptionTile extends ConsumerWidget {
     final l10n = context.l10n;
     final colors = context.colors;
     final today = ref.watch(todayProvider);
-    final soon = sub.nextDue.difference(today) <= 3;
+    final soon = sub.isRunning && sub.nextDue.difference(today) <= 3;
+    final next = context.fmt.relative(sub.nextDue, today);
+    final calendar = sub.calendar;
+    final number = sub.untilDay == null || sub.isOver
+        ? null
+        : calendar.within(DayRange(sub.startDay, sub.nextDue)).length;
     return GlassPanel(
       onTap: () => showSubscriptionEditor(context, subscription: sub),
       padding: const EdgeInsets.all(14),
@@ -142,7 +167,7 @@ class _SubscriptionTile extends ConsumerWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: colors.hue(sub.hue).withValues(alpha: sub.paused ? 0.12 : 0.26),
+              color: colors.hue(sub.hue).withValues(alpha: sub.isRunning ? 0.26 : 0.12),
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -155,7 +180,12 @@ class _SubscriptionTile extends ConsumerWidget {
           const SizedBox(width: 14),
           Expanded(
             child: AmountRow(
-              amount: PriceLabel(amount: sub.amount, per: cycleSuffix(l10n, sub.cycle)),
+              amount: PriceLabel(
+                amount: sub.amount,
+                per: sub.interval == 1
+                    ? cycleSuffix(l10n, sub.cycle)
+                    : cycleLabel(l10n, sub.cycle, sub.interval),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -163,19 +193,26 @@ class _SubscriptionTile extends ConsumerWidget {
                     sub.name,
                     maxLines: 2,
                     style: context.text.bodyStrong.copyWith(
-                      color: sub.paused ? colors.inkSoft : null,
+                      color: sub.isRunning ? null : colors.inkSoft,
                     ),
                   ),
                   const SizedBox(height: 1),
                   Text(
-                    sub.paused
-                        ? l10n.subsPaused
-                        : sub.isIncome
-                        ? l10n.subsIncomeNext(context.fmt.relative(sub.nextDue, today))
-                        : l10n.subsRenews(context.fmt.relative(sub.nextDue, today)),
-                    style: context.text.caption.copyWith(
-                      color: !sub.paused && soon ? colors.accent : null,
-                    ),
+                    [
+                      sub.isOver
+                          ? l10n.subsOver
+                          : sub.paused
+                          ? l10n.subsPaused
+                          : sub.isIncome
+                          ? l10n.subsIncomeNext(next)
+                          : l10n.subsRenews(next),
+                      if (number != null)
+                        l10n.subsInstalment(
+                          context.fmt.number(number),
+                          context.fmt.number(calendar.times!),
+                        ),
+                    ].join('  ·  '),
+                    style: context.text.caption.copyWith(color: soon ? colors.accent : null),
                   ),
                 ],
               ),

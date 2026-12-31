@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">습관</string>
+    <string name="widget_events">캘린더</string>
+    <string name="widget_budget">예산</string>
     <string name="widget_quick_add">빠른 추가</string>
+    <string name="preview_today">오늘</string>
+    <string name="preview_task_1">화분에 물 주기</string>
+    <string name="preview_task_2">일주일 치 장보기</string>
+    <string name="preview_task_3">할머니께 전화드리기</string>
+    <string name="preview_habit_1">아침 산책</string>
+    <string name="preview_habit_2">물 마시기</string>
+    <string name="preview_habit_3">20쪽 읽기</string>
+    <string name="preview_event_1">치과</string>
+    <string name="preview_event_2">마야와 저녁 식사</string>
+    <string name="preview_budget_1">식료품</string>
+    <string name="preview_budget_2">외식</string>
 </resources>

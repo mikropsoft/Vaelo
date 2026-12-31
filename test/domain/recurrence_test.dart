@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 
 void main() {
   test('weekdays move to the next chosen day, then to the next week', () {

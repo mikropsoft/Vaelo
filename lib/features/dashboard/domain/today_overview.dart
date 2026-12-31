@@ -1,3 +1,4 @@
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
 import '../../calendar/domain/agenda.dart';
 import '../../calendar/domain/calendar_event.dart';
@@ -8,18 +9,22 @@ import '../../habits/domain/habit_math.dart';
 import '../../journal/domain/journal.dart';
 import '../../review/domain/weekly_review.dart';
 import '../../settings/domain/app_settings.dart' show DayHours;
-import '../../statistics/domain/data_snapshot.dart';
 import '../../statistics/domain/period_report.dart';
 import '../../tasks/domain/task.dart';
 import '../../timeline/domain/memories.dart';
 
 /// Everything the Today screen shows, worked out from the shared snapshot.
 class TodayOverview {
-  TodayOverview(this.data, this.now, {this.hours = const DayHours()}) : today = data.today;
+  TodayOverview(this.data, this.now, {this.hours = const DayHours(), this.isWhole = true})
+    : today = data.today;
 
   final DataSnapshot data;
   final DateTime now;
   final DayHours hours;
+
+  /// Whether more than the tasks, habits, events, goals and focus sessions are
+  /// known already.
+  final bool isWhole;
   final Day today;
 
   late final PeriodReport report = PeriodReport(data, DayRange.single(today));
@@ -92,7 +97,7 @@ class TodayOverview {
   )..sort((a, b) => b.ratio.compareTo(a.ratio));
 
   late final Subscription? nextRenewal =
-      (data.subscriptions.where((s) => !s.paused).toList()
+      (data.subscriptions.where((s) => s.isRunning).toList()
             ..sort((a, b) => a.nextDue.compareTo(b.nextDue)))
           .firstOrNull;
 

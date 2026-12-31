@@ -73,6 +73,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get commonOff => 'Pois';
 
   @override
+  String get commonOn => 'Päällä';
+
+  @override
   String get commonDecrease => 'Vähennä';
 
   @override
@@ -136,6 +139,17 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Ei vielä tallennettu. Vaelo yrittää edelleen.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tallentamatta jäänyttä tekstiä on nyt muistioina.',
+      one: 'Tallentamatta jäänyt teksti on nyt muistio.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +442,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get reminderField => 'Muistutus';
 
   @override
+  String get reminderAdd => 'Lisää aika';
+
+  @override
   String get reminderNone => 'Ei muistutusta';
 
   @override
@@ -491,6 +508,47 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Poista tunniste $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Ei vielä tunnisteita';
+
+  @override
+  String get tagsEmptyMessage => 'Tehtäville ja muistioille antamasi tunnisteet kootaan tähän.';
+
+  @override
+  String get tagsPageDetail => 'Nimeä uudelleen, yhdistä tai poista';
+
+  @override
+  String get tagsEdit => 'Muokkaa tunnistetta';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Yhdistä tunnisteeseen #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Kaikki, missä on #$tag, saa sen tilalle #$name.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Poistetaanko #$name kaikkialta?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Tehtävät ja muistiot säilyvät.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tehtävää',
+      one: '$count tehtävä',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -672,12 +730,16 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Kirjoita päivä kuten ”huomenna”, kellonaika kuten $time, #sana tunnisteeksi tai !, !! ja !!! tärkeydeksi';
+    return 'Kirjoita päivä kuten ”huomenna”, rytmi kuten ”joka maanantai”, kellonaika kuten $time, #sana tunnisteeksi tai !, !! ja !!! tärkeydeksi';
   }
 
   @override
   String get tasksQuickDays =>
       'joka, viime, ensi, seuraava, edellinen |  | tänään | huomenna | ylihuomenna | maanantai, maanantaina | tiistai, tiistaina | keskiviikko, keskiviikkona | torstai, torstaina | perjantai, perjantaina | lauantai, lauantaina | sunnuntai, sunnuntaina';
+
+  @override
+  String get tasksQuickRepeats =>
+      'joka päivä, päivittäin | joka viikko, viikoittain | joka kuukausi, kuukausittain | joka vuosi, vuosittain | joka arkipäivä, arkipäivisin | joka maanantai, maanantaisin | joka tiistai, tiistaisin | joka keskiviikko, keskiviikkoisin | joka torstai, torstaisin | joka perjantai, perjantaisin | joka lauantai, lauantaisin | joka sunnuntai, sunnuntaisin | # päivän välein | # viikon välein | # kuukauden välein';
 
   @override
   String tasksQuickAdded(String day) {
@@ -924,6 +986,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Yksikään tehtävä ei ole myöhässä.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Jokaisella tehtävällä on päivä';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'Ideat ja joskus tehtävät asiat odottavat tässä ilman päivää.';
+
+  @override
   String get tasksEmptyAllTitle => 'Aloita yhdestä tehtävästä';
 
   @override
@@ -962,6 +1031,43 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Nollaa suodattimet';
+
+  @override
+  String filterRemove(String name) {
+    return 'Poista suodatin: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Tallennetut suodattimet';
+
+  @override
+  String get tasksFilterName => 'Tallenna suodatin nimellä…';
+
+  @override
+  String get tasksChange => 'Muuta';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tehtävää muutettu',
+      one: '$count tehtävä muutettu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Arvioitu kesto';
+
+  @override
+  String get tasksNoPlanned => 'Ei arviota';
+
+  @override
+  String get tasksSwipePostpone => 'Lykkää';
+
+  @override
+  String get tasksSwipeMove => 'Valitse toinen päivä';
 
   @override
   String get tasksSort => 'Järjestys';
@@ -1551,6 +1657,63 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notesItemRemove => 'Poista kohta';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Poista $count valmista kohtaa',
+      one: 'Poista $count valmis kohta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kohtaa poistettu',
+      one: '$count kohta poistettu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Siirrä valmiit alimmaksi';
+
+  @override
+  String get notesToChecklist => 'Muuta tarkistuslistaksi';
+
+  @override
+  String get notesToText => 'Muuta tekstiksi';
+
+  @override
+  String get notesNowChecklist => 'Muistio on nyt tarkistuslista';
+
+  @override
+  String get notesNowText => 'Tarkistuslista on nyt teksti';
+
+  @override
+  String get notesMakeTask => 'Tee siitä tehtävä';
+
+  @override
+  String get notesMakeTasks => 'Tee kohdista tehtäviä';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tehtävää lisätty',
+      one: '$count tehtävä lisätty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Avoimia kohtia ei ole';
+
+  @override
   String get notesUntitled => 'Nimetön';
 
   @override
@@ -1638,8 +1801,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notesPhotoRemoved => 'Kuva poistettu';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'Muistioon mahtuu $count kuvaa';
+  String photosFull(String count) {
+    return 'Tähän mahtuu enintään $count kuvaa';
   }
 
   @override
@@ -1822,6 +1985,45 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Erota osa';
+
+  @override
+  String get entryPartAddDetail => 'Esimerkiksi saippua ruokaostosten joukosta';
+
+  @override
+  String get entryPartsTooMuch => 'Osat ovat enemmän kuin summa';
+
+  @override
+  String get entryReceipt => 'Kuitti';
+
+  @override
+  String get rulesTitle => 'Luokkien säännöt';
+
+  @override
+  String get rulesIntro => 'Pankkisi maksut, joissa on nämä sanat, saavat luokkansa itsestään.';
+
+  @override
+  String get rulesNew => 'Uusi sääntö';
+
+  @override
+  String get rulesWords => 'Sanat maksussa';
+
+  @override
+  String get rulesWordsHint => 'Esimerkiksi kaupan nimi';
+
+  @override
+  String get rangeAny => 'Milloin vain';
+
+  @override
+  String get rangeOwn => 'Valitse päivät';
+
+  @override
+  String get rangeFirst => 'Ensimmäinen päivä';
+
+  @override
+  String get rangeLast => 'Viimeinen päivä';
+
+  @override
   String get accountsTitle => 'Tilit';
 
   @override
@@ -1923,10 +2125,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get statementImport => 'Tuo tiliote';
 
   @override
-  String get statementImportDetail => 'Lisää maksut pankkisi CSV-tiedostosta';
+  String get statementImportDetail =>
+      'Lisää maksut pankkisi tiedostosta: CSV, OFX, QIF, CAMT tai MT940';
 
   @override
-  String get statementEmpty => 'Maksuja ei löytynyt. Valitse pankkisi CSV-tiedosto.';
+  String get statementEmpty =>
+      'Maksuja ei löytynyt. Valitse pankkisi CSV-, OFX-, QIF-, CAMT- tai MT940-tiedosto.';
 
   @override
   String get statementNothing => 'Näillä sarakkeilla ei löydy maksuja';
@@ -2025,6 +2229,14 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get subsPaused => 'Tauolla';
+
+  @override
+  String get subsOver => 'Päättynyt';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number/$total';
+  }
 
   @override
   String get subsEmptyTitle => 'Mikään ei vielä uusiudu';
@@ -2334,6 +2546,11 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Alkaen $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Rytmi';
 
   @override
@@ -2353,6 +2570,18 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Päivätavoite';
+
+  @override
+  String get focusOpenEnded => 'Ajanotto';
+
+  @override
+  String get focusOpenEndedDetail => 'Laskee ylöspäin, kunnes olet valmis';
+
+  @override
+  String get focusPresets => 'Omat rytmisi';
+
+  @override
+  String get focusPresetName => 'Tallenna rytmi nimellä…';
 
   @override
   String get focusAutoStart => 'Jatka itsestään';
@@ -2427,6 +2656,18 @@ class AppLocalizationsFi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Lisää jakso';
+
+  @override
+  String get focusSessionEdit => 'Muokkaa jaksoa';
+
+  @override
+  String get focusSessionLength => 'Keskittymisaika';
+
+  @override
+  String get focusSessionAhead => 'Tämä jakso päättyisi tulevaisuudessa';
 
   @override
   String get focusAverage => 'Keskiarvo aktiivista päivää kohti';
@@ -2514,6 +2755,36 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Kolme kysymystä';
+
+  @override
+  String get journalOwnQuestions => 'Omat kysymyksesi';
+
+  @override
+  String get journalOwnIntro => 'Päiväkirja kysyy nämä joka päivä.';
+
+  @override
+  String get journalQuestionNew => 'Uusi kysymys';
+
+  @override
+  String get journalQuestionEdit => 'Muokkaa kysymystä';
+
+  @override
+  String get journalQuestionHint => 'Esimerkiksi: Mikä sai minut nauramaan?';
+
+  @override
+  String get journalQuestionDrop => 'Älä kysy enää';
+
+  @override
+  String get journalQuestionsAside => 'Ei enää kysytä';
+
+  @override
+  String get journalQuestionAgain => 'Kysy taas';
+
+  @override
+  String get journalVaeloQuestions => 'Vaelon kysymykset';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Kolme joka päivä, aina eri kysymykset';
 
   @override
   String get journalAnswerHint => 'Vastauksesi';
@@ -3114,6 +3385,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get timelineNoteWritten => 'Muistio kirjoitettu';
 
   @override
+  String get timelineEvent => 'Tapahtuma';
+
+  @override
+  String get timelineReview => 'Katsaus viikkoon';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Saatu $amount';
   }
@@ -3442,6 +3719,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get shareTitle => 'Mikä tästä tehdään?';
 
   @override
+  String get shareUnknown => 'Vaelo ei voi avata tätä tiedostoa.';
+
+  @override
   String get spark1 => 'Yksi valmis asia voittaa viisi aloitettua.';
 
   @override
@@ -3582,15 +3862,8 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count hetkeä',
-      one: '$count hetki',
-      zero: 'Ei vielä mitään',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Alkaen $date';
   }
 
   @override
@@ -3693,6 +3966,12 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tänään-sivun kaari kulkee ensimmäisestä kellonajasta toiseen.';
 
   @override
+  String get settingsSwipeRight => 'Pyyhkäise tehtävää oikealle';
+
+  @override
+  String get settingsSwipeLeft => 'Pyyhkäise tehtävää vasemmalle';
+
+  @override
   String get settingsDayStart => 'Päiväni alkaa';
 
   @override
@@ -3712,6 +3991,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsLockAfter => 'Lukituksen viive';
 
   @override
+  String get settingsHideButtons => 'Muistutukset ilman painikkeita';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Kukaan ei voi merkitä mitään tehdyksi tai lykätä avaamatta sovellusta.';
+
+  @override
   String get settingsLockAtOnce => 'Heti';
 
   @override
@@ -3722,11 +4008,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Näyttää siellä tyhjän kortin. Android 12:ssa ja vanhemmissa estää myös kuvakaappaukset.';
 
   @override
-  String get settingsHideTitles => 'Piilota otsikot muistutuksissa';
+  String get settingsHideTitles => 'Piilota otsikot muistutuksissa ja widgeteissä';
 
   @override
-  String get settingsHideTitlesDetail =>
-      'Ilmoitukset kertovat vain, että jokin odottaa, eivät mikä.';
+  String get settingsHideTitlesDetail => 'Ne kertovat vain, että jokin odottaa, eivät mikä.';
 
   @override
   String get settingsPromise => 'Näin tietosi on suojattu';
@@ -3831,11 +4116,19 @@ class AppLocalizationsFi extends AppLocalizations {
   String get dataRestoreDetail => 'Korvaa sen, mitä tällä laitteella on';
 
   @override
+  String get dataRestoreParts => 'Mitä haluat takaisin?';
+
+  @override
   String get dataRestoreTitle => 'Palautetaanko tämä kopio?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Kopio päivältä $date ($rows). Kaikki, mitä Vaelossa nyt on, korvataan.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Se, mitä kopiossa päivältä $date on näistä osista, korvaa nykyisen sisällön: $parts. Kaikki muu pysyy ennallaan.';
   }
 
   @override
@@ -3905,35 +4198,36 @@ class AppLocalizationsFi extends AppLocalizations {
   String get calendarFileExport => 'Vie kalenteri';
 
   @override
-  String get calendarFileExportDetail => 'Tiedosto muille kalenterisovelluksille (.ics)';
+  String get calendarFileExportDetail =>
+      'Tapahtumat ja avoimet tehtävät muille kalenterisovelluksille (.ics)';
 
   @override
   String get calendarFileImport => 'Tuo kalenteri';
 
   @override
-  String get calendarFileImportDetail => 'Lisää .ics-tiedoston tapahtumat';
+  String get calendarFileImportDetail => 'Lisää .ics-tiedoston tapahtumat ja tehtävät';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Lisätäänkö $count tapahtumaa?',
-      one: 'Lisätäänkö $count tapahtuma?',
+      other: 'Lisätäänkö $count merkintää?',
+      one: 'Lisätäänkö $count merkintä?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Kalenterissasi jo olevat tapahtumat pysyvät ennallaan.';
+  String get calendarFileMessage => 'Vaelossa jo oleva pysyy ennallaan.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tapahtumaa on jo kalenterissasi, ja ne ohitetaan.',
-      one: '$count tapahtuma on jo kalenterissasi, ja se ohitetaan.',
+      other: '$count merkintää on jo olemassa, ja ne ohitetaan.',
+      one: '$count merkintä on jo olemassa, ja se ohitetaan.',
     );
     return '$_temp0';
   }
@@ -3944,9 +4238,9 @@ class AppLocalizationsFi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count tapahtumaa toistuu tavalla, jota Vaelo ei tunne. Vain niiden ensimmäiset päivät lisätään.',
+          '$count merkintää toistuu tavalla, jota Vaelo ei tunne. Vain niiden ensimmäiset päivät lisätään.',
       one:
-          '$count tapahtuma toistuu tavalla, jota Vaelo ei tunne. Vain sen ensimmäinen päivä lisätään.',
+          '$count merkintä toistuu tavalla, jota Vaelo ei tunne. Vain sen ensimmäinen päivä lisätään.',
     );
     return '$_temp0';
   }
@@ -3956,14 +4250,14 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tapahtumaa lisätty',
-      one: '$count tapahtuma lisätty',
+      other: '$count merkintää lisätty',
+      one: '$count merkintä lisätty',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'Tiedostossa ei ole uusia tapahtumia.';
+  String get calendarFileNone => 'Tässä tiedostossa ei ole mitään uutta.';
 
   @override
   String get calendarFileError => 'Tämä tiedosto ei ole kalenteri.';
@@ -4011,6 +4305,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Tämä salasana ei avaa varmuuskopiota.';
+
+  @override
+  String get dataErrorTooLarge => 'Tämä tiedosto on liian suuri Vaelolle.';
 
   @override
   String get passwordField => 'Salasana';
@@ -4158,6 +4455,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get searchNothingMessage => 'Kokeile toista tai lyhyempää sanaa.';
 
   @override
+  String get searchRecent => 'Viimeisimmät haut';
+
+  @override
+  String get searchForget => 'Tyhjennä';
+
+  @override
   String get widgetAllDone => 'Kaikki tehty tältä päivältä';
 
   @override
@@ -4258,6 +4561,15 @@ class AppLocalizationsFi extends AppLocalizations {
   String get csvTarget => 'Tavoite';
 
   @override
+  String get csvProgress => 'Edistyminen prosentteina';
+
+  @override
+  String get csvRating => 'Arvio';
+
+  @override
+  String get csvText => 'Teksti';
+
+  @override
   String get csvType => 'Tyyppi';
 
   @override
@@ -4307,6 +4619,22 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Avoimen lähdekoodin lisenssit';
+
+  @override
+  String get errorsTitle => 'Virheluettelo';
+
+  @override
+  String get errorsNote =>
+      'Tämä luettelo pysyy puhelimessasi. Se kertoo vain, missä kohdassa sovellusta jokin meni vikaan, eikä sisällä mitään kirjoittamaasi. Jos ilmoitat ongelmasta, voit tallentaa luettelon ja lähettää sen mukana.';
+
+  @override
+  String get errorsEmptyTitle => 'Ei virheitä';
+
+  @override
+  String get errorsEmptyMessage => 'Jos jokin menee vikaan, se kirjataan tähän.';
+
+  @override
+  String get errorsClear => 'Tyhjennä luettelo';
 
   @override
   String aboutLicensesCount(int count) {

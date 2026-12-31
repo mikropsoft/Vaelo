@@ -278,6 +278,12 @@ abstract class AppLocalizations {
   /// **'Off'**
   String get commonOff;
 
+  /// Value of a setting that is switched on
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get commonOn;
+
   /// Shared words and actions
   ///
   /// In en, this message translates to:
@@ -397,6 +403,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not saved yet. Vaelo keeps trying.'**
   String get saveRetrying;
+
+  /// Message after texts that could not be saved before the app ended were kept as notes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{A text that was not saved is now a note.} other{{count} texts that were not saved are now notes.}}'**
+  String saveRecovered(int count);
 
   /// Shared words and actions
   ///
@@ -926,6 +938,12 @@ abstract class AppLocalizations {
   /// **'Reminder'**
   String get reminderField;
 
+  /// Adds one more time of the day at which to be reminded of a habit
+  ///
+  /// In en, this message translates to:
+  /// **'Add a time'**
+  String get reminderAdd;
+
   /// Reminder choices
   ///
   /// In en, this message translates to:
@@ -1003,6 +1021,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove tag {name}'**
   String tagsRemove(String name);
+
+  /// Title of the page with all tags when there are none
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet'**
+  String get tagsEmptyTitle;
+
+  /// Message of the page with all tags when there are none
+  ///
+  /// In en, this message translates to:
+  /// **'Tags you give to tasks and notes gather here.'**
+  String get tagsEmptyMessage;
+
+  /// Detail of the row that opens the page with all tags
+  ///
+  /// In en, this message translates to:
+  /// **'Rename, merge or remove them'**
+  String get tagsPageDetail;
+
+  /// Title of the sheet that renames a tag
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tag'**
+  String get tagsEdit;
+
+  /// Button when a tag gets the name of another one, so that both become one
+  ///
+  /// In en, this message translates to:
+  /// **'Merge with #{name}'**
+  String tagsMerge(String name);
+
+  /// Explains what merging two tags does
+  ///
+  /// In en, this message translates to:
+  /// **'Everything with #{tag} gets #{name} instead.'**
+  String tagsMergeDetail(String tag, String name);
+
+  /// Asks before a tag is deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Remove #{name} everywhere?'**
+  String tagsRemoveTitle(String name);
+
+  /// Explains that deleting a tag keeps what it was on
+  ///
+  /// In en, this message translates to:
+  /// **'The tasks and notes themselves stay.'**
+  String get tagsRemoveMessage;
+
+  /// How many tasks have a tag
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task} other{{count} tasks}}'**
+  String tagsTasks(int count);
 
   /// Detail page of a deleted item
   ///
@@ -1310,10 +1382,10 @@ abstract class AppLocalizations {
   /// **'Add a task'**
   String get tasksQuickAddAny;
 
-  /// Shown under the quick add field while it is empty. Keep the signs as they are
+  /// Help under the quick field for tasks. “tomorrow” and “every Monday” must be written the way tasksQuickDays and tasksQuickRepeats of this language understand them
   ///
   /// In en, this message translates to:
-  /// **'Write a day like “tomorrow”, a time like {time}, #word for a tag, or !, !! and !!! for the priority'**
+  /// **'Write a day like “tomorrow”, a rhythm like “every Monday”, a time like {time}, #word for a tag, or !, !! and !!! for the priority'**
   String tasksQuickHelp(String time);
 
   /// Not shown. The words for days that the quick add field understands, in groups split by |. First the words before which, then those after which a day is part of the title, such as every Monday. Then today, tomorrow, the day after tomorrow and Monday to Sunday. Commas split other ways to write the same, also with a word like on. Leave out what more often means something else
@@ -1321,6 +1393,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'every, each, last, next, the, black, good, cyber, palm, easter | school | today | tomorrow | day after tomorrow, the day after tomorrow | monday, on monday, this monday | tuesday, on tuesday, this tuesday | wednesday, on wednesday, this wednesday | thursday, on thursday, this thursday | friday, on friday, this friday | saturday, on saturday, this saturday | sunday, on sunday, this sunday'**
   String get tasksQuickDays;
+
+  /// Words that make a task repeat when they are written in the quick field, never shown. Exactly 15 groups divided by |, with one or more spellings divided by commas: every day, week, month, year, working day, Monday to Sunday, every # days, every # weeks, every # months. # stands for the number
+  ///
+  /// In en, this message translates to:
+  /// **'every day, daily | every week, weekly | every month, monthly | every year, yearly | every weekday, every workday | every monday, mondays | every tuesday, tuesdays | every wednesday, wednesdays | every thursday, thursdays | every friday, fridays | every saturday, saturdays | every sunday, sundays | every # days | every # weeks | every # months'**
+  String get tasksQuickRepeats;
 
   /// Shown after a task was added for a day that is not in view
   ///
@@ -1694,6 +1772,18 @@ abstract class AppLocalizations {
   /// **'No task is past its date.'**
   String get tasksEmptyOverdueMessage;
 
+  /// Title of the empty list of tasks without a date
+  ///
+  /// In en, this message translates to:
+  /// **'Every task has a date'**
+  String get tasksEmptyUndatedTitle;
+
+  /// Message of the empty list of tasks without a date
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas and someday tasks without a date will wait here.'**
+  String get tasksEmptyUndatedMessage;
+
   /// Tasks
   ///
   /// In en, this message translates to:
@@ -1759,6 +1849,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset filters'**
   String get tasksFilterReset;
+
+  /// Read out for the button that takes one filter away
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter: {name}'**
+  String filterRemove(String name);
+
+  /// Label above the filters the user has saved under a name
+  ///
+  /// In en, this message translates to:
+  /// **'Saved filters'**
+  String get tasksSavedFilters;
+
+  /// Hint of the field that gives the current filter a name
+  ///
+  /// In en, this message translates to:
+  /// **'Save this filter as…'**
+  String get tasksFilterName;
+
+  /// Button that gives all picked tasks a priority, category or tag
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get tasksChange;
+
+  /// Shown after several tasks got a priority, category or tag
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task changed} other{{count} tasks changed}}'**
+  String tasksChangedMany(int count);
+
+  /// Label of how long a task will probably take
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time'**
+  String get tasksFieldPlanned;
+
+  /// Value when a task has no estimated time
+  ///
+  /// In en, this message translates to:
+  /// **'No estimate'**
+  String get tasksNoPlanned;
+
+  /// A swipe over a task: moves it to the next good day
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone'**
+  String get tasksSwipePostpone;
+
+  /// A swipe over a task: asks for the new day
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another day'**
+  String get tasksSwipeMove;
 
   /// Tasks. Ways to sort the list
   ///
@@ -2726,6 +2870,72 @@ abstract class AppLocalizations {
   /// **'Remove item'**
   String get notesItemRemove;
 
+  /// Button under a checklist that removes everything ticked off
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 done item} other{Remove {count} done items}}'**
+  String notesDoneClear(int count);
+
+  /// Shown after done items were removed from a checklist
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item removed} other{{count} items removed}}'**
+  String notesDoneCleared(int count);
+
+  /// Setting of checklists: what is ticked off goes to the end of the list
+  ///
+  /// In en, this message translates to:
+  /// **'Move done items down'**
+  String get notesDoneLast;
+
+  /// Menu of a note: every line becomes an item
+  ///
+  /// In en, this message translates to:
+  /// **'Turn into a checklist'**
+  String get notesToChecklist;
+
+  /// Menu of a checklist: every item becomes a line
+  ///
+  /// In en, this message translates to:
+  /// **'Turn into text'**
+  String get notesToText;
+
+  /// Shown after a note was turned into a checklist
+  ///
+  /// In en, this message translates to:
+  /// **'The note is a checklist now'**
+  String get notesNowChecklist;
+
+  /// Shown after a checklist was turned into text
+  ///
+  /// In en, this message translates to:
+  /// **'The checklist is a text now'**
+  String get notesNowText;
+
+  /// Menu of a note: opens a new task with the content of the note
+  ///
+  /// In en, this message translates to:
+  /// **'Make a task of it'**
+  String get notesMakeTask;
+
+  /// Menu of a checklist: the picked items become tasks
+  ///
+  /// In en, this message translates to:
+  /// **'Make tasks of items'**
+  String get notesMakeTasks;
+
+  /// Shown after items of a checklist became tasks
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task added} other{{count} tasks added}}'**
+  String notesTasksMade(int count);
+
+  /// Shown when a checklist has nothing left to do
+  ///
+  /// In en, this message translates to:
+  /// **'There is no open item'**
+  String get notesNoOpenItems;
+
   /// Notes
   ///
   /// In en, this message translates to:
@@ -2888,11 +3098,11 @@ abstract class AppLocalizations {
   /// **'Photo deleted'**
   String get notesPhotoRemoved;
 
-  /// Shown when no more photos fit. The number is always 20.
+  /// Shown when a note or an entry already holds as many photos as it can
   ///
   /// In en, this message translates to:
-  /// **'A note holds up to {count} photos'**
-  String notesPhotosFull(String count);
+  /// **'No more than {count} photos fit here'**
+  String photosFull(String count);
 
   /// Short message after a problem
   ///
@@ -3206,6 +3416,84 @@ abstract class AppLocalizations {
   /// **'{amount} in renewals still to come this month'**
   String financeUpcomingRenewals(String amount);
 
+  /// Button that puts a part of an amount into another category
+  ///
+  /// In en, this message translates to:
+  /// **'Split off a part'**
+  String get entryPartAdd;
+
+  /// Example below the button that splits an amount over categories
+  ///
+  /// In en, this message translates to:
+  /// **'For example the soap among the groceries'**
+  String get entryPartAddDetail;
+
+  /// Error when the split parts add up to more than the amount
+  ///
+  /// In en, this message translates to:
+  /// **'The parts are more than the amount'**
+  String get entryPartsTooMuch;
+
+  /// Row for photos of a receipt that belong to a money entry
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get entryReceipt;
+
+  /// Title of the rules that sort payments from the bank into categories
+  ///
+  /// In en, this message translates to:
+  /// **'Category rules'**
+  String get rulesTitle;
+
+  /// Explains the category rules
+  ///
+  /// In en, this message translates to:
+  /// **'Payments from your bank with these words get their category by themselves.'**
+  String get rulesIntro;
+
+  /// Button for a new category rule
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get rulesNew;
+
+  /// Label of the words a category rule looks for
+  ///
+  /// In en, this message translates to:
+  /// **'Words in the payment'**
+  String get rulesWords;
+
+  /// Hint for the words of a category rule
+  ///
+  /// In en, this message translates to:
+  /// **'For example the name of a shop'**
+  String get rulesWordsHint;
+
+  /// Filter by date: no limit
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get rangeAny;
+
+  /// Filter by date: the user picks the first and the last day
+  ///
+  /// In en, this message translates to:
+  /// **'Choose days'**
+  String get rangeOwn;
+
+  /// Title when picking where a span of days begins
+  ///
+  /// In en, this message translates to:
+  /// **'First day'**
+  String get rangeFirst;
+
+  /// Title when picking where a span of days ends
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get rangeLast;
+
   /// Title of the list of accounts where money lies: bank, card, wallet
   ///
   /// In en, this message translates to:
@@ -3392,16 +3680,16 @@ abstract class AppLocalizations {
   /// **'Import bank statement'**
   String get statementImport;
 
-  /// Below the button, CSV is the kind of file
+  /// Detail of importing a bank statement. The names of the formats stay as they are
   ///
   /// In en, this message translates to:
-  /// **'Adds the payments in a CSV file from your bank'**
+  /// **'Adds the payments in a file from your bank: CSV, OFX, QIF, CAMT or MT940'**
   String get statementImportDetail;
 
-  /// Shown when a file holds no payments
+  /// Shown when a chosen file has no payments in it
   ///
   /// In en, this message translates to:
-  /// **'No payments found. Choose a CSV file from your bank.'**
+  /// **'No payments found. Choose a CSV, OFX, QIF, CAMT or MT940 file from your bank.'**
   String get statementEmpty;
 
   /// Shown when the chosen columns make no sense
@@ -3523,6 +3811,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paused'**
   String get subsPaused;
+
+  /// Header and state of subscriptions and instalments that have ended
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get subsOver;
+
+  /// Which of a fixed number of payments comes next, such as 3 of 12
+  ///
+  /// In en, this message translates to:
+  /// **'{number} of {total}'**
+  String subsInstalment(String number, String total);
 
   /// Subscriptions
   ///
@@ -4076,6 +4376,12 @@ abstract class AppLocalizations {
   /// **'Ends at {time}'**
   String focusEndsAt(String time);
 
+  /// Below a focus timer that counts up: when it was started
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String focusSince(String time);
+
   /// Focus
   ///
   /// In en, this message translates to:
@@ -4117,6 +4423,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily goal'**
   String get focusFieldGoal;
+
+  /// Name of a focus timer that counts up until the user ends it
+  ///
+  /// In en, this message translates to:
+  /// **'Stopwatch'**
+  String get focusOpenEnded;
+
+  /// Detail of the stopwatch switch in the focus settings
+  ///
+  /// In en, this message translates to:
+  /// **'Counts up until you finish'**
+  String get focusOpenEndedDetail;
+
+  /// Header of the focus rhythms the user has saved under a name
+  ///
+  /// In en, this message translates to:
+  /// **'Your rhythms'**
+  String get focusPresets;
+
+  /// Hint of the field that saves the current focus rhythm under a name
+  ///
+  /// In en, this message translates to:
+  /// **'Save this rhythm as …'**
+  String get focusPresetName;
 
   /// Focus settings
   ///
@@ -4237,6 +4567,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No sessions} =1{1 session} other{{count} sessions}}'**
   String focusSessions(int count);
+
+  /// Button and title for writing down a focus session that was not timed
+  ///
+  /// In en, this message translates to:
+  /// **'Add a session'**
+  String get focusSessionAdd;
+
+  /// Title when correcting a focus session
+  ///
+  /// In en, this message translates to:
+  /// **'Edit session'**
+  String get focusSessionEdit;
+
+  /// How long a focus session took
+  ///
+  /// In en, this message translates to:
+  /// **'Focused for'**
+  String get focusSessionLength;
+
+  /// Error when a focus session that is added by hand is not over yet
+  ///
+  /// In en, this message translates to:
+  /// **'This session would end in the future'**
+  String get focusSessionAhead;
 
   /// Focus
   ///
@@ -4405,6 +4759,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Three questions'**
   String get journalQuestions;
+
+  /// Title of the questions the user has written for the journal
+  ///
+  /// In en, this message translates to:
+  /// **'Your own questions'**
+  String get journalOwnQuestions;
+
+  /// Explains the own questions of the journal
+  ///
+  /// In en, this message translates to:
+  /// **'The journal asks these every day.'**
+  String get journalOwnIntro;
+
+  /// Button and title for a new question of the journal
+  ///
+  /// In en, this message translates to:
+  /// **'New question'**
+  String get journalQuestionNew;
+
+  /// Title when changing an own question of the journal
+  ///
+  /// In en, this message translates to:
+  /// **'Edit question'**
+  String get journalQuestionEdit;
+
+  /// Hint for an own question of the journal
+  ///
+  /// In en, this message translates to:
+  /// **'For example What made me laugh?'**
+  String get journalQuestionHint;
+
+  /// Button that no longer asks an own question. Earlier answers stay
+  ///
+  /// In en, this message translates to:
+  /// **'Stop asking'**
+  String get journalQuestionDrop;
+
+  /// Header of own questions that were put aside
+  ///
+  /// In en, this message translates to:
+  /// **'No longer asked'**
+  String get journalQuestionsAside;
+
+  /// Brings back a question that was put aside
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get journalQuestionAgain;
+
+  /// Switch for the questions Vaelo asks by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Questions from Vaelo'**
+  String get journalVaeloQuestions;
+
+  /// Detail of the switch for the questions from Vaelo
+  ///
+  /// In en, this message translates to:
+  /// **'Three every day, always different ones'**
+  String get journalVaeloQuestionsDetail;
 
   /// Journal
   ///
@@ -5486,6 +5900,18 @@ abstract class AppLocalizations {
   /// **'Wrote a note'**
   String get timelineNoteWritten;
 
+  /// What a calendar event is called on the timeline
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get timelineEvent;
+
+  /// A written weekly review on the timeline
+  ///
+  /// In en, this message translates to:
+  /// **'Looked back on a week'**
+  String get timelineReview;
+
   /// Life timeline
   ///
   /// In en, this message translates to:
@@ -6026,6 +6452,12 @@ abstract class AppLocalizations {
   /// **'What should it become?'**
   String get shareTitle;
 
+  /// Shown when a file from another app is of a kind that Vaelo does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Vaelo cannot open this file.'**
+  String get shareUnknown;
+
   /// Daily thoughts
   ///
   /// In en, this message translates to:
@@ -6236,11 +6668,11 @@ abstract class AppLocalizations {
   /// **'Level {level}'**
   String hubAchievements(String level);
 
-  /// Spaces
+  /// Since when there is something on the timeline
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Nothing yet} =1{1 moment} other{{count} moments}}'**
-  String hubTimeline(int count);
+  /// **'Since {date}'**
+  String hubTimelineSince(String date);
 
   /// Spaces
   ///
@@ -6434,6 +6866,18 @@ abstract class AppLocalizations {
   /// **'The arc on Today runs from the first to the second time.'**
   String get settingsDayHoursDetail;
 
+  /// Setting for what a swipe to the right over a task does
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe tasks right'**
+  String get settingsSwipeRight;
+
+  /// Setting for what a swipe to the left over a task does
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe tasks left'**
+  String get settingsSwipeLeft;
+
   /// Settings
   ///
   /// In en, this message translates to:
@@ -6470,6 +6914,18 @@ abstract class AppLocalizations {
   /// **'Lock after'**
   String get settingsLockAfter;
 
+  /// Setting: notifications come without the buttons that tick something off or put it off. Only shown while the app is locked
+  ///
+  /// In en, this message translates to:
+  /// **'No buttons on reminders'**
+  String get settingsHideButtons;
+
+  /// Explains the setting that removes the buttons from notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Without opening the app, nobody can tick anything off or put it off.'**
+  String get settingsHideButtonsDetail;
+
   /// Settings: how long the app may be out of sight before it locks
   ///
   /// In en, this message translates to:
@@ -6488,16 +6944,16 @@ abstract class AppLocalizations {
   /// **'Shows an empty card there. On Android 12 and older this also blocks screenshots.'**
   String get settingsHideDetail;
 
-  /// Setting: notifications do not name the task, habit or event
+  /// Setting: notifications and widgets do not name the task, habit or event
   ///
   /// In en, this message translates to:
-  /// **'Hide titles in reminders'**
+  /// **'Hide titles in reminders and widgets'**
   String get settingsHideTitles;
 
-  /// Explains the setting that hides titles in notifications
+  /// Explains the setting that hides titles in notifications and widgets
   ///
   /// In en, this message translates to:
-  /// **'Notifications only say that something is due, not what.'**
+  /// **'They only say that something is due, not what.'**
   String get settingsHideTitlesDetail;
 
   /// Settings
@@ -6698,6 +7154,12 @@ abstract class AppLocalizations {
   /// **'Replaces what is on this device'**
   String get dataRestoreDetail;
 
+  /// Title of the sheet to choose which parts of a backup are restored
+  ///
+  /// In en, this message translates to:
+  /// **'What should come back?'**
+  String get dataRestoreParts;
+
   /// Data and backup
   ///
   /// In en, this message translates to:
@@ -6709,6 +7171,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup from {date} with {rows}. Everything currently in Vaelo is replaced.'**
   String dataRestoreMessage(String date, String rows);
+
+  /// Asks before only some parts of a backup are restored. The parts are a list such as Tasks, Notes
+  ///
+  /// In en, this message translates to:
+  /// **'What the backup from {date} has for these parts replaces what is there now: {parts}. Everything else stays as it is.'**
+  String dataRestorePartsMessage(String date, String parts);
 
   /// Data and backup
   ///
@@ -6824,10 +7292,10 @@ abstract class AppLocalizations {
   /// **'Export calendar'**
   String get calendarFileExport;
 
-  /// Data settings: calendar files; .ics is the ending of the file
+  /// Detail of the row that saves a calendar file
   ///
   /// In en, this message translates to:
-  /// **'A file for other calendar apps (.ics)'**
+  /// **'Events and open tasks for other calendar apps (.ics)'**
   String get calendarFileExportDetail;
 
   /// Data settings: calendar files; .ics is the ending of the file
@@ -6836,46 +7304,46 @@ abstract class AppLocalizations {
   /// **'Import calendar'**
   String get calendarFileImport;
 
-  /// Data settings: calendar files; .ics is the ending of the file
+  /// Detail of the row that reads a calendar file
   ///
   /// In en, this message translates to:
-  /// **'Adds the events of an .ics file'**
+  /// **'Adds the events and tasks of an .ics file'**
   String get calendarFileImportDetail;
 
-  /// Data settings: calendar files; .ics is the ending of the file
+  /// Asks before events and tasks from a calendar file are added
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Add 1 event?} other{Add {count} events?}}'**
+  /// **'{count, plural, =1{Add 1 entry?} other{Add {count} entries?}}'**
   String calendarFileTitle(int count);
 
-  /// Data settings: calendar files; .ics is the ending of the file
+  /// Explains that reading a calendar file changes nothing that is there
   ///
   /// In en, this message translates to:
-  /// **'What is already in your calendar stays as it is.'**
+  /// **'What is already in Vaelo stays as it is.'**
   String get calendarFileMessage;
 
-  /// Data settings: calendar files; .ics is the ending of the file
+  /// How many events and tasks of a calendar file Vaelo already has
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 event is already in your calendar and is left out.} other{{count} events are already in your calendar and are left out.}}'**
+  /// **'{count, plural, =1{1 entry is already there and is left out.} other{{count} entries are already there and are left out.}}'**
   String calendarFileKnown(int count);
 
-  /// Data settings: calendar files; .ics is the ending of the file
+  /// How many events and tasks of a calendar file lose their repetition
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 event repeats in a way Vaelo does not know. Only its first date is added.} other{{count} events repeat in a way Vaelo does not know. Only their first dates are added.}}'**
+  /// **'{count, plural, =1{1 entry repeats in a way Vaelo does not know. Only its first date is added.} other{{count} entries repeat in a way Vaelo does not know. Only their first dates are added.}}'**
   String calendarFileSimplified(int count);
 
-  /// Data settings: calendar files; .ics is the ending of the file
+  /// Message after events and tasks from a calendar file were added
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 event added} other{{count} events added}}'**
+  /// **'{count, plural, =1{1 entry added} other{{count} entries added}}'**
   String calendarFileAdded(int count);
 
-  /// Data settings: calendar files; .ics is the ending of the file
+  /// Shown when everything in a calendar file is already there
   ///
   /// In en, this message translates to:
-  /// **'This file has no new events.'**
+  /// **'There is nothing new in this file.'**
   String get calendarFileNone;
 
   /// Data settings: calendar files; .ics is the ending of the file
@@ -6967,6 +7435,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That password does not open this backup.'**
   String get dataErrorPassword;
+
+  /// Shown when a file is larger than anything Vaelo writes itself
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large for Vaelo.'**
+  String get dataErrorTooLarge;
 
   /// Data and backup
   ///
@@ -7220,6 +7694,18 @@ abstract class AppLocalizations {
   /// **'Try a different or shorter word.'**
   String get searchNothingMessage;
 
+  /// Header of what was searched for before
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get searchRecent;
+
+  /// Forgets all recent searches
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchForget;
+
   /// Widget on the home screen
   ///
   /// In en, this message translates to:
@@ -7388,6 +7874,24 @@ abstract class AppLocalizations {
   /// **'Target'**
   String get csvTarget;
 
+  /// Column of an exported table: how far a goal is, from 0 to 100
+  ///
+  /// In en, this message translates to:
+  /// **'Progress in percent'**
+  String get csvProgress;
+
+  /// Column of an exported table: how a day went, from 1 to 10
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get csvRating;
+
+  /// Column of an exported table: what was written freely in the journal
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get csvText;
+
   /// Column titles in exported files
   ///
   /// In en, this message translates to:
@@ -7483,6 +7987,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open source licenses'**
   String get aboutLicenses;
+
+  /// Title of the page with errors that happened in the app, and of the row that opens it
+  ///
+  /// In en, this message translates to:
+  /// **'Error list'**
+  String get errorsTitle;
+
+  /// Explains the list of errors
+  ///
+  /// In en, this message translates to:
+  /// **'This list stays on your phone. It only names the place in the app where something went wrong and holds nothing you wrote. If you report a problem, you can save it and send it along.'**
+  String get errorsNote;
+
+  /// Title when no error happened
+  ///
+  /// In en, this message translates to:
+  /// **'No errors'**
+  String get errorsEmptyTitle;
+
+  /// Message when no error happened
+  ///
+  /// In en, this message translates to:
+  /// **'If something goes wrong, it is written down here.'**
+  String get errorsEmptyMessage;
+
+  /// Button that empties the list of errors
+  ///
+  /// In en, this message translates to:
+  /// **'Clear list'**
+  String get errorsClear;
 
   /// About
   ///

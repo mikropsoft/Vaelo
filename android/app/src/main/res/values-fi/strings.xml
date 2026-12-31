@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Tavat</string>
+    <string name="widget_events">Kalenteri</string>
+    <string name="widget_budget">Budjetit</string>
     <string name="widget_quick_add">Pikalisäys</string>
+    <string name="preview_today">Tänään</string>
+    <string name="preview_task_1">Kastele kasvit</string>
+    <string name="preview_task_2">Osta viikon ruoat</string>
+    <string name="preview_task_3">Soita mummolle</string>
+    <string name="preview_habit_1">Aamukävely</string>
+    <string name="preview_habit_2">Juo vettä</string>
+    <string name="preview_habit_3">Lue 20 sivua</string>
+    <string name="preview_event_1">Hammaslääkäri</string>
+    <string name="preview_event_2">Illallinen Mayan kanssa</string>
+    <string name="preview_budget_1">Ruokaostokset</string>
+    <string name="preview_budget_2">Ulkona syöminen</string>
 </resources>

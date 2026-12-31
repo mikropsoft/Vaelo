@@ -78,5 +78,6 @@ class WidgetFileTest {
         assertEquals(5, WidgetFile.fitting(5, 900, 1f))
         assertEquals(8, WidgetFile.fitting(20, 900, 1f))
         assertEquals(0, WidgetFile.fitting(0, 900, 1f))
+        assertEquals(2, WidgetFile.fitting(5, 170, 1f, rowHeight = 46))
     }
 }

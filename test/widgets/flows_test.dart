@@ -6,6 +6,7 @@ import 'package:vaelo/app/reminder_actions.dart';
 import 'package:vaelo/app/router.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/notifications/notification_id.dart';
 import 'package:vaelo/core/notifications/planned_reminder.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/widgets/controls.dart';
@@ -27,7 +28,7 @@ void main() {
   Finder field(int index) => find.byType(EditableText).hitTestable().at(index);
 
   testWidgets('first start leads through setup to an empty day', (tester) async {
-    final app = await AppHarness.start(tester, now: _now, settings: const AppSettings());
+    final app = await AppHarness.start(tester, now: _now, settings: AppSettings());
     await app.tap(find.text('Get started'));
     await tester.enterText(field(0), '  Ada ');
     await app.tap(find.text('Dark'));
@@ -41,7 +42,7 @@ void main() {
   });
 
   testWidgets('sample data fills the app on request', (tester) async {
-    final app = await AppHarness.start(tester, now: _now, settings: const AppSettings());
+    final app = await AppHarness.start(tester, now: _now, settings: AppSettings());
     await app.tap(find.text('Get started'));
     await app.tap(find.text('Continue'));
     await app.tap(find.text('Explore with sample data'));
@@ -181,7 +182,7 @@ void main() {
   testWidgets('the timer can be led from its notification', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     Future<void> press(ReminderAction action) async {
-      expect(app.gateway.buttons[FocusController.liveNoticeId], contains(action));
+      expect(app.gateway.buttons[NotificationId.focusLive], contains(action));
       await app.container.read(reminderActionsProvider).run(action, null);
       await app.settle();
     }
@@ -191,7 +192,7 @@ void main() {
     app.now = _now.add(const Duration(minutes: 5));
     await press(ReminderAction.focusPause);
     expect(find.text('Resume'), findsOneWidget);
-    expect(app.gateway.countdowns[FocusController.liveNoticeId], isNull);
+    expect(app.gateway.countdowns[NotificationId.focusLive], isNull);
 
     app.now = _now.add(const Duration(minutes: 15));
     await press(ReminderAction.focusResume);
@@ -200,7 +201,7 @@ void main() {
     await press(ReminderAction.focusFinish);
     await app.dismissCelebrations();
     expect(app.container.read(sessionsProvider).value!.single.elapsedSeconds, 7 * 60);
-    expect(app.gateway.countdowns, isNot(contains(FocusController.liveNoticeId)));
+    expect(app.gateway.countdowns, isNot(contains(NotificationId.focusLive)));
 
     // The notice about the end offers what comes next.
     await app.container.read(reminderActionsProvider).run(ReminderAction.focusNext, null);
@@ -213,7 +214,7 @@ void main() {
     final app = await AppHarness.start(tester, now: _now);
     await tester.runAsync(
       () async => app.container.read(updateSettingsProvider)(
-        (s) => s.copyWith(focusPlan: const FocusPlan(autoStart: true)),
+        (s) => s.having(Setting.focusPlan, const FocusPlan(autoStart: true)),
       ),
     );
     final controller = app.container.read(focusControllerProvider);
@@ -273,7 +274,7 @@ void main() {
     expect(app.system.awake, isFalse, reason: 'has to be chosen');
     await tester.runAsync(
       () async => app.container.read(updateSettingsProvider)(
-        (s) => s.copyWith(focusPlan: const FocusPlan(keepAwake: true)),
+        (s) => s.having(Setting.focusPlan, const FocusPlan(keepAwake: true)),
       ),
     );
     await app.settle();

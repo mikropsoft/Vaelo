@@ -43,4 +43,35 @@ void main() {
     expect(plan.after(FocusPhase.focus, 2), (phase: FocusPhase.longBreak, round: 2));
     expect(plan.after(FocusPhase.longBreak, 2), (phase: FocusPhase.focus, round: 1));
   });
+
+  test('with an open end the clock counts up, but not forever', () {
+    final open = ActiveFocus(
+      phase: FocusPhase.focus,
+      round: 1,
+      plannedSeconds: 0,
+      startedAt: start,
+      accumulatedMs: 0,
+      resumedAt: start,
+      taskId: null,
+    );
+    final later = start.add(const Duration(minutes: 75));
+    expect(open.shown(later), const Duration(minutes: 75));
+    expect((open.progress(later), open.isFinished(later)), (0.25, false));
+    expect(open.isFinished(start.add(const Duration(hours: 13))), isTrue);
+    expect(open.elapsed(start.add(const Duration(days: 3))), ActiveFocus.longest);
+    final resumed = open.paused(later).resumed(later.add(const Duration(minutes: 30)));
+    expect(resumed.since, start.add(const Duration(minutes: 30)));
+  });
+
+  test('a preset changes the rhythm and nothing else', () {
+    const plan = FocusPlan(dailyGoalMinutes: 200, keepAwake: true);
+    final next = FocusPreset.usual[1].over(plan);
+    expect(
+      (next.focusMinutes, next.rounds, next.dailyGoalMinutes, next.keepAwake),
+      (50, 3, 200, true),
+    );
+    final own = FocusPreset.of(plan.copyWith(openEnded: true), name: 'Deep');
+    final back = FocusPreset.decode(FocusPreset.encode([own])).single;
+    expect((back.name, back.over(plan) == plan.copyWith(openEnded: true)), ('Deep', true));
+  });
 }

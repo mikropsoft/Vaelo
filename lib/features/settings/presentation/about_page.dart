@@ -71,6 +71,11 @@ class AboutPage extends ConsumerWidget {
                   label: l10n.aboutLicenses,
                   onTap: () => context.push('/settings/licenses'),
                 ),
+                FormRow(
+                  icon: VIcon.alert,
+                  label: l10n.errorsTitle,
+                  onTap: () => context.push('/settings/errors'),
+                ),
               ],
             ),
           ),

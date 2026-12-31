@@ -73,6 +73,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonOff => 'إيقاف';
 
   @override
+  String get commonOn => 'مُفعّل';
+
+  @override
   String get commonDecrease => 'تقليل';
 
   @override
@@ -136,6 +139,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveRetrying => 'لم يُحفظ بعد. يواصل Vaelo المحاولة.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نص لم تُحفظ أصبحت الآن ملاحظات.',
+      many: '$count نصًا لم تُحفظ أصبحت الآن ملاحظات.',
+      few: '$count نصوص لم تُحفظ أصبحت الآن ملاحظات.',
+      two: 'نصّان لم يُحفظا أصبحا الآن ملاحظتين.',
+      one: 'نص لم يُحفظ أصبح الآن ملاحظة.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -427,6 +444,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderField => 'تذكير';
 
   @override
+  String get reminderAdd => 'إضافة وقت';
+
+  @override
   String get reminderNone => 'بلا تذكير';
 
   @override
@@ -499,6 +519,50 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'إزالة الوسم $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'لا وسوم بعد';
+
+  @override
+  String get tagsEmptyMessage => 'الوسوم التي تعطيها للمهام والملاحظات تجتمع هنا.';
+
+  @override
+  String get tagsPageDetail => 'إعادة تسميتها أو دمجها أو إزالتها';
+
+  @override
+  String get tagsEdit => 'تعديل الوسم';
+
+  @override
+  String tagsMerge(String name) {
+    return 'الدمج مع #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'كل ما يحمل #$tag يحصل على #$name بدلًا منه.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'إزالة #$name من كل مكان؟';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'تبقى المهام والملاحظات نفسها.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة',
+      many: '$count مهمة',
+      few: '$count مهام',
+      two: 'مهمتان',
+      one: 'مهمة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -683,12 +747,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'اكتب يومًا مثل «غدًا»، أو وقتًا مثل $time، أو #كلمة للوسم، أو ! و!! و!!! للأولوية';
+    return 'اكتب يومًا مثل «غدًا»، أو تكرارًا مثل «كل اثنين»، أو وقتًا مثل $time، أو #كلمة كوسم، أو ! و!! و!!! للأولوية';
   }
 
   @override
   String get tasksQuickDays =>
       'كل, هذا, طوال, صلاة, خطبة, مسجد, آخر, أيام, نفس | الماضي, الماضية, القادم, القادمة, المقبل, المقبلة | اليوم | غدا | بعد غد, بعد الغد | الاثنين, يوم الاثنين | الثلاثاء, يوم الثلاثاء | الأربعاء, يوم الأربعاء | الخميس, يوم الخميس | الجمعة, يوم الجمعة | السبت, يوم السبت | الأحد, يوم الأحد';
+
+  @override
+  String get tasksQuickRepeats =>
+      'كل يوم, يوميًا, يوميا | كل أسبوع, أسبوعيًا, أسبوعيا | كل شهر, شهريًا, شهريا | كل سنة, كل عام, سنويًا, سنويا | كل يوم عمل, أيام العمل | كل اثنين, كل إثنين, كل يوم اثنين, كل يوم إثنين | كل ثلاثاء, كل يوم ثلاثاء | كل أربعاء, كل يوم أربعاء | كل خميس, كل يوم خميس | كل جمعة, كل يوم جمعة | كل سبت, كل يوم سبت | كل أحد, كل يوم أحد | كل # أيام, كل # يومًا, كل # يوما | كل # أسابيع, كل # أسبوعًا, كل # أسبوعا | كل # أشهر, كل # شهرًا, كل # شهرا';
 
   @override
   String tasksQuickAdded(String day) {
@@ -954,6 +1022,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'لا توجد مهمة تجاوزت موعدها.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'لكل مهمة تاريخ';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'الأفكار والمهام المؤجلة إلى يومٍ ما تنتظر هنا بلا تاريخ.';
+
+  @override
   String get tasksEmptyAllTitle => 'ابدأ بمهمة واحدة';
 
   @override
@@ -991,6 +1066,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'إعادة ضبط التصفية';
+
+  @override
+  String filterRemove(String name) {
+    return 'إزالة عامل التصفية: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'عوامل التصفية المحفوظة';
+
+  @override
+  String get tasksFilterName => 'حفظ عامل التصفية باسم…';
+
+  @override
+  String get tasksChange => 'تغيير';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تغيير $count مهمة',
+      many: 'تم تغيير $count مهمة',
+      few: 'تم تغيير $count مهام',
+      two: 'تم تغيير مهمتين',
+      one: 'تم تغيير مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'الوقت المقدّر';
+
+  @override
+  String get tasksNoPlanned => 'بلا تقدير';
+
+  @override
+  String get tasksSwipePostpone => 'تأجيل';
+
+  @override
+  String get tasksSwipeMove => 'اختيار يوم آخر';
 
   @override
   String get tasksSort => 'الترتيب حسب';
@@ -1607,6 +1722,72 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesItemRemove => 'إزالة العنصر';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إزالة $count عنصر منجز',
+      many: 'إزالة $count عنصرًا منجزًا',
+      few: 'إزالة $count عناصر منجزة',
+      two: 'إزالة عنصرين منجزين',
+      one: 'إزالة عنصر منجز واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إزالة $count عنصر',
+      many: 'تمت إزالة $count عنصرًا',
+      few: 'تمت إزالة $count عناصر',
+      two: 'تمت إزالة عنصرين',
+      one: 'تمت إزالة عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'نقل العناصر المنجزة إلى الأسفل';
+
+  @override
+  String get notesToChecklist => 'تحويل إلى قائمة';
+
+  @override
+  String get notesToText => 'تحويل إلى نص';
+
+  @override
+  String get notesNowChecklist => 'أصبحت الملاحظة قائمة';
+
+  @override
+  String get notesNowText => 'أصبحت القائمة نصًا';
+
+  @override
+  String get notesMakeTask => 'تحويلها إلى مهمة';
+
+  @override
+  String get notesMakeTasks => 'تحويل العناصر إلى مهام';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إضافة $count مهمة',
+      many: 'تمت إضافة $count مهمة',
+      few: 'تمت إضافة $count مهام',
+      two: 'تمت إضافة مهمتين',
+      one: 'تمت إضافة مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'لا يوجد عنصر مفتوح';
+
+  @override
   String get notesUntitled => 'بلا عنوان';
 
   @override
@@ -1694,8 +1875,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesPhotoRemoved => 'حُذفت الصورة';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'تتسع الملاحظة لما يصل إلى $count صورة';
+  String photosFull(String count) {
+    return 'لا يتسع المكان لأكثر من $count من الصور';
   }
 
   @override
@@ -1874,6 +2055,45 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'فصل جزء';
+
+  @override
+  String get entryPartAddDetail => 'مثل الصابون بين مشتريات الطعام';
+
+  @override
+  String get entryPartsTooMuch => 'مجموع الأجزاء أكبر من المبلغ';
+
+  @override
+  String get entryReceipt => 'إيصال';
+
+  @override
+  String get rulesTitle => 'قواعد الفئات';
+
+  @override
+  String get rulesIntro => 'مدفوعات بنكك التي تحوي هذه الكلمات تحصل على فئتها تلقائيًا.';
+
+  @override
+  String get rulesNew => 'قاعدة جديدة';
+
+  @override
+  String get rulesWords => 'كلمات في الدفعة';
+
+  @override
+  String get rulesWordsHint => 'مثل اسم متجر';
+
+  @override
+  String get rangeAny => 'أي وقت';
+
+  @override
+  String get rangeOwn => 'اختيار الأيام';
+
+  @override
+  String get rangeFirst => 'اليوم الأول';
+
+  @override
+  String get rangeLast => 'اليوم الأخير';
+
+  @override
   String get accountsTitle => 'الحسابات';
 
   @override
@@ -1973,10 +2193,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statementImport => 'استيراد كشف حساب';
 
   @override
-  String get statementImportDetail => 'يضيف الدفعات من ملف CSV من مصرفك';
+  String get statementImportDetail =>
+      'يضيف المدفوعات من ملف من بنكك: CSV أو OFX أو QIF أو CAMT أو MT940';
 
   @override
-  String get statementEmpty => 'لم يُعثر على دفعات. اختر ملف CSV من مصرفك.';
+  String get statementEmpty =>
+      'لم يُعثر على مدفوعات. اختر ملف CSV أو OFX أو QIF أو CAMT أو MT940 من بنكك.';
 
   @override
   String get statementNothing => 'لا دفعات بهذه الأعمدة';
@@ -2087,6 +2309,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subsPaused => 'متوقفة مؤقتًا';
+
+  @override
+  String get subsOver => 'انتهى';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number من $total';
+  }
 
   @override
   String get subsEmptyTitle => 'لا شيء يتجدد بعد';
@@ -2397,6 +2627,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'منذ $time';
+  }
+
+  @override
   String get focusPlanTitle => 'الإيقاع';
 
   @override
@@ -2416,6 +2651,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'الهدف اليومي';
+
+  @override
+  String get focusOpenEnded => 'ساعة إيقاف';
+
+  @override
+  String get focusOpenEndedDetail => 'تعدّ تصاعديًا حتى تنتهي';
+
+  @override
+  String get focusPresets => 'إيقاعاتك';
+
+  @override
+  String get focusPresetName => 'حفظ هذا الإيقاع باسم…';
 
   @override
   String get focusAutoStart => 'المتابعة تلقائيًا';
@@ -2492,6 +2739,18 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'إضافة جلسة';
+
+  @override
+  String get focusSessionEdit => 'تعديل الجلسة';
+
+  @override
+  String get focusSessionLength => 'وقت التركيز';
+
+  @override
+  String get focusSessionAhead => 'ستنتهي هذه الجلسة في المستقبل';
 
   @override
   String get focusAverage => 'المتوسط لكل يوم نشط';
@@ -2579,6 +2838,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get journalQuestions => 'ثلاثة أسئلة';
+
+  @override
+  String get journalOwnQuestions => 'أسئلتك الخاصة';
+
+  @override
+  String get journalOwnIntro => 'تطرحها اليوميات كل يوم.';
+
+  @override
+  String get journalQuestionNew => 'سؤال جديد';
+
+  @override
+  String get journalQuestionEdit => 'تعديل السؤال';
+
+  @override
+  String get journalQuestionHint => 'مثال: ما الذي أضحكني؟';
+
+  @override
+  String get journalQuestionDrop => 'التوقف عن السؤال';
+
+  @override
+  String get journalQuestionsAside => 'لم تعد تُطرح';
+
+  @override
+  String get journalQuestionAgain => 'السؤال مجددًا';
+
+  @override
+  String get journalVaeloQuestions => 'أسئلة من Vaelo';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'ثلاثة كل يوم، ومختلفة دائمًا';
 
   @override
   String get journalAnswerHint => 'إجابتك';
@@ -3192,6 +3481,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timelineNoteWritten => 'كُتبت ملاحظة';
 
   @override
+  String get timelineEvent => 'حدث';
+
+  @override
+  String get timelineReview => 'نظرة على أسبوع مضى';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'دخل $amount';
   }
@@ -3531,6 +3826,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareTitle => 'إلى ماذا تريد تحويله؟';
 
   @override
+  String get shareUnknown => 'لا يستطيع Vaelo فتح هذا الملف.';
+
+  @override
   String get spark1 => 'شيء واحد مكتمل خير من خمسة بدأت للتو.';
 
   @override
@@ -3680,18 +3978,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count لحظة',
-      many: '$count لحظة',
-      few: '$count لحظات',
-      two: 'لحظتان',
-      one: 'لحظة واحدة',
-      zero: 'لا شيء بعد',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'منذ $date';
   }
 
   @override
@@ -3791,6 +4079,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsDayHoursDetail => 'يمتد القوس في صفحة اليوم من الوقت الأول إلى الثاني.';
 
   @override
+  String get settingsSwipeRight => 'سحب المهام إلى اليمين';
+
+  @override
+  String get settingsSwipeLeft => 'سحب المهام إلى اليسار';
+
+  @override
   String get settingsDayStart => 'يبدأ يومي في';
 
   @override
@@ -3809,6 +4103,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLockAfter => 'القفل بعد';
 
   @override
+  String get settingsHideButtons => 'تذكيرات بلا أزرار';
+
+  @override
+  String get settingsHideButtonsDetail => 'لا يمكن لأحد إنجاز شيء أو تأجيله دون فتح التطبيق.';
+
+  @override
   String get settingsLockAtOnce => 'فورًا';
 
   @override
@@ -3819,10 +4119,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تظهر هناك بطاقة فارغة. في Android 12 والأقدم يمنع ذلك لقطات الشاشة أيضًا.';
 
   @override
-  String get settingsHideTitles => 'إخفاء العناوين في التذكيرات';
+  String get settingsHideTitles => 'إخفاء العناوين في التذكيرات والأدوات';
 
   @override
-  String get settingsHideTitlesDetail => 'تقول الإشعارات إن شيئًا حان وقته فقط، لا ما هو.';
+  String get settingsHideTitlesDetail => 'تقول فقط إن هناك شيئًا ينتظر، لا ما هو.';
 
   @override
   String get settingsPromise => 'كيف تُحمى بياناتك';
@@ -3924,11 +4224,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataRestoreDetail => 'تحل محل الموجود على هذا الجهاز';
 
   @override
+  String get dataRestoreParts => 'ما الذي تريد استعادته؟';
+
+  @override
   String get dataRestoreTitle => 'استعادة هذه النسخة؟';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'نسخة بتاريخ $date ($rows). يُستبدل كل ما هو موجود الآن في Vaelo.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'ما تحويه نسخة $date لهذه الأجزاء يحل محل الموجود الآن: $parts. ويبقى كل ما عداها كما هو.';
   }
 
   @override
@@ -4000,41 +4308,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get calendarFileExport => 'تصدير التقويم';
 
   @override
-  String get calendarFileExportDetail => 'ملف لتطبيقات التقويم الأخرى (.ics)';
+  String get calendarFileExportDetail =>
+      'الأحداث والمهام المفتوحة لتطبيقات التقويم الأخرى (.ics)';
 
   @override
   String get calendarFileImport => 'استيراد تقويم';
 
   @override
-  String get calendarFileImportDetail => 'يضيف أحداث ملف .ics';
+  String get calendarFileImportDetail => 'يضيف الأحداث والمهام من ملف .ics';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'إضافة $count حدث؟',
-      many: 'إضافة $count حدثًا؟',
-      few: 'إضافة $count أحداث؟',
-      two: 'إضافة حدثين؟',
-      one: 'إضافة حدث واحد؟',
+      other: 'إضافة $count عنصر؟',
+      many: 'إضافة $count عنصرًا؟',
+      few: 'إضافة $count عناصر؟',
+      two: 'إضافة عنصرين؟',
+      one: 'إضافة عنصر واحد؟',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'ما هو موجود في تقويمك يبقى كما هو.';
+  String get calendarFileMessage => 'ما هو موجود في Vaelo يبقى كما هو.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count حدث موجودة في تقويمك وستُتخطى.',
-      many: '$count حدثًا موجودة في تقويمك وستُتخطى.',
-      few: '$count أحداث موجودة في تقويمك وستُتخطى.',
-      two: 'حدثان موجودان في تقويمك وسيُتخطيان.',
-      one: 'حدث واحد موجود في تقويمك وسيُتخطى.',
+      other: '$count عنصر موجودة بالفعل وسيتم تخطيها.',
+      many: '$count عنصرًا موجودة بالفعل وسيتم تخطيها.',
+      few: '$count عناصر موجودة بالفعل وسيتم تخطيها.',
+      two: 'عنصران موجودان بالفعل وسيتم تخطيهما.',
+      one: 'عنصر واحد موجود بالفعل وسيتم تخطيه.',
     );
     return '$_temp0';
   }
@@ -4044,11 +4353,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count حدث تتكرر بطريقة لا يعرفها Vaelo. ستُضاف تواريخها الأولى فقط.',
-      many: '$count حدثًا تتكرر بطريقة لا يعرفها Vaelo. ستُضاف تواريخها الأولى فقط.',
-      few: '$count أحداث تتكرر بطريقة لا يعرفها Vaelo. ستُضاف تواريخها الأولى فقط.',
-      two: 'حدثان يتكرران بطريقة لا يعرفها Vaelo. سيُضاف تاريخهما الأول فقط.',
-      one: 'حدث واحد يتكرر بطريقة لا يعرفها Vaelo. سيُضاف تاريخه الأول فقط.',
+      other: 'يتكرر $count عنصر بطريقة لا يعرفها Vaelo. ستُضاف تواريخها الأولى فقط.',
+      many: 'يتكرر $count عنصرًا بطريقة لا يعرفها Vaelo. ستُضاف تواريخها الأولى فقط.',
+      few: 'تتكرر $count عناصر بطريقة لا يعرفها Vaelo. ستُضاف تواريخها الأولى فقط.',
+      two: 'يتكرر عنصران بطريقة لا يعرفها Vaelo. سيُضاف تاريخهما الأول فقط.',
+      one: 'يتكرر عنصر واحد بطريقة لا يعرفها Vaelo. سيُضاف تاريخه الأول فقط.',
     );
     return '$_temp0';
   }
@@ -4058,17 +4367,17 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'أُضيف $count حدث',
-      many: 'أُضيف $count حدثًا',
-      few: 'أُضيفت $count أحداث',
-      two: 'أُضيف حدثان',
-      one: 'أُضيف حدث واحد',
+      other: 'تمت إضافة $count عنصر',
+      many: 'تمت إضافة $count عنصرًا',
+      few: 'تمت إضافة $count عناصر',
+      two: 'تمت إضافة عنصرين',
+      one: 'تمت إضافة عنصر واحد',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'لا توجد أحداث جديدة في هذا الملف.';
+  String get calendarFileNone => 'لا جديد في هذا الملف.';
 
   @override
   String get calendarFileError => 'هذا الملف ليس تقويمًا.';
@@ -4115,6 +4424,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'كلمة المرور هذه لا تفتح النسخة.';
+
+  @override
+  String get dataErrorTooLarge => 'هذا الملف كبير جدًا على Vaelo.';
 
   @override
   String get passwordField => 'كلمة المرور';
@@ -4260,6 +4572,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchNothingMessage => 'جرّب كلمة أخرى أو أقصر.';
 
   @override
+  String get searchRecent => 'عمليات البحث الأخيرة';
+
+  @override
+  String get searchForget => 'مسح';
+
+  @override
   String get widgetAllDone => 'أنجزت كل شيء لليوم';
 
   @override
@@ -4361,6 +4679,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get csvTarget => 'الهدف';
 
   @override
+  String get csvProgress => 'التقدم بالنسبة المئوية';
+
+  @override
+  String get csvRating => 'التقييم';
+
+  @override
+  String get csvText => 'النص';
+
+  @override
   String get csvType => 'النوع';
 
   @override
@@ -4410,6 +4737,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'تراخيص المصادر المفتوحة';
+
+  @override
+  String get errorsTitle => 'قائمة الأخطاء';
+
+  @override
+  String get errorsNote =>
+      'تبقى هذه القائمة على هاتفك. لا تذكر سوى الموضع الذي حدث فيه خلل في التطبيق، ولا تحوي شيئًا مما كتبته. إذا أبلغت عن مشكلة يمكنك حفظها وإرسالها مع البلاغ.';
+
+  @override
+  String get errorsEmptyTitle => 'لا أخطاء';
+
+  @override
+  String get errorsEmptyMessage => 'إذا حدث خلل ما، يُسجَّل هنا.';
+
+  @override
+  String get errorsClear => 'مسح القائمة';
 
   @override
   String aboutLicensesCount(int count) {

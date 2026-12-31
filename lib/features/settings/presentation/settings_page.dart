@@ -17,6 +17,8 @@ import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../achievements/presentation/aura_picker.dart';
 import '../../dashboard/presentation/customize_sheet.dart';
+import '../../tasks/domain/task_filters.dart';
+import '../../tasks/presentation/task_actions.dart';
 import '../domain/app_settings.dart';
 
 /// Offers every language under its own name, so it can be found in any.
@@ -33,7 +35,7 @@ Future<void> pickLanguage(BuildContext context, WidgetRef ref) async {
     ],
   );
   if (picked == null) return;
-  await ref.read(updateSettingsProvider)((s) => s.copyWith(localeCode: () => picked.value));
+  await ref.read(updateSettingsProvider)((s) => s.having(Setting.localeCode, picked.value));
 }
 
 Future<void> pickCurrency(BuildContext context, WidgetRef ref) async {
@@ -49,7 +51,7 @@ Future<void> pickCurrency(BuildContext context, WidgetRef ref) async {
     ],
   );
   if (picked?.value case final code?) {
-    await ref.read(updateSettingsProvider)((s) => s.copyWith(currency: code));
+    await ref.read(updateSettingsProvider)((s) => s.having(Setting.currency, code));
   }
 }
 
@@ -68,7 +70,7 @@ Future<void> _pickFirstWeekday(BuildContext context, WidgetRef ref) async {
     ],
   );
   if (picked?.value case final weekday?) {
-    await ref.read(updateSettingsProvider)((s) => s.copyWith(firstWeekday: weekday));
+    await ref.read(updateSettingsProvider)((s) => s.having(Setting.firstWeekday, weekday));
   }
 }
 
@@ -81,9 +83,7 @@ Future<void> _pickDayHours(BuildContext context, WidgetRef ref) async {
   final end = await pickTime(context, initial: hours.end, title: l10n.settingsDayEnd);
   if (end?.value == null) return;
   await update(
-    (s) => s.copyWith(
-      dayHours: DayHours(start: start!.value!, end: end!.value!),
-    ),
+    (s) => s.having(Setting.dayHours, DayHours(start: start!.value!, end: end!.value!)),
   );
 }
 
@@ -103,20 +103,29 @@ Future<void> _setAppLock(BuildContext context, WidgetRef ref, bool on) async {
   }
   // What is locked away should not be told by the reminders either.
   await update(
-    (s) => s.copyWith(appLock: on, hideContent: on ? true : null, hideTitles: on ? true : null),
+    (s) => s
+        .having(Setting.appLock, on)
+        .having(Setting.hideContent, on || s.hideContent)
+        .having(Setting.hideTitles, on || s.hideTitles),
   );
 }
 
 Future<void> _setHideTitles(WidgetRef ref, bool on) async {
   final update = ref.read(updateSettingsProvider);
   if (!on && !await ownerAgrees(ref)) return;
-  await update((s) => s.copyWith(hideTitles: on));
+  await update((s) => s.having(Setting.hideTitles, on));
+}
+
+Future<void> _setHideButtons(WidgetRef ref, bool on) async {
+  final update = ref.read(updateSettingsProvider);
+  if (!on && !await ownerAgrees(ref)) return;
+  await update((s) => s.having(Setting.hideButtons, on));
 }
 
 Future<void> _setHideContent(WidgetRef ref, bool on) async {
   final update = ref.read(updateSettingsProvider);
   if (!on && !await ownerAgrees(ref)) return;
-  await update((s) => s.copyWith(hideContent: on));
+  await update((s) => s.having(Setting.hideContent, on));
 }
 
 String _lockDelay(Formats fmt, int seconds) => switch (seconds) {
@@ -137,17 +146,42 @@ Future<void> _pickLockDelay(BuildContext context, WidgetRef ref) async {
     ],
   );
   if (picked?.value case final seconds?) {
-    await ref.read(updateSettingsProvider)((s) => s.copyWith(lockAfterSeconds: seconds));
+    await ref.read(updateSettingsProvider)((s) => s.having(Setting.lockAfterSeconds, seconds));
   }
 }
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
+  Future<void> _pickSwipe(
+    BuildContext context,
+    WidgetRef ref,
+    String title,
+    Setting<TaskSwipe> setting,
+  ) async {
+    final picked = await pickOption(
+      context,
+      title: title,
+      selected: ref.read(settingsProvider).of(setting),
+      options: [
+        for (final swipe in TaskSwipe.values)
+          if (swipeLook(context, swipe) case (:final icon, :final label, :final color))
+            PickOption(swipe, label, icon: icon, color: color),
+      ],
+    );
+    if (picked != null) {
+      await ref.read(updateSettingsProvider)((s) => s.having(setting, picked.value!));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final settings = ref.watch(settingsProvider);
+    final (swipeRight, swipeLeft) = switch (Directionality.of(context)) {
+      TextDirection.ltr => (Setting.swipeForward, Setting.swipeBack),
+      TextDirection.rtl => (Setting.swipeBack, Setting.swipeForward),
+    };
     final update = ref.read(updateSettingsProvider);
 
     return VPage(
@@ -173,7 +207,7 @@ class SettingsPage extends ConsumerWidget {
         PageBox(
           child: SegmentedGlass(
             value: settings.theme,
-            onChanged: (theme) => update((s) => s.copyWith(theme: theme)),
+            onChanged: (theme) => update((s) => s.having(Setting.theme, theme)),
             segments: [
               Segment(ThemeChoice.system, l10n.settingsThemeSystem),
               Segment(ThemeChoice.light, l10n.settingsThemeLight),
@@ -194,7 +228,7 @@ class SettingsPage extends ConsumerWidget {
                   trailing: VSwitch(
                     value: settings.pureBlack,
                     label: l10n.settingsPureBlack,
-                    onChanged: (v) => update((s) => s.copyWith(pureBlack: v)),
+                    onChanged: (v) => update((s) => s.having(Setting.pureBlack, v)),
                   ),
                 ),
               FormRow(
@@ -204,7 +238,7 @@ class SettingsPage extends ConsumerWidget {
                 trailing: VSwitch(
                   value: settings.reducedEffects,
                   label: l10n.settingsReducedEffects,
-                  onChanged: (v) => update((s) => s.copyWith(reducedEffects: v)),
+                  onChanged: (v) => update((s) => s.having(Setting.reducedEffects, v)),
                 ),
               ),
               FormRow(
@@ -214,7 +248,7 @@ class SettingsPage extends ConsumerWidget {
                 trailing: VSwitch(
                   value: settings.celebrations,
                   label: l10n.settingsCelebrations,
-                  onChanged: (v) => update((s) => s.copyWith(celebrations: v)),
+                  onChanged: (v) => update((s) => s.having(Setting.celebrations, v)),
                 ),
               ),
             ],
@@ -269,6 +303,24 @@ class SettingsPage extends ConsumerWidget {
                 label: l10n.categoriesTitle,
                 onTap: () => context.push('/categories'),
               ),
+              for (final (title, icon, setting) in [
+                (
+                  l10n.settingsSwipeRight,
+                  swipeRight == Setting.swipeForward ? VIcon.forward : VIcon.back,
+                  swipeRight,
+                ),
+                (
+                  l10n.settingsSwipeLeft,
+                  swipeLeft == Setting.swipeBack ? VIcon.back : VIcon.forward,
+                  swipeLeft,
+                ),
+              ])
+                FormRow(
+                  icon: icon,
+                  label: title,
+                  value: swipeLook(context, settings.of(setting)).label,
+                  onTap: () => _pickSwipe(context, ref, title, setting),
+                ),
               FormRow(
                 icon: VIcon.bell,
                 label: l10n.settingsNotifications,
@@ -297,6 +349,17 @@ class SettingsPage extends ConsumerWidget {
                   label: l10n.settingsLockAfter,
                   value: _lockDelay(context.fmt, settings.lockAfterSeconds),
                   onTap: () => _pickLockDelay(context, ref),
+                ),
+              if (settings.appLock)
+                FormRow(
+                  icon: VIcon.check,
+                  label: l10n.settingsHideButtons,
+                  detail: l10n.settingsHideButtonsDetail,
+                  trailing: VSwitch(
+                    value: settings.hideButtons,
+                    label: l10n.settingsHideButtons,
+                    onChanged: (v) => _setHideButtons(ref, v),
+                  ),
                 ),
               FormRow(
                 icon: VIcon.eyeOff,
@@ -366,7 +429,7 @@ class _NameSheetState extends ConsumerState<_NameSheet> {
 
   Future<void> _save() async {
     final name = _name.text.trim();
-    await ref.read(updateSettingsProvider)((s) => s.copyWith(displayName: name));
+    await ref.read(updateSettingsProvider)((s) => s.having(Setting.displayName, name));
     if (mounted) Navigator.of(context).pop();
   }
 

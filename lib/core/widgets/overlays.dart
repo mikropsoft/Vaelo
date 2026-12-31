@@ -287,7 +287,12 @@ Future<bool> confirmAction(
                       style: context.text.heading,
                     ),
                     const SizedBox(height: 8),
-                    Text(message, textAlign: TextAlign.center, style: context.text.bodySoft),
+                    FitText(
+                      message,
+                      maxLines: null,
+                      textAlign: TextAlign.center,
+                      style: context.text.bodySoft,
+                    ),
                     const SizedBox(height: 22),
                     Row(
                       children: [
@@ -427,6 +432,32 @@ class _Toast extends StatelessWidget {
     final colors = context.colors;
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
+    // Large words need the whole width.
+    final below = media.textScaler.scale(10) > 13;
+    final content = [
+      Flexible(
+        flex: below ? 0 : 1,
+        child: Padding(
+          padding: EdgeInsets.only(top: below && onAction != null ? 10 : 0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              VIconView(icon, size: 20, color: colors.accent),
+              const SizedBox(width: 11),
+              Flexible(child: FitText(message, maxLines: null, style: context.text.label)),
+            ],
+          ),
+        ),
+      ),
+      if (onAction != null)
+        Pressable(
+          onTap: onAction,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 4, 14),
+            child: Text(actionLabel!, style: context.text.label.copyWith(color: colors.accent)),
+          ),
+        ),
+    ];
     return Positioned(
       left: Space.gutter,
       right: Space.gutter,
@@ -452,24 +483,14 @@ class _Toast extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
-                  child: Row(
+                  child: Flex(
+                    direction: below ? Axis.vertical : Axis.horizontal,
                     mainAxisSize: MainAxisSize.min,
-                    children: [
-                      VIconView(icon, size: 20, color: colors.accent),
-                      const SizedBox(width: 11),
-                      Flexible(child: Text(message, style: context.text.label)),
-                      if (onAction != null)
-                        Pressable(
-                          onTap: onAction,
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 4, 14),
-                            child: Text(
-                              actionLabel!,
-                              style: context.text.label.copyWith(color: colors.accent),
-                            ),
-                          ),
-                        ),
-                    ],
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: below && onAction != null
+                        ? CrossAxisAlignment.end
+                        : CrossAxisAlignment.center,
+                    children: content,
                   ),
                 ),
               ),

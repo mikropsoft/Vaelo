@@ -17,8 +17,7 @@ import '../../finance/domain/finance.dart';
 import '../../finance/presentation/entry_editor.dart';
 import '../../goals/presentation/goal_editor.dart';
 import '../../habits/presentation/habit_editor.dart';
-import '../../tasks/domain/task.dart';
-import '../../tasks/presentation/task_editor.dart';
+import '../../tasks/presentation/quick_task_field.dart';
 
 typedef QuickAction = ({
   String label,
@@ -27,15 +26,8 @@ typedef QuickAction = ({
   void Function(BuildContext context) run,
 });
 
-QuickAction _task(AppLocalizations l10n) => (
-  label: l10n.dashQuickTask,
-  icon: VIcon.tasks,
-  hue: Hue.dawn,
-  run: (context) => showTaskEditor(
-    context,
-    draft: TaskDraft(title: '', dueDay: ProviderScope.containerOf(context).read(todayProvider)),
-  ),
-);
+QuickAction _task(AppLocalizations l10n) =>
+    (label: l10n.dashQuickTask, icon: VIcon.tasks, hue: Hue.dawn, run: showQuickTask);
 
 QuickAction _note(AppLocalizations l10n) => (
   label: l10n.dashQuickNote,

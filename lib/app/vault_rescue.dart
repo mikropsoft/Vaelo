@@ -6,11 +6,11 @@ import '../core/database/aside_vaults.dart';
 import '../core/database/backup_service.dart';
 import '../core/database/open_database.dart';
 import '../core/database/vault_trouble.dart';
-import '../core/domain/failures.dart';
 import '../core/icons/icon_view.dart';
 import '../core/l10n/l10n.dart';
 import '../core/providers/providers.dart';
 import '../core/widgets/buttons.dart';
+import '../core/widgets/guarded.dart';
 import '../core/widgets/overlays.dart';
 import '../features/settings/data/auto_backup.dart';
 import '../features/settings/presentation/backup_flow.dart';
@@ -91,14 +91,7 @@ class _RescuePageState extends ConsumerState<_RescuePage> {
     if (_busy) return;
     setState(() => _busy = true);
     final l10n = context.l10n;
-    String? problem;
-    try {
-      await action();
-    } on BackupFailure catch (failure) {
-      problem = backupProblemText(l10n, failure.problem);
-    } on Object {
-      problem = l10n.errorMessage;
-    }
+    final problem = await attempt(l10n, l10n.errorMessage, action);
     if (!mounted) return;
     setState(() => _busy = false);
     if (problem != null) Toasts.show(context, problem, icon: VIcon.alert);

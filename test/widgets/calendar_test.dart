@@ -113,7 +113,7 @@ void main() {
     final app = await AppHarness.start(
       tester,
       now: _now,
-      settings: const AppSettings(onboarded: true, localeCode: 'ar'),
+      settings: AppSettings().having(Setting.onboarded, true).having(Setting.localeCode, 'ar'),
     );
     await app.go('/calendar');
     final formats = app.container.read(formatsProvider);

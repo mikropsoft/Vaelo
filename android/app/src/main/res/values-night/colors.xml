@@ -7,4 +7,5 @@
     <color name="widget_accent">#FF9A7A</color>
     <color name="widget_late">#FF8A93</color>
     <color name="widget_line">#7C8798</color>
+    <color name="widget_track">#407C8798</color>
 </resources>

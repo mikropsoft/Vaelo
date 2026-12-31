@@ -73,6 +73,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get commonOff => 'Av';
 
   @override
+  String get commonOn => 'På';
+
+  @override
   String get commonDecrease => 'Minska';
 
   @override
@@ -136,6 +139,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Inte sparat än. Vaelo fortsätter att försöka.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count texter som inte hade sparats är nu anteckningar.',
+      one: 'En text som inte hade sparats är nu en anteckning.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +442,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get reminderField => 'Påminnelse';
 
   @override
+  String get reminderAdd => 'Lägg till en tid';
+
+  @override
   String get reminderNone => 'Ingen påminnelse';
 
   @override
@@ -492,6 +509,47 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Ta bort taggen $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Inga taggar än';
+
+  @override
+  String get tagsEmptyMessage => 'Taggar du ger uppgifter och anteckningar samlas här.';
+
+  @override
+  String get tagsPageDetail => 'Byt namn, slå ihop eller ta bort dem';
+
+  @override
+  String get tagsEdit => 'Redigera tagg';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Slå ihop med #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Allt med #$tag får #$name i stället.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Ta bort #$name överallt?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Själva uppgifterna och anteckningarna blir kvar.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter',
+      one: '$count uppgift',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -673,12 +731,16 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Skriv en dag som ”imorgon”, en tid som $time, #ord för en tagg eller !, !! och !!! för prioriteten';
+    return 'Skriv en dag som ”imorgon”, en rytm som ”varje måndag”, en tid som $time, #ord för en tagg eller !, !! och !!! för prioriteten';
   }
 
   @override
   String get tasksQuickDays =>
       'varje, förra, nästa, god |  | idag, i dag | imorgon, i morgon | i övermorgon, övermorgon | måndag, på måndag | tisdag, på tisdag | onsdag, på onsdag | torsdag, på torsdag | fredag, på fredag | lördag, på lördag | söndag, på söndag';
+
+  @override
+  String get tasksQuickRepeats =>
+      'varje dag, dagligen | varje vecka, veckovis | varje månad, månadsvis | varje år, årligen | varje vardag, alla vardagar | varje måndag | varje tisdag | varje onsdag | varje torsdag | varje fredag | varje lördag | varje söndag | var # dag, var # dagar | var # vecka, var # veckor | var # månad, var # månader';
 
   @override
   String tasksQuickAdded(String day) {
@@ -917,6 +979,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Ingen uppgift har passerat sitt datum.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Alla uppgifter har ett datum';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'Idéer och uppgifter för någon gång väntar här, utan datum.';
+
+  @override
   String get tasksEmptyAllTitle => 'Börja med en enda uppgift';
 
   @override
@@ -954,6 +1023,43 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Återställ filter';
+
+  @override
+  String filterRemove(String name) {
+    return 'Ta bort filter: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Sparade filter';
+
+  @override
+  String get tasksFilterName => 'Spara filtret som…';
+
+  @override
+  String get tasksChange => 'Ändra';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter ändrade',
+      one: '$count uppgift ändrad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Beräknad tid';
+
+  @override
+  String get tasksNoPlanned => 'Ingen uppskattning';
+
+  @override
+  String get tasksSwipePostpone => 'Skjut upp';
+
+  @override
+  String get tasksSwipeMove => 'Välj en annan dag';
 
   @override
   String get tasksSort => 'Sortera efter';
@@ -1543,6 +1649,63 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notesItemRemove => 'Ta bort punkt';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ta bort $count klara punkter',
+      one: 'Ta bort $count klar punkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count punkter borttagna',
+      one: '$count punkt borttagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Flytta ner det som är klart';
+
+  @override
+  String get notesToChecklist => 'Gör om till checklista';
+
+  @override
+  String get notesToText => 'Gör om till text';
+
+  @override
+  String get notesNowChecklist => 'Anteckningen är nu en checklista';
+
+  @override
+  String get notesNowText => 'Checklistan är nu en text';
+
+  @override
+  String get notesMakeTask => 'Gör den till en uppgift';
+
+  @override
+  String get notesMakeTasks => 'Gör punkter till uppgifter';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter tillagda',
+      one: '$count uppgift tillagd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Det finns ingen öppen punkt';
+
+  @override
   String get notesUntitled => 'Namnlös';
 
   @override
@@ -1630,8 +1793,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notesPhotoRemoved => 'Bilden är raderad';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'En anteckning rymmer $count bilder';
+  String photosFull(String count) {
+    return 'Här ryms högst $count bilder';
   }
 
   @override
@@ -1814,6 +1977,46 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Dela av en del';
+
+  @override
+  String get entryPartAddDetail => 'Till exempel tvålen bland matvarorna';
+
+  @override
+  String get entryPartsTooMuch => 'Delarna är mer än beloppet';
+
+  @override
+  String get entryReceipt => 'Kvitto';
+
+  @override
+  String get rulesTitle => 'Regler för kategorier';
+
+  @override
+  String get rulesIntro =>
+      'Betalningar från din bank med de här orden får sin kategori av sig själva.';
+
+  @override
+  String get rulesNew => 'Ny regel';
+
+  @override
+  String get rulesWords => 'Ord i betalningen';
+
+  @override
+  String get rulesWordsHint => 'Till exempel namnet på en butik';
+
+  @override
+  String get rangeAny => 'När som helst';
+
+  @override
+  String get rangeOwn => 'Välj dagar';
+
+  @override
+  String get rangeFirst => 'Första dagen';
+
+  @override
+  String get rangeLast => 'Sista dagen';
+
+  @override
   String get accountsTitle => 'Konton';
 
   @override
@@ -1915,10 +2118,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get statementImport => 'Importera kontoutdrag';
 
   @override
-  String get statementImportDetail => 'Lägger till betalningarna från en CSV-fil från din bank';
+  String get statementImportDetail =>
+      'Lägger till betalningarna från en fil från din bank: CSV, OFX, QIF, CAMT eller MT940';
 
   @override
-  String get statementEmpty => 'Inga betalningar hittades. Välj en CSV-fil från din bank.';
+  String get statementEmpty =>
+      'Inga betalningar hittades. Välj en CSV-, OFX-, QIF-, CAMT- eller MT940-fil från din bank.';
 
   @override
   String get statementNothing => 'Inga betalningar med de här kolumnerna';
@@ -2017,6 +2222,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get subsPaused => 'Pausade';
+
+  @override
+  String get subsOver => 'Avslutad';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number av $total';
+  }
 
   @override
   String get subsEmptyTitle => 'Inget förnyas ännu';
@@ -2327,6 +2540,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Sedan $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Rytm';
 
   @override
@@ -2346,6 +2564,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Dagligt mål';
+
+  @override
+  String get focusOpenEnded => 'Stoppur';
+
+  @override
+  String get focusOpenEndedDetail => 'Räknar uppåt tills du är klar';
+
+  @override
+  String get focusPresets => 'Dina rytmer';
+
+  @override
+  String get focusPresetName => 'Spara rytmen som…';
 
   @override
   String get focusAutoStart => 'Fortsätt av sig själv';
@@ -2420,6 +2650,18 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Lägg till ett pass';
+
+  @override
+  String get focusSessionEdit => 'Redigera pass';
+
+  @override
+  String get focusSessionLength => 'Fokuserad i';
+
+  @override
+  String get focusSessionAhead => 'Det här passet skulle sluta i framtiden';
 
   @override
   String get focusAverage => 'Snitt per aktiv dag';
@@ -2507,6 +2749,36 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Tre frågor';
+
+  @override
+  String get journalOwnQuestions => 'Dina egna frågor';
+
+  @override
+  String get journalOwnIntro => 'Dagboken ställer dem varje dag.';
+
+  @override
+  String get journalQuestionNew => 'Ny fråga';
+
+  @override
+  String get journalQuestionEdit => 'Redigera fråga';
+
+  @override
+  String get journalQuestionHint => 'Till exempel: Vad fick mig att skratta?';
+
+  @override
+  String get journalQuestionDrop => 'Sluta fråga';
+
+  @override
+  String get journalQuestionsAside => 'Ställs inte längre';
+
+  @override
+  String get journalQuestionAgain => 'Fråga igen';
+
+  @override
+  String get journalVaeloQuestions => 'Frågor från Vaelo';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Tre varje dag, alltid olika';
 
   @override
   String get journalAnswerHint => 'Ditt svar';
@@ -3108,6 +3380,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timelineNoteWritten => 'Skrev en anteckning';
 
   @override
+  String get timelineEvent => 'Händelse';
+
+  @override
+  String get timelineReview => 'Såg tillbaka på en vecka';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Fick $amount';
   }
@@ -3437,6 +3715,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shareTitle => 'Vad ska det bli?';
 
   @override
+  String get shareUnknown => 'Vaelo kan inte öppna den här filen.';
+
+  @override
   String get spark1 => 'En avslutad sak slår fem påbörjade.';
 
   @override
@@ -3577,15 +3858,8 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ögonblick',
-      one: '$count ögonblick',
-      zero: 'Inget ännu',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Sedan $date';
   }
 
   @override
@@ -3688,6 +3962,12 @@ class AppLocalizationsSv extends AppLocalizations {
       'Bågen på I dag går från den första till den andra tiden.';
 
   @override
+  String get settingsSwipeRight => 'Svep uppgifter åt höger';
+
+  @override
+  String get settingsSwipeLeft => 'Svep uppgifter åt vänster';
+
+  @override
   String get settingsDayStart => 'Min dag börjar kl.';
 
   @override
@@ -3707,6 +3987,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsLockAfter => 'Lås efter';
 
   @override
+  String get settingsHideButtons => 'Påminnelser utan knappar';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Den som inte öppnar appen kan inte bocka av eller skjuta upp något.';
+
+  @override
   String get settingsLockAtOnce => 'Direkt';
 
   @override
@@ -3717,11 +4004,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visar ett tomt kort där. På Android 12 och äldre blockeras även skärmbilder.';
 
   @override
-  String get settingsHideTitles => 'Dölj titlar i påminnelser';
+  String get settingsHideTitles => 'Dölj titlar i påminnelser och widgetar';
 
   @override
-  String get settingsHideTitlesDetail =>
-      'Aviseringar säger bara att något är på gång, inte vad.';
+  String get settingsHideTitlesDetail => 'De säger bara att något är på gång, inte vad.';
 
   @override
   String get settingsPromise => 'Så skyddas dina data';
@@ -3824,11 +4110,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dataRestoreDetail => 'Ersätter det som finns på enheten';
 
   @override
+  String get dataRestoreParts => 'Vad ska komma tillbaka?';
+
+  @override
   String get dataRestoreTitle => 'Återställa den här kopian?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Kopia från $date ($rows). Allt som finns i Vaelo nu ersätts.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Det som kopian från $date har för de här delarna ersätter det som finns där nu: $parts. Allt annat blir kvar som det är.';
   }
 
   @override
@@ -3898,35 +4192,37 @@ class AppLocalizationsSv extends AppLocalizations {
   String get calendarFileExport => 'Exportera kalender';
 
   @override
-  String get calendarFileExportDetail => 'En fil för andra kalenderappar (.ics)';
+  String get calendarFileExportDetail =>
+      'Händelser och öppna uppgifter för andra kalenderappar (.ics)';
 
   @override
   String get calendarFileImport => 'Importera kalender';
 
   @override
-  String get calendarFileImportDetail => 'Lägger till händelserna i en .ics-fil';
+  String get calendarFileImportDetail =>
+      'Lägger till händelserna och uppgifterna i en .ics-fil';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Lägga till $count händelser?',
-      one: 'Lägga till $count händelse?',
+      other: 'Lägga till $count poster?',
+      one: 'Lägga till $count post?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Det som redan finns i din kalender blir kvar som det är.';
+  String get calendarFileMessage => 'Det som redan finns i Vaelo blir kvar som det är.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count händelser finns redan i din kalender och hoppas över.',
-      one: '$count händelse finns redan i din kalender och hoppas över.',
+      other: '$count poster finns redan och hoppas över.',
+      one: '$count post finns redan och hoppas över.',
     );
     return '$_temp0';
   }
@@ -3937,9 +4233,9 @@ class AppLocalizationsSv extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count händelser upprepas på ett sätt som Vaelo inte känner till. Bara deras första datum läggs till.',
+          '$count poster upprepas på ett sätt som Vaelo inte känner till. Bara deras första datum läggs till.',
       one:
-          '$count händelse upprepas på ett sätt som Vaelo inte känner till. Bara det första datumet läggs till.',
+          '$count post upprepas på ett sätt som Vaelo inte känner till. Bara det första datumet läggs till.',
     );
     return '$_temp0';
   }
@@ -3949,14 +4245,14 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count händelser tillagda',
-      one: '$count händelse tillagd',
+      other: '$count poster tillagda',
+      one: '$count post tillagd',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'Filen har inga nya händelser.';
+  String get calendarFileNone => 'Det finns inget nytt i den här filen.';
 
   @override
   String get calendarFileError => 'Filen är ingen kalender.';
@@ -4004,6 +4300,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Det lösenordet öppnar inte den här kopian.';
+
+  @override
+  String get dataErrorTooLarge => 'Den här filen är för stor för Vaelo.';
 
   @override
   String get passwordField => 'Lösenord';
@@ -4151,6 +4450,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get searchNothingMessage => 'Prova ett annat eller kortare ord.';
 
   @override
+  String get searchRecent => 'Senaste sökningar';
+
+  @override
+  String get searchForget => 'Rensa';
+
+  @override
   String get widgetAllDone => 'Allt klart för i dag';
 
   @override
@@ -4250,6 +4555,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get csvTarget => 'Mål';
 
   @override
+  String get csvProgress => 'Framsteg i procent';
+
+  @override
+  String get csvRating => 'Betyg';
+
+  @override
+  String get csvText => 'Text';
+
+  @override
   String get csvType => 'Typ';
 
   @override
@@ -4299,6 +4613,22 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Licenser för öppen källkod';
+
+  @override
+  String get errorsTitle => 'Fellista';
+
+  @override
+  String get errorsNote =>
+      'Den här listan stannar i din telefon. Den nämner bara stället i appen där något gick fel och innehåller inget som du har skrivit. Om du anmäler ett problem kan du spara den och skicka med den.';
+
+  @override
+  String get errorsEmptyTitle => 'Inga fel';
+
+  @override
+  String get errorsEmptyMessage => 'Om något går fel skrivs det ner här.';
+
+  @override
+  String get errorsClear => 'Rensa listan';
 
   @override
   String aboutLicensesCount(int count) {

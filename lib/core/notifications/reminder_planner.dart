@@ -4,10 +4,12 @@ import '../../features/finance/domain/finance.dart';
 import '../../features/goals/domain/goal.dart';
 import '../../features/habits/domain/habit_math.dart';
 import '../../features/settings/domain/app_settings.dart';
-import '../../features/statistics/domain/data_snapshot.dart';
 import '../../features/tasks/domain/task.dart';
+import '../domain/data_snapshot.dart';
 import '../domain/day.dart';
+import '../domain/reminders.dart';
 import '../l10n/l10n.dart';
+import 'notification_id.dart';
 import 'planned_reminder.dart';
 
 export 'planned_reminder.dart';
@@ -56,34 +58,14 @@ class ReminderPlanner {
   /// Days before the target date of a goal on which it is brought to mind.
   static const _goalNotices = [7, 0];
 
-  static const _taskBase = 100000000;
-  static const _eventBase = 200000000;
-  static const _subscriptionBase = 300000000;
-  static const _habitBase = 400000000;
-  static const _journalBase = 500000000;
-  static const _reviewBase = 500000100;
-  static const _backupId = 500000200;
-  static const _summaryBase = 500000300;
-  static const _goalBase = 600000000;
-  static const _milestoneBase = 700000000;
-  static const _extraTaskBase = 800000000;
-  static const _snoozeBase = 1000000000;
-
-  /// Whether [id] was given out here, and not by the focus timer or a budget.
-  static bool owns(int id) => id >= _taskBase && id < 900000000 || isSnoozed(id);
-  static bool isSnoozed(int id) => id >= _snoozeBase;
-
   /// [reminder] once more after a while.
   PlannedReminder snoozed(PlannedReminder reminder) => reminder.again(
-    isSnoozed(reminder.id) ? reminder.id : _snoozeBase + reminder.id,
+    NotificationId.snoozed(reminder.id),
     now.add(Duration(minutes: settings.snoozeMinutes)),
   );
 
   String get _snoozeLabel =>
       formats.l10n.notifyActionSnooze(formats.duration(settings.snoozeMinutes));
-
-  /// One number per day, unique within the horizon.
-  static int _daily(int base, int id, Day day) => base + id * 64 + day.epoch % 64;
 
   List<PlannedReminder> plan(DataSnapshot data) {
     final once = _upcoming([
@@ -108,14 +90,17 @@ class ReminderPlanner {
       if (reminder.when.isAfter(now) && _wanted(reminder.topic)) veiled(reminder),
   ]..sort((a, b) => a.when.compareTo(b.when));
 
-  /// [reminder] without what it is about, if the user wants it like that.
-  PlannedReminder veiled(PlannedReminder reminder) =>
-      settings.hideTitles && _personal.contains(reminder.topic)
-      ? reminder.saying(
-          title: channelName(formats.l10n, reminder.topic),
-          body: formats.l10n.notifyHidden,
-        )
-      : reminder;
+  /// [reminder] without what it is about and without its buttons, if the user
+  /// wants it like that.
+  PlannedReminder veiled(PlannedReminder reminder) {
+    final shown = settings.hideButtons ? reminder.withoutButtons() : reminder;
+    return settings.hideTitles && _personal.contains(reminder.topic)
+        ? shown.saying(
+            title: channelName(formats.l10n, reminder.topic),
+            body: formats.l10n.notifyHidden,
+          )
+        : shown;
+  }
 
   /// The topics that name something the user has written.
   static const _personal = {
@@ -142,12 +127,12 @@ class ReminderPlanner {
       ),
       ReminderTopic.events => data.events.any((e) => e.id == sourceId && e.startsOn(day)),
       ReminderTopic.subscriptions => data.subscriptions.any(
-        (s) => s.id == sourceId && !s.paused,
+        (s) => s.id == sourceId && s.isRunning,
       ),
       ReminderTopic.goals => data.goals.any(
-        (g) => reminder.id < _milestoneBase
-            ? g.goal.id == sourceId && !g.goal.isCompleted && g.goal.endDay == day
-            : g.milestones.any((m) => m.id == sourceId && !m.isDone && m.dueDay == day),
+        (g) => NotificationId.isMilestone(reminder.id)
+            ? g.milestones.any((m) => m.id == sourceId && !m.isDone && m.dueDay == day)
+            : g.goal.id == sourceId && !g.goal.isCompleted && g.goal.endDay == day,
       ),
       _ => true,
     };
@@ -167,12 +152,10 @@ class ReminderPlanner {
     final task = item.task;
     final due = task.dueDay;
     if (task.isDone || due == null) return;
-    for (final (index, offset) in task.reminders.take(Task.maxReminders).indexed) {
+    for (final (index, offset) in task.reminders.take(mostReminders).indexed) {
       final when = _moment(due, task.dueMinutes, offset);
       yield PlannedReminder(
-        id: index == 0
-            ? _taskBase + task.id
-            : _extraTaskBase + task.id * (Task.maxReminders - 1) + index - 1,
+        id: NotificationId.task(task.id, index),
         topic: ReminderTopic.tasks,
         when: when,
         title: task.title,
@@ -187,21 +170,24 @@ class ReminderPlanner {
   }
 
   Iterable<PlannedReminder> _event(CalendarEvent event) sync* {
-    if (event.reminderOffset == null) return;
+    final reminders = event.reminders.take(mostReminders).toList();
+    if (reminders.isEmpty) return;
     for (final date in _dates(event)) {
-      final when = _moment(date.startDay, event.startMinutes, event.reminderOffset!);
-      final time = _dueText(date.startDay, event.startMinutes, when);
-      yield PlannedReminder(
-        id: _daily(_eventBase, event.id, date.startDay),
-        topic: ReminderTopic.events,
-        when: when,
-        title: event.title,
-        body: event.location.isEmpty ? time : '$time · ${event.location}',
-        route: '/calendar?day=${date.startDay.iso}',
-        sourceId: event.id,
-        day: date.startDay,
-        snoozeLabel: _snoozeLabel,
-      );
+      for (final (index, offset) in reminders.indexed) {
+        final when = _moment(date.startDay, event.startMinutes, offset);
+        final time = _dueText(date.startDay, event.startMinutes, when);
+        yield PlannedReminder(
+          id: NotificationId.event(event.id, date.startDay, index),
+          topic: ReminderTopic.events,
+          when: when,
+          title: event.title,
+          body: event.location.isEmpty ? time : '$time · ${event.location}',
+          route: '/calendar?day=${date.startDay.iso}',
+          sourceId: event.id,
+          day: date.startDay,
+          snoozeLabel: _snoozeLabel,
+        );
+      }
     }
   }
 
@@ -216,10 +202,10 @@ class ReminderPlanner {
   }
 
   PlannedReminder? _subscription(Subscription sub) {
-    if (sub.paused || sub.reminderDays == null) return null;
+    if (!sub.isRunning || sub.reminderDays == null) return null;
     final when = _moment(sub.nextDue.addDays(-sub.reminderDays!), null, 0);
     return PlannedReminder(
-      id: _subscriptionBase + sub.id,
+      id: NotificationId.subscription(sub.id),
       topic: ReminderTopic.subscriptions,
       when: when,
       title: sub.isIncome
@@ -237,31 +223,34 @@ class ReminderPlanner {
 
   Iterable<PlannedReminder> _habit(HabitProgress progress) sync* {
     final habit = progress.habit;
-    if (habit.isArchived || habit.reminderMinutes == null) return;
+    final reminders = habit.reminders.take(mostReminders).toList();
+    if (habit.isArchived || reminders.isEmpty) return;
     final today = Day.of(now);
     final streak = habit.schedule.isFlexible ? 0 : progress.currentStreak(today);
     for (var i = 0; i < horizonDays; i++) {
       final day = today.addDays(i);
       if (day.isBefore(habit.startDay) || progress.isDoneOn(day)) continue;
       if (!progress.isRelevantOn(day)) continue;
-      yield PlannedReminder(
-        id: _daily(_habitBase, habit.id, day),
-        topic: ReminderTopic.habits,
-        when: day.at(habit.reminderMinutes!),
-        title: habit.name,
-        body: i == 0 && streak > 1
-            ? formats.l10n.notifyHabitStreak(streak)
-            : formats.l10n.notifyHabitBody,
-        route: '/habits/${habit.id}',
-        sourceId: habit.id,
-        day: day,
-        doneLabel: !progress.isTapped(day)
-            ? null
-            : habit.targetCount > 1
-            ? '+1'
-            : formats.l10n.notifyActionDone,
-        snoozeLabel: _snoozeLabel,
-      );
+      for (final (index, minutes) in reminders.indexed) {
+        yield PlannedReminder(
+          id: NotificationId.habit(habit.id, day, index),
+          topic: ReminderTopic.habits,
+          when: day.at(minutes),
+          title: habit.name,
+          body: i == 0 && streak > 1
+              ? formats.l10n.notifyHabitStreak(streak)
+              : formats.l10n.notifyHabitBody,
+          route: '/habits/${habit.id}',
+          sourceId: habit.id,
+          day: day,
+          doneLabel: !progress.isTapped(day)
+              ? null
+              : habit.targetCount > 1
+              ? '+1'
+              : formats.l10n.notifyActionDone,
+          snoozeLabel: _snoozeLabel,
+        );
+      }
     }
   }
 
@@ -274,7 +263,7 @@ class ReminderPlanner {
       final day = today.addDays(i);
       if (written.contains(day)) continue;
       yield PlannedReminder(
-        id: _daily(_journalBase, 0, day),
+        id: NotificationId.journal(day),
         topic: ReminderTopic.journal,
         when: day.at(minutes),
         title: formats.l10n.notifyJournalTitle,
@@ -295,7 +284,7 @@ class ReminderPlanner {
         // A goal set for the next days needs no notice that it is far away.
         if (before > 0 && day.isBefore(goal.startDay)) continue;
         yield PlannedReminder(
-          id: _goalBase + goal.id * 4 + index,
+          id: NotificationId.goal(goal.id, index),
           topic: ReminderTopic.goals,
           when: day.at(settings.allDayReminderMinutes),
           title: goal.title,
@@ -310,7 +299,7 @@ class ReminderPlanner {
       final due = milestone.dueDay;
       if (milestone.isDone || due == null) continue;
       yield PlannedReminder(
-        id: _milestoneBase + milestone.id,
+        id: NotificationId.milestone(milestone.id),
         topic: ReminderTopic.goals,
         when: due.at(settings.allDayReminderMinutes),
         title: milestone.title,
@@ -333,7 +322,7 @@ class ReminderPlanner {
       if (open.isEmpty) continue;
       final more = open.length - _summaryNames;
       yield PlannedReminder(
-        id: _daily(_summaryBase, 0, day),
+        id: NotificationId.summary(day),
         topic: ReminderTopic.summary,
         when: when,
         title: formats.l10n.notifySummaryTitle,
@@ -357,7 +346,7 @@ class ReminderPlanner {
       final written = data.reviews.any((r) => r.weekStart == week.weekKey && r.isWritten);
       if (written) continue;
       yield PlannedReminder(
-        id: _daily(_reviewBase, 0, week.end),
+        id: NotificationId.review(week.end),
         topic: ReminderTopic.review,
         when: week.end.at(minutes),
         title: formats.l10n.notifyReviewTitle,
@@ -369,18 +358,14 @@ class ReminderPlanner {
 
   /// A while after the last backup, or after the first thing worth keeping.
   PlannedReminder? _backup(DataSnapshot data) {
-    final since =
-        settings.lastBackup ??
-        [
-          for (final event in data.xp) event.day,
-        ].fold<Day?>(null, (first, day) => first == null || day.isBefore(first) ? day : first);
+    final since = settings.lastBackup ?? data.firstDay;
     if (since == null) return null;
     var day = since.addDays(_backupEvery);
     while (!day.at(settings.allDayReminderMinutes).isAfter(now)) {
       day = day.addDays(_backupEvery);
     }
     return PlannedReminder(
-      id: _backupId,
+      id: NotificationId.backup,
       topic: ReminderTopic.backup,
       when: day.at(settings.allDayReminderMinutes),
       title: formats.l10n.notifyBackupTitle,

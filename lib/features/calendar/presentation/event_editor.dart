@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
+import '../../../core/domain/recurrence.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
@@ -18,7 +19,6 @@ import '../../../core/widgets/reminder_field.dart';
 import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
-import '../../tasks/domain/recurrence.dart';
 import '../../tasks/presentation/recurrence_sheet.dart';
 import '../../tasks/presentation/task_labels.dart';
 import '../../trash/presentation/trash_actions.dart';
@@ -58,7 +58,7 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
   late int _start = _event?.startMinutes ?? widget.minutes ?? _nextHour();
   late int _end = _event?.endMinutes ?? (_start + 60).clamp(0, 1439);
   late Hue _hue = _event?.hue ?? Hue.sky;
-  late int? _reminder = _event?.reminderOffset;
+  late List<int> _reminders = _event?.reminders ?? const [];
   late Recurrence? _recurrence = _event?.recurrence;
   late Day? _until = _event?.untilDay;
 
@@ -132,7 +132,8 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
     startMinutes: _allDay ? null : _start,
     endMinutes: _allDay ? null : _end,
     hue: _hue,
-    reminderOffset: _reminder,
+    reminderOffset: _reminders.firstOrNull,
+    extraReminders: [..._reminders.skip(1)],
     recurrence: !repeats
         ? null
         : _newRhythm || _event == null
@@ -368,7 +369,10 @@ class _EventEditorState extends ConsumerState<EventEditor> with SaveOnce {
                     value: _until == null ? l10n.goalsFieldNoEnd : fmt.date(_until!),
                     onTap: _pickUntil,
                   ),
-                ReminderField(offset: _reminder, onChanged: (v) => _set(() => _reminder = v)),
+                RemindersField(
+                  offsets: _reminders,
+                  onChanged: (v) => _set(() => _reminders = v),
+                ),
               ],
             ),
             const SizedBox(height: 18),

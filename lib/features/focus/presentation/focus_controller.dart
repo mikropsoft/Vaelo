@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/notifications/notification_id.dart';
 import '../../../core/notifications/reminder_planner.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/system/focus_alarm.dart';
+import '../../../core/utils/trouble.dart';
 import '../../settings/domain/app_settings.dart';
 import '../domain/focus.dart';
 
@@ -51,18 +52,12 @@ class FocusController {
   Future<void>? _settling;
   bool _starting = false;
 
-  static const _focusEndId = 900000001;
-  static const liveNoticeId = 900000002;
-  static const _breakEndId = 900000003;
-
   /// A phase that follows by itself begins only this shortly after the last
   /// one. Whoever comes back later decides on their own.
   static const _handover = Duration(minutes: 1);
 
-  /// Breaks have a notice of their own, so that starting one does not take the
-  /// notice about the finished round off the screen.
   static int endNoticeId(FocusPhase phase) =>
-      phase == FocusPhase.focus ? _focusEndId : _breakEndId;
+      phase == FocusPhase.focus ? NotificationId.focusEnd : NotificationId.breakEnd;
 
   static const route = '/focus';
 
@@ -77,7 +72,10 @@ class FocusController {
     final endsAt = active?.endsAt;
     if (endsAt == null) return;
     final left = endsAt.difference(_now);
-    _endTimer = Timer(left.isNegative ? Duration.zero : left, settle);
+    _endTimer = Timer(
+      left.isNegative ? Duration.zero : left,
+      () => settle().unattended('focus'),
+    );
   }
 
   Future<void> start({
@@ -137,12 +135,11 @@ class FocusController {
   Future<void> _wakeFor(ActiveFocus? active) async {
     final follows = _ref.read(settingsProvider).focusPlan.autoStart;
     try {
-      await _ref.read(focusAlarmProvider).set(follows ? active?.endsAt : null);
+      final open = active?.isOpen ?? true;
+      await _ref.read(focusAlarmProvider).set(follows && !open ? active?.endsAt : null);
     } on Object catch (error, stack) {
       // The timer itself does not depend on it.
-      FlutterError.reportError(
-        FlutterErrorDetails(exception: error, stack: stack, library: 'vaelo focus'),
-      );
+      reportTrouble(error, stack, 'focus');
     }
   }
 
@@ -187,7 +184,7 @@ class FocusController {
       return;
     }
     await _close(active);
-    await _ref.read(notificationGatewayProvider).cancel(liveNoticeId);
+    await _ref.read(notificationGatewayProvider).cancel(NotificationId.focusLive);
     final late = _now.difference(active.endsAt!);
     final finished = _ref.read(finishedPhaseProvider);
     if (finished != null &&
@@ -227,11 +224,10 @@ class FocusController {
     final finishLabel = focusing ? l10n.focusFinish : l10n.focusSkipBreak;
     if (endsAt == null) {
       return gateway.showCountdown(
-        id: liveNoticeId,
+        id: NotificationId.focusLive,
         channelName: l10n.channelFocusLive,
         title: l10n.focusPausedState,
-        body: formats.countdown(active.remaining(_now)),
-        endsAt: null,
+        body: formats.countdown(active.shown(_now)),
         route: route,
         buttons: {
           ReminderAction.focusResume: l10n.focusResume,
@@ -239,28 +235,31 @@ class FocusController {
         },
       );
     }
-    final next = _ref.read(settingsProvider).focusPlan.after(active.phase, active.round);
-    await gateway.schedule(
-      PlannedReminder(
-        id: endNoticeId(active.phase),
-        topic: ReminderTopic.focus,
-        when: endsAt.toLocal(),
-        title: focusing ? l10n.notifyFocusDoneTitle : l10n.notifyBreakDoneTitle,
-        body: focusing ? l10n.notifyFocusDoneBody : l10n.notifyBreakDoneBody,
-        route: route,
-        sourceId: active.taskId,
-        habitId: active.habitId,
-        nextLabel: startLabel(l10n, next.phase),
-        nextStep: next,
-      ),
-      channelName: l10n.channelFocus,
-    );
+    if (!active.isOpen) {
+      final next = _ref.read(settingsProvider).focusPlan.after(active.phase, active.round);
+      await gateway.schedule(
+        PlannedReminder(
+          id: endNoticeId(active.phase),
+          topic: ReminderTopic.focus,
+          when: endsAt.toLocal(),
+          title: focusing ? l10n.notifyFocusDoneTitle : l10n.notifyBreakDoneTitle,
+          body: focusing ? l10n.notifyFocusDoneBody : l10n.notifyBreakDoneBody,
+          route: route,
+          sourceId: active.taskId,
+          habitId: active.habitId,
+          nextLabel: startLabel(l10n, next.phase),
+          nextStep: next,
+        ),
+        channelName: l10n.channelFocus,
+      );
+    }
     await gateway.showCountdown(
-      id: liveNoticeId,
+      id: NotificationId.focusLive,
       channelName: l10n.channelFocusLive,
       title: focusing ? l10n.notifyFocusRunning : l10n.notifyBreakRunning,
       body: l10n.notifyFocusLiveBody,
-      endsAt: endsAt,
+      endsAt: active.isOpen ? null : endsAt,
+      since: active.isOpen ? active.since : null,
       route: route,
       buttons: {
         ReminderAction.focusPause: l10n.focusPause,
@@ -271,9 +270,9 @@ class FocusController {
 
   Future<void> _silence() async {
     final gateway = _ref.read(notificationGatewayProvider);
-    await gateway.cancel(_focusEndId);
-    await gateway.cancel(_breakEndId);
-    await gateway.cancel(liveNoticeId);
+    await gateway.cancel(NotificationId.focusEnd);
+    await gateway.cancel(NotificationId.breakEnd);
+    await gateway.cancel(NotificationId.focusLive);
   }
 }
 

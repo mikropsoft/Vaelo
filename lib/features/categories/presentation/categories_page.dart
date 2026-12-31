@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
@@ -9,6 +10,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/page.dart';
+import '../../finance/presentation/category_rules_sheet.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/category.dart';
 import 'category_field.dart';
@@ -78,6 +80,25 @@ class CategoriesPage extends ConsumerWidget {
               ],
             ),
           ),
+        PageBox(
+          top: 22,
+          child: FormGroup(
+            children: [
+              FormRow(
+                icon: VIcon.tag,
+                label: l10n.tagsField,
+                detail: l10n.tagsPageDetail,
+                onTap: () => context.push('/categories/tags'),
+              ),
+              FormRow(
+                icon: VIcon.spark,
+                label: l10n.rulesTitle,
+                detail: l10n.rulesIntro,
+                onTap: () => showCategoryRules(context),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

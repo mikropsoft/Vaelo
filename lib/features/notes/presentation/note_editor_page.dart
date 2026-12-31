@@ -4,37 +4,39 @@ import 'dart:math' as math;
 import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
+import '../../../core/domain/lost_text.dart';
+import '../../../core/domain/tag.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/auto_save.dart';
+import '../../../core/utils/error_log.dart';
 import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/buttons.dart';
-import '../../../core/widgets/controls.dart';
-import '../../../core/widgets/fit_text.dart';
-import '../../../core/widgets/form.dart';
-import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/photos.dart';
 import '../../../core/widgets/pickers.dart';
-import '../../../core/widgets/sortable_column.dart';
 import '../../../core/widgets/states.dart';
-import '../../../core/widgets/tag_field.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
-import '../../categories/domain/category.dart';
-import '../../categories/presentation/category_field.dart';
 import '../../export/presentation/save_pages.dart';
+import '../../settings/domain/app_settings.dart';
 import '../../tasks/domain/task.dart';
+import '../../tasks/presentation/task_editor.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/note.dart';
 import '../domain/rich_document.dart';
-import 'note_photos.dart';
+import 'note_checklist.dart';
+import 'note_details_sheet.dart';
+import 'note_format_bar.dart';
+import 'note_links.dart';
 import 'rich_text_controller.dart';
+import 'save_state.dart';
 
 class NoteEditorPage extends ConsumerWidget {
   const NoteEditorPage({super.key, this.id, this.kind = NoteKind.text});
@@ -76,31 +78,19 @@ class NoteEditor extends ConsumerStatefulWidget {
   ConsumerState<NoteEditor> createState() => _NoteEditorState();
 }
 
-class _CheckField {
-  _CheckField(String text, {this.done = false})
-    : controller = TextEditingController(text: text);
-  final TextEditingController controller;
-  final focus = FocusNode();
-  bool done;
-
-  void dispose() {
-    controller.dispose();
-    focus.dispose();
-  }
-}
-
 class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObserver {
   late final NoteRepository _repository;
   late int? _id = widget.item?.id;
+  late NoteKind _kind = widget.kind;
   late final _title = TextEditingController(text: widget.item?.note.title ?? '');
   late final _body = RichTextController(RichDocument.decode(widget.item?.note.body ?? ''));
   final _titleFocus = FocusNode();
   final _bodyFocus = FocusNode();
-  late final List<_CheckField> _checks = [
+  late final List<CheckField> _checks = [
     for (final c in widget.item?.checks ?? const <NoteCheck>[])
-      _CheckField(c.content, done: c.done),
+      CheckField(c.content, done: c.done),
     if (widget.kind == NoteKind.checklist && (widget.item?.checks.isEmpty ?? true))
-      _CheckField(''),
+      CheckField(''),
   ];
   late int? _categoryId = widget.item?.note.categoryId;
   late Hue? _hue = widget.item?.note.hue;
@@ -111,7 +101,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
   bool _awaitsPhotos = false;
   bool _photoRemoved = false;
 
-  late final _saver = AutoSave(capture: _capture, onChanged: _onSaveState);
+  late final AutoSave _saver;
   late Object _lastState;
   bool _toldFailure = false;
   bool _deleted = false;
@@ -120,6 +110,11 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
   void initState() {
     super.initState();
     _repository = ref.read(noteRepositoryProvider);
+    _saver = AutoSave(
+      capture: _capture,
+      onChanged: _onSaveState,
+      onLost: ref.read(unsavedTextsProvider).keep,
+    );
     _lastState = _state;
     WidgetsBinding.instance.addObserver(this);
     _title.addListener(_onEdited);
@@ -162,19 +157,20 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
 
   NoteDraft get _draft => NoteDraft(
     id: _id,
-    kind: widget.kind,
+    kind: _kind,
     title: _title.text,
-    body: widget.kind == NoteKind.text ? _body.document.encode() : '',
-    plainText: widget.kind == NoteKind.text ? _body.text.trim() : '',
+    body: _kind == NoteKind.text ? _body.document.encode() : '',
+    plainText: _kind == NoteKind.text ? _body.text.trim() : '',
     categoryId: _categoryId,
     hue: _hue,
     tags: _tags,
-    checks: [for (final c in _checks) NoteCheckDraft(content: c.controller.text, done: c.done)],
+    checks: _written,
   );
 
   /// What tells whether something has changed. The body counts its changes on
   /// its own, since writing out a long text with every letter would be slow.
   Object get _state => (
+    _kind,
     _title.text,
     _body.document.changes,
     _categoryId,
@@ -194,12 +190,15 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
   }
 
   /// The first save of a new note brings its id, which the next one uses.
-  Future<void> Function() _capture() {
+  Unsaved _capture() {
     final draft = _draft;
-    return () async {
-      if (_id == null && draft.isBlank && !_awaitsPhotos) return;
-      _id = await _repository.save(draft.withId(_id));
-    };
+    return (
+      write: () async {
+        if (_id == null && draft.isBlank && !_awaitsPhotos) return;
+        _id = await _repository.save(draft.withId(_id));
+      },
+      text: LostText(title: draft.title, text: draft.wholeText),
+    );
   }
 
   void _onSaveState() {
@@ -223,30 +222,23 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
 
   Future<void> _addPhotos() async {
     final l10n = context.l10n;
-    final room = NoteItem.maxPhotos - _photos.length;
-    if (room <= 0) {
-      return Toasts.show(
-        context,
-        l10n.notesPhotosFull('${NoteItem.maxPhotos}'),
-        icon: VIcon.info,
-      );
-    }
-    FocusScope.of(context).unfocus();
+    final picked = await takePhotos(
+      context,
+      ref,
+      has: _photos.length,
+      most: NoteItem.maxPhotos,
+    );
+    if (picked.isEmpty || !mounted) return;
     try {
-      final picked = await ref.read(photoStoreProvider).pick(most: room);
-      if (picked.isEmpty || !mounted) return;
       _awaitsPhotos = true;
       _saver.touch();
       await _saver.flush();
-      for (final (:content, :width, :height) in picked) {
-        final photo = await _repository.addPhoto(
-          _id!,
-          PhotoDraft(content: content, width: width, height: height),
-        );
-        _photos.add(photo);
+      for (final photo in picked) {
+        _photos.add(await _repository.addPhoto(_id!, photo));
         if (mounted) setState(() {});
       }
-    } on Object {
+    } on Object catch (error, stack) {
+      errorLog.add(error, stack, during: 'adding photos');
       if (mounted) Toasts.show(context, l10n.notesPhotosFailed, icon: VIcon.alert);
     } finally {
       _awaitsPhotos = false;
@@ -285,61 +277,114 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
     FocusScope.of(context).unfocus();
     await showVSheet<void>(
       context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, refresh) {
-          final l10n = context.l10n;
-          void change(VoidCallback apply) {
-            _change(apply);
-            refresh(() {});
-          }
-
-          return VSheet(
-            title: l10n.notesDetails,
-            footer: VButton(
-              label: l10n.commonDone,
-              expand: true,
-              onTap: () => Navigator.of(context).pop(),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FormGroup(
-                  children: [
-                    CategoryField(
-                      module: CategoryModule.note,
-                      categoryId: _categoryId,
-                      onChanged: (id) => change(() => _categoryId = id),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                FormBlock(
-                  label: l10n.notesColor,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GlassPanel(
-                        shadow: false,
-                        padding: const EdgeInsets.all(10),
-                        child: HuePicker(value: _hue, onChanged: (h) => change(() => _hue = h)),
-                      ),
-                      const SizedBox(height: 10),
-                      VChip(
-                        label: l10n.notesNoColor,
-                        selected: _hue == null,
-                        onTap: () => change(() => _hue = null),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                TagField(tags: _tags, onChanged: (tags) => change(() => _tags = tags)),
-              ],
-            ),
-          );
-        },
+      builder: (_) => NoteDetailsSheet(
+        details: (categoryId: _categoryId, hue: _hue, tags: _tags),
+        onChanged: (details) => _change(() {
+          _categoryId = details.categoryId;
+          _hue = details.hue;
+          _tags = details.tags;
+        }),
       ),
     );
+  }
+
+  /// Lines become items and the other way round. The letters stay the same,
+  /// but a list has no formatting.
+  void _switchKind() {
+    final (kind, body, checks) = (_kind, _body.document.encode(), _written);
+    FocusScope.of(context).unfocus();
+    _change(() {
+      if (kind == NoteKind.text) {
+        _showChecks(checksOf(_body.document));
+        if (_checks.isEmpty) _checks.add(_newCheck(''));
+        _kind = NoteKind.checklist;
+      } else {
+        _body.show(documentOf(checks));
+        _showChecks(const []);
+        _kind = NoteKind.text;
+      }
+    });
+    Toasts.show(
+      context,
+      kind == NoteKind.text ? context.l10n.notesNowChecklist : context.l10n.notesNowText,
+      icon: kind == NoteKind.text ? VIcon.checkbox : VIcon.notes,
+      actionLabel: context.l10n.commonUndo,
+      onAction: () {
+        if (!mounted) return;
+        _change(() {
+          _kind = kind;
+          _showChecks(checks);
+          _body.show(RichDocument.decode(body));
+        });
+      },
+    );
+  }
+
+  CheckField _newCheck(String text, {bool done = false}) =>
+      CheckField(text, done: done)..controller.addListener(_onEdited);
+
+  List<NoteCheckDraft> get _written => [
+    for (final check in _checks)
+      NoteCheckDraft(content: check.controller.text, done: check.done),
+  ];
+
+  void _showChecks(List<NoteCheckDraft> checks) {
+    _letGo([..._checks]);
+    _checks
+      ..clear()
+      ..addAll([for (final check in checks) _newCheck(check.content, done: check.done)]);
+  }
+
+  /// Their fields are on the screen until the next frame.
+  void _letGo(List<CheckField> checks) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    for (final check in checks) {
+      check.dispose();
+    }
+  });
+
+  Future<void> _duplicate() async {
+    final id = await _ensureSaved();
+    if (id == null || !mounted) return;
+    final router = GoRouter.of(context);
+    final copy = await _repository.duplicate(id);
+    if (copy != null && mounted) unawaited(router.pushReplacement('/notes/$copy'));
+  }
+
+  /// Makes a task of the whole note, or one of each item the user picks.
+  Future<void> _makeTasks() async {
+    final l10n = context.l10n;
+    final open = [
+      for (final check in _draft.checks)
+        if (!check.done && check.content.trim().isNotEmpty) check.content.trim(),
+    ];
+    if (_kind == NoteKind.text) {
+      final item = NoteItem(note: _live!.note);
+      await showTaskEditor(
+        context,
+        draft: TaskDraft(
+          title: item.label.characters.take(160).string,
+          description: item.note.title.isEmpty ? '' : item.note.plainText,
+          tags: _tags,
+        ),
+      );
+      return;
+    }
+    if (open.isEmpty) return Toasts.show(context, l10n.notesNoOpenItems, icon: VIcon.info);
+    final picked = await pickOptions<int>(
+      context,
+      title: l10n.notesMakeTasks,
+      most: open.length,
+      selected: const {},
+      options: [for (final (index, text) in open.indexed) PickOption(index, text)],
+    );
+    if (picked == null || picked.isEmpty || !mounted) return;
+    final tasks = ref.read(taskRepositoryProvider);
+    for (final (index, text) in open.indexed) {
+      if (picked.contains(index)) await tasks.save(TaskDraft(title: text, tags: _tags));
+    }
+    if (mounted) {
+      Toasts.show(context, l10n.notesTasksMade(picked.length), icon: VIcon.tasks);
+    }
   }
 
   Future<void> _delete() async {
@@ -399,7 +444,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: _SaveState(
+                      child: SaveState(
                         saving: _saver.pending,
                         failed: _saver.failed,
                         updatedAt: live?.updatedAt,
@@ -446,7 +491,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
                       maxLines: null,
                       keyboardType: TextInputType.text,
                       textInputAction: TextInputAction.next,
-                      onSubmitted: (_) => widget.kind == NoteKind.text
+                      onSubmitted: (_) => _kind == NoteKind.text
                           ? _bodyFocus.requestFocus()
                           : _checks.firstOrNull?.focus.requestFocus(),
                     ),
@@ -455,7 +500,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
                       PhotoRail(photos: _photos, onOpen: _openPhoto),
                       const SizedBox(height: 14),
                     ],
-                    if (widget.kind == NoteKind.text)
+                    if (_kind == NoteKind.text)
                       Actions(
                         // For keyboards: the field itself knows no formatting.
                         actions: {
@@ -478,11 +523,27 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
                         ),
                       )
                     else
-                      ..._checklist(context),
+                      NoteChecklist(
+                        checks: _checks,
+                        doneLast: ref.watch(settingsProvider.select((s) => s.checksDoneLast)),
+                        onAdd: _addCheck,
+                        onRemove: _removeChecks,
+                        onChange: _change,
+                        onPhoto: _addPhotos,
+                      ),
+                    NoteLinks(
+                      key: ValueKey((_kind, _checks.length)),
+                      controllers: [
+                        if (_kind == NoteKind.text)
+                          _body
+                        else
+                          for (final check in _checks) check.controller,
+                      ],
+                    ),
                   ],
                 ),
               ),
-              if (widget.kind == NoteKind.text)
+              if (_kind == NoteKind.text)
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     gutter,
@@ -490,7 +551,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
                     gutter,
                     12 + math.max(keyboard, media.viewPadding.bottom),
                   ),
-                  child: _FormatBar(
+                  child: NoteFormatBar(
                     controller: _body,
                     onToggled: _onEdited,
                     onPhoto: _addPhotos,
@@ -508,30 +569,46 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
 
   Future<void> _showMenu(bool archived) async {
     final l10n = context.l10n;
-    final picked = await pickOption<int>(
+    final isText = _kind == NoteKind.text;
+    final doneLast = ref.read(settingsProvider).checksDoneLast;
+    final picked = await pickOption<Future<void> Function()>(
       context,
       title: l10n.commonMore,
       options: [
-        PickOption(0, l10n.notesDetails, icon: VIcon.palette),
-        PickOption(4, l10n.notesPhotosAdd, icon: VIcon.photo),
-        PickOption(1, archived ? l10n.notesUnarchive : l10n.notesArchive, icon: VIcon.archive),
-        PickOption(3, l10n.notesSaveAs, icon: VIcon.upload),
-        PickOption(2, l10n.commonDelete, icon: VIcon.trash, color: context.colors.danger),
+        PickOption(_showDetails, l10n.notesDetails, icon: VIcon.palette),
+        PickOption(_addPhotos, l10n.notesPhotosAdd, icon: VIcon.photo),
+        if (_id != null) ...[
+          PickOption(
+            _makeTasks,
+            isText ? l10n.notesMakeTask : l10n.notesMakeTasks,
+            icon: VIcon.tasks,
+          ),
+          PickOption(_duplicate, l10n.tasksDuplicate, icon: VIcon.copy),
+        ],
+        PickOption(
+          () async => _switchKind(),
+          isText ? l10n.notesToChecklist : l10n.notesToText,
+          icon: isText ? VIcon.checkbox : VIcon.notes,
+        ),
+        if (!isText)
+          PickOption(
+            () => ref.read(updateSettingsProvider)(
+              (s) => s.having(Setting.checksDoneLast, !doneLast),
+            ),
+            l10n.notesDoneLast,
+            icon: VIcon.down,
+            detail: doneLast ? l10n.commonOn : l10n.commonOff,
+          ),
+        PickOption(
+          () => _toggleArchive(archived),
+          archived ? l10n.notesUnarchive : l10n.notesArchive,
+          icon: VIcon.archive,
+        ),
+        PickOption(_saveAsFile, l10n.notesSaveAs, icon: VIcon.upload),
+        PickOption(_delete, l10n.commonDelete, icon: VIcon.trash, color: context.colors.danger),
       ],
     );
-    if (!mounted) return;
-    switch (picked?.value) {
-      case 0:
-        await _showDetails();
-      case 1:
-        await _toggleArchive(archived);
-      case 2:
-        await _delete();
-      case 3:
-        await _saveAsFile();
-      case 4:
-        await _addPhotos();
-    }
+    if (mounted) await picked?.value?.call();
   }
 
   Future<void> _saveAsFile() async {
@@ -546,222 +623,32 @@ class _NoteEditorState extends ConsumerState<NoteEditor> with WidgetsBindingObse
         name: 'vaelo-note-${ref.read(todayProvider).iso}',
         blocks: writtenPages(context, ref).notes([?item], photos: true),
       );
-    } on Object {
+    } on Object catch (error, stack) {
+      errorLog.add(error, stack, during: 'saving a note as a file');
       if (mounted) Toasts.show(context, l10n.dataErrorSave, icon: VIcon.alert);
     }
   }
 
-  List<Widget> _checklist(BuildContext context) {
-    final l10n = context.l10n;
-    void addAfter(int index) {
-      final field = _CheckField('')..controller.addListener(_onEdited);
-      _change(() => _checks.insert(index + 1, field));
-      WidgetsBinding.instance.addPostFrameCallback((_) => field.focus.requestFocus());
-    }
-
-    return [
-      SortableColumn(
-        items: _checks,
-        onMove: (from, to) => _change(() => _checks.insert(to, _checks.removeAt(from))),
-        itemBuilder: (context, index, handle) {
-          final check = _checks[index];
-          return Row(
-            children: [
-              handle,
-              VCheck(
-                value: check.done,
-                squared: true,
-                size: 24,
-                label: check.controller.text,
-                onChanged: (v) => _change(() => check.done = v),
-              ),
-              const SizedBox(width: 2),
-              Expanded(
-                child: VEditable(
-                  controller: check.controller,
-                  focusNode: check.focus,
-                  hint: l10n.notesItemHint,
-                  textInputAction: TextInputAction.next,
-                  style: context.text.body.copyWith(
-                    fontSize: 16,
-                    color: check.done ? context.colors.inkFaint : null,
-                    decoration: check.done ? TextDecoration.lineThrough : null,
-                  ),
-                  onSubmitted: (_) => addAfter(index),
-                ),
-              ),
-              IconOrb(
-                icon: VIcon.close,
-                label: l10n.notesItemRemove,
-                size: 36,
-                quiet: true,
-                onTap: () {
-                  _change(() => _checks.remove(check));
-                  WidgetsBinding.instance.addPostFrameCallback((_) => check.dispose());
-                },
-              ),
-            ],
-          );
-        },
-      ),
-      const SizedBox(height: 10),
-      Wrap(
-        spacing: 10,
-        runSpacing: 10,
-        children: [
-          VButton(
-            label: l10n.notesItemHint,
-            icon: VIcon.plus,
-            kind: ButtonKind.glass,
-            compact: true,
-            onTap: () => addAfter(_checks.length - 1),
-          ),
-          VButton(
-            label: l10n.notesPhotosAdd,
-            icon: VIcon.photo,
-            kind: ButtonKind.glass,
-            compact: true,
-            onTap: _addPhotos,
-          ),
-        ],
-      ),
-    ];
+  void _addCheck(int index) {
+    final field = _newCheck('');
+    _change(() => _checks.insert(index, field));
+    WidgetsBinding.instance.addPostFrameCallback((_) => field.focus.requestFocus());
   }
-}
 
-class _SaveState extends ConsumerWidget {
-  const _SaveState({required this.saving, required this.failed, required this.updatedAt});
-
-  final bool saving;
-  final bool failed;
-  final DateTime? updatedAt;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final fmt = context.fmt;
-    final at = updatedAt;
-    final text = failed
-        ? l10n.saveRetrying
-        : saving
-        ? l10n.notesSaving
-        : at == null
-        ? ''
-        : l10n.notesEditedAt(
-            Day.of(at) == ref.watch(todayProvider)
-                ? fmt.timeOf(at)
-                : fmt.relative(Day.of(at), ref.watch(todayProvider)),
-          );
-    return AnimatedSwitcher(
-      duration: Motion.quick,
-      child: Align(
-        key: ValueKey(text),
-        alignment: AlignmentDirectional.centerStart,
-        child: FitText(
-          text,
-          maxLines: 2,
-          style: context.text.caption.copyWith(color: failed ? context.colors.danger : null),
-        ),
-      ),
+  /// Several at once are easily missed, so they can be brought back.
+  void _removeChecks(List<CheckField> checks) {
+    final before = _written;
+    _change(() => _checks.removeWhere(checks.contains));
+    _letGo(checks);
+    if (checks.length < 2) return;
+    Toasts.show(
+      context,
+      context.l10n.notesDoneCleared(checks.length),
+      icon: VIcon.check,
+      actionLabel: context.l10n.commonUndo,
+      onAction: () {
+        if (mounted) _change(() => _showChecks(before));
+      },
     );
   }
-}
-
-class _FormatBar extends StatelessWidget {
-  const _FormatBar({required this.controller, required this.onToggled, required this.onPhoto});
-
-  final RichTextController controller;
-  final VoidCallback onToggled;
-  final VoidCallback onPhoto;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final marks = [
-      (TextMark.heading, VIcon.headline, l10n.notesFormatHeading),
-      (TextMark.bold, VIcon.bold, l10n.notesFormatBold),
-      (TextMark.italic, VIcon.italic, l10n.notesFormatItalic),
-      (TextMark.underline, VIcon.underline, l10n.notesFormatUnderline),
-      (TextMark.strike, VIcon.strike, l10n.notesFormatStrike),
-      (TextMark.highlight, VIcon.marker, l10n.notesFormatHighlight),
-      (TextMark.quote, VIcon.quote, l10n.notesFormatQuote),
-    ];
-    return TextFieldTapRegion(
-      child: GlassPanel(
-        blur: true,
-        radius: 27,
-        padding: const EdgeInsets.all(6),
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => ClipRRect(
-            borderRadius: BorderRadius.circular(21),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _FormatButton(icon: VIcon.photo, label: l10n.notesPhotosAdd, onTap: onPhoto),
-                  _FormatButton(
-                    icon: VIcon.undo,
-                    label: l10n.commonUndo,
-                    onTap: controller.canUndo ? controller.undo : null,
-                  ),
-                  _FormatButton(
-                    icon: VIcon.redo,
-                    label: l10n.commonRedo,
-                    onTap: controller.canRedo ? controller.redo : null,
-                  ),
-                  for (final (mark, icon, label) in marks)
-                    _FormatButton(
-                      icon: icon,
-                      label: label,
-                      active: controller.isActive(mark),
-                      onTap: () {
-                        controller.toggle(mark);
-                        onToggled();
-                      },
-                    ),
-                  _FormatButton(
-                    icon: VIcon.bullets,
-                    label: l10n.notesFormatBullets,
-                    active: controller.inBulletLine,
-                    onTap: controller.toggleBullets,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FormatButton extends StatelessWidget {
-  const _FormatButton({
-    required this.icon,
-    required this.label,
-    this.active = false,
-    required this.onTap,
-  });
-
-  final VIcon icon;
-  final String label;
-  final bool active;
-
-  /// Null while there is nothing to do.
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 2),
-    child: IconOrb(
-      icon: icon,
-      label: label,
-      size: 40,
-      active: active,
-      quiet: !active,
-      color: onTap == null ? context.colors.inkFaint.withValues(alpha: 0.5) : null,
-      onTap: onTap,
-    ),
-  );
 }

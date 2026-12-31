@@ -2,7 +2,20 @@ import 'dart:math' as math;
 
 import '../../../core/domain/day.dart';
 
-enum XpSource { task, habit, focus, goal, milestone, journal, review, achievement }
+enum XpSource {
+  task,
+  habit,
+  focus,
+  goal,
+  milestone,
+  journal,
+  review,
+  achievement;
+
+  /// The name of the award for [id] in the history. Every part of the app gets
+  /// it from here, as an award that is called differently would be paid twice.
+  String keyOf(Object id) => '$name:$id';
+}
 
 /// One award. [key] names the activity that earned it and is unique, so the
 /// same activity can never pay out twice.

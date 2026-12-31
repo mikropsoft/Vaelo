@@ -11,6 +11,8 @@ import '../../../core/database/sealed_backup.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/files/folder_store.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/utils/error_log.dart';
+import '../domain/app_settings.dart';
 import '../domain/backup_history.dart';
 
 /// Where the automatic backup goes and how it went the last time.
@@ -22,6 +24,7 @@ class AutoBackupState {
     this.lastDay,
     this.failedDay,
     this.toldDay,
+    this.mark,
     this.lost = false,
   });
 
@@ -35,6 +38,7 @@ class AutoBackupState {
     lastDay: Day.tryParse(json['lastDay'] as String? ?? ''),
     failedDay: Day.tryParse(json['failedDay'] as String? ?? ''),
     toldDay: Day.tryParse(json['toldDay'] as String? ?? ''),
+    mark: json['mark'] as String?,
     lost: json['lost'] == true,
   );
 
@@ -51,20 +55,29 @@ class AutoBackupState {
   /// When the user has last been told about that.
   final Day? toldDay;
 
+  /// Tells whether anything is different from the last copy.
+  final String? mark;
+
   /// Whether the folder or the password got lost, so that only the user can get
   /// it going again.
   final bool lost;
 
-  AutoBackupState after({Day? saved, Day? failed, Day? told, bool lost = false}) =>
-      AutoBackupState(
-        folder: folder,
-        name: name,
-        sealed: sealed,
-        lastDay: saved ?? lastDay,
-        failedDay: failed,
-        toldDay: told ?? toldDay,
-        lost: lost,
-      );
+  AutoBackupState after({
+    Day? saved,
+    Day? failed,
+    Day? told,
+    String? mark,
+    bool lost = false,
+  }) => AutoBackupState(
+    folder: folder,
+    name: name,
+    sealed: sealed,
+    lastDay: saved ?? lastDay,
+    failedDay: failed,
+    toldDay: told ?? toldDay,
+    mark: mark ?? this.mark,
+    lost: lost,
+  );
 
   Map<String, Object?> toJson() => {
     'folder': folder,
@@ -73,6 +86,7 @@ class AutoBackupState {
     'lastDay': ?lastDay?.iso,
     'failedDay': ?failedDay?.iso,
     'toldDay': ?toldDay?.iso,
+    'mark': ?mark,
     if (lost) 'lost': true,
   };
 }
@@ -127,15 +141,16 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
   Future<bool> turnOn(PickedFolder picked, String password) async {
     final before = await future;
     final today = Day.of(ref.read(clockProvider)());
-    final next = AutoBackupState(
+    var next = AutoBackupState(
       folder: picked.folder,
       name: picked.name,
       sealed: password.isNotEmpty,
       lastDay: today,
     );
     try {
-      await _save(next, today, password);
-    } on Object {
+      next = next.after(mark: await _save(next, today, password, force: true));
+    } on Object catch (error, stack) {
+      errorLog.add(error, stack, during: 'saving the first copy');
       if (picked.folder != before?.folder) await _release(picked.folder);
       return false;
     }
@@ -191,9 +206,10 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
         await _store(before.after(failed: today, lost: true));
         return AutoBackupResult.failed;
       }
-      await _save(before, today, password);
-      await _store(before.after(saved: today));
-    } on Object {
+      final mark = await _save(before, today, password, force: force);
+      await _store(before.after(saved: today, mark: mark));
+    } on Object catch (error, stack) {
+      errorLog.add(error, stack, during: 'saving the automatic backup');
       await _store(before.after(failed: today));
       return AutoBackupResult.failed;
     } finally {
@@ -214,22 +230,36 @@ class AutoBackup extends AsyncNotifier<AutoBackupState?> {
   }
 
   Future<void> _noteBackup(Day today) =>
-      ref.read(updateSettingsProvider)((s) => s.copyWith(lastBackup: () => today));
+      ref.read(updateSettingsProvider)((s) => s.having(Setting.lastBackup, today));
 
-  Future<void> _save(AutoBackupState target, Day today, String password) async {
+  /// Returns the mark of what was saved. Without [force] nothing is written if
+  /// the last copy is still there and says the same.
+  Future<String> _save(
+    AutoBackupState target,
+    Day today,
+    String password, {
+    required bool force,
+  }) async {
     final folders = ref.read(folderStoreProvider);
-    final json = await ref.read(backupServiceProvider).export();
+    final (:bytes, :mark) = await ref.read(backupServiceProvider).export(packed: target.sealed);
+    if (!force && mark == target.mark) {
+      if (BackupHistory.holdsCopy(await folders.names(target.folder))) return mark;
+    }
+    final name = BackupHistory.nameFor(today, target.sealed ? SealedBackup.extension : 'json');
     await folders.write(
       target.folder,
-      BackupHistory.nameFor(today, target.sealed ? SealedBackup.extension : 'json'),
+      name,
       target.sealed
-          ? await SealedBackup.seal(json, password, await ref.read(scratchFolderProvider)())
-          : utf8.encode(json),
+          ? await SealedBackup.seal(bytes, password, await ref.read(scratchFolderProvider)())
+          : bytes,
       mimeType: target.sealed ? 'application/octet-stream' : 'application/json',
     );
-    for (final name in BackupHistory.outdated(await folders.names(target.folder))) {
+    final names = await folders.names(target.folder);
+    if (!names.contains(name)) throw StateError('The copy is not in the folder');
+    for (final name in BackupHistory.outdated(names)) {
       await folders.delete(target.folder, name);
     }
+    return mark;
   }
 }
 

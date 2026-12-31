@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../../features/habits/domain/habit.dart';
-import '../../features/tasks/domain/recurrence.dart';
 import '../domain/day.dart';
+import '../domain/recurrence.dart';
 
 /// Days are stored as `yyyy-MM-dd`, which also sorts correctly as text.
 class DayConverter extends TypeConverter<Day, String> {

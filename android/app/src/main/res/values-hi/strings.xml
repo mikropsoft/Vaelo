@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">आदतें</string>
+    <string name="widget_events">कैलेंडर</string>
+    <string name="widget_budget">बजट</string>
     <string name="widget_quick_add">जल्दी जोड़ें</string>
+    <string name="preview_today">आज</string>
+    <string name="preview_task_1">पौधों को पानी देना</string>
+    <string name="preview_task_2">हफ़्ते का राशन खरीदना</string>
+    <string name="preview_task_3">दादी को फ़ोन करना</string>
+    <string name="preview_habit_1">सुबह की सैर</string>
+    <string name="preview_habit_2">पानी पीना</string>
+    <string name="preview_habit_3">20 पन्ने पढ़ना</string>
+    <string name="preview_event_1">दाँतों के डॉक्टर</string>
+    <string name="preview_event_2">माया के साथ डिनर</string>
+    <string name="preview_budget_1">राशन</string>
+    <string name="preview_budget_2">बाहर खाना</string>
 </resources>

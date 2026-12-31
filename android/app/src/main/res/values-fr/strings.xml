@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Habitudes</string>
+    <string name="widget_events">Calendrier</string>
+    <string name="widget_budget">Budgets</string>
     <string name="widget_quick_add">Ajout rapide</string>
+    <string name="preview_today">Aujourd\'hui</string>
+    <string name="preview_task_1">Arroser les plantes</string>
+    <string name="preview_task_2">Faire les courses de la semaine</string>
+    <string name="preview_task_3">Appeler mamie</string>
+    <string name="preview_habit_1">Marche du matin</string>
+    <string name="preview_habit_2">Boire de l\'eau</string>
+    <string name="preview_habit_3">Lire 20 pages</string>
+    <string name="preview_event_1">Dentiste</string>
+    <string name="preview_event_2">Dîner avec Maya</string>
+    <string name="preview_budget_1">Alimentation</string>
+    <string name="preview_budget_2">Restaurants</string>
 </resources>

@@ -12,6 +12,7 @@ import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../categories/domain/category.dart';
+import '../../settings/domain/app_settings.dart';
 import '../domain/finance.dart';
 import '../domain/money_months.dart';
 import 'amount_field.dart';
@@ -115,7 +116,7 @@ class BudgetsPage extends ConsumerWidget {
   }
 
   static Future<void> _keep(WidgetRef ref, MoneyMonths months) =>
-      ref.read(updateSettingsProvider)((s) => s.copyWith(moneyMonths: months));
+      ref.read(updateSettingsProvider)((s) => s.having(Setting.moneyMonths, months));
 
   Future<void> _pickStart(BuildContext context, WidgetRef ref, MoneyMonths months) async {
     final fmt = context.fmt;

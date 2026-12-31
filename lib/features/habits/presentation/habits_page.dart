@@ -11,15 +11,19 @@ import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
+import '../../../core/widgets/order_sheet.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/period_switcher.dart';
+import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/progress.dart';
+import '../../../core/widgets/side_swipe.dart';
 import '../../../core/widgets/states.dart';
+import '../domain/habit.dart';
 import '../domain/habit_math.dart';
 import 'habit_check.dart';
 import 'habit_editor.dart';
 import 'habit_labels.dart';
-import 'habit_order_sheet.dart';
 import 'habit_pause.dart';
 
 class HabitsPage extends ConsumerStatefulWidget {
@@ -32,6 +36,17 @@ class HabitsPage extends ConsumerStatefulWidget {
 class _HabitsPageState extends ConsumerState<HabitsPage> {
   /// Null follows today, also past midnight.
   Day? _picked;
+
+  void _open(Day day) {
+    final today = ref.read(todayProvider);
+    setState(() => _picked = day.isBefore(today) ? day : null);
+  }
+
+  Future<void> _pickDay() async {
+    final today = ref.read(todayProvider);
+    final picked = await pickDay(context, today: today, initial: _picked, last: today);
+    if (picked?.value case final day? when mounted) _open(day);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +72,18 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
           IconOrb(
             icon: VIcon.grip,
             label: l10n.habitsReorder,
-            onTap: () => showHabitOrder(context),
+            onTap: () => showOrderSheet<Habit>(
+              context,
+              items: [for (final progress in habits) progress.habit],
+              look: (context, habit) => (
+                icon: VIcon.parse(habit.icon),
+                color: context.colors.hueInk(habit.hue),
+                label: habit.name,
+              ),
+              onOrder: (habits) => ref.read(habitRepositoryProvider).reorder([
+                for (final habit in habits) habit.id,
+              ]),
+            ),
           ),
         IconOrb(
           icon: VIcon.archive,
@@ -88,16 +114,11 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
         else ...[
           PageBox(
             top: 4,
-            child: _WeekStrip(
-              habits: habits,
-              today: today,
-              selected: day,
-              onSelect: (d) => setState(() => _picked = d == today ? null : d),
-            ),
+            child: _WeekStrip(habits: habits, today: today, selected: day, onSelect: _open),
           ),
           PageBox(
             top: 14,
-            child: _DaySummary(habits: due, day: day),
+            child: _DaySummary(habits: due, day: day, today: today, onPick: _pickDay),
           ),
           SliverPadding(
             padding: EdgeInsetsDirectional.fromSTEB(
@@ -155,7 +176,12 @@ class _WeekStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return GlassPanel(
+    final last = today.addDays(-(today.difference(selected) ~/ 7) * 7);
+    void step(int weeks) {
+      if (weeks < 0 || last.isBefore(today)) onSelect(selected.addDays(7 * weeks));
+    }
+
+    final days = GlassPanel(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Row(
         children: [
@@ -163,7 +189,7 @@ class _WeekStrip extends StatelessWidget {
             Expanded(
               child: Builder(
                 builder: (context) {
-                  final day = today.addDays(-i);
+                  final day = last.addDays(-i);
                   final due = habits.where((h) => h.isRelevantOn(day)).toList();
                   final done = due.where((h) => h.isDoneOn(day)).length;
                   final active = day == selected;
@@ -223,14 +249,40 @@ class _WeekStrip extends StatelessWidget {
         ],
       ),
     );
+    return SideSwipe(
+      onStep: step,
+      child: Column(
+        children: [
+          if (last.isBefore(today)) ...[
+            PeriodSwitcher(
+              title: context.fmt.range(DayRange(last.addDays(-6), last)),
+              previousLabel: context.l10n.calendarPreviousWeek,
+              nextLabel: context.l10n.calendarNextWeek,
+              onStep: step,
+            ),
+            const SizedBox(height: 10),
+          ],
+          days,
+        ],
+      ),
+    );
   }
 }
 
 class _DaySummary extends StatelessWidget {
-  const _DaySummary({required this.habits, required this.day});
+  const _DaySummary({
+    required this.habits,
+    required this.day,
+    required this.today,
+    required this.onPick,
+  });
 
   final List<HabitProgress> habits;
   final Day day;
+  final Day today;
+
+  /// Asks for a day further back.
+  final VoidCallback onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -242,6 +294,11 @@ class _DaySummary extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (day != today)
+                Text(
+                  context.fmt.relative(day, today),
+                  style: context.text.label.copyWith(color: context.colors.accent),
+                ),
               Text(
                 habits.isEmpty
                     ? l10n.habitsNoneDue
@@ -256,6 +313,8 @@ class _DaySummary extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(width: 12),
+        IconOrb(icon: VIcon.calendar, label: l10n.pickerDate, size: 42, onTap: onPick),
       ],
     );
   }

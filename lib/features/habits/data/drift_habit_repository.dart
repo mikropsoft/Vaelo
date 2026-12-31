@@ -59,6 +59,7 @@ class DriftHabitRepository implements HabitRepository {
       goalId: Value(draft.goalId),
       startDay: Value(draft.startDay),
       reminderMinutes: Value(draft.reminderMinutes),
+      extraReminders: Value(draft.reminderMinutes == null ? const [] : draft.extraReminders),
     );
     final id = draft.id;
     if (id != null) {

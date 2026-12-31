@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Συνήθειες</string>
+    <string name="widget_events">Ημερολόγιο</string>
+    <string name="widget_budget">Προϋπολογισμοί</string>
     <string name="widget_quick_add">Γρήγορη προσθήκη</string>
+    <string name="preview_today">Σήμερα</string>
+    <string name="preview_task_1">Πότισε τα φυτά</string>
+    <string name="preview_task_2">Ψώνια της εβδομάδας</string>
+    <string name="preview_task_3">Πάρε τηλέφωνο τη γιαγιά</string>
+    <string name="preview_habit_1">Πρωινός περίπατος</string>
+    <string name="preview_habit_2">Πιες νερό</string>
+    <string name="preview_habit_3">Διάβασε 20 σελίδες</string>
+    <string name="preview_event_1">Οδοντίατρος</string>
+    <string name="preview_event_2">Βραδινό με τη Μάγια</string>
+    <string name="preview_budget_1">Τρόφιμα</string>
+    <string name="preview_budget_2">Φαγητό έξω</string>
 </resources>

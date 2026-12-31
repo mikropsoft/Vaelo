@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Obiceiuri</string>
+    <string name="widget_events">Calendar</string>
+    <string name="widget_budget">Bugete</string>
     <string name="widget_quick_add">Adăugare rapidă</string>
+    <string name="preview_today">Astăzi</string>
+    <string name="preview_task_1">Udă plantele</string>
+    <string name="preview_task_2">Fă cumpărăturile săptămânii</string>
+    <string name="preview_task_3">Sun-o pe bunica</string>
+    <string name="preview_habit_1">Plimbare de dimineață</string>
+    <string name="preview_habit_2">Bea apă</string>
+    <string name="preview_habit_3">Citește 20 de pagini</string>
+    <string name="preview_event_1">Dentist</string>
+    <string name="preview_event_2">Cină cu Maya</string>
+    <string name="preview_budget_1">Alimente</string>
+    <string name="preview_budget_2">Mâncat în oraș</string>
 </resources>

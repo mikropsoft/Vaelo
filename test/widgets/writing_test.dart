@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/core/providers/providers.dart';
+import 'package:vaelo/core/system/system_bridge.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/export/domain/paper.dart';
 import 'package:vaelo/features/journal/domain/journal.dart';
@@ -19,6 +22,10 @@ final _now = DateTime(2026, 7, 22, 14, 20);
 final _today = Day(2026, 7, 22);
 
 /// Notes and the journal, and everything that comes in or goes out as a file.
+final _pixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+);
+
 void main() {
   setUpAll(loadFonts);
   Finder label(String text) => find.bySemanticsLabel(text);
@@ -140,8 +147,8 @@ void main() {
   testWidgets('all notes and the whole journal can be saved', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
     await app.go('/settings/data');
-    await app.scrollTo(find.text('Journal'));
-    await app.tap(find.text('Journal'));
+    await app.scrollTo(find.text('Import bank statement'));
+    await app.tap(find.text('Journal').last);
     expect(find.text('There is nothing to save yet.'), findsOneWidget);
     await save(
       app,
@@ -177,7 +184,7 @@ void main() {
     await app.tap(find.text('PDF'));
     expect(app.printer.printed.map((b) => b.text).skip(1), ['☑ Milk', '☐ Tea']);
 
-    await app.tap(find.text('Journal'));
+    await app.tap(find.text('Journal').last);
     await app.tap(find.text('Text file'));
     final text = utf8.decode(app.files.saved['vaelo-journal-2026-07-22.txt']!);
     expect(text, contains('What did you learn today?\nTo wait'));
@@ -208,17 +215,28 @@ void main() {
         'DTSTART;VALUE=DATE:20260811',
         'RRULE:FREQ=MONTHLY;BYDAY=2TU,4TU',
         'END:VEVENT',
+        'BEGIN:VTODO',
+        'UID:1',
+        'SUMMARY:Pack',
+        'DUE:20260809T180000',
+        'END:VTODO',
+        'BEGIN:VTODO',
+        'SUMMARY:Socks',
+        'RELATED-TO:1',
+        'END:VTODO',
         'END:VCALENDAR',
       ].join('\r\n'),
     );
     await app.tap(find.text('Import calendar'));
-    expect(find.text('Add 2 events?'), findsOneWidget);
+    expect(find.text('Add 3 entries?'), findsOneWidget);
     expect(find.textContaining('Only its first date is added'), findsOneWidget);
     await app.tap(find.text('Add').last);
     expect(events().map((e) => e.title), ['Dentist', 'Club']);
+    final pack = app.container.read(tasksProvider).value!.single;
+    expect((pack.task.title, pack.subtasks.single.title), ('Pack', 'Socks'));
     await app.dismissCelebrations();
     await app.tap(find.text('Import calendar'));
-    expect(find.text('This file has no new events.'), findsOneWidget);
+    expect(find.text('There is nothing new in this file.'), findsOneWidget);
 
     await tester.runAsync(
       () => app.container
@@ -229,6 +247,7 @@ void main() {
     await app.tap(find.text('Export calendar'));
     final file = utf8.decode(app.files.saved['vaelo-calendar-2026-07-22.ics']!);
     expect('BEGIN:VEVENT'.allMatches(file), hasLength(3));
+    expect('BEGIN:VTODO'.allMatches(file), hasLength(2));
     await app.stop();
   });
 
@@ -237,20 +256,68 @@ void main() {
     await app.go('/settings/data');
     await app.scrollTo(find.text('Import calendar'));
     app.files.next = utf8.encode(
-      'BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:A\nDTSTART:20260810T093000\nEND:VEVENT\nEND:VCALENDAR',
+      'BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:A\nDTSTART:20260810T093000\nEND:VEVENT\n'
+      'BEGIN:VTODO\nSUMMARY:B\nEND:VTODO\nEND:VCALENDAR',
     );
     await app.tap(find.text('Import calendar'));
     await app.tap(find.text('Add').last);
     expect(app.container.read(eventsProvider).value, hasLength(1));
     await app.tap(find.text('Undo'));
     expect(app.container.read(eventsProvider).value, isEmpty);
+    expect(app.container.read(tasksProvider).value, isEmpty);
     expect(app.container.read(trashProvider).value ?? const [], isEmpty);
+    await app.stop();
+  });
+
+  testWidgets('photos from another app become a note', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    app.system.onShare!(
+      SharedPhotos([for (var i = 0; i < 2; i++) (content: _pixel, width: 1, height: 1)]),
+    );
+    await app.settle();
+    expect(app.container.read(notesProvider).value!.single.photos, hasLength(2));
+    expect(find.text('Title'), findsOneWidget, reason: 'the note is open');
+    await app.stop();
+  });
+
+  testWidgets('files from another app find their place', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    Future<void> open(List<int> content) async {
+      app.system.onShare!(SharedFile(Uint8List.fromList(content)));
+      await app.settle();
+    }
+
+    await open(
+      utf8.encode(
+        'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:A\r\nDTSTART:20260810T093000\r\n'
+        'END:VEVENT\r\nEND:VCALENDAR',
+      ),
+    );
+    expect(find.text('Add 1 entry?'), findsOneWidget);
+    await app.tap(find.text('Cancel'));
+
+    await open(
+      utf8.encode('Date;Text;Amount\n2026-07-20;Bakery;-4,50\n2026-07-21;Shop;-9,00\n'),
+    );
+    expect(find.text('Bakery'), findsOneWidget);
+    await app.go('/');
+
+    await open(File('test/fixtures/backup_v2.json').readAsBytesSync());
+    expect(find.text('What should come back?'), findsOneWidget);
+    await app.go('/');
+
+    await open(utf8.encode('%PDF-1.7'));
+    expect(find.text('Vaelo cannot open this file.'), findsOneWidget);
+    await app.waitForMessages();
+    app.system.onShare!(const SharedNothing());
+    await app.settle();
+    expect(find.text('The file could not be read.'), findsOneWidget);
     await app.stop();
   });
 
   testWidgets('text from another app becomes a task or a note', (tester) async {
     final app = await AppHarness.start(tester, now: _now);
-    app.system.onShare!('Read this\nhttps://example.org');
+    app.system.onShare!(const SharedText('Read this\nhttps://example.org'));
     await app.settle();
     expect(find.text('What should it become?'), findsOneWidget);
     await app.tap(find.text('Task').last);
@@ -259,7 +326,7 @@ void main() {
     final task = app.container.read(tasksProvider).value!.single.task;
     expect((task.title, task.description), ('Read this', 'https://example.org'));
 
-    app.system.onShare!('Recipe\nFlour\nWater');
+    app.system.onShare!(const SharedText('Recipe\nFlour\nWater'));
     await app.settle();
     await app.tap(find.text('Note').last);
     await app.dismissCelebrations();
@@ -267,7 +334,7 @@ void main() {
     expect((note.title, note.plainText), ('Recipe', 'Flour\nWater'));
     expect(label('Undo'), findsOneWidget, reason: 'the note is open');
 
-    app.system.onShare!('   ');
+    app.system.onShare!(const SharedText('   '));
     await app.settle();
     expect(find.text('What should it become?'), findsNothing);
     await app.stop();

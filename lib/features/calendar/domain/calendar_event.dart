@@ -1,6 +1,6 @@
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
-import '../../tasks/domain/recurrence.dart';
+import '../../../core/domain/recurrence.dart';
 
 class CalendarEvent {
   const CalendarEvent({
@@ -14,6 +14,7 @@ class CalendarEvent {
     required this.endMinutes,
     required this.hue,
     required this.reminderOffset,
+    this.extraReminders = const [],
     required this.recurrence,
     required this.untilDay,
     required this.skippedDays,
@@ -34,6 +35,9 @@ class CalendarEvent {
   final int? endMinutes;
   final Hue hue;
   final int? reminderOffset;
+
+  /// More reminders, if there is a first one.
+  final List<int> extraReminders;
   final Recurrence? recurrence;
 
   /// The last day on which a repeating event may begin.
@@ -45,6 +49,11 @@ class CalendarEvent {
 
   bool get isAllDay => startMinutes == null;
   bool get repeats => recurrence != null;
+
+  /// Every reminder, in minutes before the beginning.
+  List<int> get reminders => [
+    if (reminderOffset case final first?) ...[first, ...extraReminders],
+  ];
 
   /// The same event as if it had only begun on its date [day].
   CalendarEvent from(Day day) => CalendarEvent(
@@ -58,6 +67,7 @@ class CalendarEvent {
     endMinutes: endMinutes,
     hue: hue,
     reminderOffset: reminderOffset,
+    extraReminders: extraReminders,
     recurrence: recurrence,
     untilDay: untilDay,
     skippedDays: {
@@ -129,6 +139,7 @@ class EventDraft {
     this.endMinutes,
     required this.hue,
     this.reminderOffset,
+    this.extraReminders = const [],
     this.recurrence,
     this.untilDay,
   });
@@ -143,6 +154,7 @@ class EventDraft {
   final int? endMinutes;
   final Hue hue;
   final int? reminderOffset;
+  final List<int> extraReminders;
   final Recurrence? recurrence;
   final Day? untilDay;
 }

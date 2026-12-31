@@ -58,16 +58,55 @@ class JournalAnswer {
   final String answer;
 }
 
+/// A question the user has added.
+class JournalQuestion {
+  const JournalQuestion({
+    required this.id,
+    required this.question,
+    required this.sortOrder,
+    required this.archivedAt,
+    required this.createdAt,
+  });
+
+  final int id;
+  final String question;
+  final int sortOrder;
+
+  /// When it was put aside. Its answers stay readable.
+  final DateTime? archivedAt;
+  final DateTime createdAt;
+
+  bool get isArchived => archivedAt != null;
+}
+
+class OwnAnswer {
+  const OwnAnswer({
+    required this.id,
+    required this.entryId,
+    required this.questionId,
+    required this.answer,
+  });
+
+  final int id;
+  final int entryId;
+  final int questionId;
+  final String answer;
+}
+
 class JournalItem {
-  const JournalItem({required this.entry, this.answers = const []});
+  const JournalItem({required this.entry, this.answers = const [], this.own = const []});
 
   final JournalEntry entry;
   final List<JournalAnswer> answers;
+
+  /// Answers to the user's own questions, in the order of those.
+  final List<({JournalQuestion question, String answer})> own;
 
   List<String> get texts => [
     entry.highlight,
     entry.reflection,
     for (final answer in answers) answer.answer,
+    for (final own in own) own.answer,
   ];
 }
 
@@ -79,6 +118,7 @@ class JournalDraft {
     this.highlight = '',
     this.reflection = '',
     this.answers = const {},
+    this.own = const {},
   });
 
   final Day day;
@@ -88,12 +128,17 @@ class JournalDraft {
   final String reflection;
   final Map<JournalPrompt, String> answers;
 
-  bool get isBlank =>
-      mood == null &&
-      rating == null &&
-      highlight.trim().isEmpty &&
-      reflection.trim().isEmpty &&
-      answers.values.every((a) => a.trim().isEmpty);
+  /// Answers to the user's own questions, by their number.
+  final Map<int, String> own;
+
+  bool get hasWords => [
+    highlight,
+    reflection,
+    ...answers.values,
+    ...own.values,
+  ].any((text) => text.trim().isNotEmpty);
+
+  bool get isBlank => mood == null && rating == null && !hasWords;
 }
 
 abstract interface class JournalRepository {
@@ -102,6 +147,16 @@ abstract interface class JournalRepository {
   /// One entry per day: saving a day again updates it.
   Future<void> save(JournalDraft draft);
   Future<void> setMood(Day day, Mood mood);
+
+  /// The questions the user has added, in order, with those put aside.
+  Stream<List<JournalQuestion>> watchQuestions();
+  Future<int> addQuestion(String question);
+  Future<void> renameQuestion(int id, String question);
+  Future<void> reorderQuestions(List<int> orderedIds);
+
+  /// Asks it no longer. One that was never answered is forgotten for good.
+  Future<void> dropQuestion(int id);
+  Future<void> reviveQuestion(int id);
 
   /// Moves the entry to the trash and returns its place there.
   Future<int?> delete(int id);

@@ -157,9 +157,9 @@ void main() {
     final v = TestVault();
     final id = await v.tasks.save(const TaskDraft(title: 'Pack'));
     await v.tasks.delete(id);
-    final copy = await v.backup.export();
+    final copy = await v.backup.exportText();
     final other = TestVault();
-    await other.backup.restore(copy);
+    await other.backup.restoreText(copy);
     await other.trash.restore((await other.trash.watchAll().first).single.id);
     expect((await other.snapshot()).tasks.single.task.title, 'Pack');
   });

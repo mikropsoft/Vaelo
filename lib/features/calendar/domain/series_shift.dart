@@ -1,5 +1,5 @@
 import '../../../core/domain/day.dart';
-import '../../tasks/domain/recurrence.dart';
+import '../../../core/domain/recurrence.dart';
 import 'calendar_event.dart';
 
 /// What becomes of a repeating event when one of its dates is moved and all the

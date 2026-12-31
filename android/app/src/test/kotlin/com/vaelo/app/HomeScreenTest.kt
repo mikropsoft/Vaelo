@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.TextView
 import com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver
 import org.json.JSONObject
@@ -22,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
 import java.io.File
 
@@ -55,15 +57,29 @@ class HomeScreenTest {
         {"stale": "Open Vaelo", "entries": {"task": "New task", "note": "New note"},
          "days": {"${WidgetFile.today()}": {
           "title": "Wed, Mar 11", "count": "3", "items": [
-            {"title": "Call", "time": "09:00", "tap": "task 1", "last": true},
+            {"title": "Call", "time": "09:00", "route": "/tasks/1", "tap": "task 1",
+             "last": true},
             {"title": "Water  1/3", "tap": "habit 1", "last": false},
             {"title": "Dentist"}
           ],
           "habits": {"title": "Habits", "count": "1/2", "items": [
             {"title": "Water  1/3", "tap": "habit 1", "last": false},
             {"title": "Read", "done": true}
+          ]},
+          "events": {"title": "Calendar", "items": [
+            {"title": "Dentist", "time": "Tomorrow 09:30", "route": "/calendar?day=2026-03-12"}
+          ]},
+          "budget": {"title": "Budgets", "items": [
+            {"title": "Whole month", "time": "35 left", "used": 65, "route": "/finance/budgets"},
+            {"title": "Food", "time": "2 over", "used": 100, "late": true,
+             "route": "/finance/budgets"}
           ]}
-        }}}
+        }}, "look": {
+          "light": {"surface": 4294966779, "ink": 4279048992, "soft": 4283781722,
+                    "line": 4285886842, "accent": 4278190335, "late": 4294901760},
+          "dark": {"surface": 4278190080, "ink": 4294371310, "soft": 4290362045,
+                   "line": 4287336342, "accent": 4278255360, "late": 4294901760}
+        }}
         """,
     )
 
@@ -90,6 +106,9 @@ class HomeScreenTest {
             .map { rows.getChildAt(it).findViewById<TextView>(R.id.widget_text).text.toString() }
     }
 
+    private fun rowText(id: Int, index: Int, field: Int) =
+        row(id, index).findViewById<TextView>(field).text.toString()
+
     private fun settle() = shadowOf(Looper.getMainLooper()).idle()
 
     @Test
@@ -101,8 +120,10 @@ class HomeScreenTest {
 
         assertEquals("Wed, Mar 11", text(large, R.id.widget_title))
         assertEquals("3", text(large, R.id.widget_count))
-        assertEquals(listOf("09:00  Call", "Water  1/3", "Dentist"), rows(large))
-        assertEquals(listOf("09:00  Call"), rows(small))
+        assertEquals(listOf("Call", "Water  1/3", "Dentist"), rows(large))
+        assertEquals("09:00", rowText(large, 0, R.id.widget_time))
+        assertEquals(View.GONE, row(large, 1).findViewById<View>(R.id.widget_time).visibility)
+        assertEquals(listOf("Call"), rows(small))
         assertEquals("Habits", text(habits, R.id.widget_title))
         assertEquals(listOf("Water  1/3", "Read"), rows(habits))
         assertTrue("the app keeps the file up to date from now on", file("home_widget.on").exists())
@@ -125,6 +146,49 @@ class HomeScreenTest {
         assertEquals(listOf("done" to "habit 1", "done" to "task 1"), told)
         val stored = WidgetFile.day(WidgetFile.read(app))!!.getJSONArray("items")
         assertTrue((stored[0] as JSONObject).getBoolean("done"))
+    }
+
+    @Test
+    fun aLineOpensWhatItIsAbout() {
+        writeToday()
+        val today = add(TodayWidget::class.java, R.layout.list_widget)
+        val events = add(EventsWidget::class.java, R.layout.list_widget)
+        for ((widget, route) in listOf(today to "/tasks/1", events to "/calendar?day=2026-03-12")) {
+            row(widget, 0).performClick()
+            assertEquals(
+                "com.vaelo.app.OPEN_$route",
+                shadowOf(app).nextStartedActivity.action,
+            )
+        }
+        assertEquals("Calendar", text(events, R.id.widget_title))
+        assertEquals("Tomorrow 09:30", rowText(events, 0, R.id.widget_time))
+        view(events).performClick()
+        assertEquals("com.vaelo.app.OPEN_/calendar", shadowOf(app).nextStartedActivity.action)
+    }
+
+    @Test
+    fun budgetsShowHowFullTheyAre() {
+        writeToday()
+        val id = add(BudgetWidget::class.java, R.layout.list_widget)
+        val small = add(BudgetWidget::class.java, R.layout.list_widget, height = 120)
+        assertEquals(listOf("Whole month", "Food"), rows(id))
+        assertEquals(listOf("Whole month"), rows(small))
+        assertEquals("35 left", rowText(id, 0, R.id.widget_time))
+        assertEquals(65, row(id, 0).findViewById<ProgressBar>(R.id.widget_bar).progress)
+    }
+
+    @Test
+    @Config(sdk = [28, 35])
+    fun widgetsWearTheColorsOfTheApp() {
+        val plain = add(TodayWidget::class.java, R.layout.list_widget)
+        val usual = view(plain).findViewById<TextView>(R.id.widget_title).currentTextColor
+        assertEquals(app.getColor(R.color.widget_ink), usual)
+
+        writeToday()
+        val id = add(TodayWidget::class.java, R.layout.list_widget)
+        fun color(field: Int) = row(id, 0).findViewById<TextView>(field).currentTextColor
+        assertEquals(4278190335L.toInt(), color(R.id.widget_time))
+        assertEquals(4279048992L.toInt(), color(R.id.widget_text))
     }
 
     @Test

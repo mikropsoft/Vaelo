@@ -1,18 +1,19 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/domain/failures.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/notifications/reminder_sync.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/utils/error_log.dart';
 import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/glass.dart';
+import '../../../core/widgets/guarded.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/vaelo_mark.dart';
@@ -46,16 +47,18 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   /// changed later.
   Future<void> _suggestRegion() async {
     if (!mounted) return;
-    const usual = AppSettings();
+    final usual = AppSettings();
     final device = View.of(context).platformDispatcher.locales;
     final currency = suggestedCurrency(device);
     final firstWeekday = suggestedFirstWeekday(device);
     if (currency == usual.currency && firstWeekday == usual.firstWeekday) return;
     await ref.read(updateSettingsProvider)(
-      (s) => s.copyWith(
-        currency: s.currency == usual.currency ? currency : null,
-        firstWeekday: s.firstWeekday == usual.firstWeekday ? firstWeekday : null,
-      ),
+      (s) => s
+          .having(Setting.currency, s.currency == usual.currency ? currency : s.currency)
+          .having(
+            Setting.firstWeekday,
+            s.firstWeekday == usual.firstWeekday ? firstWeekday : s.firstWeekday,
+          ),
     );
   }
 
@@ -89,8 +92,9 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
         unlocks.reset();
         reminders.invalidate();
       }
-      await save((s) => s.copyWith(displayName: name, onboarded: true));
-    } on Object {
+      await save((s) => s.having(Setting.displayName, name).having(Setting.onboarded, true));
+    } on Object catch (error, stack) {
+      errorLog.add(error, stack, during: 'setting up');
       if (!mounted) return;
       setState(() => _preparing = false);
       Toasts.show(context, l10n.errorTitle, icon: VIcon.alert);
@@ -105,22 +109,18 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     final save = ref.read(updateSettingsProvider);
     final unlocks = ref.read(unlockWatcherProvider);
     final reminders = ref.read(reminderSyncProvider);
-    String problem;
-    try {
+    final problem = await attempt(l10n, l10n.dataErrorRead, () async {
       final backup = await openBackup(context, ref);
       if (backup == null || !mounted) return;
       setState(() => _preparing = true);
       await service.replaceWith(backup, keepCopy: false);
       unlocks.reset();
       reminders.invalidate();
-      await save((s) => s.copyWith(onboarded: true, lastBackup: () => backup.day));
-      return;
-    } on BackupFailure catch (failure) {
-      problem = backupProblemText(l10n, failure.problem);
-    } on Object {
-      problem = l10n.dataErrorRead;
-    }
-    if (!mounted) return;
+      await save(
+        (s) => s.having(Setting.onboarded, true).having(Setting.lastBackup, backup.day),
+      );
+    });
+    if (problem == null || !mounted) return;
     setState(() => _preparing = false);
     Toasts.show(context, problem, icon: VIcon.alert);
   }
@@ -286,7 +286,7 @@ class _Setup extends ConsumerWidget {
         SegmentedGlass(
           value: settings.theme,
           onChanged: (theme) =>
-              ref.read(updateSettingsProvider)((s) => s.copyWith(theme: theme)),
+              ref.read(updateSettingsProvider)((s) => s.having(Setting.theme, theme)),
           segments: [
             Segment(ThemeChoice.system, l10n.settingsThemeSystem),
             Segment(ThemeChoice.light, l10n.settingsThemeLight),

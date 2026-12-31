@@ -71,6 +71,7 @@ class Habit {
     required this.goalId,
     required this.startDay,
     required this.reminderMinutes,
+    this.extraReminders = const [],
     required this.archivedAt,
     required this.sortOrder,
     required this.createdAt,
@@ -95,11 +96,19 @@ class Habit {
   final int? goalId;
   final Day startDay;
   final int? reminderMinutes;
+
+  /// More times of the day, if there is a first one.
+  final List<int> extraReminders;
   final DateTime? archivedAt;
   final int sortOrder;
   final DateTime createdAt;
 
   bool get isArchived => archivedAt != null;
+
+  /// Every time of the day it is brought to mind, in minutes.
+  List<int> get reminders => [
+    if (reminderMinutes case final first?) ...[first, ...extraReminders],
+  ];
 }
 
 class HabitLog {
@@ -168,6 +177,7 @@ class HabitDraft {
     this.goalId,
     required this.startDay,
     this.reminderMinutes,
+    this.extraReminders = const [],
   });
 
   final int? id;
@@ -183,6 +193,7 @@ class HabitDraft {
   final int? goalId;
   final Day startDay;
   final int? reminderMinutes;
+  final List<int> extraReminders;
 }
 
 abstract interface class HabitRepository {

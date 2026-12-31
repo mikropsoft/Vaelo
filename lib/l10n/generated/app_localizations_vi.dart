@@ -73,6 +73,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonOff => 'Tắt';
 
   @override
+  String get commonOn => 'Bật';
+
+  @override
   String get commonDecrease => 'Giảm';
 
   @override
@@ -136,6 +139,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Chưa lưu được. Vaelo vẫn đang thử lại.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đoạn văn bản chưa được lưu nay đã thành ghi chú.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +441,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reminderField => 'Nhắc nhở';
 
   @override
+  String get reminderAdd => 'Thêm giờ';
+
+  @override
   String get reminderNone => 'Không nhắc';
 
   @override
@@ -480,6 +496,42 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Gỡ thẻ $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Chưa có thẻ nào';
+
+  @override
+  String get tagsEmptyMessage => 'Các thẻ bạn gắn cho việc và ghi chú được gom ở đây.';
+
+  @override
+  String get tagsPageDetail => 'Đổi tên, gộp hoặc gỡ bỏ';
+
+  @override
+  String get tagsEdit => 'Sửa thẻ';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Gộp với #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Mọi thứ có #$tag sẽ nhận #$name thay vào đó.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Gỡ #$name ở mọi nơi?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Các việc và ghi chú vẫn được giữ lại.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count việc');
+    return '$_temp0';
   }
 
   @override
@@ -661,12 +713,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Nhập ngày như “ngày mai”, giờ như $time, #từ cho thẻ, hoặc !, !! và !!! cho mức ưu tiên';
+    return 'Nhập ngày như “ngày mai”, nhịp lặp như “thứ hai hằng tuần”, giờ như $time, #từ cho thẻ, hoặc !, !! và !!! cho mức ưu tiên';
   }
 
   @override
   String get tasksQuickDays =>
       'lần, người, mỗi, bài, phần, tập, vòng, tầng, ngày, sáng, chương | tuần, trước, sau, hàng | hôm nay | ngày mai | ngày kia, ngày mốt | thứ hai, vào thứ hai, thứ hai này | thứ ba, vào thứ ba, thứ ba này | thứ tư, vào thứ tư, thứ tư này | thứ năm, vào thứ năm, thứ năm này | thứ sáu, vào thứ sáu, thứ sáu này | thứ bảy, vào thứ bảy, thứ bảy này | chủ nhật, vào chủ nhật, chủ nhật này';
+
+  @override
+  String get tasksQuickRepeats =>
+      'hằng ngày, hàng ngày, mỗi ngày | hằng tuần, hàng tuần, mỗi tuần | hằng tháng, hàng tháng, mỗi tháng | hằng năm, hàng năm, mỗi năm | mỗi ngày làm việc, các ngày làm việc | thứ hai hằng tuần, thứ hai hàng tuần, mỗi thứ hai | thứ ba hằng tuần, thứ ba hàng tuần, mỗi thứ ba | thứ tư hằng tuần, thứ tư hàng tuần, mỗi thứ tư | thứ năm hằng tuần, thứ năm hàng tuần, mỗi thứ năm | thứ sáu hằng tuần, thứ sáu hàng tuần, mỗi thứ sáu | thứ bảy hằng tuần, thứ bảy hàng tuần, mỗi thứ bảy | chủ nhật hằng tuần, chủ nhật hàng tuần, mỗi chủ nhật | mỗi # ngày, # ngày một lần | mỗi # tuần, # tuần một lần | mỗi # tháng, # tháng một lần';
 
   @override
   String tasksQuickAdded(String day) {
@@ -897,6 +953,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Không có việc nào quá hạn.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Việc nào cũng có ngày';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'Ý tưởng và việc để một ngày nào đó chờ ở đây, không cần ngày.';
+
+  @override
   String get tasksEmptyAllTitle => 'Bắt đầu với một việc';
 
   @override
@@ -935,6 +998,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Đặt lại bộ lọc';
+
+  @override
+  String filterRemove(String name) {
+    return 'Bỏ bộ lọc: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Bộ lọc đã lưu';
+
+  @override
+  String get tasksFilterName => 'Lưu bộ lọc này với tên…';
+
+  @override
+  String get tasksChange => 'Thay đổi';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã thay đổi $count việc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Thời gian ước tính';
+
+  @override
+  String get tasksNoPlanned => 'Không ước tính';
+
+  @override
+  String get tasksSwipePostpone => 'Hoãn';
+
+  @override
+  String get tasksSwipeMove => 'Chọn ngày khác';
 
   @override
   String get tasksSort => 'Sắp xếp theo';
@@ -1505,6 +1604,60 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notesItemRemove => 'Xóa mục';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Xóa $count mục đã xong',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã xóa $count mục',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Chuyển mục đã xong xuống dưới';
+
+  @override
+  String get notesToChecklist => 'Chuyển thành danh sách';
+
+  @override
+  String get notesToText => 'Chuyển thành văn bản';
+
+  @override
+  String get notesNowChecklist => 'Ghi chú nay là danh sách';
+
+  @override
+  String get notesNowText => 'Danh sách nay là văn bản';
+
+  @override
+  String get notesMakeTask => 'Biến thành việc';
+
+  @override
+  String get notesMakeTasks => 'Biến các mục thành việc';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã thêm $count việc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Không có mục nào chưa xong';
+
+  @override
   String get notesUntitled => 'Chưa có tiêu đề';
 
   @override
@@ -1592,8 +1745,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notesPhotoRemoved => 'Đã xóa ảnh';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'Mỗi ghi chú chứa tối đa $count ảnh';
+  String photosFull(String count) {
+    return 'Ở đây chỉ chứa tối đa $count ảnh';
   }
 
   @override
@@ -1774,6 +1927,45 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Tách một phần';
+
+  @override
+  String get entryPartAddDetail => 'Ví dụ xà phòng trong đồ đi chợ';
+
+  @override
+  String get entryPartsTooMuch => 'Các phần cộng lại lớn hơn số tiền';
+
+  @override
+  String get entryReceipt => 'Biên lai';
+
+  @override
+  String get rulesTitle => 'Quy tắc danh mục';
+
+  @override
+  String get rulesIntro => 'Khoản thanh toán từ ngân hàng có những từ này sẽ tự nhận danh mục.';
+
+  @override
+  String get rulesNew => 'Quy tắc mới';
+
+  @override
+  String get rulesWords => 'Từ trong khoản thanh toán';
+
+  @override
+  String get rulesWordsHint => 'Ví dụ tên một cửa hàng';
+
+  @override
+  String get rangeAny => 'Bất cứ lúc nào';
+
+  @override
+  String get rangeOwn => 'Chọn ngày';
+
+  @override
+  String get rangeFirst => 'Ngày đầu';
+
+  @override
+  String get rangeLast => 'Ngày cuối';
+
+  @override
   String get accountsTitle => 'Tài khoản';
 
   @override
@@ -1874,10 +2066,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statementImport => 'Nhập sao kê ngân hàng';
 
   @override
-  String get statementImportDetail => 'Thêm các khoản thanh toán từ tệp CSV của ngân hàng';
+  String get statementImportDetail =>
+      'Thêm các khoản thanh toán từ tệp của ngân hàng: CSV, OFX, QIF, CAMT hoặc MT940';
 
   @override
-  String get statementEmpty => 'Không tìm thấy khoản nào. Hãy chọn tệp CSV của ngân hàng.';
+  String get statementEmpty =>
+      'Không tìm thấy khoản thanh toán nào. Hãy chọn tệp CSV, OFX, QIF, CAMT hoặc MT940 của ngân hàng.';
 
   @override
   String get statementNothing => 'Không có khoản nào với các cột này';
@@ -1972,6 +2166,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get subsPaused => 'Tạm dừng';
+
+  @override
+  String get subsOver => 'Đã kết thúc';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number trên $total';
+  }
 
   @override
   String get subsEmptyTitle => 'Chưa có gì cần gia hạn';
@@ -2279,6 +2481,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Từ $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Nhịp điệu';
 
   @override
@@ -2298,6 +2505,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Mục tiêu mỗi ngày';
+
+  @override
+  String get focusOpenEnded => 'Đồng hồ bấm giờ';
+
+  @override
+  String get focusOpenEndedDetail => 'Đếm lên cho đến khi bạn xong';
+
+  @override
+  String get focusPresets => 'Nhịp của bạn';
+
+  @override
+  String get focusPresetName => 'Lưu nhịp này với tên…';
 
   @override
   String get focusAutoStart => 'Tự động tiếp tục';
@@ -2371,6 +2590,18 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Thêm phiên';
+
+  @override
+  String get focusSessionEdit => 'Sửa phiên';
+
+  @override
+  String get focusSessionLength => 'Thời gian tập trung';
+
+  @override
+  String get focusSessionAhead => 'Phiên này sẽ kết thúc trong tương lai';
 
   @override
   String get focusAverage => 'Trung bình mỗi ngày hoạt động';
@@ -2458,6 +2689,36 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Ba câu hỏi';
+
+  @override
+  String get journalOwnQuestions => 'Câu hỏi của riêng bạn';
+
+  @override
+  String get journalOwnIntro => 'Nhật ký hỏi những câu này mỗi ngày.';
+
+  @override
+  String get journalQuestionNew => 'Câu hỏi mới';
+
+  @override
+  String get journalQuestionEdit => 'Sửa câu hỏi';
+
+  @override
+  String get journalQuestionHint => 'Ví dụ: Điều gì đã làm mình cười?';
+
+  @override
+  String get journalQuestionDrop => 'Ngừng hỏi';
+
+  @override
+  String get journalQuestionsAside => 'Không còn hỏi nữa';
+
+  @override
+  String get journalQuestionAgain => 'Hỏi lại';
+
+  @override
+  String get journalVaeloQuestions => 'Câu hỏi từ Vaelo';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Ba câu mỗi ngày, luôn khác nhau';
 
   @override
   String get journalAnswerHint => 'Câu trả lời của bạn';
@@ -3056,6 +3317,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timelineNoteWritten => 'Viết một ghi chú';
 
   @override
+  String get timelineEvent => 'Sự kiện';
+
+  @override
+  String get timelineReview => 'Nhìn lại một tuần';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Nhận $amount';
   }
@@ -3382,6 +3649,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shareTitle => 'Bạn muốn biến nó thành gì?';
 
   @override
+  String get shareUnknown => 'Vaelo không mở được tệp này.';
+
+  @override
   String get spark1 => 'Một việc làm xong hơn năm việc mới bắt đầu.';
 
   @override
@@ -3520,14 +3790,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count khoảnh khắc',
-      zero: 'Chưa có gì',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Từ $date';
   }
 
   @override
@@ -3629,6 +3893,12 @@ class AppLocalizationsVi extends AppLocalizations {
       'Vòng cung ở Hôm nay chạy từ giờ thứ nhất đến giờ thứ hai.';
 
   @override
+  String get settingsSwipeRight => 'Vuốt việc sang phải';
+
+  @override
+  String get settingsSwipeLeft => 'Vuốt việc sang trái';
+
+  @override
   String get settingsDayStart => 'Ngày của tôi bắt đầu lúc';
 
   @override
@@ -3647,6 +3917,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsLockAfter => 'Khóa sau';
 
   @override
+  String get settingsHideButtons => 'Nhắc nhở không có nút';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Nếu không mở ứng dụng, không ai có thể đánh dấu xong hay hoãn điều gì.';
+
+  @override
   String get settingsLockAtOnce => 'Ngay lập tức';
 
   @override
@@ -3657,11 +3934,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ở đó sẽ hiện một thẻ trống. Trên Android 12 trở xuống, việc chụp màn hình cũng bị chặn.';
 
   @override
-  String get settingsHideTitles => 'Ẩn tiêu đề trong nhắc nhở';
+  String get settingsHideTitles => 'Ẩn tiêu đề trong nhắc nhở và tiện ích';
 
   @override
-  String get settingsHideTitlesDetail =>
-      'Thông báo chỉ cho biết có việc cần làm, không nói là việc gì.';
+  String get settingsHideTitlesDetail => 'Chỉ báo rằng có việc cần làm, không nói là việc gì.';
 
   @override
   String get settingsPromise => 'Dữ liệu của bạn được bảo vệ thế nào';
@@ -3764,11 +4040,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dataRestoreDetail => 'Thay thế những gì có trên thiết bị này';
 
   @override
+  String get dataRestoreParts => 'Bạn muốn lấy lại phần nào?';
+
+  @override
   String get dataRestoreTitle => 'Khôi phục bản sao lưu này?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Bản sao lưu ngày $date với $rows. Mọi thứ hiện có trong Vaelo sẽ bị thay thế.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Những gì bản sao lưu ngày $date có cho các phần này sẽ thay thế nội dung hiện tại: $parts. Mọi thứ khác giữ nguyên.';
   }
 
   @override
@@ -3833,33 +4117,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarFileExport => 'Xuất lịch';
 
   @override
-  String get calendarFileExportDetail => 'Tệp cho các ứng dụng lịch khác (.ics)';
+  String get calendarFileExportDetail =>
+      'Sự kiện và việc chưa xong cho ứng dụng lịch khác (.ics)';
 
   @override
   String get calendarFileImport => 'Nhập lịch';
 
   @override
-  String get calendarFileImportDetail => 'Thêm các sự kiện trong tệp .ics';
+  String get calendarFileImportDetail => 'Thêm sự kiện và việc từ một tệp .ics';
 
   @override
   String calendarFileTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Thêm $count sự kiện?',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Thêm $count mục?');
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Những gì đã có trong lịch của bạn vẫn giữ nguyên.';
+  String get calendarFileMessage => 'Những gì đã có trong Vaelo giữ nguyên.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sự kiện đã có trong lịch của bạn và sẽ được bỏ qua.',
+      other: '$count mục đã có sẵn và được bỏ qua.',
     );
     return '$_temp0';
   }
@@ -3869,7 +4150,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sự kiện lặp lại theo cách Vaelo không biết. Chỉ thêm ngày đầu tiên.',
+      other: '$count mục lặp lại theo cách Vaelo không biết. Chỉ ngày đầu tiên được thêm.',
     );
     return '$_temp0';
   }
@@ -3879,13 +4160,13 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Đã thêm $count sự kiện',
+      other: 'Đã thêm $count mục',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'Tệp này không có sự kiện mới.';
+  String get calendarFileNone => 'Không có gì mới trong tệp này.';
 
   @override
   String get calendarFileError => 'Tệp này không phải là lịch.';
@@ -3934,6 +4215,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Mật khẩu đó không mở được bản sao lưu này.';
+
+  @override
+  String get dataErrorTooLarge => 'Tệp này quá lớn đối với Vaelo.';
 
   @override
   String get passwordField => 'Mật khẩu';
@@ -4079,6 +4363,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get searchNothingMessage => 'Hãy thử một từ khác hoặc ngắn hơn.';
 
   @override
+  String get searchRecent => 'Tìm kiếm gần đây';
+
+  @override
+  String get searchForget => 'Xóa';
+
+  @override
   String get widgetAllDone => 'Hôm nay đã xong hết';
 
   @override
@@ -4177,6 +4467,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get csvTarget => 'Mục tiêu';
 
   @override
+  String get csvProgress => 'Tiến độ theo phần trăm';
+
+  @override
+  String get csvRating => 'Đánh giá';
+
+  @override
+  String get csvText => 'Văn bản';
+
+  @override
   String get csvType => 'Loại';
 
   @override
@@ -4226,6 +4525,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Giấy phép mã nguồn mở';
+
+  @override
+  String get errorsTitle => 'Danh sách lỗi';
+
+  @override
+  String get errorsNote =>
+      'Danh sách này ở lại trên điện thoại của bạn. Nó chỉ ghi vị trí trong ứng dụng nơi có sự cố và không chứa gì bạn đã viết. Khi báo sự cố, bạn có thể lưu và gửi kèm danh sách này.';
+
+  @override
+  String get errorsEmptyTitle => 'Không có lỗi';
+
+  @override
+  String get errorsEmptyMessage => 'Nếu có sự cố, nó sẽ được ghi lại ở đây.';
+
+  @override
+  String get errorsClear => 'Xóa danh sách';
 
   @override
   String aboutLicensesCount(int count) {

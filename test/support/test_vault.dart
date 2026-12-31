@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart' show Locale;
@@ -5,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/database/app_database.dart';
 import 'package:vaelo/core/database/backup_service.dart';
 import 'package:vaelo/core/database/trash_store.dart';
+import 'package:vaelo/core/domain/data_snapshot.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/features/achievements/data/drift_experience_repository.dart';
@@ -21,7 +24,6 @@ import 'package:vaelo/features/journal/data/drift_journal_repository.dart';
 import 'package:vaelo/features/notes/data/drift_note_repository.dart';
 import 'package:vaelo/features/review/data/drift_review_repository.dart';
 import 'package:vaelo/features/settings/data/drift_settings_repository.dart';
-import 'package:vaelo/features/statistics/domain/data_snapshot.dart';
 import 'package:vaelo/features/tasks/data/drift_task_repository.dart';
 
 final english = lookupAppLocalizations(const Locale('en'));
@@ -93,3 +95,13 @@ class TestVault {
     unlocks: await experience.watchUnlocks().first,
   );
 }
+
+/// The text of a backup, which is easier to look into and to change.
+extension BackupTexts on BackupService {
+  Future<String> exportText() async => utf8.decode((await export()).bytes);
+
+  Future<void> restoreText(String raw, {bool keepCopy = true}) async =>
+      replaceWith(await readText(raw), keepCopy: keepCopy);
+}
+
+Future<BackupContent> readText(String raw) => BackupService.read(utf8.encode(raw));

@@ -34,9 +34,12 @@ class DriftGoalRepository implements GoalRepository {
       _db.habitChanges,
     ],
     () => _db.transaction(() async {
-      final goals = await (_db.select(
-        _db.goals,
-      )..orderBy([(g) => OrderingTerm(expression: g.id)])).get();
+      final goals =
+          await (_db.select(_db.goals)..orderBy([
+                (g) => OrderingTerm(expression: g.sortOrder),
+                (g) => OrderingTerm(expression: g.id),
+              ]))
+              .get();
       final milestones = await (_db.select(
         _db.milestones,
       )..orderBy([(m) => OrderingTerm(expression: m.sortOrder)])).get();
@@ -101,9 +104,16 @@ class DriftGoalRepository implements GoalRepository {
     );
     final int id;
     if (draft.id == null) {
+      final last = _db.goals.sortOrder.max();
+      final row = await (_db.selectOnly(_db.goals)..addColumns([last])).getSingle();
       id = await _db
           .into(_db.goals)
-          .insert(fields.copyWith(createdAt: Value(_clock().toUtc())));
+          .insert(
+            fields.copyWith(
+              sortOrder: Value((row.read(last) ?? -1) + 1),
+              createdAt: Value(_clock().toUtc()),
+            ),
+          );
     } else {
       id = draft.id!;
       await _db.claim('goals', id);
@@ -147,11 +157,10 @@ class DriftGoalRepository implements GoalRepository {
             completedDay: Value(done ? Day.of(now) : null),
           ),
         );
-        final key = 'milestone:$milestoneId';
         if (done) {
-          await _xp.award(key, XpSource.milestone, XpRules.milestone);
+          await _xp.award(XpSource.milestone, milestoneId, XpRules.milestone);
         } else {
-          await _xp.revoke(key);
+          await _xp.revoke(XpSource.milestone, milestoneId);
         }
       });
 
@@ -180,9 +189,18 @@ class DriftGoalRepository implements GoalRepository {
       ),
     );
     if (completed) {
-      await _xp.award('goal:$goalId', XpSource.goal, XpRules.goal);
+      await _xp.award(XpSource.goal, goalId, XpRules.goal);
     } else {
-      await _xp.revoke('goal:$goalId');
+      await _xp.revoke(XpSource.goal, goalId);
+    }
+  });
+
+  @override
+  Future<void> reorder(List<int> orderedIds) => _db.transaction(() async {
+    for (final (index, id) in orderedIds.indexed) {
+      await (_db.update(
+        _db.goals,
+      )..where((g) => g.id.equals(id))).write(GoalsCompanion(sortOrder: Value(index)));
     }
   });
 

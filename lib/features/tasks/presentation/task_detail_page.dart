@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ import '../../../core/widgets/progress.dart';
 import '../../../core/widgets/reminder_field.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
+import '../../focus/domain/focus.dart';
 import '../domain/task.dart';
 import 'task_actions.dart';
 import 'task_editor.dart';
@@ -282,6 +284,10 @@ class _Facts extends ConsumerWidget {
         .where((g) => g.id == task.goalId)
         .firstOrNull;
     final overdue = task.isOverdue(ref.watch(nowProvider));
+    final focused = [
+      for (final session in ref.watch(sessionsProvider).value ?? const <FocusSession>[])
+        if (session.taskId == task.id) session.elapsedSeconds,
+    ].sum;
 
     return FormGroup(
       children: [
@@ -308,6 +314,19 @@ class _Facts extends ConsumerWidget {
             icon: VIcon.repeat,
             label: l10n.tasksFieldRepeat,
             value: recurrenceLabel(fmt, task.recurrence),
+          ),
+        if (task.plannedMinutes != null || focused > 0)
+          FormRow(
+            icon: VIcon.focus,
+            label: focused == 0 ? l10n.tasksFieldPlanned : l10n.reviewFocusTime,
+            value: switch (task.plannedMinutes) {
+              null => fmt.duration(focused ~/ 60),
+              final planned when focused == 0 => fmt.duration(planned),
+              final planned => l10n.goalsValueProgress(
+                fmt.duration(focused ~/ 60),
+                fmt.duration(planned),
+              ),
+            },
           ),
         if (task.reminders case final reminders when reminders.isNotEmpty)
           FormRow(

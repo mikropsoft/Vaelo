@@ -3,9 +3,9 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/recurrence.dart';
 import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
-import '../../tasks/domain/recurrence.dart';
 import '../domain/calendar_event.dart';
 import '../domain/series_shift.dart';
 
@@ -41,6 +41,7 @@ class DriftEventRepository implements EventRepository {
       endMinutes: Value(draft.startMinutes == null ? null : draft.endMinutes),
       hue: Value(draft.hue),
       reminderOffset: Value(draft.reminderOffset),
+      extraReminders: Value(draft.reminderOffset == null ? const [] : draft.extraReminders),
       recurrence: Value(rule),
       untilDay: Value(switch (draft.untilDay) {
         final until? when rule != null => Day.max(draft.startDay, until),
@@ -112,6 +113,7 @@ class DriftEventRepository implements EventRepository {
       endMinutes: draft.endMinutes,
       hue: draft.hue,
       reminderOffset: draft.reminderOffset,
+      extraReminders: draft.extraReminders,
       untilDay: until,
     );
     if (rule == event.recurrence) {

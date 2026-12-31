@@ -9,11 +9,14 @@ import '../core/notifications/planned_reminder.dart';
 import '../core/notifications/reminder_sync.dart';
 import '../core/providers/providers.dart';
 import '../core/system/system_bridge.dart';
+import '../core/utils/trouble.dart';
 import '../core/widgets/overlays.dart';
 import '../features/achievements/presentation/unlock_watcher.dart';
 import '../features/dashboard/presentation/create_sheet.dart';
-import '../features/dashboard/presentation/shared_text.dart';
+import '../features/dashboard/presentation/shared_things.dart';
 import '../features/focus/presentation/focus_controller.dart';
+import '../features/notes/domain/note.dart';
+import '../features/notes/domain/rich_document.dart';
 import '../features/settings/data/auto_backup.dart';
 import 'budget_watch.dart';
 import 'home_widget.dart';
@@ -71,15 +74,7 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     try {
       await action();
     } on Object catch (error, stack) {
-      if (!mounted) return;
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stack,
-          library: 'vaelo',
-          context: ErrorDescription('while $what'),
-        ),
-      );
+      if (mounted) reportTrouble(error, stack, 'app', during: what);
     }
   }
 
@@ -92,12 +87,40 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     if (!mounted) return;
     setState(() => _notificationsReady = true);
     await _guard('listening for shortcuts', () async {
-      await ref.read(systemBridgeProvider).initialize(onOpen: _enter, onShare: _receive);
+      await ref
+          .read(systemBridgeProvider)
+          .initialize(onOpen: _enter, onRoute: _open, onShare: _receive);
     });
     await _bookRenewals();
+    await _guard('bringing back texts', _recoverTexts);
     await _guard('emptying the trash', () => ref.read(upkeepProvider).tidyUp());
     await _guard('reading the data version', () async => _dataVersion = await _version());
     _backUpSoon();
+  }
+
+  /// Words that could not be stored before the app ended become notes.
+  Future<void> _recoverTexts() async {
+    final texts = ref.read(unsavedTextsProvider);
+    final left = await texts.left();
+    if (left.isEmpty || !mounted) return;
+    final notes = ref.read(noteRepositoryProvider);
+    await ref.read(databaseProvider).transaction(() async {
+      for (final lost in left) {
+        await notes.save(
+          NoteDraft(
+            kind: NoteKind.text,
+            title: lost.title.trim(),
+            body: RichDocument(text: lost.text).encode(),
+            plainText: lost.text,
+          ),
+        );
+      }
+    });
+    await texts.settle();
+    if (!mounted) return;
+    final page = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
+    if (page == null || !page.mounted) return;
+    Toasts.show(page, context.l10n.saveRecovered(left.length), icon: VIcon.notes);
   }
 
   /// Leaves the phone alone while the app is still opening.
@@ -137,11 +160,11 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
     quickEntry(entry, context.l10n).run(page);
   }
 
-  /// Another app has shared a text.
-  void _receive(String text) {
-    if (!mounted || !ref.read(settingsProvider).onboarded || text.trim().isEmpty) return;
+  /// Another app has handed something over.
+  void _receive(Shared shared) {
+    if (!mounted || !ref.read(settingsProvider).onboarded) return;
     final page = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
-    if (page != null) unawaited(receiveSharedText(page, ref, text.trim()));
+    if (page != null) unawaited(receiveShared(page, ref, shared));
   }
 
   Future<void> _answer(ReminderAction action, PlannedReminder? reminder) => _guard(
@@ -180,6 +203,8 @@ class _AppRuntimeState extends ConsumerState<AppRuntime> with WidgetsBindingObse
       ..invalidate(use24HourProvider)
       ..invalidate(formatsProvider);
     ref.read(homeWidgetProvider).request();
+    final unsaved = ref.read(unsavedTextsProvider);
+    if (!unsaved.isEmpty) unawaited(_guard('saving texts again', unsaved.retry));
     await _guard('looking for changes', _reloadIfChanged);
     if (!mounted) return;
     await _guard('settling the focus timer', ref.read(focusControllerProvider).settle);

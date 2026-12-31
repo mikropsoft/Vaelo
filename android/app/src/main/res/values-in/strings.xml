@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Kebiasaan</string>
+    <string name="widget_events">Kalender</string>
+    <string name="widget_budget">Anggaran</string>
     <string name="widget_quick_add">Tambah cepat</string>
+    <string name="preview_today">Hari ini</string>
+    <string name="preview_task_1">Siram tanaman</string>
+    <string name="preview_task_2">Belanja kebutuhan seminggu</string>
+    <string name="preview_task_3">Telepon nenek</string>
+    <string name="preview_habit_1">Jalan pagi</string>
+    <string name="preview_habit_2">Minum air</string>
+    <string name="preview_habit_3">Baca 20 halaman</string>
+    <string name="preview_event_1">Dokter gigi</string>
+    <string name="preview_event_2">Makan malam dengan Maya</string>
+    <string name="preview_budget_1">Belanja dapur</string>
+    <string name="preview_budget_2">Makan di luar</string>
 </resources>

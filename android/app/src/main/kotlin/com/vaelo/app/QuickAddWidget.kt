@@ -8,7 +8,9 @@ import android.widget.RemoteViews
 class QuickAddWidget : VaeloWidget() {
     override fun draw(context: Context, options: Bundle): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.quick_add_widget)
-        val labels = WidgetFile.read(context)?.optJSONObject("entries")
+        val content = WidgetFile.read(context)
+        val labels = content?.optJSONObject("entries")
+        WidgetLook(context, content).icon(views, R.id.widget_surface, "surface")
         for ((entry, button) in buttons) {
             views.setContentDescription(button, labels?.optString(entry).orEmpty())
             views.setOnClickPendingIntent(button, open(context, entry))

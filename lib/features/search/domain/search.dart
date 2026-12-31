@@ -1,3 +1,4 @@
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/utils/typed_text.dart';
 import '../../calendar/domain/calendar_event.dart';
 import '../../finance/domain/finance.dart';
@@ -6,8 +7,10 @@ import '../../habits/domain/habit.dart';
 import '../../journal/domain/journal.dart';
 import '../../notes/domain/note.dart';
 import '../../review/domain/weekly_review.dart';
-import '../../statistics/domain/data_snapshot.dart';
 import '../../tasks/domain/task.dart';
+
+/// Where something can be found.
+enum SearchArea { tasks, habits, goals, notes, calendar, money, journal, review }
 
 /// Everything that contains the words of a query, area by area.
 class SearchResults {
@@ -65,17 +68,24 @@ class SearchResults {
   static List<String> textsOfSubscription(Subscription sub) => [sub.name, sub.note];
   static List<String> textsOfReview(WeeklyReview review) => [review.wins, review.lessons];
 
-  bool get isEmpty =>
-      tasks.isEmpty &&
-      habits.isEmpty &&
-      goals.isEmpty &&
-      notes.isEmpty &&
-      events.isEmpty &&
-      entries.isEmpty &&
-      subscriptions.isEmpty &&
-      journal.isEmpty &&
-      reviews.isEmpty &&
-      intentions.isEmpty;
+  int countIn(SearchArea area) => switch (area) {
+    SearchArea.tasks => tasks.length,
+    SearchArea.habits => habits.length,
+    SearchArea.goals => goals.length,
+    SearchArea.notes => notes.length,
+    SearchArea.calendar => events.length,
+    SearchArea.money => entries.length + subscriptions.length,
+    SearchArea.journal => journal.length,
+    SearchArea.review => reviews.length + intentions.length,
+  };
+
+  /// The areas in which something was found.
+  List<SearchArea> get areas => [
+    for (final area in SearchArea.values)
+      if (countIn(area) > 0) area,
+  ];
+
+  bool get isEmpty => areas.isEmpty;
 
   static String _noName(int? categoryId) => '';
 

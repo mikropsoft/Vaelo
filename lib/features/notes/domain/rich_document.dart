@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'note.dart';
+
 enum TextMark { bold, italic, underline, strike, highlight, heading, quote }
 
 /// Text with formatting, kept as one bit mask per UTF-16 unit.
@@ -136,4 +138,46 @@ class RichDocument {
     final to = text.indexOf('\n', end);
     return (start: from, end: to < 0 ? text.length : to);
   }
+}
+
+const _bullet = '• ';
+
+/// The lines of [document] as items of a list. What is struck through is done.
+List<NoteCheckDraft> checksOf(RichDocument document) {
+  final checks = <NoteCheckDraft>[];
+  var start = 0;
+  for (final line in document.text.split('\n')) {
+    final bullet = line.startsWith(_bullet) ? _bullet.length : 0;
+    final content = line.substring(bullet).trim();
+    final end = start + line.length;
+    if (content.isNotEmpty) {
+      checks.add(
+        NoteCheckDraft(
+          content: content,
+          done: document.isMarked(start + bullet, end, TextMark.strike),
+        ),
+      );
+    }
+    start = end + 1;
+  }
+  return checks;
+}
+
+/// The way back from [checksOf].
+RichDocument documentOf(List<NoteCheckDraft> checks) {
+  final document = RichDocument(
+    text: [
+      for (final check in checks)
+        if (check.content.trim() case final content when content.isNotEmpty) '$_bullet$content',
+    ].join('\n'),
+  );
+  var start = 0;
+  for (final check in checks) {
+    final length = check.content.trim().length;
+    if (length == 0) continue;
+    final from = start + _bullet.length;
+    if (check.done) document.setMark(from, from + length, TextMark.strike, on: true);
+    start = from + length + 1;
+  }
+  return document;
 }

@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Gewoontes</string>
+    <string name="widget_events">Agenda</string>
+    <string name="widget_budget">Budgetten</string>
     <string name="widget_quick_add">Snel toevoegen</string>
+    <string name="preview_today">Vandaag</string>
+    <string name="preview_task_1">Planten water geven</string>
+    <string name="preview_task_2">Weekboodschappen doen</string>
+    <string name="preview_task_3">Oma bellen</string>
+    <string name="preview_habit_1">Ochtendwandeling</string>
+    <string name="preview_habit_2">Water drinken</string>
+    <string name="preview_habit_3">20 bladzijden lezen</string>
+    <string name="preview_event_1">Tandarts</string>
+    <string name="preview_event_2">Eten met Maya</string>
+    <string name="preview_budget_1">Boodschappen</string>
+    <string name="preview_budget_2">Uit eten</string>
 </resources>

@@ -1,34 +1,20 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaelo/core/files/photo_store.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/widgets/controls.dart';
+import 'package:vaelo/core/widgets/photos.dart';
 import 'package:vaelo/features/export/domain/paper.dart';
 import 'package:vaelo/features/notes/domain/note.dart';
-import 'package:vaelo/features/notes/presentation/note_photos.dart';
 
 import '../support/app_harness.dart';
+import '../support/test_photo.dart';
 
 final _now = DateTime(2026, 7, 22, 14, 20);
 
 /// Photos in notes, and checklists that can be sorted and ticked off.
 void main() {
   setUpAll(loadFonts);
-
-  Future<PickedPhoto> photo(WidgetTester tester, int width, int height, Color color) async {
-    final content = await tester.runAsync(() async {
-      final recorder = ui.PictureRecorder();
-      Canvas(recorder).drawColor(color, BlendMode.src);
-      final image = await recorder.endRecording().toImage(width, height);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      return png!.buffer.asUint8List();
-    });
-    return (content: content!, width: width, height: height);
-  }
 
   List<NoteItem> notes(AppHarness app) => app.container.read(notesProvider).value!;
 
@@ -42,12 +28,12 @@ void main() {
     await app.tap(find.bySemanticsLabel('Add photos'));
     expect(app.photos.most, NoteItem.maxPhotos);
     expect(notes(app).single.photos, hasLength(2));
-    expect(find.byType(NotePhotoView), findsNWidgets(2));
+    expect(find.byType(PhotoView), findsNWidgets(2));
     expect(find.byType(RawImage), findsNWidgets(2));
 
     await app.go('/notes');
     expect(notes(app), hasLength(1), reason: 'it is not blank');
-    expect(find.byType(NotePhotoView), findsOneWidget);
+    expect(find.byType(PhotoView), findsOneWidget);
     expect(find.text('+1'), findsOneWidget);
     expect(find.text('Untitled'), findsOneWidget);
     await app.stop();
@@ -131,7 +117,7 @@ void main() {
     await app.tap(find.bySemanticsLabel('Add photos'));
     expect(notes(app).single.photos, hasLength(NoteItem.maxPhotos));
     await app.tap(find.bySemanticsLabel('Add photos'));
-    expect(find.text('A note holds up to 20 photos'), findsOneWidget);
+    expect(find.text('No more than 20 photos fit here'), findsOneWidget);
     await app.stop();
   });
 

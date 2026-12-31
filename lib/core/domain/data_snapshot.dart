@@ -1,17 +1,17 @@
-import '../../../core/domain/day.dart';
-import '../../achievements/domain/experience.dart';
-import '../../calendar/domain/calendar_event.dart';
-import '../../finance/domain/account.dart';
-import '../../finance/domain/finance.dart';
-import '../../finance/domain/money_months.dart';
-import '../../focus/domain/focus.dart';
-import '../../goals/domain/goal.dart';
-import '../../habits/domain/habit.dart';
-import '../../habits/domain/habit_math.dart';
-import '../../journal/domain/journal.dart';
-import '../../notes/domain/note.dart';
-import '../../review/domain/weekly_review.dart';
-import '../../tasks/domain/task.dart';
+import '../../features/achievements/domain/experience.dart';
+import '../../features/calendar/domain/calendar_event.dart';
+import '../../features/finance/domain/account.dart';
+import '../../features/finance/domain/finance.dart';
+import '../../features/finance/domain/money_months.dart';
+import '../../features/focus/domain/focus.dart';
+import '../../features/goals/domain/goal.dart';
+import '../../features/habits/domain/habit.dart';
+import '../../features/habits/domain/habit_math.dart';
+import '../../features/journal/domain/journal.dart';
+import '../../features/notes/domain/note.dart';
+import '../../features/review/domain/weekly_review.dart';
+import '../../features/tasks/domain/task.dart';
+import 'day.dart';
 
 /// Everything the app knows at one moment.
 ///
@@ -74,6 +74,12 @@ class DataSnapshot {
 
   late final Iterable<HabitProgress> activeHabits = habitProgress.where(
     (h) => !h.habit.isArchived,
+  );
+
+  /// The first day on which something worth keeping was done.
+  late final Day? firstDay = xp.fold(
+    null,
+    (first, event) => first == null || event.day.isBefore(first) ? event.day : first,
   );
 
   late final LevelProgress level = LevelProgress(xp.fold(0, (sum, e) => sum + e.amount));

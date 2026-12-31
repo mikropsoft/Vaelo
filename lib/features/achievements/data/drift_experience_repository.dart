@@ -42,7 +42,7 @@ class DriftExperienceRepository implements ExperienceRepository {
             unlockedAt: now.toUtc(),
           ),
         );
-    if (xp > 0) await _ledger.award('achievement:$key', XpSource.achievement, xp);
+    if (xp > 0) await _ledger.award(XpSource.achievement, key, xp);
     return true;
   });
 }

@@ -25,6 +25,7 @@ class Goal {
     required this.unit,
     required this.completedAt,
     required this.completedDay,
+    this.sortOrder = 0,
     required this.createdAt,
   });
 
@@ -47,6 +48,7 @@ class Goal {
   final String unit;
   final DateTime? completedAt;
   final Day? completedDay;
+  final int sortOrder;
   final DateTime createdAt;
 
   bool get isCompleted => completedAt != null;
@@ -239,6 +241,7 @@ abstract interface class GoalRepository {
   /// Records the number of a goal, for today unless a [day] is given.
   Future<void> setValue(int goalId, double value, {Day? day});
   Future<void> setCompleted(int goalId, {required bool completed});
+  Future<void> reorder(List<int> orderedIds);
 
   /// Moves the goal to the trash and returns its place there.
   Future<int?> delete(int id);

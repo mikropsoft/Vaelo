@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/calendar/domain/series_shift.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
 
 /// All dates of a repeating event follow the one that was moved.
 void main() {

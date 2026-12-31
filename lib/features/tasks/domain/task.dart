@@ -1,5 +1,6 @@
 import '../../../core/domain/day.dart';
-import 'recurrence.dart';
+import '../../../core/domain/recurrence.dart';
+import '../../../core/domain/tag.dart';
 
 enum TaskPriority { none, low, medium, high }
 
@@ -19,6 +20,7 @@ class Task {
     this.untilDay,
     this.timesLeft,
     required this.seriesDay,
+    this.plannedMinutes,
     required this.completedAt,
     required this.completedDay,
     required this.spawnedFromId,
@@ -26,9 +28,6 @@ class Task {
     required this.createdAt,
     required this.updatedAt,
   });
-
-  /// How often a task may remind before it is due.
-  static const maxReminders = 5;
 
   final int id;
   final String title;
@@ -57,6 +56,9 @@ class Task {
   /// The day of the series this occurrence stands for after it was moved, so
   /// that moving one occurrence leaves the others where they are.
   final Day? seriesDay;
+
+  /// How long it is thought to take.
+  final int? plannedMinutes;
   final DateTime? completedAt;
   final Day? completedDay;
 
@@ -106,12 +108,6 @@ class Subtask {
   final String title;
   final bool done;
   final int sortOrder;
-}
-
-class Tag {
-  const Tag({required this.id, required this.name});
-  final int id;
-  final String name;
 }
 
 /// A task together with everything the interface shows about it.
@@ -173,6 +169,24 @@ class TaskMove {
   final List<int> doneSteps;
 }
 
+/// How long a task may take, in minutes, as it is offered.
+const plannedChoices = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480];
+
+/// What several tasks can be given at once, as one of them had it before.
+class TaskTraits {
+  const TaskTraits({
+    required this.taskId,
+    required this.priority,
+    required this.categoryId,
+    required this.tags,
+  });
+
+  final int taskId;
+  final TaskPriority priority;
+  final int? categoryId;
+  final List<String> tags;
+}
+
 class SubtaskDraft {
   const SubtaskDraft({this.id, required this.title, this.done = false});
   final int? id;
@@ -195,6 +209,7 @@ class TaskDraft {
     this.recurrence,
     this.untilDay,
     this.timesLeft,
+    this.plannedMinutes,
     this.subtasks = const [],
     this.tags = const [],
   });
@@ -222,6 +237,7 @@ class TaskDraft {
       recurrence = dueDay == null ? null : item.task.recurrence,
       untilDay = dueDay == null ? null : item.task.untilDay,
       timesLeft = dueDay == null ? null : item.task.timesLeft,
+      plannedMinutes = item.task.plannedMinutes,
       subtasks = [
         for (final step in item.subtasks)
           SubtaskDraft(
@@ -245,6 +261,7 @@ class TaskDraft {
   final Recurrence? recurrence;
   final Day? untilDay;
   final int? timesLeft;
+  final int? plannedMinutes;
   final List<SubtaskDraft> subtasks;
   final List<String> tags;
 }
@@ -255,6 +272,12 @@ abstract interface class TaskRepository {
   Stream<List<Postponement>> watchPostponements();
 
   Future<int> save(TaskDraft draft);
+
+  /// Adds tasks from elsewhere and returns their ids.
+  Future<List<int>> addAll(List<TaskDraft> drafts);
+
+  /// Takes back [addAll] without a trace in the trash.
+  Future<void> removeAll(Iterable<int> ids);
   Future<void> setDone(int id, {required bool done});
   Future<void> setAllDone(Iterable<int> ids, {required bool done});
   Future<void> setSubtaskDone(int subtaskId, {required bool done});
@@ -273,6 +296,16 @@ abstract interface class TaskRepository {
   /// Takes [reschedule] or [skip] back.
   Future<void> undoReschedule(List<TaskMove> moves);
   Future<void> reorder(List<int> orderedIds);
+
+  /// Gives tasks a priority, a category or more tags, whichever is there, and
+  /// returns what is needed to take that back.
+  Future<List<TaskTraits>> style(
+    Iterable<int> ids, {
+    TaskPriority? priority,
+    int? Function()? categoryId,
+    List<String> addTags,
+  });
+  Future<void> undoStyle(List<TaskTraits> traits);
 
   /// Moves the task to the trash and returns its place there.
   Future<int?> delete(int id);

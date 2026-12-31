@@ -24,7 +24,10 @@ void main() {
       samples: samples,
       size: size,
       padding: const EdgeInsets.only(top: 28, bottom: 20),
-      settings: AppSettings(onboarded: true, displayName: 'Alexandra', theme: theme),
+      settings: AppSettings()
+          .having(Setting.onboarded, true)
+          .having(Setting.displayName, 'Alexandra')
+          .having(Setting.theme, theme),
     );
     for (final route in allRoutes) {
       await app.go(route);

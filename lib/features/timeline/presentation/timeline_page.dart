@@ -8,6 +8,7 @@ import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/utils/typed_text.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
@@ -16,12 +17,14 @@ import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
+import '../../../core/widgets/text_field.dart';
 import '../domain/timeline.dart';
 import 'moment_labels.dart';
 
-final timelineProvider = Provider<AsyncValue<List<TimelineMoment>>>(
-  (ref) => ref.watch(snapshotProvider).whenData(buildTimeline),
-);
+final timelineProvider = Provider.autoDispose<AsyncValue<List<TimelineMoment>>>((ref) {
+  final now = ref.watch(clockProvider)();
+  return ref.watch(snapshotProvider).whenData((data) => buildTimeline(data, now));
+});
 
 class TimelinePage extends ConsumerStatefulWidget {
   const TimelinePage({super.key});
@@ -32,7 +35,20 @@ class TimelinePage extends ConsumerStatefulWidget {
 
 class _TimelinePageState extends ConsumerState<TimelinePage> {
   final _kinds = <TimelineKind>{};
+  final _query = TextEditingController();
   Day? _month;
+
+  @override
+  void initState() {
+    super.initState();
+    _query.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,10 +57,12 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
     final today = ref.watch(todayProvider);
     final timeline = ref.watch(timelineProvider);
     final month = _month;
+    final search = TextSearch(_query.text);
     final visible = [
       for (final moment in timeline.value ?? const <TimelineMoment>[])
         if ((_kinds.isEmpty || _kinds.contains(moment.kind)) &&
-            (month == null || DayRange.month(month).contains(moment.day)))
+            (month == null || DayRange.month(month).contains(moment.day)) &&
+            search.finds(moment, () => [momentText(fmt, moment).title]))
           moment,
     ];
     final days = groupBy(visible, (m) => m.day).entries.toList();
@@ -52,6 +70,16 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
     return VPage(
       title: l10n.timelineTitle,
       slivers: [
+        PageBox(
+          top: 4,
+          bottom: 5,
+          child: VTextField(
+            controller: _query,
+            hint: l10n.commonSearch,
+            icon: VIcon.search,
+            textCapitalization: TextCapitalization.none,
+          ),
+        ),
         PageBox(
           top: 2,
           child: month == null
@@ -167,7 +195,9 @@ class _MomentLine extends StatelessWidget {
     final colors = context.colors;
     final style = kindStyle(l10n, moment.kind);
     final (:what, :title) = momentText(fmt, moment);
-    final timed = moment.kind != TimelineKind.habit && moment.kind != TimelineKind.money;
+    final timed =
+        !const {TimelineKind.habit, TimelineKind.money}.contains(moment.kind) &&
+        (moment.kind != TimelineKind.event || moment.at != moment.day.at(0));
 
     return Pressable(
       onTap: () => context.push(momentRoute(moment)),

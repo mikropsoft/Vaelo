@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 import 'package:vaelo/features/achievements/domain/experience.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 import 'package:vaelo/features/tasks/domain/task_filters.dart';
 

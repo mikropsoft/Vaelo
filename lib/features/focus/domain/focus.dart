@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../core/domain/day.dart';
 
 enum FocusPhase { focus, shortBreak, longBreak }
@@ -54,10 +56,15 @@ class ActiveFocus {
     this.habitId,
   });
 
+  /// Nobody works for longer in one go. A timer that was forgotten ends here.
+  static const longest = Duration(hours: 12);
+
   final FocusPhase phase;
 
   /// 1-based focus round inside the current cycle.
   final int round;
+
+  /// Zero for a phase that counts up until the user ends it.
   final int plannedSeconds;
   final DateTime startedAt;
 
@@ -71,7 +78,8 @@ class ActiveFocus {
 
   FocusAim get aim => (taskId: taskId, habitId: habitId);
   bool get isPaused => resumedAt == null;
-  Duration get planned => Duration(seconds: plannedSeconds);
+  bool get isOpen => plannedSeconds == 0;
+  Duration get _limit => isOpen ? longest : Duration(seconds: plannedSeconds);
 
   Duration elapsed(DateTime now) {
     var ms = accumulatedMs;
@@ -79,18 +87,28 @@ class ActiveFocus {
       final since = now.difference(resumedAt!).inMilliseconds;
       if (since > 0) ms += since;
     }
-    final cap = planned.inMilliseconds;
+    final cap = _limit.inMilliseconds;
     return Duration(milliseconds: ms > cap ? cap : ms);
   }
 
-  Duration remaining(DateTime now) => planned - elapsed(now);
+  Duration remaining(DateTime now) => _limit - elapsed(now);
   bool isFinished(DateTime now) => remaining(now) <= Duration.zero;
-  double progress(DateTime now) =>
-      plannedSeconds == 0 ? 1 : elapsed(now).inMilliseconds / planned.inMilliseconds;
+
+  /// What a clock shows: the time that is left, or with an open end the time
+  /// that has passed.
+  Duration shown(DateTime now) => isOpen ? elapsed(now) : remaining(now);
+
+  /// How much of the phase is over. With an open end it goes round every hour.
+  double progress(DateTime now) => isOpen
+      ? elapsed(now).inMilliseconds / Duration.millisecondsPerHour % 1
+      : elapsed(now).inMilliseconds / _limit.inMilliseconds;
 
   /// The moment the phase ends if it keeps running, or null while paused.
   DateTime? get endsAt =>
-      resumedAt?.add(Duration(milliseconds: planned.inMilliseconds - accumulatedMs));
+      resumedAt?.add(Duration(milliseconds: _limit.inMilliseconds - accumulatedMs));
+
+  /// The moment it would have begun without pauses, or null while paused.
+  DateTime? get since => resumedAt?.subtract(Duration(milliseconds: accumulatedMs));
 
   ActiveFocus paused(DateTime now) => ActiveFocus(
     phase: phase,
@@ -124,6 +142,7 @@ class FocusPlan {
     this.dailyGoalMinutes = 100,
     this.autoStart = false,
     this.keepAwake = false,
+    this.openEnded = false,
   });
 
   final int focusMinutes;
@@ -140,8 +159,12 @@ class FocusPlan {
   /// Whether the screen stays on while the timer is in front.
   final bool keepAwake;
 
+  /// Whether focusing counts up until the user ends it.
+  final bool openEnded;
+
+  /// Zero for no end.
   int minutesFor(FocusPhase phase) => switch (phase) {
-    FocusPhase.focus => focusMinutes,
+    FocusPhase.focus => openEnded ? 0 : focusMinutes,
     FocusPhase.shortBreak => shortBreakMinutes,
     FocusPhase.longBreak => longBreakMinutes,
   };
@@ -164,6 +187,7 @@ class FocusPlan {
     int? dailyGoalMinutes,
     bool? autoStart,
     bool? keepAwake,
+    bool? openEnded,
   }) => FocusPlan(
     focusMinutes: focusMinutes ?? this.focusMinutes,
     shortBreakMinutes: shortBreakMinutes ?? this.shortBreakMinutes,
@@ -172,7 +196,106 @@ class FocusPlan {
     dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
     autoStart: autoStart ?? this.autoStart,
     keepAwake: keepAwake ?? this.keepAwake,
+    openEnded: openEnded ?? this.openEnded,
   );
+
+  Object get _all => (
+    focusMinutes,
+    shortBreakMinutes,
+    longBreakMinutes,
+    rounds,
+    dailyGoalMinutes,
+    autoStart,
+    keepAwake,
+    openEnded,
+  );
+
+  @override
+  bool operator ==(Object other) => other is FocusPlan && other._all == _all;
+
+  @override
+  int get hashCode => _all.hashCode;
+}
+
+/// A rhythm to choose with one tap. The usual ones have no name.
+class FocusPreset {
+  const FocusPreset({
+    this.name = '',
+    required this.focusMinutes,
+    required this.shortBreakMinutes,
+    required this.longBreakMinutes,
+    required this.rounds,
+    this.openEnded = false,
+  });
+
+  FocusPreset.of(FocusPlan plan, {this.name = ''})
+    : focusMinutes = plan.focusMinutes,
+      shortBreakMinutes = plan.shortBreakMinutes,
+      longBreakMinutes = plan.longBreakMinutes,
+      rounds = plan.rounds,
+      openEnded = plan.openEnded;
+
+  FocusPreset._fromJson(Map<String, dynamic> json)
+    : name = json['name'] as String,
+      focusMinutes = json['focus'] as int,
+      shortBreakMinutes = json['short'] as int,
+      longBreakMinutes = json['long'] as int,
+      rounds = json['rounds'] as int,
+      openEnded = json['open'] as bool;
+
+  static const usual = [
+    FocusPreset(focusMinutes: 25, shortBreakMinutes: 5, longBreakMinutes: 15, rounds: 4),
+    FocusPreset(focusMinutes: 50, shortBreakMinutes: 10, longBreakMinutes: 20, rounds: 3),
+    FocusPreset(focusMinutes: 90, shortBreakMinutes: 20, longBreakMinutes: 30, rounds: 2),
+  ];
+
+  final String name;
+  final int focusMinutes;
+  final int shortBreakMinutes;
+  final int longBreakMinutes;
+  final int rounds;
+  final bool openEnded;
+
+  /// [plan] with this rhythm. What has nothing to do with it stays.
+  FocusPlan over(FocusPlan plan) => plan.copyWith(
+    focusMinutes: focusMinutes,
+    shortBreakMinutes: shortBreakMinutes,
+    longBreakMinutes: longBreakMinutes,
+    rounds: rounds,
+    openEnded: openEnded,
+  );
+
+  static List<FocusPreset> decode(String raw) => [
+    for (final json in jsonDecode(raw) as List<dynamic>)
+      FocusPreset._fromJson(json as Map<String, dynamic>),
+  ];
+
+  static String encode(List<FocusPreset> presets) => jsonEncode([
+    for (final preset in presets)
+      {
+        'name': preset.name,
+        'focus': preset.focusMinutes,
+        'short': preset.shortBreakMinutes,
+        'long': preset.longBreakMinutes,
+        'rounds': preset.rounds,
+        'open': preset.openEnded,
+      },
+  ]);
+}
+
+/// A focus session as the user writes it down.
+class FocusSessionDraft {
+  const FocusSessionDraft({
+    this.id,
+    required this.startedAt,
+    required this.minutes,
+    this.aim = noFocusAim,
+  });
+
+  final int? id;
+  final DateTime startedAt;
+  final int minutes;
+  final FocusAim aim;
 }
 
 abstract interface class FocusRepository {
@@ -187,6 +310,9 @@ abstract interface class FocusRepository {
   /// Stores a finished or ended focus phase and clears the active timer in one
   /// step, so reopening the app can never record it twice.
   Future<FocusSession?> finishActive(DateTime now);
+
+  /// Adds a session that was not timed, or corrects one that was.
+  Future<int> saveSession(FocusSessionDraft draft);
 
   /// Moves the session and its XP to the trash and returns its place there.
   Future<int?> deleteSession(int id);

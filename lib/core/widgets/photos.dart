@@ -4,26 +4,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/icons/icon_view.dart';
-import '../../../core/l10n/l10n.dart';
-import '../../../core/providers/providers.dart';
-import '../../../core/theme/theme.dart';
-import '../../../core/widgets/buttons.dart';
-import '../../../core/widgets/fit_text.dart';
-import '../../../core/widgets/overlays.dart';
-import '../../../core/widgets/pressable.dart';
-import '../domain/note.dart';
-
-/// What a picture shows, kept only while it can be seen.
-final notePhotoProvider = FutureProvider.autoDispose.family<Uint8List?, int>(
-  (ref, id) => ref.watch(noteRepositoryProvider).photo(id),
-);
+import '../domain/photo.dart';
+import '../icons/icon_view.dart';
+import '../l10n/l10n.dart';
+import '../providers/providers.dart';
+import '../theme/theme.dart';
+import '../utils/error_log.dart';
+import 'buttons.dart';
+import 'fit_text.dart';
+import 'overlays.dart';
+import 'pressable.dart';
 
 /// Fills its room with a picture.
-class NotePhotoView extends ConsumerWidget {
-  const NotePhotoView(this.photo, {super.key, this.fit = BoxFit.cover, this.whole = false});
+class PhotoView extends ConsumerWidget {
+  const PhotoView(this.photo, {super.key, this.fit = BoxFit.cover, this.whole = false});
 
-  final NotePhoto photo;
+  final Photo photo;
   final BoxFit fit;
 
   /// Keeps every pixel, for looking at it closely.
@@ -31,7 +27,7 @@ class NotePhotoView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final content = ref.watch(notePhotoProvider(photo.id));
+    final content = ref.watch(photoProvider(photo));
     final bytes = content.value;
     if (bytes == null) {
       return content.isLoading ? const SizedBox.expand() : const _NoPhoto();
@@ -74,11 +70,11 @@ class _NoPhoto extends StatelessWidget {
       Center(child: VIconView(VIcon.photo, size: 28, color: context.colors.inkFaint));
 }
 
-/// The pictures of a note side by side.
+/// Pictures side by side.
 class PhotoRail extends StatelessWidget {
   const PhotoRail({super.key, required this.photos, required this.onOpen});
 
-  final List<NotePhoto> photos;
+  final List<Photo> photos;
   final ValueChanged<int> onOpen;
 
   @override
@@ -106,11 +102,7 @@ class PhotoRail extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
                 child: ColoredBox(
                   color: context.colors.glassStrong,
-                  child: SizedBox(
-                    width: width,
-                    height: height,
-                    child: NotePhotoView(photos[i]),
-                  ),
+                  child: SizedBox(width: width, height: height, child: PhotoView(photos[i])),
                 ),
               ),
             );
@@ -121,13 +113,40 @@ class PhotoRail extends StatelessWidget {
   );
 }
 
+/// Lets the user choose photos for something that holds [most] of them and
+/// already [has] some. Says why if there is no room.
+Future<List<PhotoDraft>> takePhotos(
+  BuildContext context,
+  WidgetRef ref, {
+  required int has,
+  required int most,
+}) async {
+  final l10n = context.l10n;
+  if (has >= most) {
+    Toasts.show(context, l10n.photosFull('$most'), icon: VIcon.info);
+    return const [];
+  }
+  FocusScope.of(context).unfocus();
+  try {
+    return [
+      for (final (:content, :width, :height)
+          in await ref.read(photoStoreProvider).pick(most: most - has))
+        PhotoDraft(content: content, width: width, height: height),
+    ];
+  } on Object catch (error, stack) {
+    errorLog.add(error, stack, during: 'reading photos');
+    if (context.mounted) Toasts.show(context, l10n.notesPhotosFailed, icon: VIcon.alert);
+    return const [];
+  }
+}
+
 /// Shows [photos] one at a time on the whole screen. Returns the one that the
 /// user wants to delete.
-Future<NotePhoto?> showPhotos(BuildContext context, List<NotePhoto> photos, int first) {
+Future<T?> showPhotos<T extends Photo>(BuildContext context, List<T> photos, int first) {
   Toasts.dismiss();
   final still = context.stillMotion;
   return Navigator.of(context, rootNavigator: true).push(
-    PageRouteBuilder<NotePhoto>(
+    PageRouteBuilder<T>(
       transitionDuration: still ? Duration.zero : Motion.base,
       reverseTransitionDuration: still ? Duration.zero : Motion.quick,
       pageBuilder: (_, _, _) => PhotoViewer(photos: photos, first: first),
@@ -140,7 +159,7 @@ Future<NotePhoto?> showPhotos(BuildContext context, List<NotePhoto> photos, int 
 class PhotoViewer extends StatefulWidget {
   const PhotoViewer({super.key, required this.photos, required this.first});
 
-  final List<NotePhoto> photos;
+  final List<Photo> photos;
   final int first;
 
   @override
@@ -248,7 +267,7 @@ class _ViewerButton extends StatelessWidget {
 class _ZoomPhoto extends StatefulWidget {
   const _ZoomPhoto({super.key, required this.photo, required this.label, required this.onZoom});
 
-  final NotePhoto photo;
+  final Photo photo;
   final String label;
   final ValueChanged<bool> onZoom;
 
@@ -305,7 +324,7 @@ class _ZoomPhotoState extends State<_ZoomPhoto> with SingleTickerProviderStateMi
         transformationController: _view,
         maxScale: 6,
         child: SizedBox.expand(
-          child: NotePhotoView(widget.photo, fit: BoxFit.contain, whole: true),
+          child: PhotoView(widget.photo, fit: BoxFit.contain, whole: true),
         ),
       ),
     ),

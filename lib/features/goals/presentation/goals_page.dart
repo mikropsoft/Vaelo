@@ -12,6 +12,7 @@ import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
+import '../../../core/widgets/order_sheet.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/states.dart';
 import '../domain/goal.dart';
@@ -33,9 +34,29 @@ class _GoalsPageState extends ConsumerState<GoalsPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final goals = ref.watch(goalsProvider);
+    final open = [
+      for (final item in goals.value ?? const <GoalItem>[])
+        if (!item.goal.isCompleted) item,
+    ];
     return VPage(
       title: l10n.goalsTitle,
       actions: [
+        if (open.length > 1)
+          IconOrb(
+            icon: VIcon.grip,
+            label: l10n.habitsReorder,
+            onTap: () => showOrderSheet<GoalItem>(
+              context,
+              items: open,
+              look: (context, item) => (
+                icon: VIcon.goals,
+                color: context.colors.hueInk(item.goal.hue),
+                label: item.goal.title,
+              ),
+              onOrder: (goals) =>
+                  ref.read(goalRepositoryProvider).reorder([for (final goal in goals) goal.id]),
+            ),
+          ),
         IconOrb(icon: VIcon.plus, label: l10n.goalsNew, onTap: () => showGoalEditor(context)),
       ],
       slivers: [

@@ -1,6 +1,7 @@
 package com.vaelo.app
 
 import android.app.KeyguardManager
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
@@ -8,6 +9,7 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.hardware.biometrics.BiometricManager.Authenticators
 import android.hardware.biometrics.BiometricPrompt
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -23,7 +25,7 @@ class MainActivity : FlutterActivity() {
     private var photos: PhotoPicker? = null
     private var printer: PaperPrinter? = null
     private var entry: String? = null
-    private var text: String? = null
+    private var incoming: Incoming? = null
     private var unlocking: MethodChannel.Result? = null
 
     private val preferences
@@ -33,16 +35,16 @@ class MainActivity : FlutterActivity() {
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) {
             entry = intent.getStringExtra(ENTRY)
-            text = intent.getStringExtra(TEXT)
         }
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && !fromHistory) incoming?.receive(intent)
         applyHidden(preferences.getBoolean(HIDDEN, false))
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(ENTRY)?.let { channel?.invokeMethod("open", it) }
-        intent.getStringExtra(TEXT)?.let { channel?.invokeMethod("share", it) }
+        incoming?.receive(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -51,11 +53,15 @@ class MainActivity : FlutterActivity() {
         folder = BackupFolder(this, messenger)
         photos = PhotoPicker(this, messenger)
         printer = PaperPrinter(this, messenger)
+        incoming = Incoming(this) { channel?.invokeMethod("share", it) }
         channel = MethodChannel(messenger, "vaelo/system").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "takeEntry" -> result.success(entry.also { entry = null })
-                    "takeText" -> result.success(text.also { text = null })
+                    "takeShared" -> {
+                        result.success(null)
+                        incoming?.listen()
+                    }
                     "keepAwake" -> {
                         keepAwake(call.arguments as Boolean)
                         result.success(null)
@@ -82,6 +88,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         channel?.setMethodCallHandler(null)
         channel = null
+        incoming?.close()
+        incoming = null
         folder?.close()
         folder = null
         photos?.close()
@@ -181,7 +189,6 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val ENTRY = "com.vaelo.app.ENTRY"
-        private const val TEXT = "com.vaelo.app.TEXT"
         private const val HIDDEN = "hidden"
         private const val UNLOCK_REQUEST = 7301
 
@@ -192,7 +199,7 @@ class MainActivity : FlutterActivity() {
             "focus" to R.drawable.shortcut_focus,
         )
 
-        /** Opens the app at one of the entries in system_bridge.dart. */
+        /** Opens the app at one of the entries in system_bridge.dart, or at a page. */
         fun openIntent(context: Context, entry: String): Intent =
             Intent(context, MainActivity::class.java)
                 .setAction("com.vaelo.app.OPEN_$entry")
@@ -203,7 +210,22 @@ class MainActivity : FlutterActivity() {
         fun shareIntent(context: Context, text: String): Intent =
             Intent(context, MainActivity::class.java)
                 .setAction("com.vaelo.app.SHARE")
-                .putExtra(TEXT, text)
+                .putExtra(Incoming.TEXT, text)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
+        /** The same with [files], which the app may read from then on. */
+        fun filesIntent(context: Context, files: List<Uri>, type: String?): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction("com.vaelo.app.SHARE")
+                .setType(type)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+                .apply {
+                    clipData = ClipData.newRawUri(null, files.first()).also { clip ->
+                        files.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+                    }
+                }
     }
 }

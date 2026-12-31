@@ -1,5 +1,6 @@
 import '../../../core/database/app_database.dart';
 import '../../../core/database/tag_store.dart';
+import '../../achievements/domain/experience.dart';
 
 /// Knows which rows came with the sample data, so that they can go again
 /// without anything the user has added or edited.
@@ -27,12 +28,16 @@ class SampleStore {
 
   /// What rows of a table are called in the XP history.
   static const _xpNames = {
-    'goals': 'goal',
-    'milestones': 'milestone',
-    'tasks': 'task',
-    'habits': 'habit',
-    'focus_sessions': 'focus',
+    'goals': XpSource.goal,
+    'milestones': XpSource.milestone,
+    'tasks': XpSource.task,
+    'habits': XpSource.habit,
+    'focus_sessions': XpSource.focus,
   };
+
+  static final _journal = XpSource.journal.keyOf('');
+  static final _review = XpSource.review.keyOf('');
+  static final _achievement = XpSource.achievement.keyOf('');
 
   static const _marked = 'SELECT row_id FROM sample_marks WHERE source';
 
@@ -41,7 +46,7 @@ class SampleStore {
     for (final table in [..._tables, 'milestones', 'xp_events']) {
       await _mark("SELECT '$table', id FROM \"$table\"");
     }
-    await _mark("SELECT 'achievement:' || key, 0 FROM achievement_unlocks");
+    await _mark("SELECT '$_achievement' || key, 0 FROM achievement_unlocks");
   });
 
   Future<void> _mark(String select) =>
@@ -74,21 +79,24 @@ class SampleStore {
       for (final table in _tables) {
         await _db.customStatement("DELETE FROM \"$table\" WHERE id IN ($_marked = '$table')");
       }
-      for (final MapEntry(key: table, value: name) in _xpNames.entries) {
+      for (final MapEntry(key: table, value: source) in _xpNames.entries) {
+        final key = source.keyOf('');
         await _db.customStatement(
           "DELETE FROM xp_events WHERE EXISTS (SELECT 1 FROM sample_marks WHERE source = '$table' "
           'AND row_id NOT IN (SELECT id FROM "$table") '
-          "AND (key = '$name:' || row_id OR key LIKE '$name:' || row_id || ':%'))",
+          "AND (key = '$key' || row_id OR key LIKE '$key' || row_id || ':%'))",
         );
       }
       await _db.customStatement(
         "DELETE FROM xp_events WHERE id IN ($_marked = 'xp_events') AND ("
-        "key LIKE 'journal:%' AND substr(key, 9) NOT IN (SELECT day FROM journal_entries) "
-        "OR key LIKE 'review:%' AND substr(key, 8) NOT IN (SELECT week_start FROM weekly_reviews) "
-        "OR key LIKE 'achievement:%')",
+        "key LIKE '$_journal%' AND substr(key, ${_journal.length + 1}) "
+        'NOT IN (SELECT day FROM journal_entries) '
+        "OR key LIKE '$_review%' AND substr(key, ${_review.length + 1}) "
+        'NOT IN (SELECT week_start FROM weekly_reviews) '
+        "OR key LIKE '$_achievement%')",
       );
       await _db.customStatement(
-        "DELETE FROM achievement_unlocks WHERE 'achievement:' || key IN "
+        "DELETE FROM achievement_unlocks WHERE '$_achievement' || key IN "
         '(SELECT source FROM sample_marks)',
       );
       await _db.delete(_db.sampleMarks).go();

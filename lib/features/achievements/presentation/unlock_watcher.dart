@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/providers.dart';
+import '../../../core/utils/trouble.dart';
 import '../domain/achievement.dart';
 import '../domain/metrics.dart';
 
@@ -51,7 +52,7 @@ class UnlockWatcher {
   /// they are quiet keeps erased and restored data from being mixed.
   void request() {
     _settle?.cancel();
-    _settle = Timer(const Duration(milliseconds: 350), check);
+    _settle = Timer(const Duration(milliseconds: 350), () => check().unattended('badges'));
   }
 
   void dispose() => _settle?.cancel();
@@ -63,7 +64,7 @@ class UnlockWatcher {
     _running = true;
     try {
       final known = {for (final unlock in data.unlocks) unlock.key};
-      final metrics = measureActivity(data);
+      final metrics = ActivityMetrics(data);
       final fresh = <Achievement>[];
       for (final badge in Achievement.values) {
         if (known.contains(badge.name) || !badge.isReached(metrics)) continue;

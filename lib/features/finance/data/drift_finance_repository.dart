@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/photo_rows.dart';
 import '../../../core/database/row_memory.dart';
 import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
@@ -17,9 +20,61 @@ class DriftFinanceRepository implements FinanceRepository {
   final Clock _clock;
   final TrashStore _trash;
   late final _entries = RowMemory(_db, _db.ledgerEntries, orderBy: 'day DESC, id DESC');
+  late final _photos = PhotoRows(_db, _db.entryPhotos, owner: 'entry_id');
 
   @override
-  Stream<List<LedgerEntry>> watchEntries() => _db.observe([_db.ledgerEntries], _entries.load);
+  Stream<List<LedgerEntry>> watchEntries() => _db.observe(
+    [_db.ledgerEntries, _db.entryParts, _db.entryPhotos],
+    () => _db.transaction(() async {
+      final entries = await _entries.load();
+      final parts = (await _db.select(_db.entryParts).get()).groupListsBy((p) => p.entryId);
+      final photos = (await _photos.list(
+        ({required id, required owner, required width, required height, required sortOrder}) =>
+            EntryPhoto(
+              id: id,
+              entryId: owner,
+              width: width,
+              height: height,
+              sortOrder: sortOrder,
+            ),
+      )).groupListsBy((p) => p.entryId);
+      if (parts.isEmpty && photos.isEmpty) return entries;
+      return [
+        for (final entry in entries)
+          parts.containsKey(entry.id) || photos.containsKey(entry.id)
+              ? entry.holding(parts: parts[entry.id], photos: photos[entry.id])
+              : entry,
+      ];
+    }),
+  );
+
+  @override
+  Stream<List<CategoryRule>> watchRules() => _db.observe([
+    _db.categoryRules,
+  ], (_db.select(_db.categoryRules)..orderBy([(r) => OrderingTerm(expression: r.id)])).get);
+
+  @override
+  Future<void> setRule(String words, int categoryId) => _db.transaction(() async {
+    final wanted = words.trim();
+    if (wanted.isEmpty) throw ArgumentError.value(words, 'words', 'must not be empty');
+    await (_db.delete(_db.categoryRules)..where((r) => r.words.equals(wanted))).go();
+    await _db
+        .into(_db.categoryRules)
+        .insert(
+          CategoryRulesCompanion.insert(
+            words: wanted,
+            categoryId: categoryId,
+            createdAt: _clock().toUtc(),
+          ),
+        );
+  });
+
+  @override
+  Future<void> deleteRule(int id) =>
+      (_db.delete(_db.categoryRules)..where((r) => r.id.equals(id))).go();
+
+  @override
+  Future<Uint8List?> photo(int id) => _photos.content(id);
 
   @override
   Stream<List<Budget>> watchBudgets() =>
@@ -56,18 +111,40 @@ class DriftFinanceRepository implements FinanceRepository {
   );
 
   @override
-  Future<int> saveEntry(LedgerDraft draft) async {
+  Future<int> saveEntry(LedgerDraft draft) => _db.transaction(() async {
+    final now = _clock().toUtc();
     final fields = _entry(draft);
-    final id = draft.id;
-    if (id != null) {
+    final int id;
+    if (draft.id case final old?) {
+      id = old;
       await _db.claim('ledger_entries', id);
       await (_db.update(_db.ledgerEntries)..where((e) => e.id.equals(id))).write(fields);
-      return id;
+      await (_db.delete(_db.entryParts)..where((p) => p.entryId.equals(id))).go();
+    } else {
+      id = await _db.into(_db.ledgerEntries).insert(fields.copyWith(createdAt: Value(now)));
     }
-    return _db
-        .into(_db.ledgerEntries)
-        .insert(fields.copyWith(createdAt: Value(_clock().toUtc())));
-  }
+    if (draft.parts.fold(0, (sum, part) => sum + _positive(part.amount)) > draft.amount) {
+      throw ArgumentError.value(draft.parts, 'parts', 'must not be more than the amount');
+    }
+    for (final part in draft.parts) {
+      await _db
+          .into(_db.entryParts)
+          .insert(
+            EntryPartsCompanion.insert(
+              entryId: id,
+              categoryId: Value(part.categoryId),
+              amount: part.amount,
+            ),
+          );
+    }
+    for (final photo in draft.droppedPhotos) {
+      await _photos.remove(photo);
+    }
+    for (final photo in draft.newPhotos) {
+      await _photos.add(id, photo, now);
+    }
+    return id;
+  });
 
   LedgerEntriesCompanion _entry(LedgerDraft draft) => LedgerEntriesCompanion(
     kind: Value(draft.kind),
@@ -142,15 +219,27 @@ class DriftFinanceRepository implements FinanceRepository {
     final amount = _positive(draft.amount);
     final id = await _db.transaction(() async {
       final today = Day.of(_clock());
-      final calendar = RenewalCalendar(startDay: draft.startDay, cycle: draft.cycle);
+      final interval = max(1, draft.interval);
+      final untilDay = switch (draft.untilDay) {
+        final until? => Day.max(until, draft.startDay),
+        null => null,
+      };
+      final calendar = RenewalCalendar(
+        startDay: draft.startDay,
+        cycle: draft.cycle,
+        interval: interval,
+        untilDay: untilDay,
+      );
       final fields = SubscriptionsCompanion(
         name: Value(draft.name.trim()),
         amount: Value(amount),
         kind: Value(draft.kind),
         cycle: Value(draft.cycle),
+        interval: Value(interval),
         categoryId: Value(draft.categoryId),
         hue: Value(draft.hue),
         startDay: Value(draft.startDay),
+        untilDay: Value(untilDay),
         reminderDays: Value(draft.reminderDays),
         accountId: Value(draft.accountId),
         note: Value(draft.note.trim()),
@@ -171,7 +260,10 @@ class DriftFinanceRepository implements FinanceRepository {
       final existing = await _findSubscription(id);
       final datesChanged =
           existing != null &&
-          (existing.startDay != draft.startDay || existing.cycle != draft.cycle);
+          (existing.startDay != draft.startDay ||
+              existing.cycle != draft.cycle ||
+              existing.interval != interval ||
+              existing.isOver);
       await (_db.update(_db.subscriptions)..where((s) => s.id.equals(id))).write(
         datesChanged
             ? fields.copyWith(nextDue: Value(await _firstUnbooked(id, calendar, today)))
@@ -188,7 +280,7 @@ class DriftFinanceRepository implements FinanceRepository {
     await _db.transaction(() async {
       final existing = await _findSubscription(id);
       if (existing == null || existing.paused == paused) return;
-      final calendar = RenewalCalendar(startDay: existing.startDay, cycle: existing.cycle);
+      final calendar = existing.calendar;
       await (_db.update(_db.subscriptions)..where((s) => s.id.equals(id))).write(
         SubscriptionsCompanion(
           paused: Value(paused),
@@ -290,9 +382,10 @@ class DriftFinanceRepository implements FinanceRepository {
     )..where((s) => s.paused.equals(false) & s.nextDue.isSmallerOrEqualValue(today.iso))).get();
     var booked = 0;
     for (final sub in due) {
-      final calendar = RenewalCalendar(startDay: sub.startDay, cycle: sub.cycle);
+      if (sub.isOver) continue;
+      final calendar = sub.calendar;
       var renewal = sub.nextDue;
-      while (!renewal.isAfter(today)) {
+      while (!renewal.isAfter(today) && !calendar.isOverOn(renewal)) {
         final inserted = await _db
             .into(_db.ledgerEntries)
             .insertReturningOrNull(

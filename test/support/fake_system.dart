@@ -13,14 +13,17 @@ class FakeSystemBridge implements SystemBridge {
   Map<AppEntry, String> shortcuts = const {};
   bool awake = false;
   void Function(AppEntry entry)? onOpen;
-  void Function(String text)? onShare;
+  void Function(String route)? onRoute;
+  void Function(Shared shared)? onShare;
 
   @override
   Future<void> initialize({
     required void Function(AppEntry entry) onOpen,
-    required void Function(String text) onShare,
+    required void Function(String route) onRoute,
+    required void Function(Shared shared) onShare,
   }) async {
     this.onOpen = onOpen;
+    this.onRoute = onRoute;
     this.onShare = onShare;
   }
 

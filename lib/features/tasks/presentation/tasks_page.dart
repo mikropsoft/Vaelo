@@ -13,33 +13,18 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/entrance.dart';
-import '../../../core/widgets/fit_text.dart';
-import '../../../core/widgets/form.dart';
-import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
-import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
-import '../../categories/domain/category.dart';
-import '../domain/quick_task.dart';
 import '../domain/task.dart';
 import '../domain/task_filters.dart';
+import 'picked_tasks_bar.dart';
+import 'quick_task_field.dart';
 import 'task_actions.dart';
 import 'task_editor.dart';
-import 'task_labels.dart';
+import 'task_filter_sheet.dart';
 import 'task_tile.dart';
-
-class TaskFilterNotifier extends Notifier<TaskFilter> {
-  @override
-  TaskFilter build() => const TaskFilter();
-
-  void set(TaskFilter filter) => state = filter;
-}
-
-final taskFilterProvider = NotifierProvider<TaskFilterNotifier, TaskFilter>(
-  TaskFilterNotifier.new,
-);
 
 class TasksPage extends ConsumerStatefulWidget {
   const TasksPage({super.key});
@@ -50,12 +35,7 @@ class TasksPage extends ConsumerStatefulWidget {
 
 class _TasksPageState extends ConsumerState<TasksPage> {
   final _search = TextEditingController();
-  final _quick = TextEditingController();
-  final _quickFocus = FocusNode();
   bool _searching = false;
-
-  /// Words of the quick field that look like a day but belong to the title.
-  String? _notDay;
 
   /// Order while a drag is being saved, so the row does not jump back.
   List<int>? _pendingOrder;
@@ -66,8 +46,6 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   @override
   void dispose() {
     _search.dispose();
-    _quick.dispose();
-    _quickFocus.dispose();
     super.dispose();
   }
 
@@ -87,49 +65,20 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     if (done && mounted) setState(() => _picked = null);
   }
 
-  QuickTask _readQuick() => QuickTask.read(
-    _quick.text,
-    words: ref.read(dayWordsProvider),
-    today: ref.read(todayProvider),
-    notDay: _notDay,
-  );
+  /// When a task written down in [view] is due.
+  Day? _usualDay(TaskView view, Day today) => switch (view) {
+    TaskView.today => today,
+    TaskView.upcoming => today.addDays(1),
+    _ => null,
+  };
 
-  void _clearQuick() {
-    _quick.clear();
-    _notDay = null;
-  }
-
-  /// The task that the quick field describes.
-  TaskDraft _quickDraft(TaskView view) {
-    final quick = _readQuick();
-    final today = ref.read(todayProvider);
-    return TaskDraft(
-      title: quick.title,
-      priority: quick.priority,
-      dueDay:
-          quick.day ??
-          switch (view) {
-            TaskView.today => today,
-            TaskView.upcoming => today.addDays(1),
-            _ => quick.minutes == null ? null : quick.dayAfter(ref.read(nowProvider)),
-          },
-      dueMinutes: quick.minutes,
-      tags: quick.tags,
-    );
-  }
-
-  Future<void> _quickAdd(TaskView view) async {
-    final draft = _quickDraft(view);
-    if (draft.title.isEmpty) return _quickEdit(view);
-    _clearQuick();
-    await ref.read(taskRepositoryProvider).save(draft);
-    if (!mounted) return;
-    _quickFocus.requestFocus();
+  void _added(TaskDraft draft, TaskView view) {
     final today = ref.read(todayProvider);
     final day = draft.dueDay;
     final hidden = switch (view) {
       TaskView.today => day != today,
       TaskView.upcoming => day == today,
+      TaskView.undated => day != null,
       _ => false,
     };
     if (day == null || !hidden) return;
@@ -140,11 +89,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     );
   }
 
-  Future<void> _quickEdit(TaskView view) async {
-    final draft = _quickDraft(view);
-    _clearQuick();
-    await showTaskEditor(context, draft: draft);
-  }
+  void _resetFilter() => _setFilter(_filter.bare.copyWith(query: _filter.query));
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +154,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
             label: l10n.commonFilter,
             active: filter.hasFacets,
             badge: filter.hasFacets,
-            onTap: () => showVSheet<void>(context, builder: (_) => const _FilterSheet()),
+            onTap: () => showVSheet<void>(context, builder: (_) => const TaskFilterSheet()),
           ),
         ],
       ],
@@ -236,44 +181,15 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         SliverToBoxAdapter(
           child: _ViewRail(items: tasks.value ?? const [], now: now),
         ),
+        const PageBox(child: ActiveFilters()),
         if (picked == null && filter.view != TaskView.done && filter.view != TaskView.overdue)
           PageBox(
             top: 14,
-            child: VTextField(
-              controller: _quick,
-              focusNode: _quickFocus,
+            child: QuickTaskField(
               hint: filter.view == TaskView.today ? l10n.tasksQuickAdd : l10n.tasksQuickAddAny,
-              icon: VIcon.plus,
-              maxLength: 160,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _quickAdd(filter.view),
-              suffix: IconOrb(
-                icon: VIcon.pen,
-                label: l10n.tasksNew,
-                size: 38,
-                onTap: () => _quickEdit(filter.view),
-              ),
-            ),
-          ),
-        if (picked == null && filter.view != TaskView.done && filter.view != TaskView.overdue)
-          PageBox(
-            child: ListenableBuilder(
-              listenable: Listenable.merge([_quick, _quickFocus]),
-              builder: (context, _) => AnimatedSize(
-                duration: Motion.quick,
-                curve: Motion.ease,
-                alignment: AlignmentDirectional.topStart,
-                child: _quickFocus.hasFocus
-                    ? _QuickPreview(
-                        line: _quick.text,
-                        draft: _quickDraft(filter.view),
-                        onNoDay: switch (_readQuick().dayText) {
-                          null => null,
-                          final text => () => setState(() => _notDay = text),
-                        },
-                      )
-                    : const SizedBox(width: double.infinity),
-              ),
+              usual: _usualDay(filter.view, ref.watch(todayProvider)),
+              onAdded: (draft) => _added(draft, filter.view),
+              onEdit: (draft) => showTaskEditor(context, draft: draft),
             ),
           ),
         const SliverToBoxAdapter(child: SizedBox(height: 14)),
@@ -305,13 +221,14 @@ class _TasksPageState extends ConsumerState<TasksPage> {
               left: pageGutter(context),
               right: pageGutter(context),
               bottom: dockClearance(context) - 14,
-              child: _PickedBar(
+              child: PickedTasksBar(
                 onDone: chosen.any((t) => !t.isDone)
                     ? () => _withPicked(chosen, completeTasks)
                     : null,
                 onMove: chosen.any((t) => !t.isDone)
                     ? () => _withPicked(chosen, moveTasks)
                     : null,
+                onChange: chosen.isEmpty ? null : () => _withPicked(chosen, changeTasks),
                 onDelete: chosen.isEmpty ? null : () => _withPicked(chosen, deleteTasks),
               ),
             ),
@@ -351,7 +268,8 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     }
 
     final sectioned =
-        (filter.view == TaskView.today || filter.view == TaskView.all) && filter.query.isEmpty;
+        const {TaskView.today, TaskView.undated, TaskView.all}.contains(filter.view) &&
+        filter.query.isEmpty;
     if (!sectioned) {
       return [
         SliverPadding(
@@ -442,6 +360,8 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         icon: VIcon.search,
         title: l10n.commonNoResults,
         message: l10n.commonNoResultsMessage,
+        actionLabel: filter.hasFacets ? l10n.tasksFilterReset : null,
+        onAction: filter.hasFacets ? _resetFilter : null,
       );
     }
     final (icon, title, message) = switch (filter.view) {
@@ -456,129 +376,15 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         l10n.tasksEmptyOverdueTitle,
         l10n.tasksEmptyOverdueMessage,
       ),
+      TaskView.undated => (
+        VIcon.archive,
+        l10n.tasksEmptyUndatedTitle,
+        l10n.tasksEmptyUndatedMessage,
+      ),
       TaskView.all => (VIcon.tasks, l10n.tasksEmptyAllTitle, l10n.tasksEmptyAllMessage),
       TaskView.done => (VIcon.trophy, l10n.tasksEmptyDoneTitle, l10n.tasksEmptyDoneMessage),
     };
     return EmptyState(icon: icon, title: title, message: message);
-  }
-}
-
-/// What Vaelo has read out of the quick field, or how to write it.
-class _QuickPreview extends ConsumerWidget {
-  const _QuickPreview({required this.line, required this.draft, required this.onNoDay});
-
-  final String line;
-  final TaskDraft draft;
-
-  /// Says that no day was meant. Null if the line has none.
-  final VoidCallback? onNoDay;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final fmt = context.fmt;
-    final colors = context.colors;
-    final chips = [
-      if (draft.dueMinutes != null || onNoDay != null)
-        VChip(
-          label: switch ((
-            fmt.relative(draft.dueDay!, ref.watch(todayProvider)),
-            draft.dueMinutes,
-          )) {
-            (final day, final minutes?) => l10n.dayAtTime(day, fmt.time(minutes)),
-            (final day, _) => day,
-          },
-          icon: draft.dueMinutes == null ? VIcon.calendar : VIcon.clock,
-          selected: true,
-          onRemove: onNoDay,
-          removeLabel: l10n.tasksNoDate,
-        ),
-      if (draft.priority != TaskPriority.none)
-        VChip(
-          label: priorityLabel(l10n, draft.priority),
-          icon: VIcon.flag,
-          color: priorityColor(colors, draft.priority),
-          selected: true,
-        ),
-      for (final tag in draft.tags) VChip(label: '#$tag', selected: true),
-    ];
-    if (line.trim().isNotEmpty && chips.isEmpty) return const SizedBox(width: double.infinity);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 4, 0),
-      child: SizedBox(
-        width: double.infinity,
-        child: line.trim().isEmpty
-            ? Text(l10n.tasksQuickHelp(fmt.time(18 * 60 + 30)), style: context.text.caption)
-            : TextFieldTapRegion(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: chips,
-                ),
-              ),
-      ),
-    );
-  }
-}
-
-/// What to do with the picked tasks.
-class _PickedBar extends StatelessWidget {
-  const _PickedBar({required this.onDone, required this.onMove, required this.onDelete});
-
-  final VoidCallback? onDone;
-  final VoidCallback? onMove;
-  final VoidCallback? onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = context.colors;
-    // The words stand under the icons, where long ones have the most room.
-    Widget action(VIcon icon, String label, VoidCallback? onTap, {bool danger = false}) {
-      final ink = danger ? colors.danger : colors.ink;
-      return Expanded(
-        child: Pressable(
-          onTap: onTap,
-          semanticLabel: label,
-          excludeChildSemantics: true,
-          radius: 24,
-          child: AnimatedOpacity(
-            opacity: onTap == null ? 0.4 : 1,
-            duration: Motion.quick,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: context.roomy(56)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    VIconView(icon, size: 20, color: ink),
-                    const SizedBox(height: 4),
-                    FitText(label, style: context.text.label.copyWith(color: ink)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return GlassPanel(
-      blur: true,
-      fill: context.colors.sheet,
-      radius: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Row(
-        children: [
-          action(VIcon.check, l10n.commonDone, onDone),
-          action(VIcon.calendar, l10n.tasksMove, onMove),
-          action(VIcon.trash, l10n.commonDelete, onDelete, danger: true),
-        ],
-      ),
-    );
   }
 }
 
@@ -594,10 +400,14 @@ class _ViewRail extends ConsumerWidget {
     final filter = ref.watch(taskFilterProvider);
     final today = Day.of(now);
     final counts = TaskView.count(items, now);
+    final saved = ref.watch(savedFiltersProvider);
+    final chosen = saved.where((one) => filter.sameChoice(one.filter)).firstOrNull;
+    void set(TaskFilter next) => ref.read(taskFilterProvider.notifier).set(next);
     String label(TaskView view) => switch (view) {
       TaskView.today => l10n.tasksViewToday,
       TaskView.upcoming => l10n.tasksViewUpcoming,
       TaskView.overdue => l10n.tasksViewOverdue,
+      TaskView.undated => l10n.tasksNoDate,
       TaskView.all => l10n.tasksViewAll,
       TaskView.done => l10n.tasksViewDone,
     };
@@ -611,107 +421,24 @@ class _ViewRail extends ConsumerWidget {
               final n = counts[view]!;
               return VChip(
                 label: n == 0 ? label(view) : '${label(view)}  ${context.fmt.number(n)}',
-                selected: filter.view == view,
+                selected: chosen == null && filter.view == view,
                 color: view == TaskView.overdue && n > 0 ? context.colors.danger : null,
-                onTap: () =>
-                    ref.read(taskFilterProvider.notifier).set(filter.copyWith(view: view)),
+                onTap: () => set(
+                  chosen == null
+                      ? filter.copyWith(view: view)
+                      : TaskFilter(view: view, query: filter.query),
+                ),
               );
             },
           ),
+        for (final one in saved)
+          VChip(
+            label: one.name,
+            icon: VIcon.bookmark,
+            selected: one == chosen,
+            onTap: () => set(one.filter.copyWith(query: filter.query)),
+          ),
       ],
-    );
-  }
-}
-
-class _FilterSheet extends ConsumerWidget {
-  const _FilterSheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final filter = ref.watch(taskFilterProvider);
-    final tags = ref.watch(tagsProvider).value ?? const [];
-    final order = ref.watch(settingsProvider.select((s) => s.taskOrder));
-    void set(TaskFilter next) => ref.read(taskFilterProvider.notifier).set(next);
-
-    Widget wrap(List<Widget> chips) => Wrap(spacing: 8, children: chips);
-
-    return VSheet(
-      title: l10n.tasksFilterTitle,
-      trailing: filter.hasFacets
-          ? LinkAction(
-              label: l10n.tasksFilterReset,
-              onTap: () => set(TaskFilter(view: filter.view, query: filter.query)),
-            )
-          : null,
-      footer: VButton(
-        label: l10n.commonDone,
-        expand: true,
-        onTap: () => Navigator.of(context).pop(),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FormBlock(
-            label: l10n.tasksSort,
-            child: wrap([
-              for (final o in TaskOrder.values)
-                VChip(
-                  label: taskOrderLabel(l10n, o),
-                  selected: order == o,
-                  onTap: () =>
-                      ref.read(updateSettingsProvider)((s) => s.copyWith(taskOrder: o)),
-                ),
-            ]),
-          ),
-          const SizedBox(height: 20),
-          FormBlock(
-            label: l10n.tasksFieldPriority,
-            child: wrap([
-              for (final p in TaskPriority.values)
-                VChip(
-                  label: priorityLabel(l10n, p),
-                  icon: VIcon.flag,
-                  selected: filter.priority == p,
-                  onTap: () =>
-                      set(filter.copyWith(priority: () => filter.priority == p ? null : p)),
-                ),
-            ]),
-          ),
-          const SizedBox(height: 20),
-          FormBlock(
-            label: l10n.categoryField,
-            child: wrap([
-              for (final c in ref.watch(categoriesOfProvider(CategoryModule.task)))
-                VChip(
-                  label: context.categoryName(c),
-                  icon: VIcon.parse(c.icon),
-                  color: context.colors.hue(c.hue),
-                  selected: filter.categoryId == c.id,
-                  onTap: () => set(
-                    filter.copyWith(categoryId: () => filter.categoryId == c.id ? null : c.id),
-                  ),
-                ),
-            ]),
-          ),
-          if (tags.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            FormBlock(
-              label: l10n.tagsField,
-              child: wrap([
-                for (final tag in tags)
-                  VChip(
-                    label: '#${tag.name}',
-                    selected: filter.tagId == tag.id,
-                    onTap: () => set(
-                      filter.copyWith(tagId: () => filter.tagId == tag.id ? null : tag.id),
-                    ),
-                  ),
-              ]),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
@@ -14,6 +15,7 @@ import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/stat_tile.dart';
+import '../../achievements/domain/experience.dart';
 import '../../calendar/domain/calendar_event.dart';
 import '../../finance/presentation/finance_providers.dart';
 import '../../focus/domain/focus.dart';
@@ -21,7 +23,34 @@ import '../../focus/presentation/focus_page.dart';
 import '../../goals/domain/goal.dart';
 import '../../journal/domain/journal.dart';
 import '../../notes/domain/note.dart';
-import '../../timeline/presentation/timeline_page.dart';
+import '../../tasks/domain/task.dart';
+
+final _levelProvider = Provider<int>(
+  (ref) => LevelProgress(
+    (ref.watch(xpProvider).value ?? const <XpEvent>[]).fold(0, (sum, e) => sum + e.amount),
+  ).level,
+);
+
+/// The first day there is something of, without going through the timeline.
+final _beginningProvider = Provider<Day?>((ref) {
+  Iterable<Day> days() sync* {
+    for (final item in ref.watch(tasksProvider).value ?? const <TaskItem>[]) {
+      if (item.task.completedDay case final day?) yield day;
+    }
+    for (final item in ref.watch(notesProvider).value ?? const <NoteItem>[]) {
+      yield Day.of(item.note.createdAt);
+    }
+    // The newest of these is the first one.
+    if (ref.watch(sessionsProvider).value case [..., final session]) yield session.day;
+    if (ref.watch(journalProvider).value case [..., final item]) yield item.entry.day;
+  }
+
+  Day? first;
+  for (final day in days()) {
+    if (first == null || day.isBefore(first)) first = day;
+  }
+  return first;
+});
 
 /// The way to every area that is not a tab, each with a live figure.
 class HubPage extends ConsumerWidget {
@@ -39,8 +68,8 @@ class HubPage extends ConsumerWidget {
     final journal = ref.watch(journalProvider).value ?? const <JournalItem>[];
     final spent = ref.watch(monthSummaryProvider(ref.watch(moneyMonthProvider))).expense;
     final running = ref.watch(activeFocusProvider).value != null;
-    final level = ref.watch(snapshotProvider).value?.level.level ?? 1;
-    final moments = ref.watch(timelineProvider).value?.length ?? 0;
+    final level = ref.watch(_levelProvider);
+    final beginning = ref.watch(_beginningProvider);
 
     final sections = [
       (
@@ -120,7 +149,9 @@ class HubPage extends ConsumerWidget {
             VIcon.timeline,
             Hue.dawn,
             l10n.moduleTimeline,
-            l10n.hubTimeline(moments),
+            beginning == null
+                ? l10n.timelineEmptyTitle
+                : l10n.hubTimelineSince(fmt.date(beginning)),
             '/timeline',
           ),
           (VIcon.chart, Hue.tide, l10n.moduleStatistics, l10n.hubStatistics, '/statistics'),

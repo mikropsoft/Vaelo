@@ -41,7 +41,7 @@ class _CustomizeSheetState extends ConsumerState<_CustomizeSheet> {
 
   void _change(DashboardLayout next) {
     setState(() => _layout = next);
-    ref.read(updateSettingsProvider)((s) => s.copyWith(dashboard: next));
+    ref.read(updateSettingsProvider)((s) => s.having(Setting.dashboard, next));
   }
 
   @override

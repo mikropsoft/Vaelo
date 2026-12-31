@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/domain/day.dart';
+import '../../../core/domain/recurrence.dart';
 import '../../../core/icons/v_icons.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
@@ -11,7 +12,6 @@ import '../../../core/widgets/form.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/pressable.dart';
-import '../domain/recurrence.dart';
 import 'task_labels.dart';
 
 /// [day] is the first date. Only what [canBeDone] can wait for that.

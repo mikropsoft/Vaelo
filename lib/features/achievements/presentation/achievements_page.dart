@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
@@ -16,7 +17,6 @@ import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/progress.dart';
 import '../../../core/widgets/states.dart';
-import '../../statistics/domain/data_snapshot.dart';
 import '../domain/achievement.dart';
 import '../domain/experience.dart';
 import '../domain/metrics.dart';
@@ -48,7 +48,7 @@ class AchievementsPage extends ConsumerWidget {
   List<Widget> _content(BuildContext context, DataSnapshot data) {
     final l10n = context.l10n;
     final fmt = context.fmt;
-    final metrics = measureActivity(data);
+    final metrics = ActivityMetrics(data);
     final unlocked = {for (final unlock in data.unlocks) unlock.key: unlock};
     final week = DayRange(data.today.addDays(-6), data.today);
     return [

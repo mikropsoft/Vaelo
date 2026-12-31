@@ -2,15 +2,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
+import '../../../core/domain/photo.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/providers/category_lookup.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/overlays.dart';
+import '../../../core/widgets/photos.dart';
 import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/save_once.dart';
 import '../../../core/widgets/text_field.dart';
@@ -20,6 +21,7 @@ import '../../trash/presentation/trash_actions.dart';
 import '../domain/finance.dart';
 import 'account_field.dart';
 import 'amount_field.dart';
+import 'entry_parts.dart';
 import 'finance_providers.dart';
 import 'subscription_editor.dart';
 
@@ -78,6 +80,13 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
       : widget.accountId ?? ref.read(usualAccountProvider);
   late Day _day = _entry?.day ?? _template?.day ?? ref.read(todayProvider);
   late bool _starred = _entry?.starred ?? false;
+  late List<PartDraft> _parts = [
+    if (_entry != null)
+      for (final part in _entry.parts) (categoryId: part.categoryId, amount: part.amount)
+    else
+      ...?_template?.parts,
+  ];
+  late List<Photo> _photos = [...?_entry?.photos];
   bool _submitted = false;
   bool _changed = false;
 
@@ -87,7 +96,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
     for (final controller in [_amount, _description]) {
       controller.addListener(() {
         _changed = true;
-        if (_submitted) setState(() {});
+        if (_submitted || controller == _amount) setState(() {});
       });
     }
   }
@@ -107,8 +116,28 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
   Future<void> _save() async {
     setState(() => _submitted = true);
     final amount = context.fmt.readAmount(_amount.text);
-    if (amount == null || amount <= 0) return;
+    if (amount == null || amount <= 0 || _leftOf(amount) < 0) return;
     await saveOnce(() => _store(amount));
+  }
+
+  /// What of [amount] stays with the category of the entry itself.
+  int _leftOf(int amount) => _parts.fold(amount, (left, part) => left - part.amount);
+
+  Future<void> _addPhotos() async {
+    final added = await takePhotos(
+      context,
+      ref,
+      has: _photos.length,
+      most: LedgerEntry.maxPhotos,
+    );
+    if (added.isEmpty || !mounted) return;
+    _set(() => _photos = [..._photos, ...added.map(FreshPhoto.new)]);
+  }
+
+  Future<void> _openPhoto(int index) async {
+    final unwanted = await showPhotos(context, _photos, index);
+    if (unwanted == null || !mounted) return;
+    _set(() => _photos = [..._photos.where((photo) => photo != unwanted)]);
   }
 
   Future<void> _store(int amount) async {
@@ -124,6 +153,12 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
             day: _day,
             starred: _starred,
             accountId: _accountId,
+            parts: _parts,
+            newPhotos: [for (final photo in _photos.whereType<FreshPhoto>()) photo.draft],
+            droppedPhotos: {
+              for (final photo in _entry?.photos ?? const <EntryPhoto>[])
+                if (!_photos.contains(photo)) photo.id,
+            },
           ),
         );
     if (mounted) Navigator.of(context).pop();
@@ -149,6 +184,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
     description: _description.text,
     day: day,
     accountId: _accountId,
+    parts: _parts,
   );
 
   /// Continues as something that books itself on every due day.
@@ -173,11 +209,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
     final today = ref.watch(todayProvider);
     final amount = context.fmt.readAmount(_amount.text);
     final booked = _entry?.subscriptionDue != null;
-    final categories = ref.watch(
-      categoriesOfProvider(
-        _kind == EntryKind.income ? CategoryModule.income : CategoryModule.expense,
-      ),
-    );
+    final module = _kind == EntryKind.income ? CategoryModule.income : CategoryModule.expense;
 
     return UnsavedGuard(
       dirty: () => _changed,
@@ -229,6 +261,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
                 onChanged: (k) => _set(() {
                   _kind = k;
                   _categoryId = null;
+                  _parts = const [];
                 }),
                 segments: [
                   Segment(EntryKind.expense, l10n.financeExpense),
@@ -246,21 +279,20 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
                   : null,
             ),
             const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final category in categories)
-                  VChip(
-                    label: context.categoryName(category),
-                    icon: VIcon.parse(category.icon),
-                    color: context.colors.hue(category.hue),
-                    selected: _categoryId == category.id,
-                    onTap: () => _set(
-                      () => _categoryId = _categoryId == category.id ? null : category.id,
-                    ),
-                  ),
-              ],
+            CategoryChips(
+              module: module,
+              categoryId: _categoryId,
+              onChanged: (id) => _set(() => _categoryId = id),
             ),
+            if (amount != null && amount > 0 || _parts.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              EntryPartsField(
+                module: module,
+                parts: _parts,
+                left: _leftOf(amount ?? 0),
+                onChanged: (parts) => _set(() => _parts = parts),
+              ),
+            ],
             const SizedBox(height: 18),
             VTextField(
               controller: _description,
@@ -269,6 +301,10 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
               maxLength: 120,
               textInputAction: TextInputAction.done,
             ),
+            if (_photos.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              PhotoRail(photos: _photos, onOpen: _openPhoto),
+            ],
             const SizedBox(height: 18),
             FormGroup(
               children: [
@@ -298,6 +334,12 @@ class _EntryEditorState extends ConsumerState<EntryEditor> with SaveOnce {
                     value: l10n.tasksRepeatNever,
                     onTap: _repeat,
                   ),
+                FormRow(
+                  icon: VIcon.photo,
+                  label: l10n.entryReceipt,
+                  value: _photos.isEmpty ? l10n.commonAdd : context.fmt.number(_photos.length),
+                  onTap: _addPhotos,
+                ),
                 FormRow(
                   icon: VIcon.star,
                   label: l10n.financeFieldStarred,

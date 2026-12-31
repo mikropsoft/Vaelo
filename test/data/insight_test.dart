@@ -3,12 +3,16 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/core/notifications/reminder_planner.dart';
 import 'package:vaelo/features/calendar/domain/agenda.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
+import 'package:vaelo/features/categories/domain/category.dart';
 import 'package:vaelo/features/dashboard/domain/today_overview.dart';
+import 'package:vaelo/features/finance/domain/account.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
+import 'package:vaelo/features/goals/domain/goal.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/journal/domain/journal.dart';
 import 'package:vaelo/features/onboarding/data/sample_data.dart';
@@ -22,6 +26,14 @@ import 'package:vaelo/features/timeline/domain/timeline.dart';
 
 import '../support/test_vault.dart';
 
+final _words = CsvWords(
+  category: (category) => category.name,
+  repeat: (rule) => rule.unit.name,
+  cycle: (cycle, interval) => '$interval ${cycle.name}',
+  mood: (mood) => mood.name,
+  question: (prompt) => prompt.name,
+);
+
 void main() {
   test('an empty app claims nothing', () async {
     final data = await TestVault().snapshot();
@@ -31,7 +43,7 @@ void main() {
     expect(report.taskRate, isNull);
     expect(report.habitRate, isNull);
     expect(report.mood, isNull);
-    expect(buildTimeline(data), isEmpty);
+    expect(buildTimeline(data, DateTime(2026, 3, 11, 9)), isEmpty);
     expect(TodayOverview(data, DateTime(2026, 3, 11, 9)).completion, isNull);
   });
 
@@ -51,12 +63,33 @@ void main() {
 
     expect(today.report.focusMinutes, week.on(data.today).focusMinutes);
     expect(today.month.expense, PeriodReport(data, DayRange.month(data.today)).finance.expense);
-    final timeline = buildTimeline(data);
+    final timeline = buildTimeline(data, v.now);
     expect(
       timeline.where((m) => m.kind == TimelineKind.task).length,
       data.tasks.where((t) => t.task.isDone).length,
     );
     expect(timeline.where((m) => m.kind == TimelineKind.focus).length, data.sessions.length);
+  });
+
+  test('the timeline does not tell what is still to come', () async {
+    final v = TestVault(DateTime(2026, 7, 22, 14, 20));
+    for (final (title, minutes) in [('Lunch', 12 * 60), ('Cinema', 20 * 60), ('Fair', null)]) {
+      await v.events.save(
+        EventDraft(
+          title: title,
+          startDay: v.today,
+          endDay: v.today,
+          startMinutes: minutes,
+          hue: Hue.sky,
+        ),
+      );
+    }
+    final data = await v.snapshot();
+    List<String> titles(DateTime now) => [
+      for (final moment in buildTimeline(data, now)) moment.title,
+    ];
+    expect(titles(v.now), ['Lunch', 'Fair']);
+    expect(titles(DateTime(2026, 7, 22, 21)), ['Cinema', 'Lunch', 'Fair']);
   });
 
   test('sample data is earned, not faked', () async {
@@ -196,12 +229,9 @@ void main() {
   });
 
   group('reminders', () {
-    ReminderPlanner planner(
-      DateTime now, [
-      AppSettings settings = const AppSettings(mutedTopics: {ReminderTopic.backup}),
-    ]) => ReminderPlanner(
+    ReminderPlanner planner(DateTime now, [AppSettings? settings]) => ReminderPlanner(
       now: now,
-      settings: settings,
+      settings: settings ?? AppSettings().having(Setting.mutedTopics, {ReminderTopic.backup}),
       formats: Formats(l10n: english, currency: 'USD', use24Hour: true),
     );
 
@@ -222,7 +252,10 @@ void main() {
       expect(plan.single.title, 'Later');
       expect(plan.single.when, DateTime(2026, 3, 11, 11, 30));
       expect(plan.single.route, startsWith('/tasks/'));
-      final muted = AppSettings(mutedTopics: {ReminderTopic.tasks, ReminderTopic.backup});
+      final muted = AppSettings().having(Setting.mutedTopics, {
+        ReminderTopic.tasks,
+        ReminderTopic.backup,
+      });
       expect(planner(v.now, muted).plan(data), isEmpty);
     });
 
@@ -268,7 +301,7 @@ void main() {
       data: await v.snapshot(),
       formats: Formats(l10n: english, currency: 'USD', use24Hour: true),
       categories: const {},
-      categoryName: (c) => c.name,
+      words: _words,
     ).build(CsvKind.tasks);
     expect(csv, contains('"\'=HYPERLINK(""x"")","a, b"'));
     expect(csv.codeUnitAt(0), 0xFEFF);
@@ -287,11 +320,128 @@ void main() {
         use24Hour: true,
       ),
       categories: const {},
-      categoryName: (c) => c.name,
+      words: _words,
     ).build(CsvKind.money);
     final line = csv.trim().split('\r\n').last;
     expect(line, contains(';'));
     expect(line, contains('12,50'));
     expect(line, contains('"a;b"'));
+  });
+
+  group('tables', () {
+    late TestVault v;
+    setUp(() => v = TestVault());
+    Future<List<List<String>>> table(CsvKind kind) async {
+      final csv = CsvExport(
+        data: await v.snapshot(),
+        formats: Formats(l10n: english, currency: 'USD', use24Hour: true),
+        categories: {
+          for (final category in await v.categories.watchAll().first) category.id: category,
+        },
+        words: _words,
+      ).build(kind);
+      return [for (final line in csv.trim().split('\r\n')) line.split(',')];
+    }
+
+    test('an entry with several categories has a row for each', () async {
+      final [food, home] = [
+        await v.category(CategoryModule.expense, 'groceries'),
+        await v.category(CategoryModule.expense, 'housing'),
+      ];
+      final cash = await v.finance.saveAccount(
+        const AccountDraft(name: 'Cash', openingBalance: 0, icon: 'wallet', hue: Hue.sky),
+      );
+      final bank = await v.finance.saveAccount(
+        const AccountDraft(name: 'Bank', openingBalance: 0, icon: 'wallet', hue: Hue.sky),
+      );
+      await v.finance.saveEntry(
+        LedgerDraft(
+          kind: EntryKind.expense,
+          amount: 50000,
+          day: v.today,
+          categoryId: food,
+          accountId: cash,
+          parts: [(categoryId: home, amount: 15000)],
+        ),
+      );
+      await v.finance.saveTransfer(
+        TransferDraft(fromId: bank, toId: cash, amount: 20000, day: v.today),
+      );
+      final rows = await table(CsvKind.money);
+      expect([for (final row in rows.skip(1)) row[2]], ['35.00', '15.00']);
+      expect(rows.last.last, 'Cash');
+      expect((await table(CsvKind.transfers)).last.take(4), [
+        '2026-03-11',
+        'Bank',
+        'Cash',
+        '20.00',
+      ]);
+    });
+
+    test('goals, journal and subscriptions have tables of their own', () async {
+      await v.goals.save(
+        GoalDraft(
+          title: 'Read',
+          hue: Hue.sky,
+          startDay: v.today,
+          tracking: GoalTracking.value,
+          startValue: 0,
+          targetValue: 12,
+          unit: 'books',
+        ),
+      );
+      await v.goals.setValue(1, 3);
+      final goals = await table(CsvKind.goals);
+      expect(goals[1].first, 'Read');
+      expect(goals[1], containsAllInOrder(['25', '0', '3', '12', 'books']));
+      expect(goals[1], hasLength(goals.first.length));
+
+      await v.journal.save(
+        JournalDraft(
+          day: v.today,
+          mood: Mood.good,
+          rating: 8,
+          highlight: 'Sun',
+          answers: const {JournalPrompt.learned: 'Patience'},
+        ),
+      );
+      final journal = await table(CsvKind.journal);
+      expect(journal.last, ['2026-03-11', 'good', '8', 'Sun', 'Patience', '']);
+
+      await v.finance.saveSubscription(
+        SubscriptionDraft(
+          name: 'Music',
+          amount: 9990,
+          cycle: BillingCycle.monthly,
+          hue: Hue.sky,
+          startDay: v.today.addDays(3),
+        ),
+      );
+      final subscriptions = await table(CsvKind.subscriptions);
+      expect(subscriptions.last, containsAllInOrder(['Music', '9.99', 'USD', '1 monthly']));
+      expect(subscriptions.last, hasLength(subscriptions.first.length));
+    });
+
+    test('tasks come with their steps, time and repetition', () async {
+      await v.tasks.save(
+        TaskDraft(
+          title: 'Clean',
+          dueDay: v.today,
+          dueMinutes: 545,
+          recurrence: const Recurrence(unit: RecurrenceUnit.weekly),
+          plannedMinutes: 30,
+          subtasks: const [
+            SubtaskDraft(title: 'Floor'),
+            SubtaskDraft(title: 'Bath', done: true),
+          ],
+        ),
+      );
+      final rows = await table(CsvKind.tasks);
+      expect(
+        rows.last,
+        containsAllInOrder(['"☐ Floor\n☑ Bath"', '2026-03-11', '09:05', 'weekly']),
+      );
+      expect(rows.last, hasLength(rows.first.length));
+    });
   });
 }

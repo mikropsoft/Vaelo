@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Návyky</string>
+    <string name="widget_events">Kalendár</string>
+    <string name="widget_budget">Rozpočty</string>
     <string name="widget_quick_add">Rýchle pridanie</string>
+    <string name="preview_today">Dnes</string>
+    <string name="preview_task_1">Poliať kvety</string>
+    <string name="preview_task_2">Nakúpiť na celý týždeň</string>
+    <string name="preview_task_3">Zavolať babke</string>
+    <string name="preview_habit_1">Ranná prechádzka</string>
+    <string name="preview_habit_2">Piť vodu</string>
+    <string name="preview_habit_3">Prečítať 20 strán</string>
+    <string name="preview_event_1">Zubár</string>
+    <string name="preview_event_2">Večera s Majou</string>
+    <string name="preview_budget_1">Potraviny</string>
+    <string name="preview_budget_2">Jedlo vonku</string>
 </resources>

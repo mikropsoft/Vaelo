@@ -88,7 +88,9 @@ void main() {
     final app = await AppHarness.start(
       tester,
       now: _now,
-      settings: const AppSettings(onboarded: true, celebrations: false),
+      settings: AppSettings()
+          .having(Setting.onboarded, true)
+          .having(Setting.celebrations, false),
     );
     await tester.runAsync(
       () => app.container

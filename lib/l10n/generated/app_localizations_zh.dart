@@ -73,6 +73,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonOff => '关';
 
   @override
+  String get commonOn => '开';
+
+  @override
   String get commonDecrease => '减少';
 
   @override
@@ -131,6 +134,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveRetrying => '尚未保存，Vaelo 会继续尝试。';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 段未保存的文字已存为笔记。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -421,6 +434,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminderField => '提醒';
 
   @override
+  String get reminderAdd => '添加时间';
+
+  @override
   String get reminderNone => '不提醒';
 
   @override
@@ -468,6 +484,42 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return '移除标签“$name”';
+  }
+
+  @override
+  String get tagsEmptyTitle => '还没有标签';
+
+  @override
+  String get tagsEmptyMessage => '你给任务和笔记加的标签都会汇集在这里。';
+
+  @override
+  String get tagsPageDetail => '重命名、合并或移除';
+
+  @override
+  String get tagsEdit => '编辑标签';
+
+  @override
+  String tagsMerge(String name) {
+    return '合并到 #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return '所有带 #$tag 的内容都会改为 #$name。';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return '要从所有地方移除 #$name 吗？';
+  }
+
+  @override
+  String get tagsRemoveMessage => '任务和笔记本身会保留。';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 个任务');
+    return '$_temp0';
   }
 
   @override
@@ -648,12 +700,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return '可以输入“明天”这样的日期、$time 这样的时间，用 #词语 添加标签，用 !、!! 和 !!! 设置优先级，中间用空格隔开';
+    return '可以输入“明天”这样的日期、“每周一”这样的重复、$time 这样的时间，用 #词语 添加标签，用 !、!! 和 !!! 设置优先级，中间用空格隔开';
   }
 
   @override
   String get tasksQuickDays =>
       '每, 上, 下, 每个, 上个, 下个 |  | 今天 | 明天 | 后天 | 星期一, 周一, 礼拜一 | 星期二, 周二, 礼拜二 | 星期三, 周三, 礼拜三 | 星期四, 周四, 礼拜四 | 星期五, 周五, 礼拜五 | 星期六, 周六, 礼拜六 | 星期日, 星期天, 周日, 礼拜天';
+
+  @override
+  String get tasksQuickRepeats =>
+      '每天, 每日 | 每周, 每星期 | 每月, 每个月 | 每年 | 每个工作日, 工作日 | 每周一, 每星期一 | 每周二, 每星期二 | 每周三, 每星期三 | 每周四, 每星期四 | 每周五, 每星期五 | 每周六, 每星期六 | 每周日, 每星期日, 每星期天, 每周天 | 每#天, 每 # 天 | 每#周, 每 # 周, 每#个星期 | 每#个月, 每 # 个月';
 
   @override
   String tasksQuickAdded(String day) {
@@ -883,6 +939,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tasksEmptyOverdueMessage => '没有逾期的任务。';
 
   @override
+  String get tasksEmptyUndatedTitle => '每个任务都有日期';
+
+  @override
+  String get tasksEmptyUndatedMessage => '想法和以后再做的任务可以不带日期放在这里。';
+
+  @override
   String get tasksEmptyAllTitle => '从一个任务开始';
 
   @override
@@ -920,6 +982,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tasksFilterReset => '重置筛选';
+
+  @override
+  String filterRemove(String name) {
+    return '移除筛选：$name';
+  }
+
+  @override
+  String get tasksSavedFilters => '已保存的筛选';
+
+  @override
+  String get tasksFilterName => '将此筛选另存为…';
+
+  @override
+  String get tasksChange => '更改';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已更改 $count 个任务');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => '预计用时';
+
+  @override
+  String get tasksNoPlanned => '无预计';
+
+  @override
+  String get tasksSwipePostpone => '推迟';
+
+  @override
+  String get tasksSwipeMove => '选择其他日期';
 
   @override
   String get tasksSort => '排序方式';
@@ -1475,6 +1569,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notesItemRemove => '移除此项';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '移除 $count 个已完成的项目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已移除 $count 个项目');
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => '将已完成的项目移到下方';
+
+  @override
+  String get notesToChecklist => '转为清单';
+
+  @override
+  String get notesToText => '转为文本';
+
+  @override
+  String get notesNowChecklist => '笔记现在是清单';
+
+  @override
+  String get notesNowText => '清单现在是文本';
+
+  @override
+  String get notesMakeTask => '变成任务';
+
+  @override
+  String get notesMakeTasks => '将项目变成任务';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已添加 $count 个任务');
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => '没有未完成的项目';
+
+  @override
   String get notesUntitled => '无标题';
 
   @override
@@ -1562,8 +1702,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notesPhotoRemoved => '照片已删除';
 
   @override
-  String notesPhotosFull(String count) {
-    return '一篇笔记最多可放 $count 张照片';
+  String photosFull(String count) {
+    return '这里最多放 $count 张照片';
   }
 
   @override
@@ -1741,6 +1881,45 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => '拆出一部分';
+
+  @override
+  String get entryPartAddDetail => '例如买菜时一起买的肥皂';
+
+  @override
+  String get entryPartsTooMuch => '各部分之和超过了总额';
+
+  @override
+  String get entryReceipt => '收据';
+
+  @override
+  String get rulesTitle => '分类规则';
+
+  @override
+  String get rulesIntro => '银行付款中含有这些词时，会自动归入对应分类。';
+
+  @override
+  String get rulesNew => '新规则';
+
+  @override
+  String get rulesWords => '付款中的词';
+
+  @override
+  String get rulesWordsHint => '例如商店名称';
+
+  @override
+  String get rangeAny => '任何时间';
+
+  @override
+  String get rangeOwn => '选择日期范围';
+
+  @override
+  String get rangeFirst => '第一天';
+
+  @override
+  String get rangeLast => '最后一天';
+
+  @override
   String get accountsTitle => '账户';
 
   @override
@@ -1840,10 +2019,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statementImport => '导入银行账单';
 
   @override
-  String get statementImportDetail => '添加银行 CSV 文件中的付款';
+  String get statementImportDetail => '从银行文件添加付款：CSV、OFX、QIF、CAMT 或 MT940';
 
   @override
-  String get statementEmpty => '未找到付款。请选择银行提供的 CSV 文件。';
+  String get statementEmpty => '没有找到付款。请选择银行的 CSV、OFX、QIF、CAMT 或 MT940 文件。';
 
   @override
   String get statementNothing => '按这些列找不到付款';
@@ -1934,6 +2113,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get subsPaused => '已暂停';
+
+  @override
+  String get subsOver => '已结束';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number/$total';
+  }
 
   @override
   String get subsEmptyTitle => '还没有要续订的内容';
@@ -2240,6 +2427,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return '从 $time 起';
+  }
+
+  @override
   String get focusPlanTitle => '节奏';
 
   @override
@@ -2259,6 +2451,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get focusFieldGoal => '每日目标';
+
+  @override
+  String get focusOpenEnded => '秒表';
+
+  @override
+  String get focusOpenEndedDetail => '一直计时，直到你完成';
+
+  @override
+  String get focusPresets => '你的节奏';
+
+  @override
+  String get focusPresetName => '将此节奏另存为…';
 
   @override
   String get focusAutoStart => '自动继续';
@@ -2331,6 +2535,18 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => '添加记录';
+
+  @override
+  String get focusSessionEdit => '编辑记录';
+
+  @override
+  String get focusSessionLength => '专注时长';
+
+  @override
+  String get focusSessionAhead => '这条记录的结束时间会在未来';
 
   @override
   String get focusAverage => '活跃日平均';
@@ -2417,6 +2633,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get journalQuestions => '三个问题';
+
+  @override
+  String get journalOwnQuestions => '你自己的问题';
+
+  @override
+  String get journalOwnIntro => '日记每天都会问这些问题。';
+
+  @override
+  String get journalQuestionNew => '新问题';
+
+  @override
+  String get journalQuestionEdit => '编辑问题';
+
+  @override
+  String get journalQuestionHint => '例如：今天什么让我笑了？';
+
+  @override
+  String get journalQuestionDrop => '不再询问';
+
+  @override
+  String get journalQuestionsAside => '不再询问的问题';
+
+  @override
+  String get journalQuestionAgain => '重新询问';
+
+  @override
+  String get journalVaeloQuestions => 'Vaelo 的问题';
+
+  @override
+  String get journalVaeloQuestionsDetail => '每天三个，总是不同';
 
   @override
   String get journalAnswerHint => '你的回答';
@@ -3001,6 +3247,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timelineNoteWritten => '写了一条笔记';
 
   @override
+  String get timelineEvent => '日程';
+
+  @override
+  String get timelineReview => '回顾了一周';
+
+  @override
   String timelineMoneyIn(String amount) {
     return '收入 $amount';
   }
@@ -3318,6 +3570,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareTitle => '要把它变成什么？';
 
   @override
+  String get shareUnknown => 'Vaelo 无法打开此文件。';
+
+  @override
   String get spark1 => '做完一件事，胜过开始五件事。';
 
   @override
@@ -3455,14 +3710,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个瞬间',
-      zero: '还没有内容',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return '从 $date 起';
   }
 
   @override
@@ -3562,6 +3811,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDayHoursDetail => '“今天”里的弧线从第一个时间走到第二个时间。';
 
   @override
+  String get settingsSwipeRight => '向右滑动任务';
+
+  @override
+  String get settingsSwipeLeft => '向左滑动任务';
+
+  @override
   String get settingsDayStart => '我的一天开始于';
 
   @override
@@ -3580,6 +3835,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLockAfter => '锁定时间';
 
   @override
+  String get settingsHideButtons => '提醒中不显示按钮';
+
+  @override
+  String get settingsHideButtonsDetail => '不打开应用，谁都无法完成或推迟任何事项。';
+
+  @override
   String get settingsLockAtOnce => '立即';
 
   @override
@@ -3589,10 +3850,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHideDetail => '那里会显示一张空白卡片。在 Android 12 及更早版本上还会禁止截屏。';
 
   @override
-  String get settingsHideTitles => '在提醒中隐藏标题';
+  String get settingsHideTitles => '在提醒和小组件中隐藏标题';
 
   @override
-  String get settingsHideTitlesDetail => '通知只会说有事到期，不会说是什么。';
+  String get settingsHideTitlesDetail => '只说明有事要做，不显示具体内容。';
 
   @override
   String get settingsPromise => '你的数据如何受到保护';
@@ -3694,11 +3955,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataRestoreDetail => '替换这台设备上的内容';
 
   @override
+  String get dataRestoreParts => '要恢复哪些内容？';
+
+  @override
   String get dataRestoreTitle => '恢复这个备份？';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return '$date 的备份（$rows）。Vaelo 中现有的所有内容都会被替换。';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return '$date 的备份中这些部分的内容将取代现有内容：$parts。其他一切保持不变。';
   }
 
   @override
@@ -3762,29 +4031,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarFileExport => '导出日历';
 
   @override
-  String get calendarFileExportDetail => '供其他日历应用使用的文件（.ics）';
+  String get calendarFileExportDetail => '供其他日历应用使用的日程和未完成任务（.ics）';
 
   @override
   String get calendarFileImport => '导入日历';
 
   @override
-  String get calendarFileImportDetail => '添加 .ics 文件中的日程';
+  String get calendarFileImportDetail => '从 .ics 文件添加日程和任务';
 
   @override
   String calendarFileTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '要添加 $count 个日程吗？');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '添加 $count 个条目？');
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => '日历中已有的内容保持不变。';
+  String get calendarFileMessage => 'Vaelo 中已有的内容保持不变。';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个日程已在你的日历中，将被跳过。',
+      other: '有 $count 个条目已存在，将被跳过。',
     );
     return '$_temp0';
   }
@@ -3794,19 +4063,19 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个日程的重复方式 Vaelo 不支持，只会添加首个日期。',
+      other: '有 $count 个条目的重复方式 Vaelo 不支持，只会添加第一个日期。',
     );
     return '$_temp0';
   }
 
   @override
   String calendarFileAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已添加 $count 个日程');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已添加 $count 个条目');
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => '此文件中没有新的日程。';
+  String get calendarFileNone => '此文件中没有新内容。';
 
   @override
   String get calendarFileError => '此文件不是日历。';
@@ -3852,6 +4121,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataErrorPassword => '这个密码无法打开此备份。';
+
+  @override
+  String get dataErrorTooLarge => '此文件对 Vaelo 来说太大了。';
 
   @override
   String get passwordField => '密码';
@@ -3992,6 +4264,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchNothingMessage => '换一个词或更短的词试试。';
 
   @override
+  String get searchRecent => '最近搜索';
+
+  @override
+  String get searchForget => '清除';
+
+  @override
   String get widgetAllDone => '今天的事都完成了';
 
   @override
@@ -4085,6 +4363,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get csvTarget => '目标';
 
   @override
+  String get csvProgress => '以百分比表示的进度';
+
+  @override
+  String get csvRating => '评分';
+
+  @override
+  String get csvText => '文本';
+
+  @override
   String get csvType => '类型';
 
   @override
@@ -4133,6 +4420,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutLicenses => '开源许可';
+
+  @override
+  String get errorsTitle => '错误列表';
+
+  @override
+  String get errorsNote => '此列表只保存在你的手机上。它只记录应用中出错的位置，不包含你写的任何内容。反馈问题时，你可以保存并一起发送。';
+
+  @override
+  String get errorsEmptyTitle => '没有错误';
+
+  @override
+  String get errorsEmptyMessage => '如果出现问题，会记录在这里。';
+
+  @override
+  String get errorsClear => '清除列表';
 
   @override
   String aboutLicensesCount(int count) {
@@ -4711,6 +5013,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commonOff => '關';
 
   @override
+  String get commonOn => '開';
+
+  @override
   String get commonDecrease => '減少';
 
   @override
@@ -4769,6 +5074,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get saveRetrying => '尚未儲存，Vaelo 會繼續嘗試。';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 段未儲存的文字已存為筆記。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -5059,6 +5374,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get reminderField => '提醒';
 
   @override
+  String get reminderAdd => '加上時間';
+
+  @override
   String get reminderNone => '不提醒';
 
   @override
@@ -5106,6 +5424,42 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String tagsRemove(String name) {
     return '移除標籤「$name」';
+  }
+
+  @override
+  String get tagsEmptyTitle => '還沒有標籤';
+
+  @override
+  String get tagsEmptyMessage => '你為任務和筆記加上的標籤都會集中在這裡。';
+
+  @override
+  String get tagsPageDetail => '重新命名、合併或移除';
+
+  @override
+  String get tagsEdit => '編輯標籤';
+
+  @override
+  String tagsMerge(String name) {
+    return '合併到 #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return '所有帶有 #$tag 的內容都會改為 #$name。';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return '要從所有地方移除 #$name 嗎？';
+  }
+
+  @override
+  String get tagsRemoveMessage => '任務和筆記本身會保留。';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count 個任務');
+    return '$_temp0';
   }
 
   @override
@@ -5286,12 +5640,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String tasksQuickHelp(String time) {
-    return '可以輸入「明天」這樣的日期、$time 這樣的時間，用 #詞語 加上標籤，用 !、!! 和 !!! 設定優先順序，中間用空格隔開';
+    return '可以輸入「明天」這樣的日期、「每週一」這樣的重複、$time 這樣的時間，用 #詞語 加上標籤，用 !、!! 和 !!! 設定優先順序，中間用空格隔開';
   }
 
   @override
   String get tasksQuickDays =>
       '每, 上, 下, 每個, 上個, 下個 |  | 今天 | 明天 | 後天 | 星期一, 週一, 禮拜一 | 星期二, 週二, 禮拜二 | 星期三, 週三, 禮拜三 | 星期四, 週四, 禮拜四 | 星期五, 週五, 禮拜五 | 星期六, 週六, 禮拜六 | 星期日, 星期天, 週日, 禮拜天';
+
+  @override
+  String get tasksQuickRepeats =>
+      '每天, 每日 | 每週, 每星期 | 每月, 每個月 | 每年 | 每個工作日, 工作日 | 每週一, 每星期一 | 每週二, 每星期二 | 每週三, 每星期三 | 每週四, 每星期四 | 每週五, 每星期五 | 每週六, 每星期六 | 每週日, 每星期日, 每星期天, 每週天 | 每#天, 每 # 天 | 每#週, 每 # 週, 每#個星期 | 每#個月, 每 # 個月';
 
   @override
   String tasksQuickAdded(String day) {
@@ -5521,6 +5879,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tasksEmptyOverdueMessage => '沒有逾期的任務。';
 
   @override
+  String get tasksEmptyUndatedTitle => '每個任務都有日期';
+
+  @override
+  String get tasksEmptyUndatedMessage => '想法和以後再做的任務可以不帶日期放在這裡。';
+
+  @override
   String get tasksEmptyAllTitle => '從一個任務開始';
 
   @override
@@ -5558,6 +5922,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tasksFilterReset => '重設篩選';
+
+  @override
+  String filterRemove(String name) {
+    return '移除篩選：$name';
+  }
+
+  @override
+  String get tasksSavedFilters => '已儲存的篩選';
+
+  @override
+  String get tasksFilterName => '將此篩選另存為…';
+
+  @override
+  String get tasksChange => '變更';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已變更 $count 個任務');
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => '預計時間';
+
+  @override
+  String get tasksNoPlanned => '無預計';
+
+  @override
+  String get tasksSwipePostpone => '延後';
+
+  @override
+  String get tasksSwipeMove => '選擇其他日期';
 
   @override
   String get tasksSort => '排序方式';
@@ -6113,6 +6509,52 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notesItemRemove => '移除此項';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '移除 $count 個已完成的項目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已移除 $count 個項目');
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => '將已完成的項目移到下方';
+
+  @override
+  String get notesToChecklist => '轉為清單';
+
+  @override
+  String get notesToText => '轉為文字';
+
+  @override
+  String get notesNowChecklist => '筆記現在是清單';
+
+  @override
+  String get notesNowText => '清單現在是文字';
+
+  @override
+  String get notesMakeTask => '變成任務';
+
+  @override
+  String get notesMakeTasks => '將項目變成任務';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已加入 $count 個任務');
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => '沒有未完成的項目';
+
+  @override
   String get notesUntitled => '未命名';
 
   @override
@@ -6200,8 +6642,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notesPhotoRemoved => '照片已刪除';
 
   @override
-  String notesPhotosFull(String count) {
-    return '一篇筆記最多可放 $count 張照片';
+  String photosFull(String count) {
+    return '這裡最多放 $count 張照片';
   }
 
   @override
@@ -6379,6 +6821,45 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get entryPartAdd => '拆出一部分';
+
+  @override
+  String get entryPartAddDetail => '例如買菜時一起買的肥皂';
+
+  @override
+  String get entryPartsTooMuch => '各部分的總和超過了總額';
+
+  @override
+  String get entryReceipt => '收據';
+
+  @override
+  String get rulesTitle => '分類規則';
+
+  @override
+  String get rulesIntro => '銀行付款中含有這些詞時，會自動歸入對應分類。';
+
+  @override
+  String get rulesNew => '新規則';
+
+  @override
+  String get rulesWords => '付款中的詞';
+
+  @override
+  String get rulesWordsHint => '例如商店名稱';
+
+  @override
+  String get rangeAny => '任何時間';
+
+  @override
+  String get rangeOwn => '選擇日期範圍';
+
+  @override
+  String get rangeFirst => '第一天';
+
+  @override
+  String get rangeLast => '最後一天';
+
+  @override
   String get accountsTitle => '帳戶';
 
   @override
@@ -6478,10 +6959,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get statementImport => '匯入銀行對帳單';
 
   @override
-  String get statementImportDetail => '加入銀行 CSV 檔案中的付款';
+  String get statementImportDetail => '從銀行檔案加入付款：CSV、OFX、QIF、CAMT 或 MT940';
 
   @override
-  String get statementEmpty => '找不到付款。請選擇銀行提供的 CSV 檔案。';
+  String get statementEmpty => '找不到付款。請選擇銀行的 CSV、OFX、QIF、CAMT 或 MT940 檔案。';
 
   @override
   String get statementNothing => '依這些欄位找不到付款';
@@ -6572,6 +7053,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get subsPaused => '已暫停';
+
+  @override
+  String get subsOver => '已結束';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number/$total';
+  }
 
   @override
   String get subsEmptyTitle => '還沒有要續訂的內容';
@@ -6878,6 +7367,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String focusSince(String time) {
+    return '從 $time 起';
+  }
+
+  @override
   String get focusPlanTitle => '節奏';
 
   @override
@@ -6897,6 +7391,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get focusFieldGoal => '每日目標';
+
+  @override
+  String get focusOpenEnded => '碼錶';
+
+  @override
+  String get focusOpenEndedDetail => '一直計時，直到你完成';
+
+  @override
+  String get focusPresets => '你的節奏';
+
+  @override
+  String get focusPresetName => '將此節奏另存為…';
 
   @override
   String get focusAutoStart => '自動繼續';
@@ -6969,6 +7475,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => '新增紀錄';
+
+  @override
+  String get focusSessionEdit => '編輯紀錄';
+
+  @override
+  String get focusSessionLength => '專注時間';
+
+  @override
+  String get focusSessionAhead => '這筆紀錄的結束時間會在未來';
 
   @override
   String get focusAverage => '活躍日平均';
@@ -7055,6 +7573,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get journalQuestions => '三個問題';
+
+  @override
+  String get journalOwnQuestions => '你自己的問題';
+
+  @override
+  String get journalOwnIntro => '日記每天都會問這些問題。';
+
+  @override
+  String get journalQuestionNew => '新問題';
+
+  @override
+  String get journalQuestionEdit => '編輯問題';
+
+  @override
+  String get journalQuestionHint => '例如：今天什麼讓我笑了？';
+
+  @override
+  String get journalQuestionDrop => '不再詢問';
+
+  @override
+  String get journalQuestionsAside => '不再詢問的問題';
+
+  @override
+  String get journalQuestionAgain => '重新詢問';
+
+  @override
+  String get journalVaeloQuestions => 'Vaelo 的問題';
+
+  @override
+  String get journalVaeloQuestionsDetail => '每天三個，總是不同';
 
   @override
   String get journalAnswerHint => '你的回答';
@@ -7639,6 +8187,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timelineNoteWritten => '寫了一則筆記';
 
   @override
+  String get timelineEvent => '行程';
+
+  @override
+  String get timelineReview => '回顧了一週';
+
+  @override
   String timelineMoneyIn(String amount) {
     return '收入 $amount';
   }
@@ -7956,6 +8510,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get shareTitle => '要把它變成什麼？';
 
   @override
+  String get shareUnknown => 'Vaelo 無法開啟此檔案。';
+
+  @override
   String get spark1 => '做完一件事，勝過開始五件事。';
 
   @override
@@ -8093,14 +8650,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個瞬間',
-      zero: '還沒有內容',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return '從 $date 起';
   }
 
   @override
@@ -8200,6 +8751,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsDayHoursDetail => '「今天」裡的弧線從第一個時間走到第二個時間。';
 
   @override
+  String get settingsSwipeRight => '向右滑動任務';
+
+  @override
+  String get settingsSwipeLeft => '向左滑動任務';
+
+  @override
   String get settingsDayStart => '我的一天開始於';
 
   @override
@@ -8218,6 +8775,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsLockAfter => '鎖定時間';
 
   @override
+  String get settingsHideButtons => '提醒中不顯示按鈕';
+
+  @override
+  String get settingsHideButtonsDetail => '不開啟應用程式，誰都無法完成或延後任何事項。';
+
+  @override
   String get settingsLockAtOnce => '立即';
 
   @override
@@ -8227,10 +8790,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsHideDetail => '那裡會顯示一張空白卡片。在 Android 12 以下版本也會禁止螢幕截圖。';
 
   @override
-  String get settingsHideTitles => '在提醒中隱藏標題';
+  String get settingsHideTitles => '在提醒和小工具中隱藏標題';
 
   @override
-  String get settingsHideTitlesDetail => '通知只會說有事到期，不會說是什麼。';
+  String get settingsHideTitlesDetail => '只說明有事要做，不顯示具體內容。';
 
   @override
   String get settingsPromise => '你的資料如何受到保護';
@@ -8332,11 +8895,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dataRestoreDetail => '取代這部裝置上的內容';
 
   @override
+  String get dataRestoreParts => '要還原哪些內容？';
+
+  @override
   String get dataRestoreTitle => '還原這個備份？';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return '$date 的備份（$rows）。Vaelo 中現有的所有內容都會被取代。';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return '$date 的備份中這些部分的內容將取代現有內容：$parts。其他一切保持不變。';
   }
 
   @override
@@ -8400,29 +8971,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get calendarFileExport => '匯出日曆';
 
   @override
-  String get calendarFileExportDetail => '供其他日曆應用程式使用的檔案（.ics）';
+  String get calendarFileExportDetail => '供其他行事曆應用程式使用的行程和未完成任務（.ics）';
 
   @override
   String get calendarFileImport => '匯入日曆';
 
   @override
-  String get calendarFileImportDetail => '加入 .ics 檔案中的行程';
+  String get calendarFileImportDetail => '從 .ics 檔案加入行程和任務';
 
   @override
   String calendarFileTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '要加入 $count 個行程嗎？');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '加入 $count 個項目？');
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => '日曆中已有的內容保持不變。';
+  String get calendarFileMessage => 'Vaelo 中已有的內容保持不變。';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 個行程已在你的日曆中，將會略過。',
+      other: '有 $count 個項目已存在，將會略過。',
     );
     return '$_temp0';
   }
@@ -8432,19 +9003,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 個行程的重複方式 Vaelo 不支援，只會加入第一個日期。',
+      other: '有 $count 個項目的重複方式 Vaelo 不支援，只會加入第一個日期。',
     );
     return '$_temp0';
   }
 
   @override
   String calendarFileAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已加入 $count 個行程');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '已加入 $count 個項目');
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => '此檔案中沒有新的行程。';
+  String get calendarFileNone => '此檔案中沒有新內容。';
 
   @override
   String get calendarFileError => '此檔案不是日曆。';
@@ -8490,6 +9061,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dataErrorPassword => '這個密碼無法開啟此備份。';
+
+  @override
+  String get dataErrorTooLarge => '此檔案對 Vaelo 來說太大了。';
 
   @override
   String get passwordField => '密碼';
@@ -8630,6 +9204,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get searchNothingMessage => '換一個詞或更短的詞試試。';
 
   @override
+  String get searchRecent => '最近搜尋';
+
+  @override
+  String get searchForget => '清除';
+
+  @override
   String get widgetAllDone => '今天的事都完成了';
 
   @override
@@ -8723,6 +9303,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get csvTarget => '目標';
 
   @override
+  String get csvProgress => '以百分比表示的進度';
+
+  @override
+  String get csvRating => '評分';
+
+  @override
+  String get csvText => '文字';
+
+  @override
   String get csvType => '類型';
 
   @override
@@ -8771,6 +9360,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get aboutLicenses => '開放原始碼授權';
+
+  @override
+  String get errorsTitle => '錯誤清單';
+
+  @override
+  String get errorsNote => '此清單只保存在你的手機上。它只記錄應用程式中出錯的位置，不包含你寫的任何內容。回報問題時，你可以儲存並一起傳送。';
+
+  @override
+  String get errorsEmptyTitle => '沒有錯誤';
+
+  @override
+  String get errorsEmptyMessage => '如果出現問題，會記錄在這裡。';
+
+  @override
+  String get errorsClear => '清除清單';
 
   @override
   String aboutLicensesCount(int count) {

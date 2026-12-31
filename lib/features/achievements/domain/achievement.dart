@@ -1,53 +1,6 @@
+import 'metrics.dart';
+
 enum AchievementGroup { tasks, habits, focus, goals, reflection, consistency, calendar, money }
-
-/// The lifetime figures badges are judged by.
-class ActivityMetrics {
-  const ActivityMetrics({
-    this.tasksCompleted = 0,
-    this.taskDayStreak = 0,
-    this.highPriorityCompleted = 0,
-    this.bestHabitStreak = 0,
-    this.habitCheckIns = 0,
-    this.focusMinutes = 0,
-    this.focusSessions = 0,
-    this.bestFocusDayMinutes = 0,
-    this.goalsCompleted = 0,
-    this.milestonesCompleted = 0,
-    this.journalEntries = 0,
-    this.journalDayStreak = 0,
-    this.notesWritten = 0,
-    this.reviewsCompleted = 0,
-    this.level = 1,
-    this.eventsPlanned = 0,
-    this.moneyDays = 0,
-    this.monthsInPlus = 0,
-  });
-
-  final int tasksCompleted;
-
-  /// Longest run of days with at least one completed task.
-  final int taskDayStreak;
-  final int highPriorityCompleted;
-  final int bestHabitStreak;
-  final int habitCheckIns;
-  final int focusMinutes;
-  final int focusSessions;
-  final int bestFocusDayMinutes;
-  final int goalsCompleted;
-  final int milestonesCompleted;
-  final int journalEntries;
-  final int journalDayStreak;
-  final int notesWritten;
-  final int reviewsCompleted;
-  final int level;
-  final int eventsPlanned;
-
-  /// Days on which money was written down by hand.
-  final int moneyDays;
-
-  /// Past months in which more came in than went out.
-  final int monthsInPlus;
-}
 
 enum Achievement {
   firstStep(AchievementGroup.tasks, 1, 20),

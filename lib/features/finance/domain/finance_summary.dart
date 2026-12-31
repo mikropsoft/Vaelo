@@ -26,13 +26,17 @@ class BudgetStatus {
 }
 
 /// What [entries] brought in and took out together.
-({int income, int expense}) totalsOf(Iterable<LedgerEntry> entries) {
+({int income, int expense}) totalsOf(
+  Iterable<LedgerEntry> entries, {
+  int Function(LedgerEntry entry)? amountOf,
+}) {
   var (income, expense) = (0, 0);
   for (final entry in entries) {
+    final amount = amountOf?.call(entry) ?? entry.amount;
     if (entry.kind == EntryKind.income) {
-      income += entry.amount;
+      income += amount;
     } else {
-      expense += entry.amount;
+      expense += amount;
     }
   }
   return (income: income, expense: expense);
@@ -58,18 +62,15 @@ class FinanceSummary {
       } else {
         expense += entry.amount;
         if (entry.subscriptionDue != null) subscriptionExpense += entry.amount;
-        expenseByCategory.update(
-          entry.categoryId,
-          (v) => v + entry.amount,
-          ifAbsent: () => entry.amount,
-        );
+        for (final (:categoryId, :amount) in entry.shares) {
+          expenseByCategory.update(categoryId, (v) => v + amount, ifAbsent: () => amount);
+        }
       }
     }
     for (final sub in subscriptions) {
-      if (sub.isIncome || sub.paused || sub.nextDue.isAfter(range.end)) continue;
-      final calendar = RenewalCalendar(startDay: sub.startDay, cycle: sub.cycle);
+      if (sub.isIncome || !sub.isRunning || sub.nextDue.isAfter(range.end)) continue;
       final from = Day.max(sub.nextDue, range.start);
-      upcomingRenewals += sub.amount * calendar.within(DayRange(from, range.end)).length;
+      upcomingRenewals += sub.amount * sub.calendar.within(DayRange(from, range.end)).length;
     }
   }
 
@@ -151,7 +152,7 @@ class SubscriptionTotals {
   SubscriptionTotals(Iterable<Subscription> subscriptions, {EntryKind kind = EntryKind.expense})
     : active = [
         for (final s in subscriptions)
-          if (!s.paused && s.kind == kind) s,
+          if (s.isRunning && s.kind == kind) s,
       ];
 
   final List<Subscription> active;

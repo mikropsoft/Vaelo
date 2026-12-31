@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">習慣</string>
+    <string name="widget_events">行事曆</string>
+    <string name="widget_budget">預算</string>
     <string name="widget_quick_add">快速新增</string>
+    <string name="preview_today">今天</string>
+    <string name="preview_task_1">幫植物澆水</string>
+    <string name="preview_task_2">採買一週的食材</string>
+    <string name="preview_task_3">打電話給奶奶</string>
+    <string name="preview_habit_1">晨間散步</string>
+    <string name="preview_habit_2">喝水</string>
+    <string name="preview_habit_3">讀 20 頁書</string>
+    <string name="preview_event_1">牙醫</string>
+    <string name="preview_event_2">和 Maya 吃晚餐</string>
+    <string name="preview_budget_1">食品雜貨</string>
+    <string name="preview_budget_2">外食</string>
 </resources>

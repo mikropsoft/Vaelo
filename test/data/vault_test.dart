@@ -37,9 +37,11 @@ void main() {
   test('a backup brings back every row, even after deleting everything', () async {
     final v = TestVault();
     await SampleData(v.db, lookupAppLocalizations(const Locale('en')), v.now).load();
-    await v.settings.save(const AppSettings(onboarded: true, displayName: 'Ada'));
+    await v.settings.save(
+      AppSettings().having(Setting.onboarded, true).having(Setting.displayName, 'Ada'),
+    );
     final before = await counts(v);
-    final json = await v.backup.export();
+    final json = await v.backup.exportText();
     expect(before['tasks'], greaterThan(50));
 
     await v.backup.eraseAll();
@@ -47,11 +49,11 @@ void main() {
     expect((await v.settings.load()).onboarded, isFalse);
     expect(await v.categories.watchAll().first, isNotEmpty);
 
-    await v.backup.restore(json);
+    await v.backup.restoreText(json);
     expect(await counts(v), before);
     expect((await v.settings.load()).displayName, 'Ada');
     Object? tables(String raw) => (jsonDecode(raw) as Map<String, dynamic>)['tables'];
-    expect(tables(await v.backup.export()), tables(json));
+    expect(tables(await v.backup.exportText()), tables(json));
   });
 
   test('a backup of many years is read beside the screen and comes back whole', () async {
@@ -72,11 +74,11 @@ void main() {
         );
       }
     });
-    await v.settings.save(const AppSettings(onboarded: true));
-    final json = await v.backup.export();
+    await v.settings.save(AppSettings().having(Setting.onboarded, true));
+    final json = await v.backup.exportText();
     expect(json.length, greaterThan(1 << 20));
 
-    final content = await BackupService.readFile(utf8.encode(json));
+    final content = await BackupService.read(utf8.encode(json));
     expect(content.day, v.today);
     expect(content.rows, greaterThan(1500));
     await v.tasks.deleteAll([1, 2, 3]);
@@ -87,9 +89,9 @@ void main() {
 
     // What is wrong with a large file is told the same way.
     final cut = json.substring(0, json.length - 10);
-    await expectLater(BackupService.read(cut), backupProblem(BackupProblem.notJson));
+    await expectLater(readText(cut), backupProblem(BackupProblem.notJson));
     await expectLater(
-      BackupService.readFile(Uint8List(1 << 20)..fillRange(0, 1 << 20, 0xFF)),
+      BackupService.read(Uint8List(1 << 20)..fillRange(0, 1 << 20, 0xFF)),
       backupProblem(BackupProblem.notJson),
     );
   });
@@ -97,12 +99,12 @@ void main() {
   test('a damaged backup changes nothing', () async {
     final v = TestVault();
     await v.tasks.save(const TaskDraft(title: 'Keep me'));
-    final good = jsonDecode(await v.backup.export()) as Map<String, dynamic>;
+    final good = jsonDecode(await v.backup.exportText()) as Map<String, dynamic>;
 
-    await expectLater(v.backup.restore('not json'), backupProblem(BackupProblem.notJson));
-    await expectLater(v.backup.restore('{"a":1}'), backupProblem(BackupProblem.notVaelo));
+    await expectLater(v.backup.restoreText('not json'), backupProblem(BackupProblem.notJson));
+    await expectLater(v.backup.restoreText('{"a":1}'), backupProblem(BackupProblem.notVaelo));
     await expectLater(
-      v.backup.restore(jsonEncode({...good, 'format': 99})),
+      v.backup.restoreText(jsonEncode({...good, 'format': 99})),
       backupProblem(BackupProblem.newerVersion),
     );
     final tables = Map<String, dynamic>.of(good['tables'] as Map<String, dynamic>);
@@ -110,16 +112,16 @@ void main() {
       {'id': 1, 'task_id': 777, 'title': 'lost', 'done': 0, 'sort_order': 0},
     ];
     await expectLater(
-      v.backup.restore(jsonEncode({...good, 'tables': tables})),
+      v.backup.restoreText(jsonEncode({...good, 'tables': tables})),
       backupProblem(BackupProblem.corrupted),
     );
     final habit = await v.habits.save(
       HabitDraft(name: 'Read', hue: Hue.leaf, icon: 'book', startDay: v.today),
     );
     await v.db.customStatement('UPDATE habits SET target_count = 0 WHERE id = $habit');
-    final endless = await v.backup.export();
+    final endless = await v.backup.exportText();
     await v.habits.delete(habit);
-    await expectLater(v.backup.restore(endless), backupProblem(BackupProblem.corrupted));
+    await expectLater(v.backup.restoreText(endless), backupProblem(BackupProblem.corrupted));
     expect((await v.tasks.watchAll().first).single.task.title, 'Keep me');
     expect(await v.habits.watchHabits().first, isEmpty);
   });
@@ -137,7 +139,7 @@ void main() {
         // Yen and dong have no smaller coins.
         expect(data.entries.map((e) => e.amount % 100), everyElement(0), reason: code);
       }
-      await v.backup.restore(await v.backup.export());
+      await v.backup.restoreText(await v.backup.exportText());
       expect((await v.snapshot()).tasks, hasLength(data.tasks.length));
     }
   });

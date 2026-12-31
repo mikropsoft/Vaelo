@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Thói quen</string>
+    <string name="widget_events">Lịch</string>
+    <string name="widget_budget">Ngân sách</string>
     <string name="widget_quick_add">Thêm nhanh</string>
+    <string name="preview_today">Hôm nay</string>
+    <string name="preview_task_1">Tưới cây</string>
+    <string name="preview_task_2">Mua đồ ăn cho cả tuần</string>
+    <string name="preview_task_3">Gọi điện cho bà</string>
+    <string name="preview_habit_1">Đi bộ buổi sáng</string>
+    <string name="preview_habit_2">Uống nước</string>
+    <string name="preview_habit_3">Đọc 20 trang sách</string>
+    <string name="preview_event_1">Nha sĩ</string>
+    <string name="preview_event_2">Ăn tối với Maya</string>
+    <string name="preview_budget_1">Đi chợ</string>
+    <string name="preview_budget_2">Ăn ngoài</string>
 </resources>

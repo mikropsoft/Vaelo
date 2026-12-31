@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../domain/failures.dart';
+import '../utils/packing.dart';
 
 /// A backup that only opens with its password.
 ///
@@ -34,48 +35,51 @@ abstract final class SealedBackup {
     return null;
   }
 
-  /// [folder] holds the encrypted file for a moment. The content itself is
-  /// never written anywhere.
-  static Future<Uint8List> seal(String json, String password, Directory folder) => Isolate.run(
-    () => _withFile(folder, (file) {
-      final db = sqlite3.open(file.path);
-      try {
-        _unlock(db, password, _steps);
-        db
-          ..execute('CREATE TABLE backup (content BLOB NOT NULL)')
-          ..execute('INSERT INTO backup VALUES (?)', [gzip.encode(utf8.encode(json))]);
-      } finally {
-        db.close();
-      }
-      return (BytesBuilder(copy: false)
-            ..add(_header)
-            ..add(file.readAsBytesSync()))
-          .takeBytes();
-    }),
-  );
+  /// Seals text that is [packed] already. [folder] holds the encrypted file for
+  /// a moment. The content itself is never written anywhere.
+  static Future<Uint8List> seal(Uint8List packed, String password, Directory folder) =>
+      Isolate.run(
+        () => _withFile(folder, (file) {
+          final db = sqlite3.open(file.path);
+          try {
+            _unlock(db, password, _steps);
+            db
+              ..execute('CREATE TABLE backup (content BLOB NOT NULL)')
+              ..execute('INSERT INTO backup VALUES (?)', [packed]);
+          } finally {
+            db.close();
+          }
+          return (BytesBuilder(copy: false)
+                ..add(_header)
+                ..add(file.readAsBytesSync()))
+              .takeBytes();
+        }),
+      );
 
-  static Future<String> open(Uint8List bytes, String password, Directory folder) => Isolate.run(
-    () => _withFile(folder, (file) {
-      file.writeAsBytesSync(Uint8List.sublistView(bytes, _header.length));
-      final db = sqlite3.open(file.path);
-      try {
-        _unlock(db, password, _stepsOf(bytes)!);
-        try {
-          db.select('SELECT count(*) FROM sqlite_master');
-        } on SqliteException {
-          throw const BackupFailure(BackupProblem.wrongPassword);
-        }
-        final content = db.select('SELECT content FROM backup').single['content'];
-        return utf8.decode(gzip.decode(content as List<int>));
-      } on BackupFailure {
-        rethrow;
-      } on Object {
-        throw const BackupFailure(BackupProblem.corrupted);
-      } finally {
-        db.close();
-      }
-    }),
-  );
+  /// Returns the text as it was before it was packed.
+  static Future<Uint8List> open(Uint8List bytes, String password, Directory folder) =>
+      Isolate.run(
+        () => _withFile(folder, (file) {
+          file.writeAsBytesSync(Uint8List.sublistView(bytes, _header.length));
+          final db = sqlite3.open(file.path);
+          try {
+            _unlock(db, password, _stepsOf(bytes)!);
+            try {
+              db.select('SELECT count(*) FROM sqlite_master');
+            } on SqliteException {
+              throw const BackupFailure(BackupProblem.wrongPassword);
+            }
+            final content = db.select('SELECT content FROM backup').single['content'];
+            return unpack(content as Uint8List);
+          } on BackupFailure {
+            rethrow;
+          } on Object {
+            throw const BackupFailure(BackupProblem.corrupted);
+          } finally {
+            db.close();
+          }
+        }),
+      );
 
   static void _unlock(Database db, String password, int steps) {
     if (db.select('PRAGMA cipher').isEmpty) {

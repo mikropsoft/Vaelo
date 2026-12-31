@@ -73,6 +73,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonOff => 'Nonaktif';
 
   @override
+  String get commonOn => 'Aktif';
+
+  @override
   String get commonDecrease => 'Kurangi';
 
   @override
@@ -136,6 +139,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Belum tersimpan. Vaelo terus mencoba.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teks yang belum tersimpan kini menjadi catatan.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +441,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get reminderField => 'Pengingat';
 
   @override
+  String get reminderAdd => 'Tambah jam';
+
+  @override
   String get reminderNone => 'Tanpa pengingat';
 
   @override
@@ -488,6 +504,42 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Hapus tag $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Belum ada tag';
+
+  @override
+  String get tagsEmptyMessage => 'Tag yang kamu beri pada tugas dan catatan terkumpul di sini.';
+
+  @override
+  String get tagsPageDetail => 'Ganti nama, gabungkan, atau hapus';
+
+  @override
+  String get tagsEdit => 'Edit tag';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Gabungkan dengan #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Semua yang bertanda #$tag akan mendapat #$name sebagai gantinya.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Hapus #$name di mana-mana?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Tugas dan catatannya sendiri tetap ada.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tugas');
+    return '$_temp0';
   }
 
   @override
@@ -669,12 +721,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Tulis hari seperti “besok”, jam seperti $time, #kata untuk tag, atau !, !! dan !!! untuk prioritas';
+    return 'Tulis hari seperti “besok”, pengulangan seperti “setiap senin”, jam seperti $time, #kata untuk tag, atau !, !! dan !!! untuk prioritas';
   }
 
   @override
   String get tasksQuickDays =>
       'setiap, tiap | lalu, depan, kemarin | hari ini | besok | lusa | senin, hari senin | selasa, hari selasa | rabu, hari rabu | kamis, hari kamis | jumat, hari jumat | sabtu, hari sabtu | hari minggu';
+
+  @override
+  String get tasksQuickRepeats =>
+      'setiap hari, tiap hari, harian | setiap minggu, tiap minggu, mingguan | setiap bulan, tiap bulan, bulanan | setiap tahun, tiap tahun, tahunan | setiap hari kerja, tiap hari kerja | setiap senin, tiap senin, setiap hari senin | setiap selasa, tiap selasa, setiap hari selasa | setiap rabu, tiap rabu, setiap hari rabu | setiap kamis, tiap kamis, setiap hari kamis | setiap jumat, tiap jumat, setiap hari jumat | setiap sabtu, tiap sabtu, setiap hari sabtu | setiap hari minggu, tiap hari minggu | setiap # hari, tiap # hari | setiap # minggu, tiap # minggu | setiap # bulan, tiap # bulan';
 
   @override
   String tasksQuickAdded(String day) {
@@ -921,6 +977,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Tidak ada tugas yang lewat tanggal.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Setiap tugas punya tanggal';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'Ide dan tugas untuk suatu hari nanti menunggu di sini tanpa tanggal.';
+
+  @override
   String get tasksEmptyAllTitle => 'Mulai dengan satu tugas';
 
   @override
@@ -958,6 +1021,42 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Atur ulang filter';
+
+  @override
+  String filterRemove(String name) {
+    return 'Hapus filter: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Filter tersimpan';
+
+  @override
+  String get tasksFilterName => 'Simpan filter ini sebagai…';
+
+  @override
+  String get tasksChange => 'Ubah';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tugas diubah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Perkiraan waktu';
+
+  @override
+  String get tasksNoPlanned => 'Tanpa perkiraan';
+
+  @override
+  String get tasksSwipePostpone => 'Tunda';
+
+  @override
+  String get tasksSwipeMove => 'Pilih hari lain';
 
   @override
   String get tasksSort => 'Urutkan menurut';
@@ -1538,6 +1637,60 @@ class AppLocalizationsId extends AppLocalizations {
   String get notesItemRemove => 'Hapus item';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count butir yang selesai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count butir dihapus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Pindahkan yang selesai ke bawah';
+
+  @override
+  String get notesToChecklist => 'Ubah menjadi daftar centang';
+
+  @override
+  String get notesToText => 'Ubah menjadi teks';
+
+  @override
+  String get notesNowChecklist => 'Catatan ini kini daftar centang';
+
+  @override
+  String get notesNowText => 'Daftar centang ini kini teks';
+
+  @override
+  String get notesMakeTask => 'Jadikan tugas';
+
+  @override
+  String get notesMakeTasks => 'Jadikan butir sebagai tugas';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tugas ditambahkan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Tidak ada butir yang belum selesai';
+
+  @override
   String get notesUntitled => 'Tanpa judul';
 
   @override
@@ -1625,8 +1778,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get notesPhotoRemoved => 'Foto dihapus';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'Satu catatan memuat hingga $count foto';
+  String photosFull(String count) {
+    return 'Tidak muat lebih dari $count foto di sini';
   }
 
   @override
@@ -1808,6 +1961,46 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Pisahkan sebagian';
+
+  @override
+  String get entryPartAddDetail => 'Misalnya sabun di antara belanja makanan';
+
+  @override
+  String get entryPartsTooMuch => 'Jumlah bagian melebihi totalnya';
+
+  @override
+  String get entryReceipt => 'Struk';
+
+  @override
+  String get rulesTitle => 'Aturan kategori';
+
+  @override
+  String get rulesIntro =>
+      'Pembayaran dari bankmu dengan kata-kata ini mendapat kategorinya secara otomatis.';
+
+  @override
+  String get rulesNew => 'Aturan baru';
+
+  @override
+  String get rulesWords => 'Kata dalam pembayaran';
+
+  @override
+  String get rulesWordsHint => 'Misalnya nama toko';
+
+  @override
+  String get rangeAny => 'Kapan saja';
+
+  @override
+  String get rangeOwn => 'Pilih hari';
+
+  @override
+  String get rangeFirst => 'Hari pertama';
+
+  @override
+  String get rangeLast => 'Hari terakhir';
+
+  @override
   String get accountsTitle => 'Rekening';
 
   @override
@@ -1909,10 +2102,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get statementImport => 'Impor rekening koran';
 
   @override
-  String get statementImportDetail => 'Menambahkan pembayaran dari file CSV bankmu';
+  String get statementImportDetail =>
+      'Menambahkan pembayaran dari file bankmu: CSV, OFX, QIF, CAMT, atau MT940';
 
   @override
-  String get statementEmpty => 'Pembayaran tidak ditemukan. Pilih file CSV dari bankmu.';
+  String get statementEmpty =>
+      'Tidak ada pembayaran yang ditemukan. Pilih file CSV, OFX, QIF, CAMT, atau MT940 dari bankmu.';
 
   @override
   String get statementNothing => 'Tidak ada pembayaran dengan kolom ini';
@@ -2007,6 +2202,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get subsPaused => 'Dijeda';
+
+  @override
+  String get subsOver => 'Berakhir';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number dari $total';
+  }
 
   @override
   String get subsEmptyTitle => 'Belum ada yang diperpanjang';
@@ -2315,6 +2518,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Sejak $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Ritme';
 
   @override
@@ -2334,6 +2542,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Target harian';
+
+  @override
+  String get focusOpenEnded => 'Stopwatch';
+
+  @override
+  String get focusOpenEndedDetail => 'Menghitung maju sampai kamu selesai';
+
+  @override
+  String get focusPresets => 'Ritme milikmu';
+
+  @override
+  String get focusPresetName => 'Simpan ritme ini sebagai…';
 
   @override
   String get focusAutoStart => 'Lanjut sendiri';
@@ -2407,6 +2627,18 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Tambah sesi';
+
+  @override
+  String get focusSessionEdit => 'Edit sesi';
+
+  @override
+  String get focusSessionLength => 'Waktu fokus';
+
+  @override
+  String get focusSessionAhead => 'Sesi ini akan berakhir di masa depan';
 
   @override
   String get focusAverage => 'Rata-rata per hari aktif';
@@ -2495,6 +2727,36 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Tiga pertanyaan';
+
+  @override
+  String get journalOwnQuestions => 'Pertanyaanmu sendiri';
+
+  @override
+  String get journalOwnIntro => 'Jurnal menanyakannya setiap hari.';
+
+  @override
+  String get journalQuestionNew => 'Pertanyaan baru';
+
+  @override
+  String get journalQuestionEdit => 'Edit pertanyaan';
+
+  @override
+  String get journalQuestionHint => 'Misalnya: Apa yang membuatku tertawa?';
+
+  @override
+  String get journalQuestionDrop => 'Berhenti menanyakan';
+
+  @override
+  String get journalQuestionsAside => 'Tidak ditanyakan lagi';
+
+  @override
+  String get journalQuestionAgain => 'Tanyakan lagi';
+
+  @override
+  String get journalVaeloQuestions => 'Pertanyaan dari Vaelo';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Tiga setiap hari, selalu berbeda';
 
   @override
   String get journalAnswerHint => 'Jawabanmu';
@@ -3094,6 +3356,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get timelineNoteWritten => 'Menulis catatan';
 
   @override
+  String get timelineEvent => 'Acara';
+
+  @override
+  String get timelineReview => 'Menengok kembali satu minggu';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Menerima $amount';
   }
@@ -3418,6 +3686,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get shareTitle => 'Mau dijadikan apa?';
 
   @override
+  String get shareUnknown => 'Vaelo tidak bisa membuka file ini.';
+
+  @override
   String get spark1 => 'Satu hal yang selesai mengalahkan lima yang baru dimulai.';
 
   @override
@@ -3556,14 +3827,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count momen',
-      zero: 'Belum ada',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Sejak $date';
   }
 
   @override
@@ -3666,6 +3931,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Busur di Hari ini berjalan dari waktu pertama ke waktu kedua.';
 
   @override
+  String get settingsSwipeRight => 'Geser tugas ke kanan';
+
+  @override
+  String get settingsSwipeLeft => 'Geser tugas ke kiri';
+
+  @override
   String get settingsDayStart => 'Hariku dimulai pukul';
 
   @override
@@ -3684,6 +3955,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsLockAfter => 'Kunci setelah';
 
   @override
+  String get settingsHideButtons => 'Pengingat tanpa tombol';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Tanpa membuka aplikasi, tak seorang pun bisa mencentang atau menunda apa pun.';
+
+  @override
   String get settingsLockAtOnce => 'Langsung';
 
   @override
@@ -3694,11 +3972,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Menampilkan kartu kosong di sana. Di Android 12 dan yang lebih lama, tangkapan layar juga diblokir.';
 
   @override
-  String get settingsHideTitles => 'Sembunyikan judul di pengingat';
+  String get settingsHideTitles => 'Sembunyikan judul di pengingat dan widget';
 
   @override
-  String get settingsHideTitlesDetail =>
-      'Notifikasi hanya memberi tahu ada yang harus dikerjakan, bukan apa.';
+  String get settingsHideTitlesDetail => 'Hanya memberi tahu bahwa ada sesuatu, bukan apa.';
 
   @override
   String get settingsPromise => 'Cara datamu dilindungi';
@@ -3802,11 +4079,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get dataRestoreDetail => 'Menggantikan yang ada di perangkat ini';
 
   @override
+  String get dataRestoreParts => 'Apa yang ingin dikembalikan?';
+
+  @override
   String get dataRestoreTitle => 'Pulihkan cadangan ini?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Cadangan dari $date dengan $rows. Semua yang ada di Vaelo saat ini akan diganti.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Isi cadangan tanggal $date untuk bagian ini akan mengganti yang ada sekarang: $parts. Yang lain tetap seperti semula.';
   }
 
   @override
@@ -3870,33 +4155,34 @@ class AppLocalizationsId extends AppLocalizations {
   String get calendarFileExport => 'Ekspor kalender';
 
   @override
-  String get calendarFileExportDetail => 'File untuk aplikasi kalender lain (.ics)';
+  String get calendarFileExportDetail =>
+      'Acara dan tugas yang belum selesai untuk aplikasi kalender lain (.ics)';
 
   @override
   String get calendarFileImport => 'Impor kalender';
 
   @override
-  String get calendarFileImportDetail => 'Menambahkan acara dari file .ics';
+  String get calendarFileImportDetail => 'Menambahkan acara dan tugas dari file .ics';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Tambahkan $count acara?',
+      other: 'Tambahkan $count entri?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Yang sudah ada di kalendermu tetap seperti adanya.';
+  String get calendarFileMessage => 'Yang sudah ada di Vaelo tetap seperti semula.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acara sudah ada di kalendermu dan dilewati.',
+      other: '$count entri sudah ada dan dilewati.',
     );
     return '$_temp0';
   }
@@ -3907,7 +4193,7 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count acara berulang dengan cara yang tidak dikenal Vaelo. Hanya tanggal pertamanya yang ditambahkan.',
+          '$count entri berulang dengan cara yang tidak dikenal Vaelo. Hanya tanggal pertamanya yang ditambahkan.',
     );
     return '$_temp0';
   }
@@ -3917,13 +4203,13 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count acara ditambahkan',
+      other: '$count entri ditambahkan',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'Tidak ada acara baru di file ini.';
+  String get calendarFileNone => 'Tidak ada yang baru di file ini.';
 
   @override
   String get calendarFileError => 'File ini bukan kalender.';
@@ -3971,6 +4257,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Kata sandi itu tidak membuka cadangan ini.';
+
+  @override
+  String get dataErrorTooLarge => 'File ini terlalu besar untuk Vaelo.';
 
   @override
   String get passwordField => 'Kata sandi';
@@ -4116,6 +4405,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchNothingMessage => 'Coba kata lain atau yang lebih pendek.';
 
   @override
+  String get searchRecent => 'Pencarian terakhir';
+
+  @override
+  String get searchForget => 'Bersihkan';
+
+  @override
   String get widgetAllDone => 'Semua selesai untuk hari ini';
 
   @override
@@ -4215,6 +4510,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get csvTarget => 'Target';
 
   @override
+  String get csvProgress => 'Kemajuan dalam persen';
+
+  @override
+  String get csvRating => 'Penilaian';
+
+  @override
+  String get csvText => 'Teks';
+
+  @override
   String get csvType => 'Jenis';
 
   @override
@@ -4264,6 +4568,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Lisensi sumber terbuka';
+
+  @override
+  String get errorsTitle => 'Daftar kesalahan';
+
+  @override
+  String get errorsNote =>
+      'Daftar ini tetap di ponselmu. Isinya hanya tempat di aplikasi saat sesuatu gagal, dan tidak memuat apa pun yang kamu tulis. Jika melaporkan masalah, kamu bisa menyimpan dan mengirimkannya.';
+
+  @override
+  String get errorsEmptyTitle => 'Tidak ada kesalahan';
+
+  @override
+  String get errorsEmptyMessage => 'Jika ada yang gagal, akan dicatat di sini.';
+
+  @override
+  String get errorsClear => 'Bersihkan daftar';
 
   @override
   String aboutLicensesCount(int count) {

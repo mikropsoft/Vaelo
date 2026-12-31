@@ -408,6 +408,16 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<Day?>($GoalsTable.$convertercompletedDayn);
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
@@ -433,6 +443,7 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
     unit,
     completedAt,
     completedDay,
+    sortOrder,
     createdAt,
   ];
   @override
@@ -487,6 +498,12 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
       context.handle(
         _completedAtMeta,
         completedAt.isAcceptableOrUnknown(data['completed_at']!, _completedAtMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -568,6 +585,10 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
           data['${effectivePrefix}completed_day'],
         ),
       ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -613,6 +634,7 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
   final Value<String> unit;
   final Value<DateTime?> completedAt;
   final Value<Day?> completedDay;
+  final Value<int> sortOrder;
   final Value<DateTime> createdAt;
   const GoalsCompanion({
     this.id = const Value.absent(),
@@ -629,6 +651,7 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     this.unit = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.completedDay = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   GoalsCompanion.insert({
@@ -646,6 +669,7 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     required String unit,
     this.completedAt = const Value.absent(),
     this.completedDay = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     required DateTime createdAt,
   }) : title = Value(title),
        description = Value(description),
@@ -670,6 +694,7 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     Expression<String>? unit,
     Expression<DateTime>? completedAt,
     Expression<String>? completedDay,
+    Expression<int>? sortOrder,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -687,6 +712,7 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
       if (unit != null) 'unit': unit,
       if (completedAt != null) 'completed_at': completedAt,
       if (completedDay != null) 'completed_day': completedDay,
+      if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -706,6 +732,7 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     Value<String>? unit,
     Value<DateTime?>? completedAt,
     Value<Day?>? completedDay,
+    Value<int>? sortOrder,
     Value<DateTime>? createdAt,
   }) {
     return GoalsCompanion(
@@ -723,6 +750,7 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
       unit: unit ?? this.unit,
       completedAt: completedAt ?? this.completedAt,
       completedDay: completedDay ?? this.completedDay,
+      sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -774,6 +802,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
         $GoalsTable.$convertercompletedDayn.toSql(completedDay.value),
       );
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -797,6 +828,7 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
           ..write('unit: $unit, ')
           ..write('completedAt: $completedAt, ')
           ..write('completedDay: $completedDay, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1414,6 +1446,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   ).withConverter<Day?>($TasksTable.$converterseriesDayn);
+  static const VerificationMeta _plannedMinutesMeta = const VerificationMeta('plannedMinutes');
+  @override
+  late final GeneratedColumn<int> plannedMinutes = GeneratedColumn<int>(
+    'planned_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _completedAtMeta = const VerificationMeta('completedAt');
   @override
   late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
@@ -1487,6 +1528,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     untilDay,
     timesLeft,
     seriesDay,
+    plannedMinutes,
     completedAt,
     completedDay,
     spawnedFromId,
@@ -1544,6 +1586,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       context.handle(
         _timesLeftMeta,
         timesLeft.isAcceptableOrUnknown(data['times_left']!, _timesLeftMeta),
+      );
+    }
+    if (data.containsKey('planned_minutes')) {
+      context.handle(
+        _plannedMinutesMeta,
+        plannedMinutes.isAcceptableOrUnknown(data['planned_minutes']!, _plannedMinutesMeta),
       );
     }
     if (data.containsKey('completed_at')) {
@@ -1656,6 +1704,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           data['${effectivePrefix}series_day'],
         ),
       ),
+      plannedMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planned_minutes'],
+      ),
       completedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}completed_at'],
@@ -1729,6 +1781,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<Day?> untilDay;
   final Value<int?> timesLeft;
   final Value<Day?> seriesDay;
+  final Value<int?> plannedMinutes;
   final Value<DateTime?> completedAt;
   final Value<Day?> completedDay;
   final Value<int?> spawnedFromId;
@@ -1750,6 +1803,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.untilDay = const Value.absent(),
     this.timesLeft = const Value.absent(),
     this.seriesDay = const Value.absent(),
+    this.plannedMinutes = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.completedDay = const Value.absent(),
     this.spawnedFromId = const Value.absent(),
@@ -1772,6 +1826,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.untilDay = const Value.absent(),
     this.timesLeft = const Value.absent(),
     this.seriesDay = const Value.absent(),
+    this.plannedMinutes = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.completedDay = const Value.absent(),
     this.spawnedFromId = const Value.absent(),
@@ -1799,6 +1854,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<String>? untilDay,
     Expression<int>? timesLeft,
     Expression<String>? seriesDay,
+    Expression<int>? plannedMinutes,
     Expression<DateTime>? completedAt,
     Expression<String>? completedDay,
     Expression<int>? spawnedFromId,
@@ -1821,6 +1877,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (untilDay != null) 'until_day': untilDay,
       if (timesLeft != null) 'times_left': timesLeft,
       if (seriesDay != null) 'series_day': seriesDay,
+      if (plannedMinutes != null) 'planned_minutes': plannedMinutes,
       if (completedAt != null) 'completed_at': completedAt,
       if (completedDay != null) 'completed_day': completedDay,
       if (spawnedFromId != null) 'spawned_from_id': spawnedFromId,
@@ -1845,6 +1902,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<Day?>? untilDay,
     Value<int?>? timesLeft,
     Value<Day?>? seriesDay,
+    Value<int?>? plannedMinutes,
     Value<DateTime?>? completedAt,
     Value<Day?>? completedDay,
     Value<int?>? spawnedFromId,
@@ -1867,6 +1925,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       untilDay: untilDay ?? this.untilDay,
       timesLeft: timesLeft ?? this.timesLeft,
       seriesDay: seriesDay ?? this.seriesDay,
+      plannedMinutes: plannedMinutes ?? this.plannedMinutes,
       completedAt: completedAt ?? this.completedAt,
       completedDay: completedDay ?? this.completedDay,
       spawnedFromId: spawnedFromId ?? this.spawnedFromId,
@@ -1929,6 +1988,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
         $TasksTable.$converterseriesDayn.toSql(seriesDay.value),
       );
     }
+    if (plannedMinutes.present) {
+      map['planned_minutes'] = Variable<int>(plannedMinutes.value);
+    }
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
@@ -1969,6 +2031,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('untilDay: $untilDay, ')
           ..write('timesLeft: $timesLeft, ')
           ..write('seriesDay: $seriesDay, ')
+          ..write('plannedMinutes: $plannedMinutes, ')
           ..write('completedAt: $completedAt, ')
           ..write('completedDay: $completedDay, ')
           ..write('spawnedFromId: $spawnedFromId, ')
@@ -2843,6 +2906,16 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<int>, String> extraReminders =
+      GeneratedColumn<String>(
+        'extra_reminders',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      ).withConverter<List<int>>($HabitsTable.$converterextraReminders);
   static const VerificationMeta _archivedAtMeta = const VerificationMeta('archivedAt');
   @override
   late final GeneratedColumn<DateTime> archivedAt = GeneratedColumn<DateTime>(
@@ -2885,6 +2958,7 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     goalId,
     startDay,
     reminderMinutes,
+    extraReminders,
     archivedAt,
     sortOrder,
     createdAt,
@@ -3037,6 +3111,12 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
         DriftSqlType.int,
         data['${effectivePrefix}reminder_minutes'],
       ),
+      extraReminders: $HabitsTable.$converterextraReminders.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}extra_reminders'],
+        )!,
+      ),
       archivedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
@@ -3063,6 +3143,7 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
   static TypeConverter<HabitSchedule, String> $converterschedule =
       const HabitScheduleConverter();
   static TypeConverter<Day, String> $converterstartDay = dayConverter;
+  static TypeConverter<List<int>, String> $converterextraReminders = const OffsetsConverter();
 }
 
 class HabitsCompanion extends UpdateCompanion<Habit> {
@@ -3079,6 +3160,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
   final Value<int?> goalId;
   final Value<Day> startDay;
   final Value<int?> reminderMinutes;
+  final Value<List<int>> extraReminders;
   final Value<DateTime?> archivedAt;
   final Value<int> sortOrder;
   final Value<DateTime> createdAt;
@@ -3096,6 +3178,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.goalId = const Value.absent(),
     this.startDay = const Value.absent(),
     this.reminderMinutes = const Value.absent(),
+    this.extraReminders = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -3114,6 +3197,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.goalId = const Value.absent(),
     required Day startDay,
     this.reminderMinutes = const Value.absent(),
+    this.extraReminders = const Value.absent(),
     this.archivedAt = const Value.absent(),
     required int sortOrder,
     required DateTime createdAt,
@@ -3140,6 +3224,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Expression<int>? goalId,
     Expression<String>? startDay,
     Expression<int>? reminderMinutes,
+    Expression<String>? extraReminders,
     Expression<DateTime>? archivedAt,
     Expression<int>? sortOrder,
     Expression<DateTime>? createdAt,
@@ -3158,6 +3243,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       if (goalId != null) 'goal_id': goalId,
       if (startDay != null) 'start_day': startDay,
       if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
+      if (extraReminders != null) 'extra_reminders': extraReminders,
       if (archivedAt != null) 'archived_at': archivedAt,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
@@ -3178,6 +3264,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Value<int?>? goalId,
     Value<Day>? startDay,
     Value<int?>? reminderMinutes,
+    Value<List<int>>? extraReminders,
     Value<DateTime?>? archivedAt,
     Value<int>? sortOrder,
     Value<DateTime>? createdAt,
@@ -3196,6 +3283,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       goalId: goalId ?? this.goalId,
       startDay: startDay ?? this.startDay,
       reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+      extraReminders: extraReminders ?? this.extraReminders,
       archivedAt: archivedAt ?? this.archivedAt,
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
@@ -3246,6 +3334,11 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     if (reminderMinutes.present) {
       map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
     }
+    if (extraReminders.present) {
+      map['extra_reminders'] = Variable<String>(
+        $HabitsTable.$converterextraReminders.toSql(extraReminders.value),
+      );
+    }
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
     }
@@ -3274,6 +3367,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
           ..write('goalId: $goalId, ')
           ..write('startDay: $startDay, ')
           ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('extraReminders: $extraReminders, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt')
@@ -5679,6 +5773,16 @@ class $SubscriptionsTable extends Subscriptions
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<BillingCycle>($SubscriptionsTable.$convertercycle);
+  static const VerificationMeta _intervalMeta = const VerificationMeta('interval');
+  @override
+  late final GeneratedColumn<int> interval = GeneratedColumn<int>(
+    'interval',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
   @override
   late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
@@ -5715,6 +5819,14 @@ class $SubscriptionsTable extends Subscriptions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   ).withConverter<Day>($SubscriptionsTable.$converternextDue);
+  @override
+  late final GeneratedColumnWithTypeConverter<Day?, String> untilDay = GeneratedColumn<String>(
+    'until_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Day?>($SubscriptionsTable.$converteruntilDayn);
   static const VerificationMeta _reminderDaysMeta = const VerificationMeta('reminderDays');
   @override
   late final GeneratedColumn<int> reminderDays = GeneratedColumn<int>(
@@ -5771,10 +5883,12 @@ class $SubscriptionsTable extends Subscriptions
     amount,
     kind,
     cycle,
+    interval,
     categoryId,
     hue,
     startDay,
     nextDue,
+    untilDay,
     reminderDays,
     paused,
     accountId,
@@ -5805,6 +5919,12 @@ class $SubscriptionsTable extends Subscriptions
       context.handle(_amountMeta, amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
     } else if (isInserting) {
       context.missing(_amountMeta);
+    }
+    if (data.containsKey('interval')) {
+      context.handle(
+        _intervalMeta,
+        interval.isAcceptableOrUnknown(data['interval']!, _intervalMeta),
+      );
     }
     if (data.containsKey('category_id')) {
       context.handle(
@@ -5869,6 +5989,10 @@ class $SubscriptionsTable extends Subscriptions
           data['${effectivePrefix}cycle'],
         )!,
       ),
+      interval: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval'],
+      )!,
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}category_id'],
@@ -5887,6 +6011,12 @@ class $SubscriptionsTable extends Subscriptions
           DriftSqlType.string,
           data['${effectivePrefix}next_due'],
         )!,
+      ),
+      untilDay: $SubscriptionsTable.$converteruntilDayn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}until_day'],
+        ),
       ),
       reminderDays: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -5925,6 +6055,10 @@ class $SubscriptionsTable extends Subscriptions
   );
   static TypeConverter<Day, String> $converterstartDay = dayConverter;
   static TypeConverter<Day, String> $converternextDue = dayConverter;
+  static TypeConverter<Day, String> $converteruntilDay = dayConverter;
+  static TypeConverter<Day?, String?> $converteruntilDayn = NullAwareTypeConverter.wrap(
+    $converteruntilDay,
+  );
 }
 
 class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
@@ -5933,10 +6067,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<int> amount;
   final Value<EntryKind> kind;
   final Value<BillingCycle> cycle;
+  final Value<int> interval;
   final Value<int?> categoryId;
   final Value<Hue> hue;
   final Value<Day> startDay;
   final Value<Day> nextDue;
+  final Value<Day?> untilDay;
   final Value<int?> reminderDays;
   final Value<bool> paused;
   final Value<int?> accountId;
@@ -5948,10 +6084,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.amount = const Value.absent(),
     this.kind = const Value.absent(),
     this.cycle = const Value.absent(),
+    this.interval = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.hue = const Value.absent(),
     this.startDay = const Value.absent(),
     this.nextDue = const Value.absent(),
+    this.untilDay = const Value.absent(),
     this.reminderDays = const Value.absent(),
     this.paused = const Value.absent(),
     this.accountId = const Value.absent(),
@@ -5964,10 +6102,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     required int amount,
     this.kind = const Value.absent(),
     required BillingCycle cycle,
+    this.interval = const Value.absent(),
     this.categoryId = const Value.absent(),
     required Hue hue,
     required Day startDay,
     required Day nextDue,
+    this.untilDay = const Value.absent(),
     this.reminderDays = const Value.absent(),
     required bool paused,
     this.accountId = const Value.absent(),
@@ -5988,10 +6128,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Expression<int>? amount,
     Expression<String>? kind,
     Expression<String>? cycle,
+    Expression<int>? interval,
     Expression<int>? categoryId,
     Expression<String>? hue,
     Expression<String>? startDay,
     Expression<String>? nextDue,
+    Expression<String>? untilDay,
     Expression<int>? reminderDays,
     Expression<bool>? paused,
     Expression<int>? accountId,
@@ -6004,10 +6146,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       if (amount != null) 'amount': amount,
       if (kind != null) 'kind': kind,
       if (cycle != null) 'cycle': cycle,
+      if (interval != null) 'interval': interval,
       if (categoryId != null) 'category_id': categoryId,
       if (hue != null) 'hue': hue,
       if (startDay != null) 'start_day': startDay,
       if (nextDue != null) 'next_due': nextDue,
+      if (untilDay != null) 'until_day': untilDay,
       if (reminderDays != null) 'reminder_days': reminderDays,
       if (paused != null) 'paused': paused,
       if (accountId != null) 'account_id': accountId,
@@ -6022,10 +6166,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<int>? amount,
     Value<EntryKind>? kind,
     Value<BillingCycle>? cycle,
+    Value<int>? interval,
     Value<int?>? categoryId,
     Value<Hue>? hue,
     Value<Day>? startDay,
     Value<Day>? nextDue,
+    Value<Day?>? untilDay,
     Value<int?>? reminderDays,
     Value<bool>? paused,
     Value<int?>? accountId,
@@ -6038,10 +6184,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       amount: amount ?? this.amount,
       kind: kind ?? this.kind,
       cycle: cycle ?? this.cycle,
+      interval: interval ?? this.interval,
       categoryId: categoryId ?? this.categoryId,
       hue: hue ?? this.hue,
       startDay: startDay ?? this.startDay,
       nextDue: nextDue ?? this.nextDue,
+      untilDay: untilDay ?? this.untilDay,
       reminderDays: reminderDays ?? this.reminderDays,
       paused: paused ?? this.paused,
       accountId: accountId ?? this.accountId,
@@ -6068,6 +6216,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     if (cycle.present) {
       map['cycle'] = Variable<String>($SubscriptionsTable.$convertercycle.toSql(cycle.value));
     }
+    if (interval.present) {
+      map['interval'] = Variable<int>(interval.value);
+    }
     if (categoryId.present) {
       map['category_id'] = Variable<int>(categoryId.value);
     }
@@ -6082,6 +6233,11 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     if (nextDue.present) {
       map['next_due'] = Variable<String>(
         $SubscriptionsTable.$converternextDue.toSql(nextDue.value),
+      );
+    }
+    if (untilDay.present) {
+      map['until_day'] = Variable<String>(
+        $SubscriptionsTable.$converteruntilDayn.toSql(untilDay.value),
       );
     }
     if (reminderDays.present) {
@@ -6110,10 +6266,12 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
           ..write('amount: $amount, ')
           ..write('kind: $kind, ')
           ..write('cycle: $cycle, ')
+          ..write('interval: $interval, ')
           ..write('categoryId: $categoryId, ')
           ..write('hue: $hue, ')
           ..write('startDay: $startDay, ')
           ..write('nextDue: $nextDue, ')
+          ..write('untilDay: $untilDay, ')
           ..write('reminderDays: $reminderDays, ')
           ..write('paused: $paused, ')
           ..write('accountId: $accountId, ')
@@ -6545,6 +6703,680 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntry> {
   }
 }
 
+class $EntryPartsTable extends EntryParts with TableInfo<$EntryPartsTable, EntryPart> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EntryPartsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _entryIdMeta = const VerificationMeta('entryId');
+  @override
+  late final GeneratedColumn<int> entryId = GeneratedColumn<int>(
+    'entry_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES ledger_entries (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categories (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, entryId, categoryId, amount];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'entry_parts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EntryPart> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('entry_id')) {
+      context.handle(
+        _entryIdMeta,
+        entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entryIdMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(_amountMeta, amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EntryPart map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EntryPart(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      entryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entry_id'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+    );
+  }
+
+  @override
+  $EntryPartsTable createAlias(String alias) {
+    return $EntryPartsTable(attachedDatabase, alias);
+  }
+}
+
+class EntryPartsCompanion extends UpdateCompanion<EntryPart> {
+  final Value<int> id;
+  final Value<int> entryId;
+  final Value<int?> categoryId;
+  final Value<int> amount;
+  const EntryPartsCompanion({
+    this.id = const Value.absent(),
+    this.entryId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.amount = const Value.absent(),
+  });
+  EntryPartsCompanion.insert({
+    this.id = const Value.absent(),
+    required int entryId,
+    this.categoryId = const Value.absent(),
+    required int amount,
+  }) : entryId = Value(entryId),
+       amount = Value(amount);
+  static Insertable<EntryPart> custom({
+    Expression<int>? id,
+    Expression<int>? entryId,
+    Expression<int>? categoryId,
+    Expression<int>? amount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (entryId != null) 'entry_id': entryId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (amount != null) 'amount': amount,
+    });
+  }
+
+  EntryPartsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? entryId,
+    Value<int?>? categoryId,
+    Value<int>? amount,
+  }) {
+    return EntryPartsCompanion(
+      id: id ?? this.id,
+      entryId: entryId ?? this.entryId,
+      categoryId: categoryId ?? this.categoryId,
+      amount: amount ?? this.amount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (entryId.present) {
+      map['entry_id'] = Variable<int>(entryId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntryPartsCompanion(')
+          ..write('id: $id, ')
+          ..write('entryId: $entryId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('amount: $amount')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EntryPhotosTable extends EntryPhotos with TableInfo<$EntryPhotosTable, EntryPhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EntryPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _entryIdMeta = const VerificationMeta('entryId');
+  @override
+  late final GeneratedColumn<int> entryId = GeneratedColumn<int>(
+    'entry_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES ledger_entries (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta('content');
+  @override
+  late final GeneratedColumn<Uint8List> content = GeneratedColumn<Uint8List>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<int> width = GeneratedColumn<int>(
+    'width',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _heightMeta = const VerificationMeta('height');
+  @override
+  late final GeneratedColumn<int> height = GeneratedColumn<int>(
+    'height',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    entryId,
+    content,
+    width,
+    height,
+    sortOrder,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'entry_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EntryPhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('entry_id')) {
+      context.handle(
+        _entryIdMeta,
+        entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entryIdMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('width')) {
+      context.handle(_widthMeta, width.isAcceptableOrUnknown(data['width']!, _widthMeta));
+    } else if (isInserting) {
+      context.missing(_widthMeta);
+    }
+    if (data.containsKey('height')) {
+      context.handle(_heightMeta, height.isAcceptableOrUnknown(data['height']!, _heightMeta));
+    } else if (isInserting) {
+      context.missing(_heightMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EntryPhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EntryPhoto(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      entryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entry_id'],
+      )!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      )!,
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $EntryPhotosTable createAlias(String alias) {
+    return $EntryPhotosTable(attachedDatabase, alias);
+  }
+}
+
+class EntryPhotosCompanion extends UpdateCompanion<EntryPhoto> {
+  final Value<int> id;
+  final Value<int> entryId;
+  final Value<Uint8List> content;
+  final Value<int> width;
+  final Value<int> height;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  const EntryPhotosCompanion({
+    this.id = const Value.absent(),
+    this.entryId = const Value.absent(),
+    this.content = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  EntryPhotosCompanion.insert({
+    this.id = const Value.absent(),
+    required int entryId,
+    required Uint8List content,
+    required int width,
+    required int height,
+    required int sortOrder,
+    required DateTime createdAt,
+  }) : entryId = Value(entryId),
+       content = Value(content),
+       width = Value(width),
+       height = Value(height),
+       sortOrder = Value(sortOrder),
+       createdAt = Value(createdAt);
+  static Insertable<EntryPhoto> custom({
+    Expression<int>? id,
+    Expression<int>? entryId,
+    Expression<Uint8List>? content,
+    Expression<int>? width,
+    Expression<int>? height,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (entryId != null) 'entry_id': entryId,
+      if (content != null) 'content': content,
+      if (width != null) 'width': width,
+      if (height != null) 'height': height,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  EntryPhotosCompanion copyWith({
+    Value<int>? id,
+    Value<int>? entryId,
+    Value<Uint8List>? content,
+    Value<int>? width,
+    Value<int>? height,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+  }) {
+    return EntryPhotosCompanion(
+      id: id ?? this.id,
+      entryId: entryId ?? this.entryId,
+      content: content ?? this.content,
+      width: width ?? this.width,
+      height: height ?? this.height,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (entryId.present) {
+      map['entry_id'] = Variable<int>(entryId.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<Uint8List>(content.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntryPhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('entryId: $entryId, ')
+          ..write('content: $content, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CategoryRulesTable extends CategoryRules
+    with TableInfo<$CategoryRulesTable, CategoryRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoryRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _wordsMeta = const VerificationMeta('words');
+  @override
+  late final GeneratedColumn<String> words = GeneratedColumn<String>(
+    'words',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL UNIQUE COLLATE NOCASE',
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categories (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, words, categoryId, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'category_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CategoryRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('words')) {
+      context.handle(_wordsMeta, words.isAcceptableOrUnknown(data['words']!, _wordsMeta));
+    } else if (isInserting) {
+      context.missing(_wordsMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CategoryRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CategoryRule(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      words: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}words'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CategoryRulesTable createAlias(String alias) {
+    return $CategoryRulesTable(attachedDatabase, alias);
+  }
+}
+
+class CategoryRulesCompanion extends UpdateCompanion<CategoryRule> {
+  final Value<int> id;
+  final Value<String> words;
+  final Value<int> categoryId;
+  final Value<DateTime> createdAt;
+  const CategoryRulesCompanion({
+    this.id = const Value.absent(),
+    this.words = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  CategoryRulesCompanion.insert({
+    this.id = const Value.absent(),
+    required String words,
+    required int categoryId,
+    required DateTime createdAt,
+  }) : words = Value(words),
+       categoryId = Value(categoryId),
+       createdAt = Value(createdAt);
+  static Insertable<CategoryRule> custom({
+    Expression<int>? id,
+    Expression<String>? words,
+    Expression<int>? categoryId,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (words != null) 'words': words,
+      if (categoryId != null) 'category_id': categoryId,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  CategoryRulesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? words,
+    Value<int>? categoryId,
+    Value<DateTime>? createdAt,
+  }) {
+    return CategoryRulesCompanion(
+      id: id ?? this.id,
+      words: words ?? this.words,
+      categoryId: categoryId ?? this.categoryId,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (words.present) {
+      map['words'] = Variable<String>(words.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoryRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('words: $words, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -6860,6 +7692,16 @@ class $CalendarEventsTable extends CalendarEvents
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<List<int>, String> extraReminders =
+      GeneratedColumn<String>(
+        'extra_reminders',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      ).withConverter<List<int>>($CalendarEventsTable.$converterextraReminders);
+  @override
   late final GeneratedColumnWithTypeConverter<Recurrence?, String> recurrence =
       GeneratedColumn<String>(
         'recurrence',
@@ -6906,6 +7748,7 @@ class $CalendarEventsTable extends CalendarEvents
     endMinutes,
     hue,
     reminderOffset,
+    extraReminders,
     recurrence,
     untilDay,
     skippedDays,
@@ -7022,6 +7865,12 @@ class $CalendarEventsTable extends CalendarEvents
         DriftSqlType.int,
         data['${effectivePrefix}reminder_offset'],
       ),
+      extraReminders: $CalendarEventsTable.$converterextraReminders.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}extra_reminders'],
+        )!,
+      ),
       recurrence: $CalendarEventsTable.$converterrecurrencen.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -7057,6 +7906,7 @@ class $CalendarEventsTable extends CalendarEvents
   static JsonTypeConverter2<Hue, String, String> $converterhue = const EnumNameConverter<Hue>(
     Hue.values,
   );
+  static TypeConverter<List<int>, String> $converterextraReminders = const OffsetsConverter();
   static TypeConverter<Recurrence, String> $converterrecurrence = const RecurrenceConverter();
   static TypeConverter<Recurrence?, String?> $converterrecurrencen =
       NullAwareTypeConverter.wrap($converterrecurrence);
@@ -7078,6 +7928,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
   final Value<int?> endMinutes;
   final Value<Hue> hue;
   final Value<int?> reminderOffset;
+  final Value<List<int>> extraReminders;
   final Value<Recurrence?> recurrence;
   final Value<Day?> untilDay;
   final Value<Set<Day>> skippedDays;
@@ -7093,6 +7944,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     this.endMinutes = const Value.absent(),
     this.hue = const Value.absent(),
     this.reminderOffset = const Value.absent(),
+    this.extraReminders = const Value.absent(),
     this.recurrence = const Value.absent(),
     this.untilDay = const Value.absent(),
     this.skippedDays = const Value.absent(),
@@ -7109,6 +7961,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     this.endMinutes = const Value.absent(),
     required Hue hue,
     this.reminderOffset = const Value.absent(),
+    this.extraReminders = const Value.absent(),
     this.recurrence = const Value.absent(),
     this.untilDay = const Value.absent(),
     this.skippedDays = const Value.absent(),
@@ -7131,6 +7984,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     Expression<int>? endMinutes,
     Expression<String>? hue,
     Expression<int>? reminderOffset,
+    Expression<String>? extraReminders,
     Expression<String>? recurrence,
     Expression<String>? untilDay,
     Expression<String>? skippedDays,
@@ -7147,6 +8001,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
       if (endMinutes != null) 'end_minutes': endMinutes,
       if (hue != null) 'hue': hue,
       if (reminderOffset != null) 'reminder_offset': reminderOffset,
+      if (extraReminders != null) 'extra_reminders': extraReminders,
       if (recurrence != null) 'recurrence': recurrence,
       if (untilDay != null) 'until_day': untilDay,
       if (skippedDays != null) 'skipped_days': skippedDays,
@@ -7165,6 +8020,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     Value<int?>? endMinutes,
     Value<Hue>? hue,
     Value<int?>? reminderOffset,
+    Value<List<int>>? extraReminders,
     Value<Recurrence?>? recurrence,
     Value<Day?>? untilDay,
     Value<Set<Day>>? skippedDays,
@@ -7181,6 +8037,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
       endMinutes: endMinutes ?? this.endMinutes,
       hue: hue ?? this.hue,
       reminderOffset: reminderOffset ?? this.reminderOffset,
+      extraReminders: extraReminders ?? this.extraReminders,
       recurrence: recurrence ?? this.recurrence,
       untilDay: untilDay ?? this.untilDay,
       skippedDays: skippedDays ?? this.skippedDays,
@@ -7225,6 +8082,11 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
     if (reminderOffset.present) {
       map['reminder_offset'] = Variable<int>(reminderOffset.value);
     }
+    if (extraReminders.present) {
+      map['extra_reminders'] = Variable<String>(
+        $CalendarEventsTable.$converterextraReminders.toSql(extraReminders.value),
+      );
+    }
     if (recurrence.present) {
       map['recurrence'] = Variable<String>(
         $CalendarEventsTable.$converterrecurrencen.toSql(recurrence.value),
@@ -7259,6 +8121,7 @@ class CalendarEventsCompanion extends UpdateCompanion<CalendarEvent> {
           ..write('endMinutes: $endMinutes, ')
           ..write('hue: $hue, ')
           ..write('reminderOffset: $reminderOffset, ')
+          ..write('extraReminders: $extraReminders, ')
           ..write('recurrence: $recurrence, ')
           ..write('untilDay: $untilDay, ')
           ..write('skippedDays: $skippedDays, ')
@@ -8662,6 +9525,428 @@ class JournalAnswersCompanion extends UpdateCompanion<JournalAnswer> {
   }
 }
 
+class $JournalQuestionsTable extends JournalQuestions
+    with TableInfo<$JournalQuestionsTable, JournalQuestion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $JournalQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _questionMeta = const VerificationMeta('question');
+  @override
+  late final GeneratedColumn<String> question = GeneratedColumn<String>(
+    'question',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _archivedAtMeta = const VerificationMeta('archivedAt');
+  @override
+  late final GeneratedColumn<DateTime> archivedAt = GeneratedColumn<DateTime>(
+    'archived_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, question, sortOrder, archivedAt, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'journal_questions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<JournalQuestion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('question')) {
+      context.handle(
+        _questionMeta,
+        question.isAcceptableOrUnknown(data['question']!, _questionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    if (data.containsKey('archived_at')) {
+      context.handle(
+        _archivedAtMeta,
+        archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  JournalQuestion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return JournalQuestion(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      question: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      archivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}archived_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $JournalQuestionsTable createAlias(String alias) {
+    return $JournalQuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class JournalQuestionsCompanion extends UpdateCompanion<JournalQuestion> {
+  final Value<int> id;
+  final Value<String> question;
+  final Value<int> sortOrder;
+  final Value<DateTime?> archivedAt;
+  final Value<DateTime> createdAt;
+  const JournalQuestionsCompanion({
+    this.id = const Value.absent(),
+    this.question = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  JournalQuestionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String question,
+    required int sortOrder,
+    this.archivedAt = const Value.absent(),
+    required DateTime createdAt,
+  }) : question = Value(question),
+       sortOrder = Value(sortOrder),
+       createdAt = Value(createdAt);
+  static Insertable<JournalQuestion> custom({
+    Expression<int>? id,
+    Expression<String>? question,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? archivedAt,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (question != null) 'question': question,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (archivedAt != null) 'archived_at': archivedAt,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  JournalQuestionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? question,
+    Value<int>? sortOrder,
+    Value<DateTime?>? archivedAt,
+    Value<DateTime>? createdAt,
+  }) {
+    return JournalQuestionsCompanion(
+      id: id ?? this.id,
+      question: question ?? this.question,
+      sortOrder: sortOrder ?? this.sortOrder,
+      archivedAt: archivedAt ?? this.archivedAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (question.present) {
+      map['question'] = Variable<String>(question.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JournalQuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('question: $question, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OwnAnswersTable extends OwnAnswers with TableInfo<$OwnAnswersTable, OwnAnswer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OwnAnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _entryIdMeta = const VerificationMeta('entryId');
+  @override
+  late final GeneratedColumn<int> entryId = GeneratedColumn<int>(
+    'entry_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES journal_entries (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta('questionId');
+  @override
+  late final GeneratedColumn<int> questionId = GeneratedColumn<int>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES journal_questions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _answerMeta = const VerificationMeta('answer');
+  @override
+  late final GeneratedColumn<String> answer = GeneratedColumn<String>(
+    'answer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, entryId, questionId, answer];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'own_answers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OwnAnswer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('entry_id')) {
+      context.handle(
+        _entryIdMeta,
+        entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entryIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('answer')) {
+      context.handle(_answerMeta, answer.isAcceptableOrUnknown(data['answer']!, _answerMeta));
+    } else if (isInserting) {
+      context.missing(_answerMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {entryId, questionId},
+  ];
+  @override
+  OwnAnswer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OwnAnswer(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      entryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entry_id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}question_id'],
+      )!,
+      answer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer'],
+      )!,
+    );
+  }
+
+  @override
+  $OwnAnswersTable createAlias(String alias) {
+    return $OwnAnswersTable(attachedDatabase, alias);
+  }
+}
+
+class OwnAnswersCompanion extends UpdateCompanion<OwnAnswer> {
+  final Value<int> id;
+  final Value<int> entryId;
+  final Value<int> questionId;
+  final Value<String> answer;
+  const OwnAnswersCompanion({
+    this.id = const Value.absent(),
+    this.entryId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.answer = const Value.absent(),
+  });
+  OwnAnswersCompanion.insert({
+    this.id = const Value.absent(),
+    required int entryId,
+    required int questionId,
+    required String answer,
+  }) : entryId = Value(entryId),
+       questionId = Value(questionId),
+       answer = Value(answer);
+  static Insertable<OwnAnswer> custom({
+    Expression<int>? id,
+    Expression<int>? entryId,
+    Expression<int>? questionId,
+    Expression<String>? answer,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (entryId != null) 'entry_id': entryId,
+      if (questionId != null) 'question_id': questionId,
+      if (answer != null) 'answer': answer,
+    });
+  }
+
+  OwnAnswersCompanion copyWith({
+    Value<int>? id,
+    Value<int>? entryId,
+    Value<int>? questionId,
+    Value<String>? answer,
+  }) {
+    return OwnAnswersCompanion(
+      id: id ?? this.id,
+      entryId: entryId ?? this.entryId,
+      questionId: questionId ?? this.questionId,
+      answer: answer ?? this.answer,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (entryId.present) {
+      map['entry_id'] = Variable<int>(entryId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<int>(questionId.value);
+    }
+    if (answer.present) {
+      map['answer'] = Variable<String>(answer.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwnAnswersCompanion(')
+          ..write('id: $id, ')
+          ..write('entryId: $entryId, ')
+          ..write('questionId: $questionId, ')
+          ..write('answer: $answer')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WeeklyReviewsTable extends WeeklyReviews
     with TableInfo<$WeeklyReviewsTable, WeeklyReview> {
   @override
@@ -9509,7 +10794,7 @@ class AchievementUnlocksCompanion extends UpdateCompanion<AchievementUnlock> {
   }
 }
 
-class $TrashItemsTable extends TrashItems with TableInfo<$TrashItemsTable, TrashItem> {
+class $TrashItemsTable extends TrashItems with TableInfo<$TrashItemsTable, TrashRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -9578,7 +10863,7 @@ class $TrashItemsTable extends TrashItems with TableInfo<$TrashItemsTable, Trash
   static const String $name = 'trash_items';
   @override
   VerificationContext validateIntegrity(
-    Insertable<TrashItem> instance, {
+    Insertable<TrashRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -9618,9 +10903,9 @@ class $TrashItemsTable extends TrashItems with TableInfo<$TrashItemsTable, Trash
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  TrashItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+  TrashRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return TrashItem(
+    return TrashRow(
       id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       kind: $TrashItemsTable.$converterkind.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
@@ -9653,7 +10938,124 @@ class $TrashItemsTable extends TrashItems with TableInfo<$TrashItemsTable, Trash
       const EnumNameConverter<TrashKind>(TrashKind.values);
 }
 
-class TrashItemsCompanion extends UpdateCompanion<TrashItem> {
+class TrashRow extends DataClass implements Insertable<TrashRow> {
+  final int id;
+  final TrashKind kind;
+  final String title;
+  final String content;
+  final int schema;
+  final DateTime deletedAt;
+  const TrashRow({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.content,
+    required this.schema,
+    required this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['kind'] = Variable<String>($TrashItemsTable.$converterkind.toSql(kind));
+    }
+    map['title'] = Variable<String>(title);
+    map['content'] = Variable<String>(content);
+    map['schema'] = Variable<int>(schema);
+    map['deleted_at'] = Variable<DateTime>(deletedAt);
+    return map;
+  }
+
+  TrashItemsCompanion toCompanion(bool nullToAbsent) {
+    return TrashItemsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      title: Value(title),
+      content: Value(content),
+      schema: Value(schema),
+      deletedAt: Value(deletedAt),
+    );
+  }
+
+  factory TrashRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrashRow(
+      id: serializer.fromJson<int>(json['id']),
+      kind: $TrashItemsTable.$converterkind.fromJson(serializer.fromJson<String>(json['kind'])),
+      title: serializer.fromJson<String>(json['title']),
+      content: serializer.fromJson<String>(json['content']),
+      schema: serializer.fromJson<int>(json['schema']),
+      deletedAt: serializer.fromJson<DateTime>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<String>($TrashItemsTable.$converterkind.toJson(kind)),
+      'title': serializer.toJson<String>(title),
+      'content': serializer.toJson<String>(content),
+      'schema': serializer.toJson<int>(schema),
+      'deletedAt': serializer.toJson<DateTime>(deletedAt),
+    };
+  }
+
+  TrashRow copyWith({
+    int? id,
+    TrashKind? kind,
+    String? title,
+    String? content,
+    int? schema,
+    DateTime? deletedAt,
+  }) => TrashRow(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    content: content ?? this.content,
+    schema: schema ?? this.schema,
+    deletedAt: deletedAt ?? this.deletedAt,
+  );
+  TrashRow copyWithCompanion(TrashItemsCompanion data) {
+    return TrashRow(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      content: data.content.present ? data.content.value : this.content,
+      schema: data.schema.present ? data.schema.value : this.schema,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrashRow(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('schema: $schema, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, title, content, schema, deletedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrashRow &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.content == this.content &&
+          other.schema == this.schema &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TrashItemsCompanion extends UpdateCompanion<TrashRow> {
   final Value<int> id;
   final Value<TrashKind> kind;
   final Value<String> title;
@@ -9680,7 +11082,7 @@ class TrashItemsCompanion extends UpdateCompanion<TrashItem> {
        content = Value(content),
        schema = Value(schema),
        deletedAt = Value(deletedAt);
-  static Insertable<TrashItem> custom({
+  static Insertable<TrashRow> custom({
     Expression<int>? id,
     Expression<String>? kind,
     Expression<String>? title,
@@ -10179,6 +11581,198 @@ class SampleMarksCompanion extends UpdateCompanion<SampleMark> {
   }
 }
 
+class $DeviceRowsTable extends DeviceRows with TableInfo<$DeviceRowsTable, DeviceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(_keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(_valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  DeviceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $DeviceRowsTable createAlias(String alias) {
+    return $DeviceRowsTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceRow extends DataClass implements Insertable<DeviceRow> {
+  final String key;
+  final String value;
+  const DeviceRow({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  DeviceRowsCompanion toCompanion(bool nullToAbsent) {
+    return DeviceRowsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory DeviceRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  DeviceRow copyWith({String? key, String? value}) =>
+      DeviceRow(key: key ?? this.key, value: value ?? this.value);
+  DeviceRow copyWithCompanion(DeviceRowsCompanion data) {
+    return DeviceRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceRow(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceRow && other.key == this.key && other.value == this.value);
+}
+
+class DeviceRowsCompanion extends UpdateCompanion<DeviceRow> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const DeviceRowsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeviceRowsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<DeviceRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeviceRowsCompanion copyWith({Value<String>? key, Value<String>? value, Value<int>? rowid}) {
+    return DeviceRowsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceRowsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SettingRowsTable extends SettingRows with TableInfo<$SettingRowsTable, SettingRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -10395,12 +11989,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TransfersTable transfers = $TransfersTable(this);
   late final $SubscriptionsTable subscriptions = $SubscriptionsTable(this);
   late final $LedgerEntriesTable ledgerEntries = $LedgerEntriesTable(this);
+  late final $EntryPartsTable entryParts = $EntryPartsTable(this);
+  late final $EntryPhotosTable entryPhotos = $EntryPhotosTable(this);
+  late final $CategoryRulesTable categoryRules = $CategoryRulesTable(this);
   late final $BudgetsTable budgets = $BudgetsTable(this);
   late final $CalendarEventsTable calendarEvents = $CalendarEventsTable(this);
   late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
   late final $ActiveFocusRowsTable activeFocusRows = $ActiveFocusRowsTable(this);
   late final $JournalEntriesTable journalEntries = $JournalEntriesTable(this);
   late final $JournalAnswersTable journalAnswers = $JournalAnswersTable(this);
+  late final $JournalQuestionsTable journalQuestions = $JournalQuestionsTable(this);
+  late final $OwnAnswersTable ownAnswers = $OwnAnswersTable(this);
   late final $WeeklyReviewsTable weeklyReviews = $WeeklyReviewsTable(this);
   late final $WeeklyIntentionsTable weeklyIntentions = $WeeklyIntentionsTable(this);
   late final $XpEventsTable xpEvents = $XpEventsTable(this);
@@ -10408,6 +12007,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TrashItemsTable trashItems = $TrashItemsTable(this);
   late final $SafetyCopiesTable safetyCopies = $SafetyCopiesTable(this);
   late final $SampleMarksTable sampleMarks = $SampleMarksTable(this);
+  late final $DeviceRowsTable deviceRows = $DeviceRowsTable(this);
   late final $SettingRowsTable settingRows = $SettingRowsTable(this);
   late final Index milestonesGoal = Index(
     'milestones_goal',
@@ -10446,6 +12046,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'ledger_day',
     'CREATE INDEX ledger_day ON ledger_entries (day)',
   );
+  late final Index entryPartsEntry = Index(
+    'entry_parts_entry',
+    'CREATE INDEX entry_parts_entry ON entry_parts (entry_id)',
+  );
+  late final Index entryPhotosEntry = Index(
+    'entry_photos_entry',
+    'CREATE INDEX entry_photos_entry ON entry_photos (entry_id)',
+  );
   late final Index eventsStart = Index(
     'events_start',
     'CREATE INDEX events_start ON calendar_events (start_day)',
@@ -10480,12 +12088,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transfers,
     subscriptions,
     ledgerEntries,
+    entryParts,
+    entryPhotos,
+    categoryRules,
     budgets,
     calendarEvents,
     focusSessions,
     activeFocusRows,
     journalEntries,
     journalAnswers,
+    journalQuestions,
+    ownAnswers,
     weeklyReviews,
     weeklyIntentions,
     xpEvents,
@@ -10493,6 +12106,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     trashItems,
     safetyCopies,
     sampleMarks,
+    deviceRows,
     settingRows,
     milestonesGoal,
     tasksDue,
@@ -10504,6 +12118,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     noteChecksNote,
     notePhotosNote,
     ledgerDay,
+    entryPartsEntry,
+    entryPhotosEntry,
     eventsStart,
     focusDay,
   ];
@@ -10618,6 +12234,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       result: [TableUpdate('ledger_entries', kind: UpdateKind.update)],
     ),
     WritePropagation(
+      on: TableUpdateQuery.onTableName('ledger_entries', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('entry_parts', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('categories', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('entry_parts', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('ledger_entries', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('entry_photos', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('categories', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('category_rules', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
       on: TableUpdateQuery.onTableName('categories', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('budgets', kind: UpdateKind.delete)],
     ),
@@ -10640,6 +12272,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('journal_entries', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('journal_answers', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('journal_entries', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('own_answers', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('journal_questions', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('own_answers', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -10755,6 +12395,40 @@ final class $$CategoriesTableReferences
     ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_ledgerEntriesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$EntryPartsTable, List<EntryPart>> _entryPartsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.entryParts,
+    aliasName: 'categories__id__entry_parts__category_id',
+  );
+
+  $$EntryPartsTableProcessedTableManager get entryPartsRefs {
+    final manager = $$EntryPartsTableTableManager(
+      $_db,
+      $_db.entryParts,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_entryPartsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CategoryRulesTable, List<CategoryRule>> _categoryRulesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.categoryRules,
+    aliasName: 'categories__id__category_rules__category_id',
+  );
+
+  $$CategoryRulesTableProcessedTableManager get categoryRulesRefs {
+    final manager = $$CategoryRulesTableTableManager(
+      $_db,
+      $_db.categoryRules,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_categoryRulesRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
@@ -10919,6 +12593,48 @@ class $$CategoriesTableFilterComposer extends Composer<_$AppDatabase, $Categorie
               $$LedgerEntriesTableFilterComposer(
                 $db: $db,
                 $table: $db.ledgerEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> entryPartsRefs(
+    Expression<bool> Function($$EntryPartsTableFilterComposer f) f,
+  ) {
+    final $$EntryPartsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entryParts,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$EntryPartsTableFilterComposer(
+                $db: $db,
+                $table: $db.entryParts,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> categoryRulesRefs(
+    Expression<bool> Function($$CategoryRulesTableFilterComposer f) f,
+  ) {
+    final $$CategoryRulesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categoryRules,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$CategoryRulesTableFilterComposer(
+                $db: $db,
+                $table: $db.categoryRules,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -11136,6 +12852,48 @@ class $$CategoriesTableAnnotationComposer extends Composer<_$AppDatabase, $Categ
     return f(composer);
   }
 
+  Expression<T> entryPartsRefs<T extends Object>(
+    Expression<T> Function($$EntryPartsTableAnnotationComposer a) f,
+  ) {
+    final $$EntryPartsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entryParts,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$EntryPartsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.entryParts,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> categoryRulesRefs<T extends Object>(
+    Expression<T> Function($$CategoryRulesTableAnnotationComposer a) f,
+  ) {
+    final $$CategoryRulesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categoryRules,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$CategoryRulesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.categoryRules,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+
   Expression<T> budgetsRefs<T extends Object>(
     Expression<T> Function($$BudgetsTableAnnotationComposer a) f,
   ) {
@@ -11178,6 +12936,8 @@ class $$CategoriesTableTableManager
             bool notesRefs,
             bool subscriptionsRefs,
             bool ledgerEntriesRefs,
+            bool entryPartsRefs,
+            bool categoryRulesRefs,
             bool budgetsRefs,
           })
         > {
@@ -11244,6 +13004,8 @@ class $$CategoriesTableTableManager
                 notesRefs = false,
                 subscriptionsRefs = false,
                 ledgerEntriesRefs = false,
+                entryPartsRefs = false,
+                categoryRulesRefs = false,
                 budgetsRefs = false,
               }) {
                 return PrefetchHooks(
@@ -11255,6 +13017,8 @@ class $$CategoriesTableTableManager
                     if (notesRefs) db.notes,
                     if (subscriptionsRefs) db.subscriptions,
                     if (ledgerEntriesRefs) db.ledgerEntries,
+                    if (entryPartsRefs) db.entryParts,
+                    if (categoryRulesRefs) db.categoryRules,
                     if (budgetsRefs) db.budgets,
                   ],
                   addJoins: null,
@@ -11354,6 +13118,38 @@ class $$CategoriesTableTableManager
                           referencedColumn: 'category_id',
                           typedResults: items,
                         ),
+                      if (entryPartsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Category,
+                          $CategoriesTable,
+                          EntryPart,
+                          $EntryPartsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CategoriesTableReferences._entryPartsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CategoriesTableReferences(db, table, p0).entryPartsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'category_id',
+                          typedResults: items,
+                        ),
+                      if (categoryRulesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Category,
+                          $CategoriesTable,
+                          CategoryRule,
+                          $CategoryRulesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CategoriesTableReferences._categoryRulesRefsTable(
+                            db,
+                          ),
+                          managerFromTypedResult: (p0) =>
+                              $$CategoriesTableReferences(db, table, p0).categoryRulesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'category_id',
+                          typedResults: items,
+                        ),
                       if (budgetsRefs)
                         await $_getPrefetchedDataByColumns<
                           Category,
@@ -11396,6 +13192,8 @@ typedef $$CategoriesTableProcessedTableManager =
         bool notesRefs,
         bool subscriptionsRefs,
         bool ledgerEntriesRefs,
+        bool entryPartsRefs,
+        bool categoryRulesRefs,
         bool budgetsRefs,
       })
     >;
@@ -11414,6 +13212,7 @@ typedef $$GoalsTableCreateCompanionBuilder = GoalsCompanion Function({
   required String unit,
   Value<DateTime?> completedAt,
   Value<Day?> completedDay,
+  Value<int> sortOrder,
   required DateTime createdAt,
 });
 typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
@@ -11431,6 +13230,7 @@ typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
   Value<String> unit,
   Value<DateTime?> completedAt,
   Value<Day?> completedDay,
+  Value<int> sortOrder,
   Value<DateTime> createdAt,
 });
 
@@ -11577,6 +13377,9 @@ class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
     column: $table.completedDay,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnFilters<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -11738,6 +13541,11 @@ class $$GoalsTableOrderingComposer extends Composer<_$AppDatabase, $GoalsTable> 
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -11809,6 +13617,9 @@ class $$GoalsTableAnnotationComposer extends Composer<_$AppDatabase, $GoalsTable
 
   GeneratedColumnWithTypeConverter<Day?, String> get completedDay =>
       $composableBuilder(column: $table.completedDay, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -11963,6 +13774,7 @@ class $$GoalsTableTableManager
                 Value<String> unit = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<Day?> completedDay = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => GoalsCompanion(
                 id: id,
@@ -11979,6 +13791,7 @@ class $$GoalsTableTableManager
                 unit: unit,
                 completedAt: completedAt,
                 completedDay: completedDay,
+                sortOrder: sortOrder,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -11997,6 +13810,7 @@ class $$GoalsTableTableManager
                 required String unit,
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<Day?> completedDay = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
                 required DateTime createdAt,
               }) => GoalsCompanion.insert(
                 id: id,
@@ -12013,6 +13827,7 @@ class $$GoalsTableTableManager
                 unit: unit,
                 completedAt: completedAt,
                 completedDay: completedDay,
+                sortOrder: sortOrder,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -12730,6 +14545,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<Day?> untilDay,
   Value<int?> timesLeft,
   Value<Day?> seriesDay,
+  Value<int?> plannedMinutes,
   Value<DateTime?> completedAt,
   Value<Day?> completedDay,
   Value<int?> spawnedFromId,
@@ -12752,6 +14568,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<Day?> untilDay,
   Value<int?> timesLeft,
   Value<Day?> seriesDay,
+  Value<int?> plannedMinutes,
   Value<DateTime?> completedAt,
   Value<Day?> completedDay,
   Value<int?> spawnedFromId,
@@ -12948,6 +14765,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   ColumnWithTypeConverterFilters<Day?, Day, String> get seriesDay => $composableBuilder(
     column: $table.seriesDay,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get plannedMinutes => $composableBuilder(
+    column: $table.plannedMinutes,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<DateTime> get completedAt => $composableBuilder(
@@ -13186,6 +15008,11 @@ class $$TasksTableOrderingComposer extends Composer<_$AppDatabase, $TasksTable> 
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get plannedMinutes => $composableBuilder(
+    column: $table.plannedMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get completedAt => $composableBuilder(
     column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
@@ -13312,6 +15139,9 @@ class $$TasksTableAnnotationComposer extends Composer<_$AppDatabase, $TasksTable
 
   GeneratedColumnWithTypeConverter<Day?, String> get seriesDay =>
       $composableBuilder(column: $table.seriesDay, builder: (column) => column);
+
+  GeneratedColumn<int> get plannedMinutes =>
+      $composableBuilder(column: $table.plannedMinutes, builder: (column) => column);
 
   GeneratedColumn<DateTime> get completedAt =>
       $composableBuilder(column: $table.completedAt, builder: (column) => column);
@@ -13540,6 +15370,7 @@ class $$TasksTableTableManager
                 Value<Day?> untilDay = const Value.absent(),
                 Value<int?> timesLeft = const Value.absent(),
                 Value<Day?> seriesDay = const Value.absent(),
+                Value<int?> plannedMinutes = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<Day?> completedDay = const Value.absent(),
                 Value<int?> spawnedFromId = const Value.absent(),
@@ -13561,6 +15392,7 @@ class $$TasksTableTableManager
                 untilDay: untilDay,
                 timesLeft: timesLeft,
                 seriesDay: seriesDay,
+                plannedMinutes: plannedMinutes,
                 completedAt: completedAt,
                 completedDay: completedDay,
                 spawnedFromId: spawnedFromId,
@@ -13584,6 +15416,7 @@ class $$TasksTableTableManager
                 Value<Day?> untilDay = const Value.absent(),
                 Value<int?> timesLeft = const Value.absent(),
                 Value<Day?> seriesDay = const Value.absent(),
+                Value<int?> plannedMinutes = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<Day?> completedDay = const Value.absent(),
                 Value<int?> spawnedFromId = const Value.absent(),
@@ -13605,6 +15438,7 @@ class $$TasksTableTableManager
                 untilDay: untilDay,
                 timesLeft: timesLeft,
                 seriesDay: seriesDay,
+                plannedMinutes: plannedMinutes,
                 completedAt: completedAt,
                 completedDay: completedDay,
                 spawnedFromId: spawnedFromId,
@@ -14912,6 +16746,7 @@ typedef $$HabitsTableCreateCompanionBuilder = HabitsCompanion Function({
   Value<int?> goalId,
   required Day startDay,
   Value<int?> reminderMinutes,
+  Value<List<int>> extraReminders,
   Value<DateTime?> archivedAt,
   required int sortOrder,
   required DateTime createdAt,
@@ -14930,6 +16765,7 @@ typedef $$HabitsTableUpdateCompanionBuilder = HabitsCompanion Function({
   Value<int?> goalId,
   Value<Day> startDay,
   Value<int?> reminderMinutes,
+  Value<List<int>> extraReminders,
   Value<DateTime?> archivedAt,
   Value<int> sortOrder,
   Value<DateTime> createdAt,
@@ -15108,6 +16944,12 @@ class $$HabitsTableFilterComposer extends Composer<_$AppDatabase, $HabitsTable> 
     column: $table.reminderMinutes,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<List<int>, List<int>, String> get extraReminders =>
+      $composableBuilder(
+        column: $table.extraReminders,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<DateTime> get archivedAt =>
       $composableBuilder(column: $table.archivedAt, builder: (column) => ColumnFilters(column));
@@ -15311,6 +17153,11 @@ class $$HabitsTableOrderingComposer extends Composer<_$AppDatabase, $HabitsTable
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get extraReminders => $composableBuilder(
+    column: $table.extraReminders,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
     builder: (column) => ColumnOrderings(column),
@@ -15405,6 +17252,9 @@ class $$HabitsTableAnnotationComposer extends Composer<_$AppDatabase, $HabitsTab
 
   GeneratedColumn<int> get reminderMinutes =>
       $composableBuilder(column: $table.reminderMinutes, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<int>, String> get extraReminders =>
+      $composableBuilder(column: $table.extraReminders, builder: (column) => column);
 
   GeneratedColumn<DateTime> get archivedAt =>
       $composableBuilder(column: $table.archivedAt, builder: (column) => column);
@@ -15606,6 +17456,7 @@ class $$HabitsTableTableManager
                 Value<int?> goalId = const Value.absent(),
                 Value<Day> startDay = const Value.absent(),
                 Value<int?> reminderMinutes = const Value.absent(),
+                Value<List<int>> extraReminders = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -15623,6 +17474,7 @@ class $$HabitsTableTableManager
                 goalId: goalId,
                 startDay: startDay,
                 reminderMinutes: reminderMinutes,
+                extraReminders: extraReminders,
                 archivedAt: archivedAt,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
@@ -15642,6 +17494,7 @@ class $$HabitsTableTableManager
                 Value<int?> goalId = const Value.absent(),
                 required Day startDay,
                 Value<int?> reminderMinutes = const Value.absent(),
+                Value<List<int>> extraReminders = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 required int sortOrder,
                 required DateTime createdAt,
@@ -15659,6 +17512,7 @@ class $$HabitsTableTableManager
                 goalId: goalId,
                 startDay: startDay,
                 reminderMinutes: reminderMinutes,
+                extraReminders: extraReminders,
                 archivedAt: archivedAt,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
@@ -19058,10 +20912,12 @@ typedef $$SubscriptionsTableCreateCompanionBuilder = SubscriptionsCompanion Func
   required int amount,
   Value<EntryKind> kind,
   required BillingCycle cycle,
+  Value<int> interval,
   Value<int?> categoryId,
   required Hue hue,
   required Day startDay,
   required Day nextDue,
+  Value<Day?> untilDay,
   Value<int?> reminderDays,
   required bool paused,
   Value<int?> accountId,
@@ -19074,10 +20930,12 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder = SubscriptionsCompanion Func
   Value<int> amount,
   Value<EntryKind> kind,
   Value<BillingCycle> cycle,
+  Value<int> interval,
   Value<int?> categoryId,
   Value<Hue> hue,
   Value<Day> startDay,
   Value<Day> nextDue,
+  Value<Day?> untilDay,
   Value<int?> reminderDays,
   Value<bool> paused,
   Value<int?> accountId,
@@ -19165,6 +21023,9 @@ class $$SubscriptionsTableFilterComposer extends Composer<_$AppDatabase, $Subscr
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
+  ColumnFilters<int> get interval =>
+      $composableBuilder(column: $table.interval, builder: (column) => ColumnFilters(column));
+
   ColumnWithTypeConverterFilters<Hue, Hue, String> get hue => $composableBuilder(
     column: $table.hue,
     builder: (column) => ColumnWithTypeConverterFilters(column),
@@ -19177,6 +21038,11 @@ class $$SubscriptionsTableFilterComposer extends Composer<_$AppDatabase, $Subscr
 
   ColumnWithTypeConverterFilters<Day, Day, String> get nextDue => $composableBuilder(
     column: $table.nextDue,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Day?, Day, String> get untilDay => $composableBuilder(
+    column: $table.untilDay,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -19278,6 +21144,9 @@ class $$SubscriptionsTableOrderingComposer
   ColumnOrderings<String> get cycle =>
       $composableBuilder(column: $table.cycle, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get interval =>
+      $composableBuilder(column: $table.interval, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get hue =>
       $composableBuilder(column: $table.hue, builder: (column) => ColumnOrderings(column));
 
@@ -19286,6 +21155,9 @@ class $$SubscriptionsTableOrderingComposer
 
   ColumnOrderings<String> get nextDue =>
       $composableBuilder(column: $table.nextDue, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get untilDay =>
+      $composableBuilder(column: $table.untilDay, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get reminderDays => $composableBuilder(
     column: $table.reminderDays,
@@ -19366,6 +21238,9 @@ class $$SubscriptionsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<BillingCycle, String> get cycle =>
       $composableBuilder(column: $table.cycle, builder: (column) => column);
 
+  GeneratedColumn<int> get interval =>
+      $composableBuilder(column: $table.interval, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<Hue, String> get hue =>
       $composableBuilder(column: $table.hue, builder: (column) => column);
 
@@ -19374,6 +21249,9 @@ class $$SubscriptionsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Day, String> get nextDue =>
       $composableBuilder(column: $table.nextDue, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Day?, String> get untilDay =>
+      $composableBuilder(column: $table.untilDay, builder: (column) => column);
 
   GeneratedColumn<int> get reminderDays =>
       $composableBuilder(column: $table.reminderDays, builder: (column) => column);
@@ -19480,10 +21358,12 @@ class $$SubscriptionsTableTableManager
                 Value<int> amount = const Value.absent(),
                 Value<EntryKind> kind = const Value.absent(),
                 Value<BillingCycle> cycle = const Value.absent(),
+                Value<int> interval = const Value.absent(),
                 Value<int?> categoryId = const Value.absent(),
                 Value<Hue> hue = const Value.absent(),
                 Value<Day> startDay = const Value.absent(),
                 Value<Day> nextDue = const Value.absent(),
+                Value<Day?> untilDay = const Value.absent(),
                 Value<int?> reminderDays = const Value.absent(),
                 Value<bool> paused = const Value.absent(),
                 Value<int?> accountId = const Value.absent(),
@@ -19495,10 +21375,12 @@ class $$SubscriptionsTableTableManager
                 amount: amount,
                 kind: kind,
                 cycle: cycle,
+                interval: interval,
                 categoryId: categoryId,
                 hue: hue,
                 startDay: startDay,
                 nextDue: nextDue,
+                untilDay: untilDay,
                 reminderDays: reminderDays,
                 paused: paused,
                 accountId: accountId,
@@ -19512,10 +21394,12 @@ class $$SubscriptionsTableTableManager
                 required int amount,
                 Value<EntryKind> kind = const Value.absent(),
                 required BillingCycle cycle,
+                Value<int> interval = const Value.absent(),
                 Value<int?> categoryId = const Value.absent(),
                 required Hue hue,
                 required Day startDay,
                 required Day nextDue,
+                Value<Day?> untilDay = const Value.absent(),
                 Value<int?> reminderDays = const Value.absent(),
                 required bool paused,
                 Value<int?> accountId = const Value.absent(),
@@ -19527,10 +21411,12 @@ class $$SubscriptionsTableTableManager
                 amount: amount,
                 kind: kind,
                 cycle: cycle,
+                interval: interval,
                 categoryId: categoryId,
                 hue: hue,
                 startDay: startDay,
                 nextDue: nextDue,
+                untilDay: untilDay,
                 reminderDays: reminderDays,
                 paused: paused,
                 accountId: accountId,
@@ -19706,6 +21592,40 @@ final class $$LedgerEntriesTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
+
+  static MultiTypedResultKey<$EntryPartsTable, List<EntryPart>> _entryPartsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.entryParts,
+    aliasName: 'ledger_entries__id__entry_parts__entry_id',
+  );
+
+  $$EntryPartsTableProcessedTableManager get entryPartsRefs {
+    final manager = $$EntryPartsTableTableManager(
+      $_db,
+      $_db.entryParts,
+    ).filter((f) => f.entryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_entryPartsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$EntryPhotosTable, List<EntryPhoto>> _entryPhotosRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.entryPhotos,
+    aliasName: 'ledger_entries__id__entry_photos__entry_id',
+  );
+
+  $$EntryPhotosTableProcessedTableManager get entryPhotosRefs {
+    final manager = $$EntryPhotosTableTableManager(
+      $_db,
+      $_db.entryPhotos,
+    ).filter((f) => f.entryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_entryPhotosRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$LedgerEntriesTableFilterComposer extends Composer<_$AppDatabase, $LedgerEntriesTable> {
@@ -19803,6 +21723,48 @@ class $$LedgerEntriesTableFilterComposer extends Composer<_$AppDatabase, $Ledger
               ),
     );
     return composer;
+  }
+
+  Expression<bool> entryPartsRefs(
+    Expression<bool> Function($$EntryPartsTableFilterComposer f) f,
+  ) {
+    final $$EntryPartsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entryParts,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$EntryPartsTableFilterComposer(
+                $db: $db,
+                $table: $db.entryParts,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> entryPhotosRefs(
+    Expression<bool> Function($$EntryPhotosTableFilterComposer f) f,
+  ) {
+    final $$EntryPhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entryPhotos,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$EntryPhotosTableFilterComposer(
+                $db: $db,
+                $table: $db.entryPhotos,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
   }
 }
 
@@ -19992,6 +21954,48 @@ class $$LedgerEntriesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> entryPartsRefs<T extends Object>(
+    Expression<T> Function($$EntryPartsTableAnnotationComposer a) f,
+  ) {
+    final $$EntryPartsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entryParts,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$EntryPartsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.entryParts,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> entryPhotosRefs<T extends Object>(
+    Expression<T> Function($$EntryPhotosTableAnnotationComposer a) f,
+  ) {
+    final $$EntryPhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entryPhotos,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$EntryPhotosTableAnnotationComposer(
+                $db: $db,
+                $table: $db.entryPhotos,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
 }
 
 class $$LedgerEntriesTableTableManager
@@ -20007,7 +22011,13 @@ class $$LedgerEntriesTableTableManager
           $$LedgerEntriesTableUpdateCompanionBuilder,
           (LedgerEntry, $$LedgerEntriesTableReferences),
           LedgerEntry,
-          PrefetchHooks Function({bool categoryId, bool subscriptionId, bool accountId})
+          PrefetchHooks Function({
+            bool categoryId,
+            bool subscriptionId,
+            bool accountId,
+            bool entryPartsRefs,
+            bool entryPhotosRefs,
+          })
         > {
   $$LedgerEntriesTableTableManager(_$AppDatabase db, $LedgerEntriesTable table)
     : super(
@@ -20081,10 +22091,19 @@ class $$LedgerEntriesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({categoryId = false, subscriptionId = false, accountId = false}) {
+              ({
+                categoryId = false,
+                subscriptionId = false,
+                accountId = false,
+                entryPartsRefs = false,
+                entryPhotosRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [
+                    if (entryPartsRefs) db.entryParts,
+                    if (entryPhotosRefs) db.entryPhotos,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -20138,7 +22157,42 @@ class $$LedgerEntriesTableTableManager
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (entryPartsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LedgerEntry,
+                          $LedgerEntriesTable,
+                          EntryPart,
+                          $EntryPartsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LedgerEntriesTableReferences._entryPartsRefsTable(
+                            db,
+                          ),
+                          managerFromTypedResult: (p0) =>
+                              $$LedgerEntriesTableReferences(db, table, p0).entryPartsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'entry_id',
+                          typedResults: items,
+                        ),
+                      if (entryPhotosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LedgerEntry,
+                          $LedgerEntriesTable,
+                          EntryPhoto,
+                          $EntryPhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LedgerEntriesTableReferences._entryPhotosRefsTable(
+                            db,
+                          ),
+                          managerFromTypedResult: (p0) =>
+                              $$LedgerEntriesTableReferences(db, table, p0).entryPhotosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'entry_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -20158,7 +22212,907 @@ typedef $$LedgerEntriesTableProcessedTableManager =
       $$LedgerEntriesTableUpdateCompanionBuilder,
       (LedgerEntry, $$LedgerEntriesTableReferences),
       LedgerEntry,
-      PrefetchHooks Function({bool categoryId, bool subscriptionId, bool accountId})
+      PrefetchHooks Function({
+        bool categoryId,
+        bool subscriptionId,
+        bool accountId,
+        bool entryPartsRefs,
+        bool entryPhotosRefs,
+      })
+    >;
+typedef $$EntryPartsTableCreateCompanionBuilder = EntryPartsCompanion Function({
+  Value<int> id,
+  required int entryId,
+  Value<int?> categoryId,
+  required int amount,
+});
+typedef $$EntryPartsTableUpdateCompanionBuilder = EntryPartsCompanion Function({
+  Value<int> id,
+  Value<int> entryId,
+  Value<int?> categoryId,
+  Value<int> amount,
+});
+
+final class $$EntryPartsTableReferences
+    extends BaseReferences<_$AppDatabase, $EntryPartsTable, EntryPart> {
+  $$EntryPartsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LedgerEntriesTable _entryIdTable(_$AppDatabase db) =>
+      db.ledgerEntries.createAlias('entry_parts__entry_id__ledger_entries__id');
+
+  $$LedgerEntriesTableProcessedTableManager get entryId {
+    final $_column = $_itemColumn<int>('entry_id')!;
+
+    final manager = $$LedgerEntriesTableTableManager(
+      $_db,
+      $_db.ledgerEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_entryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.categories.createAlias('entry_parts__category_id__categories__id');
+
+  $$CategoriesTableProcessedTableManager? get categoryId {
+    final $_column = $_itemColumn<int>('category_id');
+    if ($_column == null) return null;
+    final manager = $$CategoriesTableTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$EntryPartsTableFilterComposer extends Composer<_$AppDatabase, $EntryPartsTable> {
+  $$EntryPartsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnFilters(column));
+
+  $$LedgerEntriesTableFilterComposer get entryId {
+    final $$LedgerEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.ledgerEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$LedgerEntriesTableFilterComposer(
+                $db: $db,
+                $table: $db.ledgerEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+
+  $$CategoriesTableFilterComposer get categoryId {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$CategoriesTableFilterComposer(
+                $db: $db,
+                $table: $db.categories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPartsTableOrderingComposer extends Composer<_$AppDatabase, $EntryPartsTable> {
+  $$EntryPartsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnOrderings(column));
+
+  $$LedgerEntriesTableOrderingComposer get entryId {
+    final $$LedgerEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.ledgerEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$LedgerEntriesTableOrderingComposer(
+                $db: $db,
+                $table: $db.ledgerEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+
+  $$CategoriesTableOrderingComposer get categoryId {
+    final $$CategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$CategoriesTableOrderingComposer(
+                $db: $db,
+                $table: $db.categories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPartsTableAnnotationComposer extends Composer<_$AppDatabase, $EntryPartsTable> {
+  $$EntryPartsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  $$LedgerEntriesTableAnnotationComposer get entryId {
+    final $$LedgerEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.ledgerEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$LedgerEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.ledgerEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+
+  $$CategoriesTableAnnotationComposer get categoryId {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$CategoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.categories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPartsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EntryPartsTable,
+          EntryPart,
+          $$EntryPartsTableFilterComposer,
+          $$EntryPartsTableOrderingComposer,
+          $$EntryPartsTableAnnotationComposer,
+          $$EntryPartsTableCreateCompanionBuilder,
+          $$EntryPartsTableUpdateCompanionBuilder,
+          (EntryPart, $$EntryPartsTableReferences),
+          EntryPart,
+          PrefetchHooks Function({bool entryId, bool categoryId})
+        > {
+  $$EntryPartsTableTableManager(_$AppDatabase db, $EntryPartsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EntryPartsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EntryPartsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EntryPartsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> entryId = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+              }) => EntryPartsCompanion(
+                id: id,
+                entryId: entryId,
+                categoryId: categoryId,
+                amount: amount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int entryId,
+                Value<int?> categoryId = const Value.absent(),
+                required int amount,
+              }) => EntryPartsCompanion.insert(
+                id: id,
+                entryId: entryId,
+                categoryId: categoryId,
+                amount: amount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EntryPartsTable, EntryPart>(table),
+                  $$EntryPartsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({entryId = false, categoryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (entryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.entryId,
+                        referencedTable: $$EntryPartsTableReferences._entryIdTable(db),
+                        referencedColumn: $$EntryPartsTableReferences._entryIdTable(db).id,
+                      ) as T;
+                    }
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$EntryPartsTableReferences._categoryIdTable(db),
+                        referencedColumn: $$EntryPartsTableReferences._categoryIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EntryPartsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EntryPartsTable,
+      EntryPart,
+      $$EntryPartsTableFilterComposer,
+      $$EntryPartsTableOrderingComposer,
+      $$EntryPartsTableAnnotationComposer,
+      $$EntryPartsTableCreateCompanionBuilder,
+      $$EntryPartsTableUpdateCompanionBuilder,
+      (EntryPart, $$EntryPartsTableReferences),
+      EntryPart,
+      PrefetchHooks Function({bool entryId, bool categoryId})
+    >;
+typedef $$EntryPhotosTableCreateCompanionBuilder = EntryPhotosCompanion Function({
+  Value<int> id,
+  required int entryId,
+  required Uint8List content,
+  required int width,
+  required int height,
+  required int sortOrder,
+  required DateTime createdAt,
+});
+typedef $$EntryPhotosTableUpdateCompanionBuilder = EntryPhotosCompanion Function({
+  Value<int> id,
+  Value<int> entryId,
+  Value<Uint8List> content,
+  Value<int> width,
+  Value<int> height,
+  Value<int> sortOrder,
+  Value<DateTime> createdAt,
+});
+
+final class $$EntryPhotosTableReferences
+    extends BaseReferences<_$AppDatabase, $EntryPhotosTable, EntryPhoto> {
+  $$EntryPhotosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LedgerEntriesTable _entryIdTable(_$AppDatabase db) =>
+      db.ledgerEntries.createAlias('entry_photos__entry_id__ledger_entries__id');
+
+  $$LedgerEntriesTableProcessedTableManager get entryId {
+    final $_column = $_itemColumn<int>('entry_id')!;
+
+    final manager = $$LedgerEntriesTableTableManager(
+      $_db,
+      $_db.ledgerEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_entryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$EntryPhotosTableFilterComposer extends Composer<_$AppDatabase, $EntryPhotosTable> {
+  $$EntryPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<Uint8List> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$LedgerEntriesTableFilterComposer get entryId {
+    final $$LedgerEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.ledgerEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$LedgerEntriesTableFilterComposer(
+                $db: $db,
+                $table: $db.ledgerEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPhotosTableOrderingComposer extends Composer<_$AppDatabase, $EntryPhotosTable> {
+  $$EntryPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<Uint8List> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LedgerEntriesTableOrderingComposer get entryId {
+    final $$LedgerEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.ledgerEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$LedgerEntriesTableOrderingComposer(
+                $db: $db,
+                $table: $db.ledgerEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPhotosTableAnnotationComposer extends Composer<_$AppDatabase, $EntryPhotosTable> {
+  $$EntryPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+
+  GeneratedColumn<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$LedgerEntriesTableAnnotationComposer get entryId {
+    final $$LedgerEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.ledgerEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$LedgerEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.ledgerEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$EntryPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EntryPhotosTable,
+          EntryPhoto,
+          $$EntryPhotosTableFilterComposer,
+          $$EntryPhotosTableOrderingComposer,
+          $$EntryPhotosTableAnnotationComposer,
+          $$EntryPhotosTableCreateCompanionBuilder,
+          $$EntryPhotosTableUpdateCompanionBuilder,
+          (EntryPhoto, $$EntryPhotosTableReferences),
+          EntryPhoto,
+          PrefetchHooks Function({bool entryId})
+        > {
+  $$EntryPhotosTableTableManager(_$AppDatabase db, $EntryPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EntryPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EntryPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EntryPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> entryId = const Value.absent(),
+                Value<Uint8List> content = const Value.absent(),
+                Value<int> width = const Value.absent(),
+                Value<int> height = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => EntryPhotosCompanion(
+                id: id,
+                entryId: entryId,
+                content: content,
+                width: width,
+                height: height,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int entryId,
+                required Uint8List content,
+                required int width,
+                required int height,
+                required int sortOrder,
+                required DateTime createdAt,
+              }) => EntryPhotosCompanion.insert(
+                id: id,
+                entryId: entryId,
+                content: content,
+                width: width,
+                height: height,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EntryPhotosTable, EntryPhoto>(table),
+                  $$EntryPhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({entryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (entryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.entryId,
+                        referencedTable: $$EntryPhotosTableReferences._entryIdTable(db),
+                        referencedColumn: $$EntryPhotosTableReferences._entryIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EntryPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EntryPhotosTable,
+      EntryPhoto,
+      $$EntryPhotosTableFilterComposer,
+      $$EntryPhotosTableOrderingComposer,
+      $$EntryPhotosTableAnnotationComposer,
+      $$EntryPhotosTableCreateCompanionBuilder,
+      $$EntryPhotosTableUpdateCompanionBuilder,
+      (EntryPhoto, $$EntryPhotosTableReferences),
+      EntryPhoto,
+      PrefetchHooks Function({bool entryId})
+    >;
+typedef $$CategoryRulesTableCreateCompanionBuilder = CategoryRulesCompanion Function({
+  Value<int> id,
+  required String words,
+  required int categoryId,
+  required DateTime createdAt,
+});
+typedef $$CategoryRulesTableUpdateCompanionBuilder = CategoryRulesCompanion Function({
+  Value<int> id,
+  Value<String> words,
+  Value<int> categoryId,
+  Value<DateTime> createdAt,
+});
+
+final class $$CategoryRulesTableReferences
+    extends BaseReferences<_$AppDatabase, $CategoryRulesTable, CategoryRule> {
+  $$CategoryRulesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.categories.createAlias('category_rules__category_id__categories__id');
+
+  $$CategoriesTableProcessedTableManager get categoryId {
+    final $_column = $_itemColumn<int>('category_id')!;
+
+    final manager = $$CategoriesTableTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$CategoryRulesTableFilterComposer extends Composer<_$AppDatabase, $CategoryRulesTable> {
+  $$CategoryRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get words =>
+      $composableBuilder(column: $table.words, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$CategoriesTableFilterComposer get categoryId {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$CategoriesTableFilterComposer(
+                $db: $db,
+                $table: $db.categories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoryRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CategoryRulesTable> {
+  $$CategoryRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get words =>
+      $composableBuilder(column: $table.words, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CategoriesTableOrderingComposer get categoryId {
+    final $$CategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$CategoriesTableOrderingComposer(
+                $db: $db,
+                $table: $db.categories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoryRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CategoryRulesTable> {
+  $$CategoryRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get words =>
+      $composableBuilder(column: $table.words, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CategoriesTableAnnotationComposer get categoryId {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$CategoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.categories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoryRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CategoryRulesTable,
+          CategoryRule,
+          $$CategoryRulesTableFilterComposer,
+          $$CategoryRulesTableOrderingComposer,
+          $$CategoryRulesTableAnnotationComposer,
+          $$CategoryRulesTableCreateCompanionBuilder,
+          $$CategoryRulesTableUpdateCompanionBuilder,
+          (CategoryRule, $$CategoryRulesTableReferences),
+          CategoryRule,
+          PrefetchHooks Function({bool categoryId})
+        > {
+  $$CategoryRulesTableTableManager(_$AppDatabase db, $CategoryRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CategoryRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CategoryRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CategoryRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> words = const Value.absent(),
+                Value<int> categoryId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => CategoryRulesCompanion(
+                id: id,
+                words: words,
+                categoryId: categoryId,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String words,
+                required int categoryId,
+                required DateTime createdAt,
+              }) => CategoryRulesCompanion.insert(
+                id: id,
+                words: words,
+                categoryId: categoryId,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CategoryRulesTable, CategoryRule>(table),
+                  $$CategoryRulesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({categoryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$CategoryRulesTableReferences._categoryIdTable(db),
+                        referencedColumn: $$CategoryRulesTableReferences
+                            ._categoryIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CategoryRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoryRulesTable,
+      CategoryRule,
+      $$CategoryRulesTableFilterComposer,
+      $$CategoryRulesTableOrderingComposer,
+      $$CategoryRulesTableAnnotationComposer,
+      $$CategoryRulesTableCreateCompanionBuilder,
+      $$CategoryRulesTableUpdateCompanionBuilder,
+      (CategoryRule, $$CategoryRulesTableReferences),
+      CategoryRule,
+      PrefetchHooks Function({bool categoryId})
     >;
 typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
   Value<int> id,
@@ -20442,6 +23396,7 @@ typedef $$CalendarEventsTableCreateCompanionBuilder = CalendarEventsCompanion Fu
   Value<int?> endMinutes,
   required Hue hue,
   Value<int?> reminderOffset,
+  Value<List<int>> extraReminders,
   Value<Recurrence?> recurrence,
   Value<Day?> untilDay,
   Value<Set<Day>> skippedDays,
@@ -20458,6 +23413,7 @@ typedef $$CalendarEventsTableUpdateCompanionBuilder = CalendarEventsCompanion Fu
   Value<int?> endMinutes,
   Value<Hue> hue,
   Value<int?> reminderOffset,
+  Value<List<int>> extraReminders,
   Value<Recurrence?> recurrence,
   Value<Day?> untilDay,
   Value<Set<Day>> skippedDays,
@@ -20514,6 +23470,12 @@ class $$CalendarEventsTableFilterComposer
     column: $table.reminderOffset,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<List<int>, List<int>, String> get extraReminders =>
+      $composableBuilder(
+        column: $table.extraReminders,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnWithTypeConverterFilters<Recurrence?, Recurrence, String> get recurrence =>
       $composableBuilder(
@@ -20583,6 +23545,11 @@ class $$CalendarEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get extraReminders => $composableBuilder(
+    column: $table.extraReminders,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get recurrence => $composableBuilder(
     column: $table.recurrence,
     builder: (column) => ColumnOrderings(column),
@@ -20641,6 +23608,9 @@ class $$CalendarEventsTableAnnotationComposer
   GeneratedColumn<int> get reminderOffset =>
       $composableBuilder(column: $table.reminderOffset, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<List<int>, String> get extraReminders =>
+      $composableBuilder(column: $table.extraReminders, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<Recurrence?, String> get recurrence =>
       $composableBuilder(column: $table.recurrence, builder: (column) => column);
 
@@ -20692,6 +23662,7 @@ class $$CalendarEventsTableTableManager
                 Value<int?> endMinutes = const Value.absent(),
                 Value<Hue> hue = const Value.absent(),
                 Value<int?> reminderOffset = const Value.absent(),
+                Value<List<int>> extraReminders = const Value.absent(),
                 Value<Recurrence?> recurrence = const Value.absent(),
                 Value<Day?> untilDay = const Value.absent(),
                 Value<Set<Day>> skippedDays = const Value.absent(),
@@ -20707,6 +23678,7 @@ class $$CalendarEventsTableTableManager
                 endMinutes: endMinutes,
                 hue: hue,
                 reminderOffset: reminderOffset,
+                extraReminders: extraReminders,
                 recurrence: recurrence,
                 untilDay: untilDay,
                 skippedDays: skippedDays,
@@ -20724,6 +23696,7 @@ class $$CalendarEventsTableTableManager
                 Value<int?> endMinutes = const Value.absent(),
                 required Hue hue,
                 Value<int?> reminderOffset = const Value.absent(),
+                Value<List<int>> extraReminders = const Value.absent(),
                 Value<Recurrence?> recurrence = const Value.absent(),
                 Value<Day?> untilDay = const Value.absent(),
                 Value<Set<Day>> skippedDays = const Value.absent(),
@@ -20739,6 +23712,7 @@ class $$CalendarEventsTableTableManager
                 endMinutes: endMinutes,
                 hue: hue,
                 reminderOffset: reminderOffset,
+                extraReminders: extraReminders,
                 recurrence: recurrence,
                 untilDay: untilDay,
                 skippedDays: skippedDays,
@@ -21653,6 +24627,23 @@ final class $$JournalEntriesTableReferences
     final cache = $_typedResult.readTableOrNull(_journalAnswersRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$OwnAnswersTable, List<OwnAnswer>> _ownAnswersRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.ownAnswers,
+    aliasName: 'journal_entries__id__own_answers__entry_id',
+  );
+
+  $$OwnAnswersTableProcessedTableManager get ownAnswersRefs {
+    final manager = $$OwnAnswersTableTableManager(
+      $_db,
+      $_db.ownAnswers,
+    ).filter((f) => f.entryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ownAnswersRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$JournalEntriesTableFilterComposer
@@ -21705,6 +24696,27 @@ class $$JournalEntriesTableFilterComposer
               $$JournalAnswersTableFilterComposer(
                 $db: $db,
                 $table: $db.journalAnswers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ownAnswersRefs(
+    Expression<bool> Function($$OwnAnswersTableFilterComposer f) f,
+  ) {
+    final $$OwnAnswersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownAnswers,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$OwnAnswersTableFilterComposer(
+                $db: $db,
+                $table: $db.ownAnswers,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -21809,6 +24821,27 @@ class $$JournalEntriesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> ownAnswersRefs<T extends Object>(
+    Expression<T> Function($$OwnAnswersTableAnnotationComposer a) f,
+  ) {
+    final $$OwnAnswersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownAnswers,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$OwnAnswersTableAnnotationComposer(
+                $db: $db,
+                $table: $db.ownAnswers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
 }
 
 class $$JournalEntriesTableTableManager
@@ -21824,7 +24857,7 @@ class $$JournalEntriesTableTableManager
           $$JournalEntriesTableUpdateCompanionBuilder,
           (JournalEntry, $$JournalEntriesTableReferences),
           JournalEntry,
-          PrefetchHooks Function({bool journalAnswersRefs})
+          PrefetchHooks Function({bool journalAnswersRefs, bool ownAnswersRefs})
         > {
   $$JournalEntriesTableTableManager(_$AppDatabase db, $JournalEntriesTable table)
     : super(
@@ -21885,10 +24918,13 @@ class $$JournalEntriesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({journalAnswersRefs = false}) {
+          prefetchHooksCallback: ({journalAnswersRefs = false, ownAnswersRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (journalAnswersRefs) db.journalAnswers],
+              explicitlyWatchedTables: [
+                if (journalAnswersRefs) db.journalAnswers,
+                if (ownAnswersRefs) db.ownAnswers,
+              ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -21905,6 +24941,21 @@ class $$JournalEntriesTableTableManager
                       ),
                       managerFromTypedResult: (p0) =>
                           $$JournalEntriesTableReferences(db, table, p0).journalAnswersRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'entry_id',
+                      typedResults: items,
+                    ),
+                  if (ownAnswersRefs)
+                    await $_getPrefetchedDataByColumns<
+                      JournalEntry,
+                      $JournalEntriesTable,
+                      OwnAnswer,
+                      $OwnAnswersTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$JournalEntriesTableReferences._ownAnswersRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$JournalEntriesTableReferences(db, table, p0).ownAnswersRefs,
                       currentColumn: 'id',
                       referencedColumn: 'entry_id',
                       typedResults: items,
@@ -21929,7 +24980,7 @@ typedef $$JournalEntriesTableProcessedTableManager =
       $$JournalEntriesTableUpdateCompanionBuilder,
       (JournalEntry, $$JournalEntriesTableReferences),
       JournalEntry,
-      PrefetchHooks Function({bool journalAnswersRefs})
+      PrefetchHooks Function({bool journalAnswersRefs, bool ownAnswersRefs})
     >;
 typedef $$JournalAnswersTableCreateCompanionBuilder = JournalAnswersCompanion Function({
   Value<int> id,
@@ -22192,6 +25243,601 @@ typedef $$JournalAnswersTableProcessedTableManager =
       (JournalAnswer, $$JournalAnswersTableReferences),
       JournalAnswer,
       PrefetchHooks Function({bool entryId})
+    >;
+typedef $$JournalQuestionsTableCreateCompanionBuilder = JournalQuestionsCompanion Function({
+  Value<int> id,
+  required String question,
+  required int sortOrder,
+  Value<DateTime?> archivedAt,
+  required DateTime createdAt,
+});
+typedef $$JournalQuestionsTableUpdateCompanionBuilder = JournalQuestionsCompanion Function({
+  Value<int> id,
+  Value<String> question,
+  Value<int> sortOrder,
+  Value<DateTime?> archivedAt,
+  Value<DateTime> createdAt,
+});
+
+final class $$JournalQuestionsTableReferences
+    extends BaseReferences<_$AppDatabase, $JournalQuestionsTable, JournalQuestion> {
+  $$JournalQuestionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$OwnAnswersTable, List<OwnAnswer>> _ownAnswersRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.ownAnswers,
+    aliasName: 'journal_questions__id__own_answers__question_id',
+  );
+
+  $$OwnAnswersTableProcessedTableManager get ownAnswersRefs {
+    final manager = $$OwnAnswersTableTableManager(
+      $_db,
+      $_db.ownAnswers,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ownAnswersRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$JournalQuestionsTableFilterComposer
+    extends Composer<_$AppDatabase, $JournalQuestionsTable> {
+  $$JournalQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get archivedAt =>
+      $composableBuilder(column: $table.archivedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> ownAnswersRefs(
+    Expression<bool> Function($$OwnAnswersTableFilterComposer f) f,
+  ) {
+    final $$OwnAnswersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownAnswers,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$OwnAnswersTableFilterComposer(
+                $db: $db,
+                $table: $db.ownAnswers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+}
+
+class $$JournalQuestionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $JournalQuestionsTable> {
+  $$JournalQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$JournalQuestionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $JournalQuestionsTable> {
+  $$JournalQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get question =>
+      $composableBuilder(column: $table.question, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get archivedAt =>
+      $composableBuilder(column: $table.archivedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> ownAnswersRefs<T extends Object>(
+    Expression<T> Function($$OwnAnswersTableAnnotationComposer a) f,
+  ) {
+    final $$OwnAnswersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownAnswers,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$OwnAnswersTableAnnotationComposer(
+                $db: $db,
+                $table: $db.ownAnswers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return f(composer);
+  }
+}
+
+class $$JournalQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $JournalQuestionsTable,
+          JournalQuestion,
+          $$JournalQuestionsTableFilterComposer,
+          $$JournalQuestionsTableOrderingComposer,
+          $$JournalQuestionsTableAnnotationComposer,
+          $$JournalQuestionsTableCreateCompanionBuilder,
+          $$JournalQuestionsTableUpdateCompanionBuilder,
+          (JournalQuestion, $$JournalQuestionsTableReferences),
+          JournalQuestion,
+          PrefetchHooks Function({bool ownAnswersRefs})
+        > {
+  $$JournalQuestionsTableTableManager(_$AppDatabase db, $JournalQuestionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$JournalQuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$JournalQuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$JournalQuestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> question = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime?> archivedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => JournalQuestionsCompanion(
+                id: id,
+                question: question,
+                sortOrder: sortOrder,
+                archivedAt: archivedAt,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String question,
+                required int sortOrder,
+                Value<DateTime?> archivedAt = const Value.absent(),
+                required DateTime createdAt,
+              }) => JournalQuestionsCompanion.insert(
+                id: id,
+                question: question,
+                sortOrder: sortOrder,
+                archivedAt: archivedAt,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$JournalQuestionsTable, JournalQuestion>(table),
+                  $$JournalQuestionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownAnswersRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (ownAnswersRefs) db.ownAnswers],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (ownAnswersRefs)
+                    await $_getPrefetchedDataByColumns<
+                      JournalQuestion,
+                      $JournalQuestionsTable,
+                      OwnAnswer,
+                      $OwnAnswersTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$JournalQuestionsTableReferences._ownAnswersRefsTable(
+                        db,
+                      ),
+                      managerFromTypedResult: (p0) =>
+                          $$JournalQuestionsTableReferences(db, table, p0).ownAnswersRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'question_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$JournalQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $JournalQuestionsTable,
+      JournalQuestion,
+      $$JournalQuestionsTableFilterComposer,
+      $$JournalQuestionsTableOrderingComposer,
+      $$JournalQuestionsTableAnnotationComposer,
+      $$JournalQuestionsTableCreateCompanionBuilder,
+      $$JournalQuestionsTableUpdateCompanionBuilder,
+      (JournalQuestion, $$JournalQuestionsTableReferences),
+      JournalQuestion,
+      PrefetchHooks Function({bool ownAnswersRefs})
+    >;
+typedef $$OwnAnswersTableCreateCompanionBuilder = OwnAnswersCompanion Function({
+  Value<int> id,
+  required int entryId,
+  required int questionId,
+  required String answer,
+});
+typedef $$OwnAnswersTableUpdateCompanionBuilder = OwnAnswersCompanion Function({
+  Value<int> id,
+  Value<int> entryId,
+  Value<int> questionId,
+  Value<String> answer,
+});
+
+final class $$OwnAnswersTableReferences
+    extends BaseReferences<_$AppDatabase, $OwnAnswersTable, OwnAnswer> {
+  $$OwnAnswersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $JournalEntriesTable _entryIdTable(_$AppDatabase db) =>
+      db.journalEntries.createAlias('own_answers__entry_id__journal_entries__id');
+
+  $$JournalEntriesTableProcessedTableManager get entryId {
+    final $_column = $_itemColumn<int>('entry_id')!;
+
+    final manager = $$JournalEntriesTableTableManager(
+      $_db,
+      $_db.journalEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_entryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $JournalQuestionsTable _questionIdTable(_$AppDatabase db) =>
+      db.journalQuestions.createAlias('own_answers__question_id__journal_questions__id');
+
+  $$JournalQuestionsTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<int>('question_id')!;
+
+    final manager = $$JournalQuestionsTableTableManager(
+      $_db,
+      $_db.journalQuestions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$OwnAnswersTableFilterComposer extends Composer<_$AppDatabase, $OwnAnswersTable> {
+  $$OwnAnswersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => ColumnFilters(column));
+
+  $$JournalEntriesTableFilterComposer get entryId {
+    final $$JournalEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$JournalEntriesTableFilterComposer(
+                $db: $db,
+                $table: $db.journalEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+
+  $$JournalQuestionsTableFilterComposer get questionId {
+    final $$JournalQuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.journalQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$JournalQuestionsTableFilterComposer(
+                $db: $db,
+                $table: $db.journalQuestions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnAnswersTableOrderingComposer extends Composer<_$AppDatabase, $OwnAnswersTable> {
+  $$OwnAnswersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => ColumnOrderings(column));
+
+  $$JournalEntriesTableOrderingComposer get entryId {
+    final $$JournalEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$JournalEntriesTableOrderingComposer(
+                $db: $db,
+                $table: $db.journalEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+
+  $$JournalQuestionsTableOrderingComposer get questionId {
+    final $$JournalQuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.journalQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$JournalQuestionsTableOrderingComposer(
+                $db: $db,
+                $table: $db.journalQuestions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnAnswersTableAnnotationComposer extends Composer<_$AppDatabase, $OwnAnswersTable> {
+  $$OwnAnswersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => column);
+
+  $$JournalEntriesTableAnnotationComposer get entryId {
+    final $$JournalEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$JournalEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.journalEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+
+  $$JournalQuestionsTableAnnotationComposer get questionId {
+    final $$JournalQuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.journalQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+              $$JournalQuestionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.journalQuestions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+              ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnAnswersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OwnAnswersTable,
+          OwnAnswer,
+          $$OwnAnswersTableFilterComposer,
+          $$OwnAnswersTableOrderingComposer,
+          $$OwnAnswersTableAnnotationComposer,
+          $$OwnAnswersTableCreateCompanionBuilder,
+          $$OwnAnswersTableUpdateCompanionBuilder,
+          (OwnAnswer, $$OwnAnswersTableReferences),
+          OwnAnswer,
+          PrefetchHooks Function({bool entryId, bool questionId})
+        > {
+  $$OwnAnswersTableTableManager(_$AppDatabase db, $OwnAnswersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OwnAnswersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OwnAnswersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OwnAnswersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> entryId = const Value.absent(),
+                Value<int> questionId = const Value.absent(),
+                Value<String> answer = const Value.absent(),
+              }) => OwnAnswersCompanion(
+                id: id,
+                entryId: entryId,
+                questionId: questionId,
+                answer: answer,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int entryId,
+                required int questionId,
+                required String answer,
+              }) => OwnAnswersCompanion.insert(
+                id: id,
+                entryId: entryId,
+                questionId: questionId,
+                answer: answer,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OwnAnswersTable, OwnAnswer>(table),
+                  $$OwnAnswersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({entryId = false, questionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (entryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.entryId,
+                        referencedTable: $$OwnAnswersTableReferences._entryIdTable(db),
+                        referencedColumn: $$OwnAnswersTableReferences._entryIdTable(db).id,
+                      ) as T;
+                    }
+                    if (questionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.questionId,
+                        referencedTable: $$OwnAnswersTableReferences._questionIdTable(db),
+                        referencedColumn: $$OwnAnswersTableReferences._questionIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OwnAnswersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OwnAnswersTable,
+      OwnAnswer,
+      $$OwnAnswersTableFilterComposer,
+      $$OwnAnswersTableOrderingComposer,
+      $$OwnAnswersTableAnnotationComposer,
+      $$OwnAnswersTableCreateCompanionBuilder,
+      $$OwnAnswersTableUpdateCompanionBuilder,
+      (OwnAnswer, $$OwnAnswersTableReferences),
+      OwnAnswer,
+      PrefetchHooks Function({bool entryId, bool questionId})
     >;
 typedef $$WeeklyReviewsTableCreateCompanionBuilder = WeeklyReviewsCompanion Function({
   Value<int> id,
@@ -23012,14 +26658,14 @@ class $$TrashItemsTableTableManager
         RootTableManager<
           _$AppDatabase,
           $TrashItemsTable,
-          TrashItem,
+          TrashRow,
           $$TrashItemsTableFilterComposer,
           $$TrashItemsTableOrderingComposer,
           $$TrashItemsTableAnnotationComposer,
           $$TrashItemsTableCreateCompanionBuilder,
           $$TrashItemsTableUpdateCompanionBuilder,
-          (TrashItem, BaseReferences<_$AppDatabase, $TrashItemsTable, TrashItem>),
-          TrashItem,
+          (TrashRow, BaseReferences<_$AppDatabase, $TrashItemsTable, TrashRow>),
+          TrashRow,
           PrefetchHooks Function()
         > {
   $$TrashItemsTableTableManager(_$AppDatabase db, $TrashItemsTable table)
@@ -23068,8 +26714,8 @@ class $$TrashItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$TrashItemsTable, TrashItem>(table),
-                  BaseReferences<_$AppDatabase, $TrashItemsTable, TrashItem>(db, table, e),
+                  e.readTable<$TrashItemsTable, TrashRow>(table),
+                  BaseReferences<_$AppDatabase, $TrashItemsTable, TrashRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -23082,14 +26728,14 @@ typedef $$TrashItemsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $TrashItemsTable,
-      TrashItem,
+      TrashRow,
       $$TrashItemsTableFilterComposer,
       $$TrashItemsTableOrderingComposer,
       $$TrashItemsTableAnnotationComposer,
       $$TrashItemsTableCreateCompanionBuilder,
       $$TrashItemsTableUpdateCompanionBuilder,
-      (TrashItem, BaseReferences<_$AppDatabase, $TrashItemsTable, TrashItem>),
-      TrashItem,
+      (TrashRow, BaseReferences<_$AppDatabase, $TrashItemsTable, TrashRow>),
+      TrashRow,
       PrefetchHooks Function()
     >;
 typedef $$SafetyCopiesTableCreateCompanionBuilder = SafetyCopiesCompanion Function({
@@ -23342,6 +26988,125 @@ typedef $$SampleMarksTableProcessedTableManager =
       SampleMark,
       PrefetchHooks Function()
     >;
+typedef $$DeviceRowsTableCreateCompanionBuilder = DeviceRowsCompanion Function({
+  required String key,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$DeviceRowsTableUpdateCompanionBuilder = DeviceRowsCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> rowid,
+});
+
+class $$DeviceRowsTableFilterComposer extends Composer<_$AppDatabase, $DeviceRowsTable> {
+  $$DeviceRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => ColumnFilters(column));
+}
+
+class $$DeviceRowsTableOrderingComposer extends Composer<_$AppDatabase, $DeviceRowsTable> {
+  $$DeviceRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => ColumnOrderings(column));
+}
+
+class $$DeviceRowsTableAnnotationComposer extends Composer<_$AppDatabase, $DeviceRowsTable> {
+  $$DeviceRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$DeviceRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeviceRowsTable,
+          DeviceRow,
+          $$DeviceRowsTableFilterComposer,
+          $$DeviceRowsTableOrderingComposer,
+          $$DeviceRowsTableAnnotationComposer,
+          $$DeviceRowsTableCreateCompanionBuilder,
+          $$DeviceRowsTableUpdateCompanionBuilder,
+          (DeviceRow, BaseReferences<_$AppDatabase, $DeviceRowsTable, DeviceRow>),
+          DeviceRow,
+          PrefetchHooks Function()
+        > {
+  $$DeviceRowsTableTableManager(_$AppDatabase db, $DeviceRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => DeviceRowsCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback: ({
+            required String key,
+            required String value,
+            Value<int> rowid = const Value.absent(),
+          }) => DeviceRowsCompanion.insert(key: key, value: value, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeviceRowsTable, DeviceRow>(table),
+                  BaseReferences<_$AppDatabase, $DeviceRowsTable, DeviceRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DeviceRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeviceRowsTable,
+      DeviceRow,
+      $$DeviceRowsTableFilterComposer,
+      $$DeviceRowsTableOrderingComposer,
+      $$DeviceRowsTableAnnotationComposer,
+      $$DeviceRowsTableCreateCompanionBuilder,
+      $$DeviceRowsTableUpdateCompanionBuilder,
+      (DeviceRow, BaseReferences<_$AppDatabase, $DeviceRowsTable, DeviceRow>),
+      DeviceRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SettingRowsTableCreateCompanionBuilder = SettingRowsCompanion Function({
   required String key,
   required String value,
@@ -23498,6 +27263,12 @@ class $AppDatabaseManager {
       $$SubscriptionsTableTableManager(_db, _db.subscriptions);
   $$LedgerEntriesTableTableManager get ledgerEntries =>
       $$LedgerEntriesTableTableManager(_db, _db.ledgerEntries);
+  $$EntryPartsTableTableManager get entryParts =>
+      $$EntryPartsTableTableManager(_db, _db.entryParts);
+  $$EntryPhotosTableTableManager get entryPhotos =>
+      $$EntryPhotosTableTableManager(_db, _db.entryPhotos);
+  $$CategoryRulesTableTableManager get categoryRules =>
+      $$CategoryRulesTableTableManager(_db, _db.categoryRules);
   $$BudgetsTableTableManager get budgets => $$BudgetsTableTableManager(_db, _db.budgets);
   $$CalendarEventsTableTableManager get calendarEvents =>
       $$CalendarEventsTableTableManager(_db, _db.calendarEvents);
@@ -23509,6 +27280,10 @@ class $AppDatabaseManager {
       $$JournalEntriesTableTableManager(_db, _db.journalEntries);
   $$JournalAnswersTableTableManager get journalAnswers =>
       $$JournalAnswersTableTableManager(_db, _db.journalAnswers);
+  $$JournalQuestionsTableTableManager get journalQuestions =>
+      $$JournalQuestionsTableTableManager(_db, _db.journalQuestions);
+  $$OwnAnswersTableTableManager get ownAnswers =>
+      $$OwnAnswersTableTableManager(_db, _db.ownAnswers);
   $$WeeklyReviewsTableTableManager get weeklyReviews =>
       $$WeeklyReviewsTableTableManager(_db, _db.weeklyReviews);
   $$WeeklyIntentionsTableTableManager get weeklyIntentions =>
@@ -23522,6 +27297,8 @@ class $AppDatabaseManager {
       $$SafetyCopiesTableTableManager(_db, _db.safetyCopies);
   $$SampleMarksTableTableManager get sampleMarks =>
       $$SampleMarksTableTableManager(_db, _db.sampleMarks);
+  $$DeviceRowsTableTableManager get deviceRows =>
+      $$DeviceRowsTableTableManager(_db, _db.deviceRows);
   $$SettingRowsTableTableManager get settingRows =>
       $$SettingRowsTableTableManager(_db, _db.settingRows);
 }

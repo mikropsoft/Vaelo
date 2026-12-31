@@ -36,6 +36,7 @@ class FolderFilesTest {
         Room.home = File(app.cacheDir, "room").apply { deleteRecursively(); mkdirs() }
         Room.renames = true
         Room.full = false
+        Room.forgetful = false
         val info = ProviderInfo().apply {
             authority = AUTHORITY
             exported = true
@@ -73,6 +74,14 @@ class FolderFilesTest {
         write("a.json", "good")
         Room.full = true
         assertThrows(IOException::class.java) { write("a.json", "never complete") }
+        assertEquals(mapOf("a.json" to "good"), content())
+    }
+
+    @Test
+    fun aCardThatLosesWhatItTookIsNoticed() {
+        write("a.json", "good")
+        Room.forgetful = true
+        assertThrows(IOException::class.java) { write("a.json", "changed") }
         assertEquals(mapOf("a.json" to "good"), content())
     }
 
@@ -187,6 +196,7 @@ class FolderFilesTest {
             signal: CancellationSignal?,
         ): ParcelFileDescriptor {
             if (full) throw java.io.FileNotFoundException("No space left")
+            if (forgetful && mode == "r") File(home, id).writeText("chang")
             return ParcelFileDescriptor.open(
                 File(home, id),
                 ParcelFileDescriptor.parseMode(mode),
@@ -197,6 +207,7 @@ class FolderFilesTest {
             lateinit var home: File
             var renames = true
             var full = false
+            var forgetful = false
         }
     }
 

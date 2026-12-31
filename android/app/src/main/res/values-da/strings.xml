@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Vaner</string>
+    <string name="widget_events">Kalender</string>
+    <string name="widget_budget">Budgetter</string>
     <string name="widget_quick_add">Tilføj hurtigt</string>
+    <string name="preview_today">I dag</string>
+    <string name="preview_task_1">Vand planterne</string>
+    <string name="preview_task_2">Køb ind til ugen</string>
+    <string name="preview_task_3">Ring til mormor</string>
+    <string name="preview_habit_1">Morgentur</string>
+    <string name="preview_habit_2">Drik vand</string>
+    <string name="preview_habit_3">Læs 20 sider</string>
+    <string name="preview_event_1">Tandlæge</string>
+    <string name="preview_event_2">Middag med Maya</string>
+    <string name="preview_budget_1">Dagligvarer</string>
+    <string name="preview_budget_2">Spise ude</string>
 </resources>

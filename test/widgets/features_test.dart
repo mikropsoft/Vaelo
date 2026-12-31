@@ -3,15 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/app/router.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/system/system_bridge.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/categories/domain/category.dart';
+import 'package:vaelo/features/finance/presentation/budgets_page.dart';
 import 'package:vaelo/features/goals/domain/goal.dart';
 import 'package:vaelo/features/journal/domain/journal.dart';
 import 'package:vaelo/features/search/presentation/search_page.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 import 'package:vaelo/features/tasks/presentation/task_detail_page.dart';
 
@@ -228,6 +229,12 @@ void main() {
     app.system.onOpen!(AppEntry.focus);
     await app.settle();
     expect(find.text('Start focusing'), findsOneWidget);
+    app.system.onRoute!('/finance/budgets');
+    await app.settle();
+    expect(find.byType(BudgetsPage), findsOneWidget);
+    app.system.onRoute!('/finance/budgets');
+    await app.settle();
+    expect(find.byType(BudgetsPage, skipOffstage: false), findsOneWidget);
     app.system.onOpen!(AppEntry.today);
     await app.settle();
     expect(find.text('Good afternoon'), findsOneWidget);
@@ -238,7 +245,9 @@ void main() {
     final app = await AppHarness.start(
       tester,
       now: _now,
-      settings: const AppSettings(onboarded: true, firstWeekday: DateTime.sunday),
+      settings: AppSettings()
+          .having(Setting.onboarded, true)
+          .having(Setting.firstWeekday, DateTime.sunday),
     );
     await app.go('/calendar');
     double left(String day) => tester.getTopLeft(find.text(day).first).dx;

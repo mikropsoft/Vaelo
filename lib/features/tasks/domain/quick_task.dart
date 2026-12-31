@@ -1,6 +1,8 @@
 import '../../../core/domain/day.dart';
+import '../../../core/domain/recurrence.dart';
 import '../../../core/utils/typed_text.dart';
 import 'day_words.dart';
+import 'repeat_words.dart';
 import 'task.dart';
 
 /// What a single line says about a new task: "Call Ada tomorrow 18:30 #home !!".
@@ -12,23 +14,48 @@ class QuickTask {
     required this.title,
     this.day,
     this.dayText,
+    this.repeat,
+    this.repeatText,
     this.minutes,
     this.priority = TaskPriority.none,
     this.tags = const [],
   });
 
   /// Without [today] no day is read. The user may also say that the words of
-  /// [notDay] belong to the title.
+  /// [notDay] or [notRepeat] belong to the title.
   factory QuickTask.read(
     String line, {
     DayWords words = const DayWords(),
+    RepeatWords repeats = const RepeatWords(),
     Day? today,
     String? notDay,
+    String? notRepeat,
   }) {
-    final (:day, :text, :rest) = _splitDay(line.trim().split(_gap), words, today, notDay);
-    final quick = QuickTask._signs(rest, day, text);
+    final whole = line.trim().split(_gap);
+    final rhythm = _splitRepeat(whole, repeats, notRepeat);
+    final (:day, :text, :rest) = _splitDay(rhythm.rest, words, today, notDay);
+    final quick = QuickTask._signs(rest, day, text, rhythm.repeat, rhythm.text);
     // A line of nothing but signs is meant as it stands.
     return quick.title.isEmpty ? QuickTask(title: line.trim()) : quick;
+  }
+
+  static ({Recurrence? repeat, String? text, List<String> rest}) _splitRepeat(
+    List<String> line,
+    RepeatWords words,
+    String? notRepeat,
+  ) {
+    for (var i = 0; i < line.length; i++) {
+      final found = words.find(line, i);
+      if (found == null) continue;
+      final text = line.sublist(i, i + found.length).join(' ');
+      if (text == notRepeat) break;
+      return (
+        repeat: found.repeat,
+        text: text,
+        rest: [...line.take(i), ...line.skip(i + found.length)],
+      );
+    }
+    return (repeat: null, text: null, rest: line);
   }
 
   static ({Day? day, String? text, List<String> rest}) _splitDay(
@@ -56,7 +83,13 @@ class QuickTask {
     return (day: null, text: null, rest: line);
   }
 
-  factory QuickTask._signs(List<String> words, Day? day, String? dayText) {
+  factory QuickTask._signs(
+    List<String> words,
+    Day? day,
+    String? dayText,
+    Recurrence? repeat,
+    String? repeatText,
+  ) {
     final rest = <String>[];
     final tags = <String, String>{};
     int? minutes;
@@ -84,6 +117,8 @@ class QuickTask {
       title: rest.join(' '),
       day: day,
       dayText: dayText,
+      repeat: repeat,
+      repeatText: repeatText,
       minutes: minutes,
       priority: priority,
       tags: [...tags.values],
@@ -95,6 +130,10 @@ class QuickTask {
 
   /// The words that [day] was read from.
   final String? dayText;
+  final Recurrence? repeat;
+
+  /// The words that [repeat] was read from.
+  final String? repeatText;
   final int? minutes;
   final TaskPriority priority;
   final List<String> tags;
@@ -106,7 +145,37 @@ class QuickTask {
   }
 
   bool get isPlain =>
-      day == null && minutes == null && priority == TaskPriority.none && tags.isEmpty;
+      day == null &&
+      repeat == null &&
+      minutes == null &&
+      priority == TaskPriority.none &&
+      tags.isEmpty;
+
+  /// The task it describes at [now]. Without a day in the line it is due on
+  /// [usual], or when its time comes next.
+  TaskDraft draft(DateTime now, {Day? usual}) {
+    final rule = repeat;
+    var due =
+        day ??
+        (rule == null ? usual : null) ??
+        (minutes == null
+            ? rule == null
+                  ? null
+                  : Day.of(now)
+            : dayAfter(now));
+    // "Every Monday" begins on the first one there is.
+    while (rule != null && rule.weekdays.isNotEmpty && !rule.weekdays.contains(due!.weekday)) {
+      due = due.addDays(1);
+    }
+    return TaskDraft(
+      title: title,
+      priority: priority,
+      dueDay: due,
+      dueMinutes: minutes,
+      recurrence: rule,
+      tags: tags,
+    );
+  }
 
   static final _gap = RegExp(r'\s+');
   static const _priorities = {

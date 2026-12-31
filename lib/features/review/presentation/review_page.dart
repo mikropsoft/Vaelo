@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
@@ -11,12 +12,12 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/period_switcher.dart';
 import '../../../core/widgets/progress.dart';
 import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/states.dart';
 import '../../journal/domain/journal.dart';
 import '../../journal/presentation/mood_face.dart';
-import '../../statistics/domain/data_snapshot.dart';
 import '../../statistics/domain/period_report.dart';
 import '../../tasks/domain/task.dart';
 import 'intentions_card.dart';
@@ -54,31 +55,12 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
       slivers: [
         PageBox(
           top: 2,
-          child: Row(
-            children: [
-              IconOrb(
-                icon: VIcon.back,
-                label: l10n.calendarPreviousWeek,
-                size: 42,
-                onTap: () => setState(() => _day = _day.addDays(-7)),
-              ),
-              Expanded(
-                child: Text(
-                  fmt.range(week),
-                  textAlign: TextAlign.center,
-                  style: context.text.heading,
-                ),
-              ),
-              Opacity(
-                opacity: canAdvance ? 1 : 0.35,
-                child: IconOrb(
-                  icon: VIcon.forward,
-                  label: l10n.calendarNextWeek,
-                  size: 42,
-                  onTap: canAdvance ? () => setState(() => _day = _day.addDays(7)) : null,
-                ),
-              ),
-            ],
+          child: PeriodSwitcher(
+            title: fmt.range(week),
+            previousLabel: l10n.calendarPreviousWeek,
+            nextLabel: l10n.calendarNextWeek,
+            canAdvance: canAdvance,
+            onStep: (step) => setState(() => _day = _day.addDays(7 * step)),
           ),
         ),
         if (snapshot.value case final data?)

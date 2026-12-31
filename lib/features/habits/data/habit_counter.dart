@@ -48,11 +48,11 @@ class HabitCounter {
           );
     }
 
-    final key = 'habit:$habitId:${day.iso}';
+    final done = '$habitId:${day.iso}';
     if (count >= await _targetOn(habit, day)) {
-      await _xp.award(key, XpSource.habit, XpRules.habit);
+      await _xp.award(XpSource.habit, done, XpRules.habit);
     } else {
-      await _xp.revoke(key);
+      await _xp.revoke(XpSource.habit, done);
     }
   });
 

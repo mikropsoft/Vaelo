@@ -6,11 +6,13 @@ import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/states.dart';
 import '../domain/focus.dart';
+import 'session_editor.dart';
 import 'session_tile.dart';
 
 class FocusHistoryPage extends ConsumerWidget {
@@ -31,6 +33,13 @@ class FocusHistoryPage extends ConsumerWidget {
 
     return VPage(
       title: l10n.focusHistory,
+      actions: [
+        IconOrb(
+          icon: VIcon.plus,
+          label: l10n.focusSessionAdd,
+          onTap: () => showSessionEditor(context),
+        ),
+      ],
       slivers: [
         if (entries.isEmpty)
           PageBox(

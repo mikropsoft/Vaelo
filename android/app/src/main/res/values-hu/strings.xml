@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Szokások</string>
+    <string name="widget_events">Naptár</string>
+    <string name="widget_budget">Keretek</string>
     <string name="widget_quick_add">Gyors hozzáadás</string>
+    <string name="preview_today">Ma</string>
+    <string name="preview_task_1">Öntözd meg a növényeket</string>
+    <string name="preview_task_2">Heti bevásárlás</string>
+    <string name="preview_task_3">Hívd fel a nagyit</string>
+    <string name="preview_habit_1">Reggeli séta</string>
+    <string name="preview_habit_2">Igyál vizet</string>
+    <string name="preview_habit_3">Olvass el 20 oldalt</string>
+    <string name="preview_event_1">Fogorvos</string>
+    <string name="preview_event_2">Vacsora Majával</string>
+    <string name="preview_budget_1">Élelmiszer</string>
+    <string name="preview_budget_2">Étterem</string>
 </resources>

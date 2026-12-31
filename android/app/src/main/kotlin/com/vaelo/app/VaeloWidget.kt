@@ -67,14 +67,20 @@ abstract class VaeloWidget : AppWidgetProvider() {
     }
 
     companion object {
-        private val all = listOf(TodayWidget(), HabitsWidget(), QuickAddWidget())
+        private val all = listOf(
+            TodayWidget(),
+            HabitsWidget(),
+            EventsWidget(),
+            BudgetWidget(),
+            QuickAddWidget(),
+        )
 
         fun redrawAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
             for (widget in all) widget.redraw(context, manager, widget.ids(context))
         }
 
-        /** Opens the app at one of the entries in system_bridge.dart. */
+        /** Opens the app at one of the entries in system_bridge.dart, or at a page. */
         fun open(context: Context, entry: String): PendingIntent = PendingIntent.getActivity(
             context,
             0,

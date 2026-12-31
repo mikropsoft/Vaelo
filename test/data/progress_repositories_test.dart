@@ -155,6 +155,47 @@ void main() {
     expect(await v.totalXp(), 0);
   });
 
+  test('a session is added and corrected by hand', () async {
+    final v = TestVault();
+    final habit = await v.habits.save(
+      HabitDraft(
+        name: 'Piano',
+        hue: Hue.leaf,
+        icon: 'music',
+        targetCount: 100,
+        focusMinutes: true,
+        startDay: v.today.addDays(-10),
+      ),
+    );
+    Future<int> counted(Day day) async =>
+        (await v.habits.watchLogs().first).where((l) => l.day == day).firstOrNull?.count ?? 0;
+    final start = v.today.at(8 * 60);
+    final id = await v.focus.saveSession(
+      FocusSessionDraft(startedAt: start, minutes: 40, aim: (taskId: null, habitId: habit)),
+    );
+    expect((await counted(v.today), await v.totalXp()), (40, 40));
+
+    final earlier = v.today.addDays(-1);
+    await v.focus.saveSession(
+      FocusSessionDraft(
+        id: id,
+        startedAt: earlier.at(9 * 60),
+        minutes: 30,
+        aim: (taskId: null, habitId: habit),
+      ),
+    );
+    final session = (await v.focus.watchSessions().first).single;
+    expect((session.day, session.elapsedSeconds, session.completed), (earlier, 1800, true));
+    expect(session.endedAt.toLocal(), earlier.at(9 * 60 + 30));
+    expect((await counted(v.today), await counted(earlier)), (0, 30));
+    expect(await v.totalXp(), 30);
+
+    await v.focus.saveSession(
+      FocusSessionDraft(id: id, startedAt: earlier.at(9 * 60), minutes: 30),
+    );
+    expect(await counted(earlier), 0, reason: 'it was not for the habit after all');
+  });
+
   test('the journal has one entry per day and pays once', () async {
     final v = TestVault();
     await v.journal.setMood(v.today, Mood.good);
@@ -171,7 +212,7 @@ void main() {
     final v = TestVault();
     final id = await v.tasks.save(const TaskDraft(title: 'First'));
     await v.tasks.setDone(id, done: true);
-    final metrics = measureActivity(await v.snapshot());
+    final metrics = ActivityMetrics(await v.snapshot());
     expect(Achievement.firstStep.isReached(metrics), isTrue);
     expect(Achievement.steadyHands.isReached(metrics), isFalse);
     expect(await v.experience.unlock('firstStep', xp: 20), isTrue);
@@ -183,7 +224,7 @@ void main() {
   test('the calendar and money have badges as well', () async {
     final v = TestVault(DateTime(2026, 1, 20, 9));
     Future<Set<Achievement>> reached() async {
-      final metrics = measureActivity(await v.snapshot());
+      final metrics = ActivityMetrics(await v.snapshot());
       return {
         for (final badge in Achievement.values)
           if (badge.isReached(metrics)) badge,
@@ -216,7 +257,7 @@ void main() {
       v.now = v.now.add(const Duration(days: 1));
     }
     v.now = v.now.subtract(const Duration(days: 1));
-    final metrics = measureActivity(await v.snapshot());
+    final metrics = ActivityMetrics(await v.snapshot());
     expect(metrics.taskDayStreak, 7);
     expect(Achievement.weekOfWins.isReached(metrics), isTrue);
   });

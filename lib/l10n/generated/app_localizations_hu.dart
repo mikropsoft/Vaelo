@@ -73,6 +73,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get commonOff => 'Ki';
 
   @override
+  String get commonOn => 'Be';
+
+  @override
   String get commonDecrease => 'Csökkentés';
 
   @override
@@ -136,6 +139,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Még nincs mentve. A Vaelo tovább próbálkozik.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentetlen szövegből jegyzet lett.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +441,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reminderField => 'Emlékeztető';
 
   @override
+  String get reminderAdd => 'Időpont hozzáadása';
+
+  @override
   String get reminderNone => 'Nincs emlékeztető';
 
   @override
@@ -489,6 +505,43 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return '$name címke eltávolítása';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Még nincsenek címkék';
+
+  @override
+  String get tagsEmptyMessage =>
+      'A feladatokhoz és jegyzetekhez adott címkék itt gyűlnek össze.';
+
+  @override
+  String get tagsPageDetail => 'Átnevezés, összevonás vagy eltávolítás';
+
+  @override
+  String get tagsEdit => 'Címke szerkesztése';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Összevonás ezzel: #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Minden, amin #$tag van, helyette ezt kapja: #$name.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Mindenhonnan eltávolítod ezt: #$name?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Maguk a feladatok és jegyzetek megmaradnak.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count feladat');
+    return '$_temp0';
   }
 
   @override
@@ -669,12 +722,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Írj be napot, például „holnap”, időpontot, például $time, címkéhez #szót, fontossághoz !, !! vagy !!! jelet';
+    return 'Írj be napot, például „holnap”, ismétlődést, például „minden hétfőn”, időpontot, például $time, címkéhez #szót, fontossághoz !, !! vagy !!! jelet';
   }
 
   @override
   String get tasksQuickDays =>
       'minden, múlt, jövő, következő, előző, fekete |  | ma | holnap | holnapután | hétfő, hétfőn | kedd, kedden | szerda, szerdán | csütörtök, csütörtökön | péntek, pénteken | szombat, szombaton | vasárnap';
+
+  @override
+  String get tasksQuickRepeats =>
+      'minden nap, naponta | minden héten, hetente | minden hónapban, havonta | minden évben, évente | minden munkanap, munkanapokon | minden hétfőn, hétfőnként | minden kedden, keddenként | minden szerdán, szerdánként | minden csütörtökön, csütörtökönként | minden pénteken, péntekenként | minden szombaton, szombatonként | minden vasárnap, vasárnaponként | # naponta | # hetente | # havonta';
 
   @override
   String tasksQuickAdded(String day) {
@@ -905,6 +962,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Egy feladat sem csúszott meg.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Minden feladatnak van dátuma';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'Az ötletek és a majd egyszer feladatok itt várnak, dátum nélkül.';
+
+  @override
   String get tasksEmptyAllTitle => 'Kezdd egyetlen feladattal';
 
   @override
@@ -942,6 +1006,42 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Szűrők törlése';
+
+  @override
+  String filterRemove(String name) {
+    return 'Szűrő eltávolítása: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Mentett szűrők';
+
+  @override
+  String get tasksFilterName => 'A szűrő mentése így…';
+
+  @override
+  String get tasksChange => 'Módosítás';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count feladat módosítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Becsült idő';
+
+  @override
+  String get tasksNoPlanned => 'Nincs becslés';
+
+  @override
+  String get tasksSwipePostpone => 'Halasztás';
+
+  @override
+  String get tasksSwipeMove => 'Másik nap választása';
 
   @override
   String get tasksSort => 'Rendezés';
@@ -1526,6 +1626,60 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notesItemRemove => 'Elem eltávolítása';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kész tétel eltávolítása',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tétel eltávolítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Kész tételek lejjebb kerülnek';
+
+  @override
+  String get notesToChecklist => 'Átalakítás listává';
+
+  @override
+  String get notesToText => 'Átalakítás szöveggé';
+
+  @override
+  String get notesNowChecklist => 'A jegyzet mostantól lista';
+
+  @override
+  String get notesNowText => 'A lista mostantól szöveg';
+
+  @override
+  String get notesMakeTask => 'Legyen belőle feladat';
+
+  @override
+  String get notesMakeTasks => 'Tételekből feladatok';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count feladat hozzáadva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Nincs nyitott tétel';
+
+  @override
   String get notesUntitled => 'Névtelen';
 
   @override
@@ -1613,8 +1767,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notesPhotoRemoved => 'Fotó törölve';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'Egy jegyzetbe legfeljebb $count fotó fér';
+  String photosFull(String count) {
+    return 'Ide legfeljebb $count fotó fér';
   }
 
   @override
@@ -1797,6 +1951,46 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Egy rész leválasztása';
+
+  @override
+  String get entryPartAddDetail => 'Például a szappan az élelmiszerek közül';
+
+  @override
+  String get entryPartsTooMuch => 'A részek többet tesznek ki az összegnél';
+
+  @override
+  String get entryReceipt => 'Nyugta';
+
+  @override
+  String get rulesTitle => 'Kategóriaszabályok';
+
+  @override
+  String get rulesIntro =>
+      'A bankod ilyen szavakat tartalmazó fizetései maguktól megkapják a kategóriájukat.';
+
+  @override
+  String get rulesNew => 'Új szabály';
+
+  @override
+  String get rulesWords => 'Szavak a fizetésben';
+
+  @override
+  String get rulesWordsHint => 'Például egy bolt neve';
+
+  @override
+  String get rangeAny => 'Bármikor';
+
+  @override
+  String get rangeOwn => 'Napok kiválasztása';
+
+  @override
+  String get rangeFirst => 'Első nap';
+
+  @override
+  String get rangeLast => 'Utolsó nap';
+
+  @override
   String get accountsTitle => 'Számlák';
 
   @override
@@ -1898,10 +2092,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get statementImport => 'Bankszámlakivonat importálása';
 
   @override
-  String get statementImportDetail => 'Hozzáadja a bankod CSV-fájljában lévő fizetéseket';
+  String get statementImportDetail =>
+      'Hozzáadja a bankod fájljában lévő fizetéseket: CSV, OFX, QIF, CAMT vagy MT940';
 
   @override
-  String get statementEmpty => 'Nincs benne fizetés. Válassz egy CSV-fájlt a bankodtól.';
+  String get statementEmpty =>
+      'Nincs benne fizetés. Válassz egy CSV-, OFX-, QIF-, CAMT- vagy MT940-fájlt a bankodtól.';
 
   @override
   String get statementNothing => 'Ezekkel az oszlopokkal nincs fizetés';
@@ -1997,6 +2193,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get subsPaused => 'Szünetel';
+
+  @override
+  String get subsOver => 'Lezárult';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number/$total';
+  }
 
   @override
   String get subsEmptyTitle => 'Még semmi sem újul meg';
@@ -2307,6 +2511,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Kezdete: $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Ritmus';
 
   @override
@@ -2326,6 +2535,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Napi cél';
+
+  @override
+  String get focusOpenEnded => 'Stopper';
+
+  @override
+  String get focusOpenEndedDetail => 'Addig számol, amíg be nem fejezed';
+
+  @override
+  String get focusPresets => 'Saját ritmusaid';
+
+  @override
+  String get focusPresetName => 'A ritmus mentése így…';
 
   @override
   String get focusAutoStart => 'Magától folytatódjon';
@@ -2400,6 +2621,18 @@ class AppLocalizationsHu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Alkalom hozzáadása';
+
+  @override
+  String get focusSessionEdit => 'Alkalom szerkesztése';
+
+  @override
+  String get focusSessionLength => 'Fókuszban töltött idő';
+
+  @override
+  String get focusSessionAhead => 'Ez az alkalom a jövőben érne véget';
 
   @override
   String get focusAverage => 'Átlag aktív naponként';
@@ -2487,6 +2720,36 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Három kérdés';
+
+  @override
+  String get journalOwnQuestions => 'Saját kérdéseid';
+
+  @override
+  String get journalOwnIntro => 'A napló minden nap felteszi őket.';
+
+  @override
+  String get journalQuestionNew => 'Új kérdés';
+
+  @override
+  String get journalQuestionEdit => 'Kérdés szerkesztése';
+
+  @override
+  String get journalQuestionHint => 'Például: Mi nevettetett meg?';
+
+  @override
+  String get journalQuestionDrop => 'Ne kérdezze többé';
+
+  @override
+  String get journalQuestionsAside => 'Már nem kérdezi';
+
+  @override
+  String get journalQuestionAgain => 'Kérdezze újra';
+
+  @override
+  String get journalVaeloQuestions => 'A Vaelo kérdései';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Naponta három, mindig más';
 
   @override
   String get journalAnswerHint => 'A válaszod';
@@ -3086,6 +3349,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get timelineNoteWritten => 'Jegyzet megírva';
 
   @override
+  String get timelineEvent => 'Esemény';
+
+  @override
+  String get timelineReview => 'Visszatekintés egy hétre';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Bevétel: $amount';
   }
@@ -3415,6 +3684,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get shareTitle => 'Mi legyen belőle?';
 
   @override
+  String get shareUnknown => 'A Vaelo nem tudja megnyitni ezt a fájlt.';
+
+  @override
   String get spark1 => 'Egy befejezett dolog felér öt elkezdettel.';
 
   @override
@@ -3556,15 +3828,8 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pillanat',
-      one: '$count pillanat',
-      zero: 'Még semmi',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Kezdete: $date';
   }
 
   @override
@@ -3665,6 +3930,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsDayHoursDetail => 'A Ma oldal íve az első időponttól a másodikig tart.';
 
   @override
+  String get settingsSwipeRight => 'Feladat húzása jobbra';
+
+  @override
+  String get settingsSwipeLeft => 'Feladat húzása balra';
+
+  @override
   String get settingsDayStart => 'A napom kezdete';
 
   @override
@@ -3683,6 +3954,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsLockAfter => 'Zárolás ideje';
 
   @override
+  String get settingsHideButtons => 'Emlékeztetők gombok nélkül';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Az alkalmazás megnyitása nélkül senki sem pipálhat ki vagy halaszthat el semmit.';
+
+  @override
   String get settingsLockAtOnce => 'Azonnal';
 
   @override
@@ -3693,11 +3971,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ott üres kártya látszik. Android 12-n és régebbin a képernyőképeket is letiltja.';
 
   @override
-  String get settingsHideTitles => 'Címek elrejtése az emlékeztetőkben';
+  String get settingsHideTitles => 'Címek elrejtése az emlékeztetőkben és a widgetekben';
 
   @override
   String get settingsHideTitlesDetail =>
-      'Az értesítések csak azt mondják, hogy valami esedékes, azt nem, hogy mi.';
+      'Csak azt mondják, hogy valami esedékes, azt nem, hogy mi.';
 
   @override
   String get settingsPromise => 'Így védjük az adataidat';
@@ -3801,11 +4079,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dataRestoreDetail => 'Lecseréli azt, ami ezen az eszközön van';
 
   @override
+  String get dataRestoreParts => 'Mi kerüljön vissza?';
+
+  @override
   String get dataRestoreTitle => 'Visszaállítod ezt a mentést?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'A mentés dátuma: $date ($rows). Minden, ami most a Vaelóban van, lecserélődik.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Ami a mentésben ($date) ezekből a részekből megvan, lecseréli a mostanit: $parts. Minden más marad, ahogy van.';
   }
 
   @override
@@ -3870,33 +4156,34 @@ class AppLocalizationsHu extends AppLocalizations {
   String get calendarFileExport => 'Naptár exportálása';
 
   @override
-  String get calendarFileExportDetail => 'Fájl más naptáralkalmazásoknak (.ics)';
+  String get calendarFileExportDetail =>
+      'Események és nyitott feladatok más naptáralkalmazásoknak (.ics)';
 
   @override
   String get calendarFileImport => 'Naptár importálása';
 
   @override
-  String get calendarFileImportDetail => 'Hozzáadja egy .ics fájl eseményeit';
+  String get calendarFileImportDetail => 'Hozzáadja egy .ics fájl eseményeit és feladatait';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Hozzáadjunk $count eseményt?',
+      other: 'Hozzáadjunk $count bejegyzést?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Ami már a naptáradban van, az marad, ahogy van.';
+  String get calendarFileMessage => 'Ami már a Vaelóban van, az marad, ahogy van.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count esemény már szerepel a naptáradban, és kimarad.',
+      other: '$count bejegyzés már megvan, és kimarad.',
     );
     return '$_temp0';
   }
@@ -3907,7 +4194,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count esemény olyan módon ismétlődik, amelyet a Vaelo nem ismer. Csak az első dátum kerül be.',
+          '$count bejegyzés olyan módon ismétlődik, amelyet a Vaelo nem ismer. Csak az első dátum kerül be.',
     );
     return '$_temp0';
   }
@@ -3917,13 +4204,13 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count esemény hozzáadva',
+      other: '$count bejegyzés hozzáadva',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'Ebben a fájlban nincs új esemény.';
+  String get calendarFileNone => 'Ebben a fájlban nincs semmi új.';
 
   @override
   String get calendarFileError => 'Ez a fájl nem naptár.';
@@ -3971,6 +4258,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Ez a jelszó nem nyitja a mentést.';
+
+  @override
+  String get dataErrorTooLarge => 'Ez a fájl túl nagy a Vaelónak.';
 
   @override
   String get passwordField => 'Jelszó';
@@ -4116,6 +4406,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get searchNothingMessage => 'Próbálj másik vagy rövidebb szót.';
 
   @override
+  String get searchRecent => 'Legutóbbi keresések';
+
+  @override
+  String get searchForget => 'Törlés';
+
+  @override
   String get widgetAllDone => 'Mára minden kész';
 
   @override
@@ -4211,6 +4507,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get csvTarget => 'Cél';
 
   @override
+  String get csvProgress => 'Haladás százalékban';
+
+  @override
+  String get csvRating => 'Értékelés';
+
+  @override
+  String get csvText => 'Szöveg';
+
+  @override
   String get csvType => 'Típus';
 
   @override
@@ -4260,6 +4565,22 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Nyílt forráskódú licencek';
+
+  @override
+  String get errorsTitle => 'Hibalista';
+
+  @override
+  String get errorsNote =>
+      'Ez a lista a telefonodon marad. Csak azt nevezi meg, hol hibázott az alkalmazás, és semmi olyat nem tartalmaz, amit te írtál. Ha hibát jelentesz, elmentheted és mellékelheted.';
+
+  @override
+  String get errorsEmptyTitle => 'Nincs hiba';
+
+  @override
+  String get errorsEmptyMessage => 'Ha valami elromlik, az ide kerül.';
+
+  @override
+  String get errorsClear => 'Lista törlése';
 
   @override
   String aboutLicensesCount(int count) {

@@ -64,14 +64,13 @@ object WidgetFile {
 
     fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 
-    /** How many of [count] lines fit under the title of a widget. */
-    fun fitting(count: Int, height: Int, fontScale: Float): Int {
-        val room = ((height - TITLE_HEIGHT) / (ROW_HEIGHT * maxOf(1f, fontScale))).toInt()
+    /** How many of [count] lines of [rowHeight] fit under the title of a widget. */
+    fun fitting(count: Int, height: Int, fontScale: Float, rowHeight: Int = 32): Int {
+        val room = ((height - TITLE_HEIGHT) / (rowHeight * maxOf(1f, fontScale))).toInt()
         return minOf(count, room.coerceIn(1, MOST_ROWS))
     }
 
     /** In dp, as laid out in list_widget.xml. */
     private const val TITLE_HEIGHT = 62
-    private const val ROW_HEIGHT = 32
     private const val MOST_ROWS = 8
 }

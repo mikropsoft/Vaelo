@@ -56,7 +56,7 @@ class AppHarness {
     WidgetTester tester, {
     required DateTime now,
     bool samples = false,
-    AppSettings settings = const AppSettings(onboarded: true),
+    AppSettings? settings,
     Size size = const Size(411, 914),
     double ratio = 1,
     EdgeInsets padding = EdgeInsets.zero,
@@ -79,6 +79,7 @@ class AppHarness {
       ..viewPadding = _viewPadding(padding, ratio);
     addTearDown(tester.view.reset);
 
+    final chosen = settings ?? AppSettings().having(Setting.onboarded, true);
     final folder = Directory.systemTemp.createTempSync('vaelo_app');
     addTearDown(() => folder.deleteSync(recursive: true));
     final db = AppDatabase(NativeDatabase.memory());
@@ -86,10 +87,10 @@ class AppHarness {
     await tester.runAsync(() async {
       await db.customSelect('SELECT 1').get();
       if (samples) {
-        final language = lookupAppLocalizations(parseLocale(settings.localeCode ?? 'en'));
-        await SampleData(db, language, now, currency: settings.currency).load();
+        final language = lookupAppLocalizations(parseLocale(chosen.localeCode ?? 'en'));
+        await SampleData(db, language, now, currency: chosen.currency).load();
       }
-      await harness.container.read(settingsRepositoryProvider).save(settings);
+      await harness.container.read(settingsRepositoryProvider).save(chosen);
     });
     await harness._show();
     return harness;

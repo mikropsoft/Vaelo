@@ -10,8 +10,10 @@ import '../core/theme/theme.dart';
 import '../core/widgets/curved.dart';
 import '../features/achievements/presentation/achievements_page.dart';
 import '../features/achievements/presentation/xp_history_page.dart';
+import '../features/calendar/domain/agenda.dart';
 import '../features/calendar/presentation/calendar_page.dart';
 import '../features/categories/presentation/categories_page.dart';
+import '../features/categories/presentation/tags_page.dart';
 import '../features/dashboard/presentation/today_page.dart';
 import '../features/finance/presentation/account_page.dart';
 import '../features/finance/presentation/accounts_page.dart';
@@ -38,6 +40,7 @@ import '../features/review/presentation/review_page.dart';
 import '../features/search/presentation/search_page.dart';
 import '../features/settings/presentation/about_page.dart';
 import '../features/settings/presentation/data_page.dart';
+import '../features/settings/presentation/errors_page.dart';
 import '../features/settings/presentation/licenses_page.dart';
 import '../features/settings/presentation/notification_settings_page.dart';
 import '../features/settings/presentation/privacy_page.dart';
@@ -102,9 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/calendar',
         (state) => CalendarPage(
           day: _day(state.uri.queryParameters['day']),
-          view:
-              CalendarView.values.asNameMap()[state.uri.queryParameters['view']] ??
-              CalendarView.month,
+          view: CalendarView.values.asNameMap()[state.uri.queryParameters['view']],
         ),
       ),
       _page(
@@ -131,6 +132,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/timeline', (_) => const TimelinePage()),
       _page('/statistics', (_) => const StatisticsPage()),
       _page('/categories', (_) => const CategoriesPage()),
+      _page('/categories/tags', (_) => const TagsPage()),
       _page('/search', (_) => const SearchPage()),
       _page('/settings', (_) => const SettingsPage()),
       _page('/settings/notifications', (_) => const NotificationSettingsPage()),
@@ -138,6 +140,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/settings/trash', (_) => const TrashPage()),
       _page('/settings/privacy', (_) => const PrivacyPage()),
       _page('/settings/about', (_) => const AboutPage()),
+      _page('/settings/errors', (_) => const ErrorsPage()),
       _page('/settings/licenses', (_) => const LicensesPage()),
     ],
   );
@@ -153,7 +156,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 const _tabs = {'/', '/tasks', '/habits', '/spaces'};
 
 extension OpenRoute on GoRouter {
-  void open(String route) => _tabs.contains(route) ? go(route) : unawaited(push(route));
+  void open(String route) {
+    if (_tabs.contains(route)) return go(route);
+    if (state.uri.toString() != route) unawaited(push(route));
+  }
 }
 
 int _id(GoRouterState state) => int.parse(state.pathParameters['id']!);

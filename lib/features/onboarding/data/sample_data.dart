@@ -1,9 +1,11 @@
 import 'dart:math';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
 import '../../../core/domain/money.dart';
+import '../../../core/domain/recurrence.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../achievements/data/drift_experience_repository.dart';
 import '../../achievements/domain/achievement.dart';
@@ -27,9 +29,7 @@ import '../../notes/data/drift_note_repository.dart';
 import '../../notes/domain/note.dart';
 import '../../notes/domain/rich_document.dart';
 import '../../review/data/drift_review_repository.dart';
-import '../../statistics/domain/data_snapshot.dart';
 import '../../tasks/data/drift_task_repository.dart';
-import '../../tasks/domain/recurrence.dart';
 import '../../tasks/domain/task.dart';
 import 'sample_store.dart';
 
@@ -374,10 +374,19 @@ class SampleData {
   }
 
   late final _pastTitles = [
-    _l10n.samplePast1, _l10n.samplePast2, _l10n.samplePast3, _l10n.samplePast4, //
+    _l10n.samplePast1,
+    _l10n.samplePast2,
+    _l10n.samplePast3,
+    _l10n.samplePast4, //
     _l10n.samplePast5, _l10n.samplePast6, _l10n.samplePast7, _l10n.samplePast8,
-    _l10n.samplePast9, _l10n.samplePast10, _l10n.samplePast11, _l10n.samplePast12,
-    _l10n.samplePast13, _l10n.samplePast14, _l10n.samplePast15, _l10n.samplePast16,
+    _l10n.samplePast9,
+    _l10n.samplePast10,
+    _l10n.samplePast11,
+    _l10n.samplePast12,
+    _l10n.samplePast13,
+    _l10n.samplePast14,
+    _l10n.samplePast15,
+    _l10n.samplePast16,
   ];
   int _nextPast = 0;
 
@@ -562,7 +571,7 @@ class SampleData {
       reviews: await _reviews.watchReviews().first,
       xp: await _experience.watchEvents().first,
     );
-    final metrics = measureActivity(data);
+    final metrics = ActivityMetrics(data);
     for (final badge in Achievement.values) {
       if (badge.isReached(metrics)) await _experience.unlock(badge.name, xp: badge.xp);
     }

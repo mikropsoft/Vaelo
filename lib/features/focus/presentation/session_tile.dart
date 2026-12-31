@@ -11,6 +11,7 @@ import '../../../core/widgets/glass.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/focus.dart';
 import 'focus_aim.dart';
+import 'session_editor.dart';
 
 class SessionTile extends ConsumerWidget {
   const SessionTile({super.key, required this.session, this.showDay = false});
@@ -26,6 +27,7 @@ class SessionTile extends ConsumerWidget {
     final aim = ref.watch(focusAimNameProvider(session.aim));
     return GlassPanel(
       radius: 20,
+      onTap: () => showSessionEditor(context, session),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
       child: Row(
         children: [

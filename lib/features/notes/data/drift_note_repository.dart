@@ -2,11 +2,14 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/photo_rows.dart';
+import '../../../core/database/row_memory.dart';
 import '../../../core/database/tag_store.dart';
 import '../../../core/database/trash_store.dart';
+import '../../../core/domain/photo.dart';
+import '../../../core/domain/tag.dart';
 import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
-import '../../tasks/domain/task.dart' show Tag;
 import '../domain/note.dart';
 
 class DriftNoteRepository implements NoteRepository {
@@ -18,21 +21,17 @@ class DriftNoteRepository implements NoteRepository {
   final Clock _clock;
   final TagStore _tags;
   final TrashStore _trash;
+  late final _notes = RowMemory(_db, _db.notes, orderBy: 'pinned DESC, updated_at DESC');
+  late final _checks = RowMemory(_db, _db.noteChecks, orderBy: 'sort_order');
+  late final _photos = PhotoRows(_db, _db.notePhotos, owner: 'note_id');
 
   @override
   Stream<List<NoteItem>> watchAll() => _db.observe(
     [_db.notes, _db.noteChecks, _db.notePhotos, _db.tags, _db.noteTags],
     () => _db.transaction(() async {
-      final notes =
-          await (_db.select(_db.notes)..orderBy([
-                (n) => OrderingTerm.desc(n.pinned),
-                (n) => OrderingTerm.desc(n.updatedAt),
-              ]))
-              .get();
-      final checks = await (_db.select(
-        _db.noteChecks,
-      )..orderBy([(c) => OrderingTerm(expression: c.sortOrder)])).get();
-      final photos = await _photos();
+      final notes = await _notes.load();
+      final checks = await _checks.load();
+      final photos = await _photosOf();
       final links = await _db.select(_db.noteTags).join([
         innerJoin(_db.tags, _db.tags.id.equalsExp(_db.noteTags.tagId)),
       ]).get();
@@ -86,104 +85,123 @@ class DriftNoteRepository implements NoteRepository {
           );
     }
 
-    await (_db.delete(_db.noteChecks)..where((c) => c.noteId.equals(id))).go();
-    final checks = draft.checks.where((c) => c.content.trim().isNotEmpty).toList();
-    for (final (index, check) in checks.indexed) {
-      await _db
-          .into(_db.noteChecks)
-          .insert(
-            NoteChecksCompanion.insert(
-              noteId: id,
-              content: check.content.trim(),
-              done: check.done,
-              sortOrder: index,
-            ),
-          );
-    }
+    await _saveChecks(id, draft.checks);
     await _tags.setNoteTags(id, draft.tags);
     return id;
   });
+
+  @override
+  Future<int?> duplicate(int id) => _db.transaction(() async {
+    final note = await (_db.select(_db.notes)..where((n) => n.id.equals(id))).getSingleOrNull();
+    if (note == null) return null;
+    final checks =
+        await (_db.select(_db.noteChecks)
+              ..where((c) => c.noteId.equals(id))
+              ..orderBy([(c) => OrderingTerm(expression: c.sortOrder)]))
+            .get();
+    final item = NoteItem(note: note, checks: checks);
+    final copy = await save(NoteDraft.of(item).withId(null));
+    await _tags.setNoteTags(copy, await _tags.noteTags(id));
+    final now = _clock().toUtc();
+    for (final photo in await _photosOf(id: id)) {
+      await _photos.add(
+        copy,
+        PhotoDraft(
+          content: (await _photos.content(photo.id))!,
+          width: photo.width,
+          height: photo.height,
+          sortOrder: photo.sortOrder,
+        ),
+        now,
+      );
+    }
+    return copy;
+  });
+
+  /// The editor does not know the rows its lines came from. A line keeps its
+  /// row as long as its words are the same, and the others take what is left in
+  /// order, so ticking one off from elsewhere never misses.
+  Future<void> _saveChecks(int noteId, List<NoteCheckDraft> drafts) async {
+    final wanted = [
+      for (final draft in drafts)
+        if (draft.content.trim() case final content when content.isNotEmpty)
+          (content: content, done: draft.done),
+    ];
+    final free =
+        await (_db.select(_db.noteChecks)
+              ..where((c) => c.noteId.equals(noteId))
+              ..orderBy([(c) => OrderingTerm(expression: c.sortOrder)]))
+            .get();
+    final rows = <int, NoteCheck>{};
+    for (final (index, line) in wanted.indexed) {
+      final same = free.indexWhere((row) => row.content == line.content);
+      if (same >= 0) rows[index] = free.removeAt(same);
+    }
+    for (final (index, line) in wanted.indexed) {
+      final row = rows[index] ?? (free.isEmpty ? null : free.removeAt(0));
+      if (row == null) {
+        await _db
+            .into(_db.noteChecks)
+            .insert(
+              NoteChecksCompanion.insert(
+                noteId: noteId,
+                content: line.content,
+                done: line.done,
+                sortOrder: index,
+              ),
+            );
+      } else if (row.content != line.content ||
+          row.done != line.done ||
+          row.sortOrder != index) {
+        await (_db.update(_db.noteChecks)..where((c) => c.id.equals(row.id))).write(
+          NoteChecksCompanion(
+            content: Value(line.content),
+            done: Value(line.done),
+            sortOrder: Value(index),
+          ),
+        );
+      }
+    }
+    await (_db.delete(
+      _db.noteChecks,
+    )..where((c) => c.id.isIn([for (final row in free) row.id]))).go();
+  }
 
   @override
   Future<void> setCheckDone(int checkId, {required bool done}) => (_db.update(
     _db.noteChecks,
   )..where((c) => c.id.equals(checkId))).write(NoteChecksCompanion(done: Value(done)));
 
-  /// Everything about the pictures but what they show, for all notes or the
-  /// one with the id [of].
-  Future<List<NotePhoto>> _photos({int? of}) async {
-    final p = _db.notePhotos;
-    final query = _db.selectOnly(p)
-      ..addColumns([p.id, p.noteId, p.width, p.height, p.sortOrder])
-      ..orderBy([OrderingTerm(expression: p.sortOrder), OrderingTerm(expression: p.id)]);
-    if (of != null) query.where(p.noteId.equals(of));
-    final rows = await query.get();
-    return [
-      for (final row in rows)
-        NotePhoto(
-          id: row.read(p.id)!,
-          noteId: row.read(p.noteId)!,
-          width: row.read(p.width)!,
-          height: row.read(p.height)!,
-          sortOrder: row.read(p.sortOrder)!,
-        ),
-    ];
-  }
+  Future<List<NotePhoto>> _photosOf({int? id}) => _photos.list(
+    ({required id, required owner, required width, required height, required sortOrder}) =>
+        NotePhoto(id: id, noteId: owner, width: width, height: height, sortOrder: sortOrder),
+    of: id,
+  );
 
   @override
   Future<NotePhoto> addPhoto(int noteId, PhotoDraft photo) => _db.transaction(() async {
     final now = _clock().toUtc();
-    final last = _db.notePhotos.sortOrder.max();
-    final row =
-        await (_db.selectOnly(_db.notePhotos)
-              ..addColumns([last])
-              ..where(_db.notePhotos.noteId.equals(noteId)))
-            .getSingle();
-    final added = await _db
-        .into(_db.notePhotos)
-        .insertReturning(
-          NotePhotosCompanion.insert(
-            noteId: noteId,
-            content: photo.content,
-            width: photo.width,
-            height: photo.height,
-            sortOrder: photo.sortOrder ?? (row.read(last) ?? -1) + 1,
-            createdAt: now,
-          ),
-        );
+    final added = await _photos.add(noteId, photo, now);
     await _db.claim('notes', noteId);
     await _write(noteId, NotesCompanion(updatedAt: Value(now)));
-    return added;
+    return NotePhoto(
+      id: added.id,
+      noteId: noteId,
+      width: photo.width,
+      height: photo.height,
+      sortOrder: added.sortOrder,
+    );
   });
 
   @override
-  Future<Uint8List?> photo(int id) async {
-    final content = _db.notePhotos.content;
-    final row =
-        await (_db.selectOnly(_db.notePhotos)
-              ..addColumns([content])
-              ..where(_db.notePhotos.id.equals(id)))
-            .getSingleOrNull();
-    return row?.read(content);
-  }
+  Future<Uint8List?> photo(int id) => _photos.content(id);
 
   @override
   Future<PhotoDraft?> removePhoto(int id) => _db.transaction(() async {
-    final p = _db.notePhotos;
-    final row =
-        await (_db.selectOnly(p)
-              ..addColumns([p.noteId, p.content, p.width, p.height, p.sortOrder])
-              ..where(p.id.equals(id)))
-            .getSingleOrNull();
-    if (row == null) return null;
-    await (_db.delete(p)..where((photo) => photo.id.equals(id))).go();
-    await _write(row.read(p.noteId)!, NotesCompanion(updatedAt: Value(_clock().toUtc())));
-    return PhotoDraft(
-      content: row.read(p.content)!,
-      width: row.read(p.width)!,
-      height: row.read(p.height)!,
-      sortOrder: row.read(p.sortOrder),
-    );
+    final removed = await _photos.remove(id);
+    if (removed == null) return null;
+    await _write(removed.owner, NotesCompanion(updatedAt: Value(_clock().toUtc())));
+    return removed.photo;
   });
 
   @override
@@ -219,7 +237,7 @@ class DriftNoteRepository implements NoteRepository {
     final note = NoteItem(
       note: row,
       checks: checks,
-      photos: await _photos(of: id),
+      photos: await _photosOf(id: id),
     );
     if (!note.isBlank) return _trash.discard(TrashKind.note, id, title: note.label);
     await _db.transaction(() async {

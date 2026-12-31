@@ -17,8 +17,9 @@ DaySpan? spanOn(AgendaItem item, Day day) {
       return start == 0 && end == Day.minutes
           ? null
           : (start: start, end: math.max(start, end));
-    case TaskAgenda(:final minutes?):
-      return (start: minutes, end: minutes);
+    case TaskAgenda(:final minutes?, :final item):
+      final planned = item.task.plannedMinutes ?? 0;
+      return (start: minutes, end: math.min(minutes + planned, Day.minutes));
     case _:
       return null;
   }

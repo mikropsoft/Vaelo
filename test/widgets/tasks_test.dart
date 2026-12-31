@@ -3,11 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 import 'package:vaelo/core/providers/providers.dart';
+import 'package:vaelo/core/widgets/controls.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/habits/presentation/habit_check.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 import 'package:vaelo/features/tasks/domain/task_filters.dart';
 
@@ -97,6 +98,145 @@ void main() {
     await app.settle();
     await swipe();
     expect(stored(app).single.dueDay, _today.addDays(2));
+    await app.stop();
+  });
+
+  testWidgets('each side of a swipe does what was chosen for it', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [TaskDraft(title: 'Call Ada', dueDay: _today)]);
+    await app.go('/settings');
+    for (final (side, choice) in [
+      ('Swipe tasks right', 'Postpone'),
+      ('Swipe tasks left', 'Mark as done'),
+    ]) {
+      await app.scrollTo(find.text(side));
+      await app.tap(find.text(side));
+      await app.tap(find.text(choice).last);
+    }
+    await app.go('/tasks');
+    await tester.drag(find.text('Call Ada'), const Offset(-300, 0));
+    await app.settle();
+    expect(stored(app).single.isDone, isTrue);
+    await app.tap(find.text('Undo'));
+    await app.dismissCelebrations();
+    await tester.drag(find.text('Call Ada'), const Offset(300, 0));
+    await app.settle();
+    expect(stored(app).single.dueDay, _today.addDays(1));
+    await app.stop();
+  });
+
+  testWidgets('tasks without a day have a view of their own', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [
+      const TaskDraft(title: 'Some day'),
+      TaskDraft(title: 'Today', dueDay: _today),
+    ]);
+    await app.go('/tasks');
+    expect(find.text('Some day'), findsNothing);
+    await app.tap(find.textContaining('No date').first);
+    expect(find.text('Some day'), findsOneWidget);
+    await tester.enterText(field(0), 'Learn to juggle');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await app.settle();
+    expect(stored(app).firstWhere((t) => t.title == 'Learn to juggle').dueDay, isNull);
+    await app.stop();
+  });
+
+  testWidgets('a filter is stored under a name, used and removed', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [
+      TaskDraft(title: 'Pay rent', dueDay: _today, priority: TaskPriority.high),
+      TaskDraft(title: 'Read', dueDay: _today),
+    ]);
+    await app.go('/tasks');
+    await app.tap(label('Filter'));
+    await app.tap(find.text('High').last);
+    await tester.enterText(field(0), 'Pressing');
+    await app.tap(label('Save'));
+    await app.tap(find.text('Done').last);
+    expect(find.text('Read'), findsNothing);
+    await app.tap(find.text('Reset filters'));
+    expect(find.text('Read'), findsOneWidget);
+
+    await app.restart();
+    await app.go('/tasks');
+    await tester.drag(find.byType(ChipRail).hitTestable().first, const Offset(-900, 0));
+    await app.settle();
+    await app.tap(find.text('Pressing'));
+    expect(find.text('Pay rent'), findsOneWidget);
+    expect(find.text('Read'), findsNothing);
+    await app.tap(label('Filter'));
+    await app.tap(label('Remove filter: Pressing'));
+    expect(app.container.read(settingsProvider).taskFilters, isEmpty);
+    await app.stop();
+  });
+
+  testWidgets('several tasks get a priority, a category and a tag together', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    await add(app, [
+      TaskDraft(title: 'A', dueDay: _today, tags: const ['old']),
+      TaskDraft(title: 'B', dueDay: _today),
+    ]);
+    List<TaskItem> items() =>
+        [...app.container.read(tasksProvider).value!]
+          ..sort((a, b) => a.task.title.compareTo(b.task.title));
+    await app.go('/tasks');
+    Future<void> change(String trait) async {
+      await app.waitForMessages();
+      await app.tap(label('Select tasks'));
+      await app.tap(label('Select all'));
+      await app.tap(find.text('Change'));
+      await app.tap(find.text(trait).last);
+    }
+
+    await change('Priority');
+    await app.tap(find.text('High').last);
+    expect(items().map((t) => t.task.priority), everyElement(TaskPriority.high));
+    expect(find.text('2 tasks changed'), findsOneWidget);
+    await app.tap(find.text('Undo'));
+    expect(items().map((t) => t.task.priority), everyElement(TaskPriority.none));
+
+    await change('Category');
+    await app.tap(find.text('Work').last);
+    expect({for (final t in items()) t.task.categoryId}, hasLength(1));
+    expect(items().first.task.categoryId, isNotNull);
+
+    await change('Add a tag');
+    await tester.enterText(field(0), 'garden');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await app.settle();
+    await app.tap(find.text('Done').last);
+    expect(items().first.tags.map((t) => t.name), unorderedEquals(['old', 'garden']));
+    expect(items().last.tags.single.name, 'garden');
+    await app.stop();
+  });
+
+  testWidgets('a habit reminds at several times of the day', (tester) async {
+    final app = await AppHarness.start(tester, now: _now);
+    final id = await tester.runAsync(
+      () => app.container
+          .read(habitRepositoryProvider)
+          .save(
+            HabitDraft(
+              name: 'Stretch',
+              hue: Hue.sky,
+              icon: 'leaf',
+              startDay: _today,
+              reminderMinutes: 540,
+              extraReminders: const [1020],
+            ),
+          ),
+    );
+    await app.settle();
+    await app.go('/habits/$id');
+    await app.tap(label('Edit'));
+    await app.tap(find.textContaining(RegExp('9:00.AM, 5:00.PM')));
+    expect(find.text('Add a time'), findsOneWidget);
+    await app.tap(find.textContaining(RegExp(r'^9:00.AM$')));
+    await app.tap(find.text('Clear').last);
+    expect(find.textContaining(RegExp(r'^5:00.PM$')), findsOneWidget);
+    await app.tap(find.text('Save'));
+    expect(app.container.read(habitsProvider).value!.single.reminders, [1020]);
     await app.stop();
   });
 
@@ -230,7 +370,7 @@ void main() {
     await app.tap(field(0));
     await tester.enterText(field(0), 'Watch Friday');
     await app.settle();
-    await app.tap(label('No date'));
+    await app.tap(label('No date').last);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await app.settle();
     final film = stored(app).singleWhere((t) => t.title != 'Call Ada');

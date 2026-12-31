@@ -2,28 +2,31 @@ import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/domain/day.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/category_lookup.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/utils/typed_text.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/pickers.dart';
 import '../../../core/widgets/states.dart';
 import '../../../core/widgets/text_field.dart';
 import '../../categories/domain/category.dart';
 import '../domain/account.dart';
 import '../domain/finance.dart';
 import '../domain/finance_summary.dart';
+import '../domain/money_filter.dart';
 import 'entry_editor.dart';
 import 'entry_tile.dart';
 import 'finance_providers.dart';
 import 'money_flow.dart';
 import 'statement_sheet.dart';
+import 'transfer_tile.dart';
 
 class FinanceHistoryPage extends ConsumerStatefulWidget {
   const FinanceHistoryPage({super.key});
@@ -34,9 +37,10 @@ class FinanceHistoryPage extends ConsumerStatefulWidget {
 
 class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
   final _search = TextEditingController();
-  EntryKind? _kind;
+  MoneyShow _show = MoneyShow.all;
   int? _categoryId;
   int? _accountId;
+  DayRange? _range;
 
   @override
   void initState() {
@@ -50,6 +54,71 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
     super.dispose();
   }
 
+  /// This month and year and the ones before, or any days.
+  Future<void> _pickRange() async {
+    final l10n = context.l10n;
+    final fmt = context.fmt;
+    final today = ref.read(todayProvider);
+    final months = ref.read(moneyMonthsProvider);
+    final month = months.monthOf(today);
+    final last = month.addMonths(-1);
+    DayRange year(int year) => DayRange(Day(year, 1, 1), Day(year, 12, 31));
+    final choices = [
+      (l10n.rangeAny, null),
+      (fmt.monthYear(month), months.of(month)),
+      (fmt.monthYear(last), months.of(last)),
+      (fmt.year(today), year(today.year)),
+      (fmt.year(today.addMonths(-12)), year(today.year - 1)),
+    ];
+    final own = choices.length;
+    final picked = await pickOption<int>(
+      context,
+      title: l10n.financeFieldDay,
+      selected: switch (choices.indexWhere((choice) => choice.$2 == _range)) {
+        < 0 => own,
+        final index => index,
+      },
+      options: [
+        for (final (index, (label, _)) in choices.indexed) PickOption(index, label),
+        PickOption(own, l10n.rangeOwn, icon: VIcon.calendar),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    if (picked.value != own) return setState(() => _range = choices[picked.value!].$2);
+    final first = await pickDay(
+      context,
+      today: today,
+      initial: _range?.start,
+      last: today,
+      title: l10n.rangeFirst,
+    );
+    if (first?.value == null || !mounted) return;
+    final end = await pickDay(
+      context,
+      today: today,
+      initial: _range?.end,
+      first: first!.value,
+      last: today,
+      title: l10n.rangeLast,
+    );
+    if (end?.value == null || !mounted) return;
+    setState(() => _range = DayRange(first.value!, end!.value!));
+  }
+
+  String _rangeLabel(DayRange range) {
+    final fmt = context.fmt;
+    if (range == DayRange.month(range.start)) return fmt.monthYear(range.start);
+    final year = DayRange(Day(range.start.year, 1, 1), Day(range.start.year, 12, 31));
+    return range == year ? fmt.year(range.start) : fmt.range(range);
+  }
+
+  void _reset() => setState(() {
+    _search.clear();
+    _show = MoneyShow.all;
+    _categoryId = _accountId = null;
+    _range = null;
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -57,22 +126,28 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
     final today = ref.watch(todayProvider);
     final entries = ref.watch(entriesProvider);
     final lookup = ref.watch(categoryByIdProvider);
-    final search = TextSearch(_search.text);
     final accounts = ref.watch(accountsProvider).value ?? const <Account>[];
-    final visible = (entries.value ?? const <LedgerEntry>[])
-        .where(
-          (e) =>
-              (_kind == null || e.kind == _kind) &&
-              (_categoryId == null || e.categoryId == _categoryId) &&
-              (_accountId == null || e.accountId == _accountId) &&
-              search.finds(
-                e,
-                () => [e.description],
-                more: context.categoryName(lookup[e.categoryId]),
-              ),
-        )
-        .toList();
-    final days = groupBy(visible, (e) => e.day).entries.toList();
+    final accountById = ref.watch(accountByIdProvider);
+    final transfers = ref.watch(transfersProvider).value ?? const <Transfer>[];
+    final query = _search.text;
+    final filter = MoneyFilter(
+      show: _show,
+      categoryId: _categoryId,
+      accountId: _accountId,
+      range: _range,
+      query: query,
+      asked: MoneyFilter.looksLikeAmount(query) ? fmt.readAmount(query) : null,
+    );
+    final visible = filter.entries(
+      entries.value ?? const [],
+      categoryNames: (entry) =>
+          [for (final share in entry.shares) context.categoryName(lookup[share.categoryId])]
+              .join('\n'),
+    );
+    final moved = filter.transfers(transfers, accountName: (id) => accountById[id]?.name ?? '');
+    final entriesByDay = groupBy(visible, (e) => e.day);
+    final movedByDay = groupBy(moved, (t) => t.day);
+    final days = {...entriesByDay.keys, ...movedByDay.keys}.sorted((a, b) => b.compareTo(a));
 
     return VPage(
       title: l10n.financeHistory,
@@ -101,63 +176,69 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
         PageBox(
           top: 12,
           child: SegmentedGlass(
-            value: _kind,
-            onChanged: (k) => setState(() {
-              _kind = k;
+            value: _show,
+            onChanged: (show) => setState(() {
+              _show = show;
               _categoryId = null;
             }),
             segments: [
-              Segment(null, l10n.commonAll),
-              Segment(EntryKind.expense, l10n.financeExpenses),
-              Segment(EntryKind.income, l10n.financeIncomes),
+              Segment(MoneyShow.all, l10n.commonAll),
+              Segment(MoneyShow.expenses, l10n.financeExpenses),
+              Segment(MoneyShow.incomes, l10n.financeIncomes),
+              if (transfers.isNotEmpty) Segment(MoneyShow.transfers, l10n.transfersTitle),
             ],
           ),
         ),
-        if (_kind != null || accounts.isNotEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.only(top: 7),
-            sliver: SliverToBoxAdapter(
-              child: ChipRail(
-                padding: pageGutter(context),
-                children: [
-                  for (final account in accounts)
+        SliverPadding(
+          padding: const EdgeInsets.only(top: 7),
+          sliver: SliverToBoxAdapter(
+            child: ChipRail(
+              padding: pageGutter(context),
+              children: [
+                VChip(
+                  label: _range == null ? l10n.rangeAny : _rangeLabel(_range!),
+                  icon: VIcon.calendar,
+                  selected: _range != null,
+                  onTap: _pickRange,
+                  removeLabel: l10n.commonClear,
+                  onRemove: _range == null ? null : () => setState(() => _range = null),
+                ),
+                for (final account in accounts)
+                  VChip(
+                    label: account.name,
+                    icon: VIcon.parse(account.icon),
+                    color: context.colors.hue(account.hue),
+                    selected: _accountId == account.id,
+                    onTap: () => setState(
+                      () => _accountId = _accountId == account.id ? null : account.id,
+                    ),
+                  ),
+                if (_show.kind case final kind?)
+                  for (final category in ref.watch(
+                    categoriesOfProvider(
+                      kind == EntryKind.income ? CategoryModule.income : CategoryModule.expense,
+                    ),
+                  ))
                     VChip(
-                      label: account.name,
-                      icon: VIcon.parse(account.icon),
-                      color: context.colors.hue(account.hue),
-                      selected: _accountId == account.id,
+                      label: context.categoryName(category),
+                      icon: VIcon.parse(category.icon),
+                      color: context.colors.hue(category.hue),
+                      selected: _categoryId == category.id,
                       onTap: () => setState(
-                        () => _accountId = _accountId == account.id ? null : account.id,
+                        () => _categoryId = _categoryId == category.id ? null : category.id,
                       ),
                     ),
-                  if (_kind case final kind?)
-                    for (final category in ref.watch(
-                      categoriesOfProvider(
-                        kind == EntryKind.income
-                            ? CategoryModule.income
-                            : CategoryModule.expense,
-                      ),
-                    ))
-                      VChip(
-                        label: context.categoryName(category),
-                        icon: VIcon.parse(category.icon),
-                        color: context.colors.hue(category.hue),
-                        selected: _categoryId == category.id,
-                        onTap: () => setState(
-                          () => _categoryId = _categoryId == category.id ? null : category.id,
-                        ),
-                      ),
-                ],
-              ),
+              ],
             ),
           ),
+        ),
         if (days.isEmpty)
           PageBox(
             top: 20,
             child: AsyncBody(
               value: entries,
               onRetry: () => ref.invalidate(entriesProvider),
-              builder: (context, all) => all.isEmpty
+              builder: (context, all) => all.isEmpty && transfers.isEmpty
                   ? EmptyState(
                       icon: VIcon.wallet,
                       title: l10n.financeEmptyTitle,
@@ -167,14 +248,17 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
                       icon: VIcon.search,
                       title: l10n.commonNoResults,
                       message: l10n.commonNoResultsMessage,
+                      actionLabel: l10n.tasksFilterReset,
+                      onAction: _reset,
                     ),
             ),
           )
         else ...[
-          PageBox(
-            top: 14,
-            child: _Totals(entries: visible, kind: _kind),
-          ),
+          if (visible.isNotEmpty)
+            PageBox(
+              top: 14,
+              child: _Totals(entries: visible, kind: _show.kind, amountOf: filter.amountOf),
+            ),
           SliverPadding(
             padding: EdgeInsetsDirectional.fromSTEB(
               pageGutter(context),
@@ -185,8 +269,12 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
             sliver: SliverList.builder(
               itemCount: days.length,
               itemBuilder: (context, i) {
-                final MapEntry(key: day, value: list) = days[i];
-                final net = list.fold(0, (sum, e) => sum + e.signedAmount);
+                final day = days[i];
+                final list = entriesByDay[day] ?? const <LedgerEntry>[];
+                final net = list.fold(0, (sum, entry) {
+                  final amount = filter.amountOf(entry);
+                  return entry.kind == EntryKind.income ? sum + amount : sum - amount;
+                });
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Column(
@@ -202,19 +290,24 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
                                 style: context.text.labelSoft,
                               ),
                             ),
-                            Text(
-                              fmt.money(net, signed: true),
-                              style: context.text.caption.copyWith(
-                                fontFeatures: tabularFigures,
+                            if (list.isNotEmpty)
+                              Text(
+                                fmt.money(net, signed: true),
+                                style: context.text.caption.copyWith(
+                                  fontFeatures: tabularFigures,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),
                       GlassPanel(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: Column(
-                          children: [for (final entry in list) EntryTile(entry: entry)],
+                          children: [
+                            for (final entry in list) EntryTile(entry: entry),
+                            for (final transfer in movedByDay[day] ?? const <Transfer>[])
+                              TransferTile(transfer: transfer),
+                          ],
                         ),
                       ),
                     ],
@@ -231,16 +324,17 @@ class _FinanceHistoryPageState extends ConsumerState<FinanceHistoryPage> {
 
 /// What everything in the list comes to.
 class _Totals extends StatelessWidget {
-  const _Totals({required this.entries, required this.kind});
+  const _Totals({required this.entries, required this.kind, required this.amountOf});
 
   final List<LedgerEntry> entries;
 
   /// The only kind in the list, or null for both.
   final EntryKind? kind;
+  final int Function(LedgerEntry entry) amountOf;
 
   @override
   Widget build(BuildContext context) {
-    final (:income, :expense) = totalsOf(entries);
+    final (:income, :expense) = totalsOf(entries, amountOf: amountOf);
     final text = context.text;
     return GlassPanel(
       padding: const EdgeInsets.all(16),

@@ -8,13 +8,15 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:vaelo/core/database/sealed_backup.dart';
 import 'package:vaelo/core/domain/failures.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/domain/photo.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
+import 'package:vaelo/core/utils/packing.dart';
 import 'package:vaelo/features/achievements/domain/experience.dart';
 import 'package:vaelo/features/finance/domain/account.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/focus/domain/focus.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/notes/domain/note.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
 
 import '../support/test_vault.dart';
@@ -171,9 +173,9 @@ void main() {
       await v.trash.restore(place!);
       expect(await v.notes.photo(second.id), picture);
 
-      final copy = await v.backup.export();
+      final copy = await v.backup.exportText();
       final other = TestVault();
-      await other.backup.restore(copy);
+      await other.backup.restoreText(copy);
       expect(await other.notes.photo(second.id), picture);
       expect(copy, contains(base64Encode(picture)));
     });
@@ -193,8 +195,8 @@ void main() {
       final v = TestVault();
       final id = await v.notes.save(const NoteDraft(kind: NoteKind.text, title: 'Trip'));
       await v.notes.addPhoto(id, photo());
-      final copy = (await v.backup.export()).replaceFirst('"width":40', '"width":0');
-      await expectLater(v.backup.restore(copy), throwsA(isA<BackupFailure>()));
+      final copy = (await v.backup.exportText()).replaceFirst('"width":40', '"width":0');
+      await expectLater(v.backup.restoreText(copy), throwsA(isA<BackupFailure>()));
       expect((await v.notes.watchAll().first).single.photos.single.width, 40);
     });
   });
@@ -309,9 +311,9 @@ void main() {
     tearDown(() => folder.deleteSync(recursive: true));
 
     test('take many steps to guess', () async {
-      final sealed = await SealedBackup.seal('{"a":1}', "o'clock 12", folder);
+      final sealed = await SealedBackup.seal(packText('{"a":1}'), "o'clock 12", folder);
       expect(ascii.decode(sealed.sublist(0, 15)), 'VAELO-BACKUP-2\n');
-      expect(await SealedBackup.open(sealed, "o'clock 12", folder), '{"a":1}');
+      expect(utf8.decode(await SealedBackup.open(sealed, "o'clock 12", folder)), '{"a":1}');
       await expectLater(
         SealedBackup.open(sealed, 'o clock 12', folder),
         throwsA(
@@ -337,7 +339,10 @@ void main() {
         ...file.readAsBytesSync(),
       ]);
       expect(SealedBackup.isSealed(sealed), isTrue);
-      expect(await SealedBackup.open(sealed, 'long enough', folder), '{"old":true}');
+      expect(
+        utf8.decode(await SealedBackup.open(sealed, 'long enough', folder)),
+        '{"old":true}',
+      );
       expect(SealedBackup.isSealed(ascii.encode('VAELO-BACKUP-3\nmore')), isFalse);
     });
   });

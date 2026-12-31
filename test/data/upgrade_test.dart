@@ -1,21 +1,24 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/core/database/app_database.dart';
+import 'package:vaelo/core/database/device_store.dart';
 import 'package:vaelo/core/database/migrations.dart';
+import 'package:vaelo/core/domain/data_snapshot.dart';
 import 'package:vaelo/core/domain/day.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/goals/domain/goal.dart';
 import 'package:vaelo/features/habits/domain/habit.dart';
-import 'package:vaelo/features/statistics/domain/data_snapshot.dart';
+import 'package:vaelo/features/settings/domain/app_settings.dart';
 
 import '../support/test_vault.dart';
 
-/// The files in test/fixtures were written by Vaelo 1.0.0, 1.1.0, 1.2.0 and
-/// 1.3.0.
+/// The files in test/fixtures were written by Vaelo 1.0.0, 1.1.0, 1.2.0, 1.3.0
+/// and 1.5.0.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final backup = File('test/fixtures/backup_v1.json').readAsStringSync();
@@ -46,8 +49,8 @@ void main() {
 
   test('a backup of version 1.0.0 is restored completely', () async {
     final v = TestVault();
-    await v.backup.restore(backup);
-    final restored = rowsOf(await v.backup.export());
+    await v.backup.restoreText(backup);
+    final restored = rowsOf(await v.backup.exportText());
     for (final MapEntry(key: table, value: rows) in rowsOf(backup).entries) {
       expect(restored[table], rows, reason: table);
     }
@@ -60,7 +63,7 @@ void main() {
     addTearDown(() => folder.deleteSync(recursive: true));
     final file = File('test/fixtures/vaelo_v1.bin').copySync('${folder.path}/vaelo.db');
     final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
-    final counts = rowsOf(await v.backup.export());
+    final counts = rowsOf(await v.backup.exportText());
     for (final MapEntry(key: table, value: rows) in rowsOf(backup).entries) {
       expect(counts[table], rows, reason: table);
     }
@@ -99,8 +102,8 @@ void main() {
 
     test('is restored completely from a backup', () async {
       final v = TestVault();
-      await v.backup.restore(backup2);
-      final restored = rowsOf(await v.backup.export());
+      await v.backup.restoreText(backup2);
+      final restored = rowsOf(await v.backup.exportText());
       for (final MapEntry(key: table, value: rows) in rowsOf(backup2).entries) {
         expect(restored[table], rows, reason: table);
       }
@@ -112,7 +115,7 @@ void main() {
       addTearDown(() => folder.deleteSync(recursive: true));
       final file = File('test/fixtures/vaelo_v2.bin').copySync('${folder.path}/vaelo.db');
       final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
-      final counts = rowsOf(await v.backup.export());
+      final counts = rowsOf(await v.backup.exportText());
       for (final MapEntry(key: table, value: rows) in rowsOf(backup2).entries) {
         expect(counts[table], rows, reason: table);
       }
@@ -146,8 +149,8 @@ void main() {
 
     test('is restored completely from a backup', () async {
       final v = TestVault();
-      await v.backup.restore(backup3);
-      final restored = rowsOf(await v.backup.export());
+      await v.backup.restoreText(backup3);
+      final restored = rowsOf(await v.backup.exportText());
       for (final MapEntry(key: table, value: rows) in rowsOf(backup3).entries) {
         expect(restored[table], rows, reason: table);
       }
@@ -159,7 +162,7 @@ void main() {
       addTearDown(() => folder.deleteSync(recursive: true));
       final file = File('test/fixtures/vaelo_v3.bin').copySync('${folder.path}/vaelo.db');
       final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
-      final counts = rowsOf(await v.backup.export());
+      final counts = rowsOf(await v.backup.exportText());
       for (final MapEntry(key: table, value: rows) in rowsOf(backup3).entries) {
         expect(counts[table], rows, reason: table);
       }
@@ -193,8 +196,8 @@ void main() {
 
     test('is restored completely from a backup', () async {
       final v = TestVault();
-      await v.backup.restore(backup4);
-      final restored = rowsOf(await v.backup.export());
+      await v.backup.restoreText(backup4);
+      final restored = rowsOf(await v.backup.exportText());
       for (final MapEntry(key: table, value: rows) in rowsOf(backup4).entries) {
         expect(restored[table], rows, reason: table);
       }
@@ -206,7 +209,7 @@ void main() {
       addTearDown(() => folder.deleteSync(recursive: true));
       final file = File('test/fixtures/vaelo_v4.bin').copySync('${folder.path}/vaelo.db');
       final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
-      final counts = rowsOf(await v.backup.export());
+      final counts = rowsOf(await v.backup.exportText());
       for (final MapEntry(key: table, value: rows) in rowsOf(backup4).entries) {
         expect(counts[table], rows, reason: table);
       }
@@ -215,13 +218,94 @@ void main() {
     });
   });
 
+  group('data of version 1.5.0', () {
+    final backup5 = File('test/fixtures/backup_v5.json').readAsStringSync();
+    const ofOnePhone = [
+      'remindersRenewed',
+      'device24Hour',
+      'budgetNotice:all:2026-03-01',
+      'budgetClose:3:2026-03-01',
+    ];
+
+    Future<void> expectEverything(TestVault v) async {
+      expectOldData(await v.snapshot(), income: ['Salary']);
+      for (final item in await v.trash.watchAll().first) {
+        await v.trash.restore(item.id);
+      }
+      final data = await v.snapshot();
+      expect(data.subscriptions, isNotEmpty);
+      for (final subscription in data.subscriptions) {
+        expect((subscription.interval, subscription.untilDay), (1, null));
+      }
+      final bread = data.entries.singleWhere((e) => e.description == 'Bread and olives');
+      expect([...bread.parts, ...bread.photos], isEmpty);
+      expect(data.accounts.map((a) => a.name), ['Village bank', 'Purse']);
+      expect(data.entries.map((e) => e.description), contains('Forgotten coffee'));
+      final call = data.tasks.singleWhere((t) => t.task.title == 'Call the plumber').task;
+      expect(call.reminders, [0, 60, 1440]);
+      expect(call.plannedMinutes, isNull);
+      final reading = data.habits.singleWhere((h) => h.name == 'Read aloud');
+      expect(reading.reminders, [1200]);
+      expect(reading.focusMinutes, isTrue);
+      final juggle = data.habits.singleWhere((h) => h.name == 'Juggle');
+      expect(juggle.reminders, [700], reason: 'it was in the trash');
+      final dentist = data.events.lastWhere((e) => e.title == 'Dentist');
+      expect(dentist.reminders, [30]);
+      final trip = data.notes.singleWhere((n) => n.note.title == 'Trip');
+      expect(trip.photos.single.aspect, 1);
+      expect(await v.notes.photo(trip.photos.single.id), [1, 2, 3, 4]);
+      final settings = (await v.settings.load()).rows;
+      for (final key in ofOnePhone) {
+        expect(settings, isNot(contains(key)));
+      }
+      expect(settings['displayName'], 'Ada', reason: 'the others are still there');
+      expect(
+        data.goals.map((g) => g.id),
+        orderedEquals(data.goals.map((g) => g.id).sorted((a, b) => a - b)),
+      );
+    }
+
+    void expectRows(Map<String, int> found) {
+      for (final MapEntry(key: table, value: rows) in rowsOf(backup5).entries) {
+        final gone = table == 'setting_rows' ? ofOnePhone.length : 0;
+        expect(found[table], rows - gone, reason: table);
+      }
+      expect(found, isNot(contains('device_rows')));
+    }
+
+    test('is restored completely from a backup', () async {
+      final v = TestVault();
+      await DeviceStore(v.db).write('device24Hour', 'false');
+      await v.backup.restoreText(backup5);
+      expectRows(rowsOf(await v.backup.exportText()));
+      await expectEverything(v);
+      expect(await DeviceStore(v.db).read('device24Hour'), 'false', reason: 'of this phone');
+    });
+
+    test('is brought up to date in place', () async {
+      final folder = Directory.systemTemp.createTempSync('vaelo_upgrade');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final file = File('test/fixtures/vaelo_v5.bin').copySync('${folder.path}/vaelo.db');
+      final v = TestVault(DateTime(2026, 3, 11, 9, 30), NativeDatabase(file));
+      expectRows(rowsOf(await v.backup.exportText()));
+      await expectEverything(v);
+      final device = DeviceStore(v.db);
+      expect(await device.read('remindersRenewed'), '2026-03-11');
+      expect(await device.read('budgetNotice:all:2026-03-01'), '1');
+      await v.db.close();
+    });
+  });
+
   test('a restore never makes the lock weaker', () async {
     final v = TestVault();
-    final open = await v.backup.export();
+    final open = await v.backup.exportText();
     await v.settings.save(
-      (await v.settings.load()).copyWith(appLock: true, lockAfterSeconds: 0, hideContent: true),
+      (await v.settings.load())
+          .having(Setting.appLock, true)
+          .having(Setting.lockAfterSeconds, 0)
+          .having(Setting.hideContent, true),
     );
-    await v.backup.restore(open);
+    await v.backup.restoreText(open);
     var settings = await v.settings.load();
     expect(
       (settings.appLock, settings.lockAfterSeconds, settings.hideContent),
@@ -229,21 +313,23 @@ void main() {
     );
 
     // A locked backup locks an open app, as it always did.
-    final locked = await v.backup.export();
-    await v.settings.save(settings.copyWith(appLock: false, hideContent: false));
-    await v.backup.restore(locked);
+    final locked = await v.backup.exportText();
+    await v.settings.save(
+      settings.having(Setting.appLock, false).having(Setting.hideContent, false),
+    );
+    await v.backup.restoreText(locked);
     settings = await v.settings.load();
     expect(settings.appLock, isTrue);
   });
 
   test('numbers of deleted things are not given out again after a restore', () async {
     final v = TestVault();
-    await v.backup.restore(backup);
+    await v.backup.restoreText(backup);
     final last = (await v.snapshot()).tasks.map((t) => t.id).reduce((a, b) => a > b ? a : b);
     await v.tasks.delete(last);
-    final copy = await v.backup.export();
+    final copy = await v.backup.exportText();
     final other = TestVault();
-    await other.backup.restore(copy);
+    await other.backup.restoreText(copy);
     final fresh = await other.db
         .customSelect("SELECT seq FROM sqlite_sequence WHERE name = 'tasks'")
         .getSingle();
@@ -252,9 +338,9 @@ void main() {
 
   test('a restore can be undone until its safety copy is dropped', () async {
     final v = TestVault();
-    await v.settings.save((await v.settings.load()).copyWith(displayName: 'Before'));
+    await v.settings.save((await v.settings.load()).having(Setting.displayName, 'Before'));
     expect(await v.backup.watchSafetyCopy().first, isNull);
-    await v.backup.restore(backup);
+    await v.backup.restoreText(backup);
     expect(Day.of((await v.backup.watchSafetyCopy().first)!.toLocal()), v.today);
 
     await v.backup.undoRestore();

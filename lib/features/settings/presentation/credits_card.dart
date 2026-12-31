@@ -1,12 +1,11 @@
 import 'package:flutter/widgets.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/glass.dart';
-import '../../../core/widgets/overlays.dart';
+import '../../../core/widgets/open_link.dart';
 import '../../../core/widgets/pressable.dart';
 
 /// Who made Vaelo.
@@ -15,16 +14,6 @@ class CreditsCard extends StatelessWidget {
 
   static const developer = 'Holi';
   static final profile = Uri.https('github.com', '/mikropsoft');
-
-  Future<void> _open(BuildContext context) async {
-    final opened = await launchUrl(
-      profile,
-      mode: LaunchMode.externalApplication,
-    ).catchError((Object _) => false);
-    if (!opened && context.mounted) {
-      Toasts.show(context, context.l10n.creditsFailed, icon: VIcon.alert);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +62,7 @@ class CreditsCard extends StatelessWidget {
           Text(l10n.creditsText(developer), style: context.text.body),
           const SizedBox(height: 16),
           Pressable(
-            onTap: () => _open(context),
+            onTap: () => openLink(context, profile),
             semanticLabel: l10n.creditsOpen,
             child: DecoratedBox(
               decoration: BoxDecoration(

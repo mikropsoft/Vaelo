@@ -4,9 +4,9 @@ Thank you for helping to make Vaelo better. This guide keeps changes easy to rev
 
 ## Before you start
 
-- **Bugs:** open an issue with the steps, what you expected, what happened, your phone and your Android version. Please do not attach a backup file, because it contains your personal data.
+- **Bugs:** open an issue with the steps, what you expected, what happened, your phone and your Android version. The error list, which you find in the settings under About, holds nothing you wrote and helps a lot. Please do not attach a backup file, because it contains your personal data.
 - **Ideas:** open an issue before you build something larger, so that we can agree on the direction.
-- **Security problems:** report them privately through the security tab of the repository, not in a public issue.
+- **Security problems:** report them privately, as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## Setup
 
@@ -62,7 +62,7 @@ Use `FitText` for short labels in tight places. It makes long translations a lit
 2. Set `"@@locale"` to the same code, write the name of the language into `settingsLanguageName` and translate the other values.
 3. If the language has more plural forms than `one` and `other`, use them and add them to `_pluralForms` in `test/localization_test.dart`.
 4. Add the language to `android/app/src/main/res/xml/locales_config.xml`.
-5. Translate the names of the widgets in `android/app/src/main/res/values/strings.xml` into a folder `values-<code>` next to it.
+5. Translate the names and the examples of the widgets in `android/app/src/main/res/values/strings.xml` into a folder `values-<code>` next to it.
 6. Run `flutter gen-l10n` and `flutter test`. The tests visit every screen in the new language by themselves.
 
 The new language appears in the settings by itself.

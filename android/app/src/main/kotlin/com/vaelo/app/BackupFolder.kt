@@ -13,7 +13,9 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 /**
@@ -156,6 +158,7 @@ class FolderFiles(private val resolver: ContentResolver) {
     ) {
         private val file: Uri
         private val stream: OutputStream
+        private val written = MessageDigest.getInstance(DIGEST)
 
         init {
             delete(folder, name + UNFINISHED)
@@ -163,7 +166,10 @@ class FolderFiles(private val resolver: ContentResolver) {
             stream = orDrop(file) { open(file) }
         }
 
-        fun append(content: ByteArray) = stream.write(content)
+        fun append(content: ByteArray) {
+            stream.write(content)
+            written.update(content)
+        }
 
         fun cancel() {
             runCatching { stream.close() }
@@ -172,15 +178,32 @@ class FolderFiles(private val resolver: ContentResolver) {
 
         fun finish() = orDrop(file) {
             stream.close()
+            val expected = written.digest()
+            compare(file, expected)
             delete(folder, name)
             if (rename(file, name)) return@orDrop
             val copy = create(folder, mimeType, name)
             orDrop(copy) {
-                val whole = resolver.openInputStream(file)
-                    ?: throw IOException("The file cannot be read")
-                whole.use { from -> open(copy).use { from.copyTo(it) } }
+                read(file).use { from -> open(copy).use { from.copyTo(it) } }
+                compare(copy, expected)
             }
             DocumentsContract.deleteDocument(resolver, file)
+        }
+    }
+
+    /** Cards that wear out and folders in a network may lose what they took. */
+    private fun compare(file: Uri, expected: ByteArray) {
+        val found = MessageDigest.getInstance(DIGEST)
+        read(file).use {
+            val part = ByteArray(PART)
+            while (true) {
+                val size = it.read(part)
+                if (size < 0) break
+                found.update(part, 0, size)
+            }
+        }
+        if (!found.digest().contentEquals(expected)) {
+            throw IOException("The file is not what was written")
         }
     }
 
@@ -205,6 +228,9 @@ class FolderFiles(private val resolver: ContentResolver) {
 
     private fun open(file: Uri): OutputStream = resolver.openOutputStream(file, "wt")
         ?: throw IOException("The file cannot be written")
+
+    private fun read(file: Uri): InputStream = resolver.openInputStream(file)
+        ?: throw IOException("The file cannot be read")
 
     private fun root(folder: Uri): Uri = DocumentsContract.buildDocumentUriUsingTree(
         folder,
@@ -232,5 +258,7 @@ class FolderFiles(private val resolver: ContentResolver) {
 
     private companion object {
         const val UNFINISHED = ".part"
+        const val DIGEST = "SHA-256"
+        const val PART = 64 * 1024
     }
 }

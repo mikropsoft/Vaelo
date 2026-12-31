@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/notifications/planned_reminder.dart';
 import '../core/providers/providers.dart';
+import '../core/utils/trouble.dart';
 import '../features/settings/data/auto_backup.dart';
 import 'reminder_actions.dart';
 
@@ -34,9 +35,7 @@ class Upkeep {
       try {
         await step();
       } on Object catch (error, stack) {
-        FlutterError.reportError(
-          FlutterErrorDetails(exception: error, stack: stack, library: 'vaelo upkeep'),
-        );
+        reportTrouble(error, stack, 'upkeep');
       }
     }
   }
@@ -50,9 +49,7 @@ Future<void> keepUp() async {
   try {
     await answerFromOutside(ReminderAction.upkeep, null);
   } on Object catch (error, stack) {
-    FlutterError.reportError(
-      FlutterErrorDetails(exception: error, stack: stack, library: 'vaelo upkeep'),
-    );
+    reportTrouble(error, stack, 'upkeep');
   } finally {
     await const MethodChannel('vaelo/care').invokeMethod<void>('done');
   }

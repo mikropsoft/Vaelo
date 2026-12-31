@@ -4,6 +4,7 @@ import 'package:vaelo/core/domain/hue.dart';
 import 'package:vaelo/features/calendar/domain/agenda.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/calendar/domain/day_lanes.dart';
+import 'package:vaelo/features/tasks/domain/task.dart';
 
 /// Where the blocks of a day go.
 void main() {
@@ -22,6 +23,42 @@ void main() {
     // The third one fits below the first, and all three belong together.
     expect(lanes([(60, 120), (60, 300), (120, 180)]), [(0, 2), (1, 2), (0, 2)]);
     expect(lanes([(0, 90), (30, 60), (45, 100), (70, 80)]), [(0, 3), (1, 3), (2, 3), (1, 3)]);
+  });
+
+  test('a task takes as long as it is planned to', () {
+    final day = Day(2026, 7, 21);
+    DaySpan? span({int? at, int? planned}) => spanOn(
+      TaskAgenda(
+        TaskItem(
+          task: Task(
+            id: 1,
+            title: 'Paint',
+            description: '',
+            priority: TaskPriority.none,
+            categoryId: null,
+            goalId: null,
+            dueDay: day,
+            dueMinutes: at,
+            reminderOffset: null,
+            recurrence: null,
+            seriesDay: null,
+            plannedMinutes: planned,
+            completedAt: null,
+            completedDay: null,
+            spawnedFromId: null,
+            sortOrder: 0,
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+        ),
+        at,
+      ),
+      day,
+    );
+    expect(span(at: 600, planned: 90), (start: 600, end: 690));
+    expect(span(at: 600), (start: 600, end: 600));
+    expect(span(at: 1420, planned: 90), (start: 1420, end: Day.minutes));
+    expect(span(planned: 90), isNull);
   });
 
   group('an event', () {

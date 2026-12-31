@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
+import '../../../core/domain/recurrence.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
 import '../domain/day_words.dart';
-import '../domain/recurrence.dart';
+import '../domain/repeat_words.dart';
 import '../domain/task.dart';
 import '../domain/task_filters.dart';
 
@@ -55,6 +56,10 @@ final dayWordsProvider = Provider((ref) {
     pattern: fmt.numericDatePattern,
   );
 });
+
+final repeatWordsProvider = Provider(
+  (ref) => RepeatWords.parse(ref.watch(formatsProvider).l10n.tasksQuickRepeats),
+);
 
 /// When a repeating task ends.
 String repeatEndLabel(Formats fmt, {Day? until, int? times}) => switch ((until, times)) {

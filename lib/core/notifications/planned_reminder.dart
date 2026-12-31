@@ -128,6 +128,19 @@ class PlannedReminder {
   PlannedReminder saying({required String title, required String body}) =>
       _with(title: title, body: body);
 
+  /// The same reminder without anything to tap but itself.
+  PlannedReminder withoutButtons() => PlannedReminder(
+    id: id,
+    topic: topic,
+    when: when,
+    title: title,
+    body: body,
+    route: route,
+    sourceId: sourceId,
+    habitId: habitId,
+    day: day,
+  );
+
   PlannedReminder _with({int? id, DateTime? when, String? title, String? body}) =>
       PlannedReminder(
         id: id ?? this.id,

@@ -19,13 +19,7 @@ class DayWords {
     Map<String, int> months = const {},
     String pattern = '',
   }) {
-    final groups = [
-      for (final group in text.split('|'))
-        [
-          for (final words in group.split(','))
-            if (_key(words) case final key when key.isNotEmpty) key,
-        ],
-    ];
+    final groups = groupsOf(text);
     return DayWords(
       before: {...groups[0]},
       after: {...groups[1]},
@@ -75,6 +69,18 @@ class DayWords {
       searchKey(words.replaceAll(_apostrophe, "'")).trim().split(_gap).join(' ');
 
   static String _plain(String word) => _key(word.replaceAll(_end, ''));
+
+  /// Reads groups of words, split by |, with commas between those of a group.
+  static List<List<String>> groupsOf(String text) => [
+    for (final group in text.split('|'))
+      [
+        for (final words in group.split(','))
+          if (_key(words) case final key when key.isNotEmpty) key,
+      ],
+  ];
+
+  /// How [words] are compared: without the signs behind them, in one spelling.
+  static String keyOf(Iterable<String> words) => _plain(words.join(' '));
 
   /// The day that begins at [at] in [words] and how many of them it takes.
   ({Day day, int length})? find(List<String> words, int at, Day today) =>

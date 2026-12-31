@@ -9,7 +9,9 @@ import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/overlays.dart';
+import '../../settings/domain/app_settings.dart';
 import '../domain/focus.dart';
+import 'focus_presets.dart';
 
 Future<void> showFocusPlan(BuildContext context) =>
     showVSheet<void>(context, builder: (context) => const _FocusPlanSheet());
@@ -24,7 +26,7 @@ class _FocusPlanSheet extends ConsumerWidget {
     final plan = ref.watch(settingsProvider.select((s) => s.focusPlan));
 
     void change(FocusPlan next) =>
-        ref.read(updateSettingsProvider)((s) => s.copyWith(focusPlan: next));
+        ref.read(updateSettingsProvider)((s) => s.having(Setting.focusPlan, next));
 
     Widget row({
       required String label,
@@ -59,17 +61,19 @@ class _FocusPlanSheet extends ConsumerWidget {
         onTap: () => Navigator.of(context).pop(),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FormGroup(
             children: [
-              row(
-                label: l10n.focusFieldLength,
-                value: plan.focusMinutes,
-                min: 5,
-                max: 180,
-                step: 5,
-                onChanged: (v) => change(plan.copyWith(focusMinutes: v)),
-              ),
+              if (!plan.openEnded)
+                row(
+                  label: l10n.focusFieldLength,
+                  value: plan.focusMinutes,
+                  min: 5,
+                  max: 180,
+                  step: 5,
+                  onChanged: (v) => change(plan.copyWith(focusMinutes: v)),
+                ),
               row(
                 label: l10n.focusFieldShortBreak,
                 value: plan.shortBreakMinutes,
@@ -109,6 +113,15 @@ class _FocusPlanSheet extends ConsumerWidget {
           FormGroup(
             children: [
               FormRow(
+                label: l10n.focusOpenEnded,
+                detail: l10n.focusOpenEndedDetail,
+                trailing: VSwitch(
+                  value: plan.openEnded,
+                  label: l10n.focusOpenEnded,
+                  onChanged: (v) => change(plan.copyWith(openEnded: v)),
+                ),
+              ),
+              FormRow(
                 label: l10n.focusAutoStart,
                 detail: l10n.focusAutoStartDetail,
                 trailing: VSwitch(
@@ -128,6 +141,8 @@ class _FocusPlanSheet extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 18),
+          FormBlock(label: l10n.focusPresets, child: const OwnPresets()),
         ],
       ),
     );

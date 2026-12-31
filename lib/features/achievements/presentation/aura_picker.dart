@@ -12,6 +12,7 @@ import '../../../core/widgets/glass.dart';
 import '../../../core/widgets/overlays.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/pressable.dart';
+import '../../settings/domain/app_settings.dart';
 import '../domain/achievement.dart';
 import '../domain/experience.dart';
 import 'achievement_labels.dart';
@@ -56,7 +57,7 @@ class AuraPicker extends ConsumerWidget {
                   );
                   return;
                 }
-                ref.read(updateSettingsProvider)((s) => s.copyWith(aura: aura));
+                ref.read(updateSettingsProvider)((s) => s.having(Setting.aura, aura));
               },
             );
           },

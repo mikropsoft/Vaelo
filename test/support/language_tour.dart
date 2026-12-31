@@ -7,12 +7,18 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaelo/app/vault_rescue.dart';
 import 'package:vaelo/core/domain/hue.dart';
+import 'package:vaelo/core/domain/recurrence.dart';
 import 'package:vaelo/core/icons/v_icons.dart';
 import 'package:vaelo/core/l10n/l10n.dart';
 import 'package:vaelo/core/providers/providers.dart';
 import 'package:vaelo/core/system/system_bridge.dart';
+import 'package:vaelo/core/theme/theme.dart';
+import 'package:vaelo/core/utils/error_log.dart';
 import 'package:vaelo/core/widgets/buttons.dart';
+import 'package:vaelo/core/widgets/form.dart';
+import 'package:vaelo/core/widgets/order_sheet.dart';
 import 'package:vaelo/core/widgets/overlays.dart';
+import 'package:vaelo/core/widgets/photos.dart';
 import 'package:vaelo/core/widgets/pickers.dart';
 import 'package:vaelo/features/calendar/domain/calendar_event.dart';
 import 'package:vaelo/features/calendar/presentation/event_editor.dart';
@@ -22,20 +28,22 @@ import 'package:vaelo/features/dashboard/presentation/create_sheet.dart';
 import 'package:vaelo/features/dashboard/presentation/customize_sheet.dart';
 import 'package:vaelo/features/finance/domain/finance.dart';
 import 'package:vaelo/features/finance/presentation/account_editor.dart';
+import 'package:vaelo/features/finance/presentation/category_rules_sheet.dart';
 import 'package:vaelo/features/finance/presentation/entry_editor.dart';
 import 'package:vaelo/features/finance/presentation/statement_sheet.dart';
 import 'package:vaelo/features/finance/presentation/subscription_editor.dart';
 import 'package:vaelo/features/finance/presentation/transfer_editor.dart';
 import 'package:vaelo/features/focus/presentation/focus_plan_sheet.dart';
+import 'package:vaelo/features/focus/presentation/session_editor.dart';
 import 'package:vaelo/features/goals/presentation/goal_editor.dart';
+import 'package:vaelo/features/habits/domain/habit.dart';
 import 'package:vaelo/features/habits/presentation/habit_count_sheet.dart';
 import 'package:vaelo/features/habits/presentation/habit_editor.dart';
-import 'package:vaelo/features/habits/presentation/habit_order_sheet.dart';
-import 'package:vaelo/features/notes/presentation/note_photos.dart';
+import 'package:vaelo/features/journal/presentation/journal_questions_sheet.dart';
 import 'package:vaelo/features/settings/domain/app_settings.dart';
 import 'package:vaelo/features/settings/presentation/password_sheet.dart';
-import 'package:vaelo/features/tasks/domain/recurrence.dart';
 import 'package:vaelo/features/tasks/domain/task.dart';
+import 'package:vaelo/features/tasks/presentation/quick_task_field.dart';
 import 'package:vaelo/features/tasks/presentation/recurrence_sheet.dart';
 import 'package:vaelo/features/tasks/presentation/task_editor.dart';
 
@@ -92,10 +100,25 @@ void tourLanguages(int part, {int parts = 10}) {
 }
 
 const _canBeEmpty = [
-  '/', '/tasks', '/habits', '/habits/archive', '/spaces', '/goals', '/notes', '/finance', //
-  '/finance/history', '/finance/budgets', '/finance/subscriptions', '/finance/accounts',
+  '/',
+  '/tasks',
+  '/habits',
+  '/habits/archive',
+  '/spaces',
+  '/goals',
+  '/notes',
+  '/finance', //
+  '/finance/history',
+  '/finance/budgets',
+  '/finance/subscriptions',
+  '/finance/accounts',
   '/calendar', '/focus',
-  '/focus/history', '/journal', '/review', '/achievements', '/timeline', '/statistics',
+  '/focus/history',
+  '/journal',
+  '/review',
+  '/achievements',
+  '/timeline',
+  '/statistics',
 ];
 
 /// The smallest picture there is.
@@ -145,7 +168,10 @@ class _Tour {
       samples: samples,
       size: size,
       padding: const EdgeInsets.only(top: 28, bottom: 20),
-      settings: AppSettings(onboarded: onboarded, displayName: 'Alex', localeCode: code),
+      settings: AppSettings()
+          .having(Setting.onboarded, onboarded)
+          .having(Setting.displayName, 'Alex')
+          .having(Setting.localeCode, code),
     );
     app.breath = Duration.zero;
   }
@@ -187,7 +213,16 @@ class _Tour {
       'transfer again': (context) =>
           showTransferEditor(context, transfer: data.transfers.first),
       'event': (context) => showEventEditor(context, day: day),
-      'habit order': showHabitOrder,
+      'habit order': (context) => showOrderSheet<Habit>(
+        context,
+        items: data.habits,
+        look: (context, habit) => (
+          icon: VIcon.parse(habit.icon),
+          color: context.colors.hueInk(habit.hue),
+          label: habit.name,
+        ),
+        onOrder: (_) {},
+      ),
       'habit count': (context) =>
           showHabitCount(context, habitId: data.habits.first.id, day: day),
       'new password': choosePassword,
@@ -198,6 +233,11 @@ class _Tour {
       ).push(PageRouteBuilder<Object>(pageBuilder: (_, _, _) => const VaultRescue())),
       'category': (context) => showCategoryEditor(context, module: CategoryModule.expense),
       'focus plan': showFocusPlan,
+      'focus session': showSessionEditor,
+      'quick task': showQuickTask,
+      'category rules': showCategoryRules,
+      'journal questions': (context) =>
+          showVSheet<void>(context, builder: (_) => const JournalQuestionsSheet()),
       'day': (context) => pickDay(context, today: day, initial: day),
       'time': (context) => pickTime(context, initial: 545),
       for (final MapEntry(:key, :value) in _arb.entries)
@@ -215,12 +255,7 @@ class _Tour {
       unawaited(open(tester.element(find.byType(CustomScrollView).first)));
       await app.settle(6);
       expect(navigator().canPop(), isTrue, reason: '$name did not open');
-      await _read(
-        find.descendant(
-          of: find.byType(VSheet),
-          matching: find.byType(SingleChildScrollView).hitTestable(),
-        ),
-      );
+      await _read(_sheet);
       if (_hasChoices(name)) await app.tryChoices(find.byType(VSheet), look: _look);
       navigator().popUntil((route) => route.settings is Page);
       await app.settle(4);
@@ -230,12 +265,7 @@ class _Tour {
     await app.tap(
       find.byWidgetPredicate((w) => w is IconOrb && w.icon == VIcon.filter).hitTestable(),
     );
-    await _read(
-      find.descendant(
-        of: find.byType(VSheet),
-        matching: find.byType(SingleChildScrollView).hitTestable(),
-      ),
-    );
+    await _read(_sheet);
   }
 
   /// The editors that show other fields for other choices.
@@ -294,7 +324,7 @@ class _Tour {
 
     _place = 'shared text';
     await app.go('/');
-    app.system.onShare!(_typed.first);
+    app.system.onShare!(SharedText(_typed.first));
     await app.settle(6);
     _look();
 
@@ -309,6 +339,30 @@ class _Tour {
     await app.go('/settings/data');
     await app.scrollTo(find.text(l10n.autoBackup));
     await app.tap(find.text(l10n.autoBackup));
+    _look();
+
+    _place = 'parts of a backup';
+    final backup = await tester.runAsync(app.container.read(backupServiceProvider).export);
+    app.files.next = backup!.bytes;
+    await app.go('/settings/data');
+    await app.scrollTo(find.text(l10n.dataRestore));
+    await app.tap(find.text(l10n.dataRestore));
+    await app.settle(6);
+    await _read(_sheet);
+    await app.tap(find.text(l10n.moduleFocus).last);
+    await app.tap(find.text(l10n.commonDone).last);
+    _look();
+
+    _place = 'calendar file';
+    app.files.next = utf8.encode(
+      'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:1\r\nDTSTART;VALUE=DATE:20260801\r\n'
+      'RRULE:FREQ=MONTHLY;BYDAY=2TU\r\nSUMMARY:Alex\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n',
+    );
+    await app.go('/settings/data');
+    await app.scrollTo(find.text(l10n.calendarFileImport));
+    await app.tap(find.text(l10n.calendarFileImport));
+    _look();
+    await app.tap(find.text(l10n.commonAdd).last);
     _look();
 
     _place = 'bank statement';
@@ -333,7 +387,7 @@ class _Tour {
     await app.go('/notes/new');
     await app.tap(find.bySemanticsLabel(l10n.notesPhotosAdd));
     _look();
-    await app.tap(find.byType(NotePhotoView).first);
+    await app.tap(find.byType(PhotoView).first);
     _look();
 
     _place = 'several reminders';
@@ -348,6 +402,50 @@ class _Tour {
     await app.tap(find.text(l10n.reminderField).last);
     _look();
 
+    _place = 'tag';
+    await app.go('/categories/tags');
+    final twin = tester.widget<FormRow>(find.byType(FormRow).at(1)).label;
+    await app.tap(find.byType(FormRow).first);
+    await tester.enterText(find.byType(EditableText).last, twin);
+    await app.settle();
+    _look();
+
+    _place = 'parts of a payment';
+    await app.go('/finance');
+    unawaited(showEntryEditor(tester.element(find.byType(CustomScrollView).first)));
+    await app.settle(6);
+    await tester.enterText(find.byType(EditableText).hitTestable().first, '12');
+    await app.settle();
+    await app.tap(find.text(l10n.entryPartAdd));
+    _look();
+
+    _place = 'own question';
+    await app.go('/journal');
+    unawaited(
+      showVSheet<void>(
+        tester.element(find.byType(CustomScrollView).first),
+        builder: (_) => const JournalQuestionsSheet(),
+      ),
+    );
+    await app.settle(6);
+    await app.tap(find.text(l10n.journalQuestionNew));
+    _look();
+
+    for (final note in const [1, 3]) {
+      _place = 'note $note';
+      await app.go('/notes/$note');
+      await app.tap(
+        find.byWidgetPredicate((w) => w is IconOrb && w.icon == VIcon.more).hitTestable(),
+      );
+      await _read(_sheet);
+    }
+
+    _place = 'errors';
+    errorLog.add(StateError('No element'), null, during: 'starting');
+    await app.go('/settings/errors');
+    await _read(find.byType(CustomScrollView).hitTestable());
+    errorLog.clear();
+
     _place = 'search';
     await app.go('/search');
     await tester.enterText(find.byType(EditableText).hitTestable().first, _typed.first);
@@ -359,9 +457,13 @@ class _Tour {
     _place = 'locked';
     final settings = app.container.read(settingsProvider);
     await tester.runAsync(
-      () =>
-          app.container.read(settingsRepositoryProvider).save(settings.copyWith(appLock: true)),
+      () => app.container
+          .read(settingsRepositoryProvider)
+          .save(settings.having(Setting.appLock, true)),
     );
+    await app.settle();
+    await app.go('/settings');
+    await _read(find.byType(CustomScrollView).hitTestable());
     app.system.answer = UnlockResult.cancelled;
     await app.restart();
     expect(find.text(lookupAppLocalizations(parseLocale(code)).lockTitle), findsOneWidget);
@@ -375,6 +477,11 @@ class _Tour {
       if (step < 2) await app.tap(find.byType(VButton).last);
     }
   }
+
+  Finder get _sheet => find.descendant(
+    of: find.byType(VSheet),
+    matching: find.byType(SingleChildScrollView).hitTestable(),
+  );
 
   /// Looks at what is on the screen, then scrolls on to the end.
   Future<void> _read(Finder page) async {

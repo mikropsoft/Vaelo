@@ -11,6 +11,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/category_lookup.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/form.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/states.dart';
@@ -18,6 +20,7 @@ import '../../../core/widgets/text_field.dart';
 import '../../finance/presentation/entry_editor.dart';
 import '../../finance/presentation/subscription_editor.dart';
 import '../domain/search.dart';
+import 'recent_searches.dart';
 
 /// Finds a word anywhere in the app.
 class SearchPage extends ConsumerStatefulWidget {
@@ -37,6 +40,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   /// What is shown now. It follows the field after a short rest.
   String _asked = '';
+  SearchArea? _area;
 
   @override
   void initState() {
@@ -53,6 +57,17 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 
   void _ask() => setState(() => _asked = _query.text.trim());
+
+  void _remember() => unawaited(ref.read(recentSearchesProvider.notifier).add(_asked));
+
+  void _again(String query) {
+    _query.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+    _waiting?.cancel();
+    _ask();
+  }
 
   @override
   void dispose() {
@@ -77,6 +92,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             icon: VIcon.search,
             autofocus: true,
             textInputAction: TextInputAction.search,
+            onSubmitted: (_) => _remember(),
           ),
         ),
         PageBox(
@@ -84,13 +100,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           child: AsyncBody(
             value: data,
             builder: (context, snapshot) {
-              if (_asked.isEmpty) {
-                return EmptyState(
-                  icon: VIcon.search,
-                  title: l10n.searchIdleTitle,
-                  message: l10n.searchIdleMessage,
-                );
-              }
+              if (_asked.isEmpty) return _Idle(onPick: _again);
               final found = SearchResults(snapshot, _asked, categoryName: nameOf);
               if (found.isEmpty) {
                 return EmptyState(
@@ -99,7 +109,35 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   message: l10n.searchNothingMessage,
                 );
               }
-              return _Results(key: ValueKey(_asked), found: found);
+              final areas = found.areas;
+              final area = areas.contains(_area) ? _area : null;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (areas.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final one in areas)
+                            VChip(
+                              label:
+                                  '${_areaLabel(l10n, one)} · ${context.fmt.number(found.countIn(one))}',
+                              selected: area == one,
+                              onTap: () => setState(() => _area = area == one ? null : one),
+                            ),
+                        ],
+                      ),
+                    ),
+                  _Results(
+                    key: ValueKey((_asked, area)),
+                    found: found,
+                    only: area,
+                    onOpen: _remember,
+                  ),
+                ],
+              );
             },
           ),
         ),
@@ -108,10 +146,75 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 }
 
+String _areaLabel(AppLocalizations l10n, SearchArea area) => switch (area) {
+  SearchArea.tasks => l10n.navTasks,
+  SearchArea.habits => l10n.navHabits,
+  SearchArea.goals => l10n.moduleGoals,
+  SearchArea.notes => l10n.moduleNotes,
+  SearchArea.calendar => l10n.moduleCalendar,
+  SearchArea.money => l10n.moduleFinance,
+  SearchArea.journal => l10n.moduleJournal,
+  SearchArea.review => l10n.moduleReview,
+};
+
+/// What was searched for before, as long as nothing is typed.
+class _Idle extends ConsumerWidget {
+  const _Idle({required this.onPick});
+
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final recent = ref.watch(recentSearchesProvider).value ?? const <String>[];
+    if (recent.isEmpty) {
+      return EmptyState(
+        icon: VIcon.search,
+        title: l10n.searchIdleTitle,
+        message: l10n.searchIdleMessage,
+      );
+    }
+    final searches = ref.read(recentSearchesProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          title: l10n.searchRecent,
+          top: 4,
+          trailing: LinkAction(label: l10n.searchForget, onTap: searches.clear),
+        ),
+        FormGroup(
+          children: [
+            for (final query in recent)
+              FormRow(
+                icon: VIcon.clock,
+                label: query,
+                onTap: () => onPick(query),
+                trailing: IconOrb(
+                  icon: VIcon.close,
+                  label: l10n.filterRemove(query),
+                  size: 40,
+                  quiet: true,
+                  onTap: () => searches.remove(query),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _Results extends ConsumerStatefulWidget {
-  const _Results({super.key, required this.found});
+  const _Results({super.key, required this.found, required this.onOpen, this.only});
 
   final SearchResults found;
+
+  /// The only area to show, or null for all.
+  final SearchArea? only;
+
+  /// Called when something of it is opened.
+  final VoidCallback onOpen;
 
   @override
   ConsumerState<_Results> createState() => _ResultsState();
@@ -161,13 +264,16 @@ class _ResultsState extends ConsumerState<_Results> {
         label: label,
         detail: shown == null || shown.isEmpty ? null : shown,
         value: value,
-        onTap: onTap,
+        onTap: () {
+          widget.onOpen();
+          onTap();
+        },
         search: search,
       );
     }
 
-    Widget area<T>(String title, List<T> items, Widget Function(T item) row) {
-      if (items.isEmpty) return const SizedBox.shrink();
+    Widget area<T>(SearchArea area, String title, List<T> items, Widget Function(T item) row) {
+      if (items.isEmpty || (widget.only ?? area) != area) return const SizedBox.shrink();
       final hidden = _open.contains(title) ? 0 : math.max(0, items.length - _first);
       return Padding(
         padding: const EdgeInsets.only(bottom: 22),
@@ -189,6 +295,7 @@ class _ResultsState extends ConsumerState<_Results> {
     return Column(
       children: [
         area(
+          SearchArea.tasks,
           l10n.navTasks,
           found.tasks,
           (item) => row(
@@ -205,6 +312,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.habits,
           l10n.navHabits,
           found.habits,
           (habit) => row(
@@ -217,6 +325,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.goals,
           l10n.moduleGoals,
           found.goals,
           (item) => row(
@@ -230,6 +339,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.notes,
           l10n.moduleNotes,
           found.notes,
           (item) => row(
@@ -243,6 +353,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.calendar,
           l10n.moduleCalendar,
           found.events,
           (event) => row(
@@ -258,6 +369,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.money,
           l10n.moduleFinance,
           found.entries,
           (entry) => row(
@@ -273,6 +385,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.money,
           l10n.subsTitle,
           found.subscriptions,
           (sub) => row(
@@ -286,6 +399,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.journal,
           l10n.moduleJournal,
           found.journal,
           (item) => row(
@@ -298,6 +412,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.review,
           l10n.moduleReview,
           found.reviews,
           (review) => row(
@@ -310,6 +425,7 @@ class _ResultsState extends ConsumerState<_Results> {
           ),
         ),
         area(
+          SearchArea.review,
           l10n.reviewIntentions,
           found.intentions,
           (intention) => row(

@@ -18,11 +18,14 @@ import '../../../core/widgets/text_field.dart';
 import '../../../core/widgets/unsaved_guard.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_field.dart';
+import '../../tasks/presentation/recurrence_sheet.dart';
+import '../../tasks/presentation/task_labels.dart';
 import '../../trash/presentation/trash_actions.dart';
 import '../domain/finance.dart';
 import 'account_field.dart';
 import 'amount_field.dart';
 import 'finance_providers.dart';
+import 'subscriptions_page.dart';
 
 /// Edits [subscription], or creates one that starts out like [template].
 Future<void> showSubscriptionEditor(
@@ -57,6 +60,8 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
   late EntryKind _kind = _sub?.kind ?? _template?.kind ?? EntryKind.expense;
   late final _note = TextEditingController(text: _sub?.note ?? '');
   late BillingCycle _cycle = _sub?.cycle ?? BillingCycle.monthly;
+  late int _interval = _sub?.interval ?? 1;
+  late RepeatEnd _end = (until: _sub?.untilDay, times: null);
   late int? _categoryId = _sub == null
       ? _template?.categoryId ?? _defaultCategory()
       : _sub.categoryId;
@@ -117,6 +122,15 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
             amount: amount,
             kind: _kind,
             cycle: _cycle,
+            interval: _interval,
+            untilDay: switch (_end) {
+              (until: _, times: final times?) => RenewalCalendar(
+                startDay: _start,
+                cycle: _cycle,
+                interval: _interval,
+              ).ending(times).untilDay,
+              (:final until, times: _) => until,
+            },
             categoryId: _categoryId,
             hue: _hue,
             startDay: _start,
@@ -158,6 +172,12 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
     0 => l10n.subsReminderDay,
     _ => l10n.reminderDaysBefore(days),
   };
+
+  Future<void> _pickEnd() async {
+    final today = ref.read(todayProvider);
+    final picked = await pickRepeatEnd(context, initial: _end, today: today, first: _start);
+    if (picked != null) _set(() => _end = picked);
+  }
 
   Future<void> _pickReminder() async {
     final l10n = context.l10n;
@@ -263,6 +283,18 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
             FormGroup(
               children: [
                 FormRow(
+                  icon: VIcon.repeat,
+                  label: cycleLabel(l10n, _cycle, _interval),
+                  trailing: VStepper(
+                    value: _interval,
+                    max: 24,
+                    decreaseLabel: l10n.commonDecrease,
+                    increaseLabel: l10n.commonIncrease,
+                    format: context.fmt.number,
+                    onChanged: (v) => _set(() => _interval = v),
+                  ),
+                ),
+                FormRow(
                   icon: VIcon.calendar,
                   label: l10n.subsFieldStart,
                   detail: _start.isBefore(today) ? l10n.subsFieldStartDetail : null,
@@ -271,6 +303,12 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> with Sa
                     final picked = await pickDay(context, today: today, initial: _start);
                     if (picked?.value case final day?) _set(() => _start = day);
                   },
+                ),
+                FormRow(
+                  icon: VIcon.flag,
+                  label: l10n.calendarFieldUntil,
+                  value: repeatEndLabel(context.fmt, until: _end.until, times: _end.times),
+                  onTap: _pickEnd,
                 ),
                 CategoryField(
                   module: _income ? CategoryModule.income : CategoryModule.expense,

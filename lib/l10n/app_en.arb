@@ -84,6 +84,10 @@
   "@commonOff": {
     "description": "Shared words and actions"
   },
+  "commonOn": "On",
+  "@commonOn": {
+    "description": "Value of a setting that is switched on"
+  },
   "commonDecrease": "Decrease",
   "@commonDecrease": {
     "description": "Shared words and actions"
@@ -163,6 +167,15 @@
   "saveRetrying": "Not saved yet. Vaelo keeps trying.",
   "@saveRetrying": {
     "description": "Shared words and actions"
+  },
+  "saveRecovered": "{count, plural, =1{A text that was not saved is now a note.} other{{count} texts that were not saved are now notes.}}",
+  "@saveRecovered": {
+    "description": "Message after texts that could not be saved before the app ended were kept as notes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "vaultRestoreMessage": "The data that cannot be opened is deleted and replaced by the backup from {date} with {rows}.",
   "@vaultRestoreMessage": {
@@ -573,6 +586,10 @@
   "@reminderField": {
     "description": "Reminder choices"
   },
+  "reminderAdd": "Add a time",
+  "@reminderAdd": {
+    "description": "Adds one more time of the day at which to be reminded of a habit"
+  },
   "reminderNone": "No reminder",
   "@reminderNone": {
     "description": "Reminder choices"
@@ -642,6 +659,65 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "tagsEmptyTitle": "No tags yet",
+  "@tagsEmptyTitle": {
+    "description": "Title of the page with all tags when there are none"
+  },
+  "tagsEmptyMessage": "Tags you give to tasks and notes gather here.",
+  "@tagsEmptyMessage": {
+    "description": "Message of the page with all tags when there are none"
+  },
+  "tagsPageDetail": "Rename, merge or remove them",
+  "@tagsPageDetail": {
+    "description": "Detail of the row that opens the page with all tags"
+  },
+  "tagsEdit": "Edit tag",
+  "@tagsEdit": {
+    "description": "Title of the sheet that renames a tag"
+  },
+  "tagsMerge": "Merge with #{name}",
+  "@tagsMerge": {
+    "description": "Button when a tag gets the name of another one, so that both become one",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsMergeDetail": "Everything with #{tag} gets #{name} instead.",
+  "@tagsMergeDetail": {
+    "description": "Explains what merging two tags does",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsRemoveTitle": "Remove #{name} everywhere?",
+  "@tagsRemoveTitle": {
+    "description": "Asks before a tag is deleted",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsRemoveMessage": "The tasks and notes themselves stay.",
+  "@tagsRemoveMessage": {
+    "description": "Explains that deleting a tag keeps what it was on"
+  },
+  "tagsTasks": "{count, plural, =1{1 task} other{{count} tasks}}",
+  "@tagsTasks": {
+    "description": "How many tasks have a tag",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -906,9 +982,9 @@
   "@tasksQuickAddAny": {
     "description": "Tasks"
   },
-  "tasksQuickHelp": "Write a day like “tomorrow”, a time like {time}, #word for a tag, or !, !! and !!! for the priority",
+  "tasksQuickHelp": "Write a day like “tomorrow”, a rhythm like “every Monday”, a time like {time}, #word for a tag, or !, !! and !!! for the priority",
   "@tasksQuickHelp": {
-    "description": "Shown under the quick add field while it is empty. Keep the signs as they are",
+    "description": "Help under the quick field for tasks. “tomorrow” and “every Monday” must be written the way tasksQuickDays and tasksQuickRepeats of this language understand them",
     "placeholders": {
       "time": {
         "type": "String"
@@ -918,6 +994,10 @@
   "tasksQuickDays": "every, each, last, next, the, black, good, cyber, palm, easter | school | today | tomorrow | day after tomorrow, the day after tomorrow | monday, on monday, this monday | tuesday, on tuesday, this tuesday | wednesday, on wednesday, this wednesday | thursday, on thursday, this thursday | friday, on friday, this friday | saturday, on saturday, this saturday | sunday, on sunday, this sunday",
   "@tasksQuickDays": {
     "description": "Not shown. The words for days that the quick add field understands, in groups split by |. First the words before which, then those after which a day is part of the title, such as every Monday. Then today, tomorrow, the day after tomorrow and Monday to Sunday. Commas split other ways to write the same, also with a word like on. Leave out what more often means something else"
+  },
+  "tasksQuickRepeats": "every day, daily | every week, weekly | every month, monthly | every year, yearly | every weekday, every workday | every monday, mondays | every tuesday, tuesdays | every wednesday, wednesdays | every thursday, thursdays | every friday, fridays | every saturday, saturdays | every sunday, sundays | every # days | every # weeks | every # months",
+  "@tasksQuickRepeats": {
+    "description": "Words that make a task repeat when they are written in the quick field, never shown. Exactly 15 groups divided by |, with one or more spellings divided by commas: every day, week, month, year, working day, Monday to Sunday, every # days, every # weeks, every # months. # stands for the number"
   },
   "tasksQuickAdded": "Task added: {day}",
   "@tasksQuickAdded": {
@@ -1236,6 +1316,14 @@
   "@tasksEmptyOverdueMessage": {
     "description": "Tasks"
   },
+  "tasksEmptyUndatedTitle": "Every task has a date",
+  "@tasksEmptyUndatedTitle": {
+    "description": "Title of the empty list of tasks without a date"
+  },
+  "tasksEmptyUndatedMessage": "Ideas and someday tasks without a date will wait here.",
+  "@tasksEmptyUndatedMessage": {
+    "description": "Message of the empty list of tasks without a date"
+  },
   "tasksEmptyAllTitle": "Start with one task",
   "@tasksEmptyAllTitle": {
     "description": "Tasks"
@@ -1297,6 +1385,52 @@
   "tasksFilterReset": "Reset filters",
   "@tasksFilterReset": {
     "description": "Tasks"
+  },
+  "filterRemove": "Remove filter: {name}",
+  "@filterRemove": {
+    "description": "Read out for the button that takes one filter away",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksSavedFilters": "Saved filters",
+  "@tasksSavedFilters": {
+    "description": "Label above the filters the user has saved under a name"
+  },
+  "tasksFilterName": "Save this filter as…",
+  "@tasksFilterName": {
+    "description": "Hint of the field that gives the current filter a name"
+  },
+  "tasksChange": "Change",
+  "@tasksChange": {
+    "description": "Button that gives all picked tasks a priority, category or tag"
+  },
+  "tasksChangedMany": "{count, plural, one{1 task changed} other{{count} tasks changed}}",
+  "@tasksChangedMany": {
+    "description": "Shown after several tasks got a priority, category or tag",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksFieldPlanned": "Estimated time",
+  "@tasksFieldPlanned": {
+    "description": "Label of how long a task will probably take"
+  },
+  "tasksNoPlanned": "No estimate",
+  "@tasksNoPlanned": {
+    "description": "Value when a task has no estimated time"
+  },
+  "tasksSwipePostpone": "Postpone",
+  "@tasksSwipePostpone": {
+    "description": "A swipe over a task: moves it to the next good day"
+  },
+  "tasksSwipeMove": "Pick another day",
+  "@tasksSwipeMove": {
+    "description": "A swipe over a task: asks for the new day"
   },
   "tasksSort": "Sort by",
   "@tasksSort": {
@@ -2087,6 +2221,65 @@
   "@notesItemRemove": {
     "description": "Notes"
   },
+  "notesDoneClear": "{count, plural, =1{Remove 1 done item} other{Remove {count} done items}}",
+  "@notesDoneClear": {
+    "description": "Button under a checklist that removes everything ticked off",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesDoneCleared": "{count, plural, =1{1 item removed} other{{count} items removed}}",
+  "@notesDoneCleared": {
+    "description": "Shown after done items were removed from a checklist",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesDoneLast": "Move done items down",
+  "@notesDoneLast": {
+    "description": "Setting of checklists: what is ticked off goes to the end of the list"
+  },
+  "notesToChecklist": "Turn into a checklist",
+  "@notesToChecklist": {
+    "description": "Menu of a note: every line becomes an item"
+  },
+  "notesToText": "Turn into text",
+  "@notesToText": {
+    "description": "Menu of a checklist: every item becomes a line"
+  },
+  "notesNowChecklist": "The note is a checklist now",
+  "@notesNowChecklist": {
+    "description": "Shown after a note was turned into a checklist"
+  },
+  "notesNowText": "The checklist is a text now",
+  "@notesNowText": {
+    "description": "Shown after a checklist was turned into text"
+  },
+  "notesMakeTask": "Make a task of it",
+  "@notesMakeTask": {
+    "description": "Menu of a note: opens a new task with the content of the note"
+  },
+  "notesMakeTasks": "Make tasks of items",
+  "@notesMakeTasks": {
+    "description": "Menu of a checklist: the picked items become tasks"
+  },
+  "notesTasksMade": "{count, plural, =1{1 task added} other{{count} tasks added}}",
+  "@notesTasksMade": {
+    "description": "Shown after items of a checklist became tasks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesNoOpenItems": "There is no open item",
+  "@notesNoOpenItems": {
+    "description": "Shown when a checklist has nothing left to do"
+  },
   "notesUntitled": "Untitled",
   "@notesUntitled": {
     "description": "Notes"
@@ -2216,9 +2409,9 @@
   "@notesPhotoRemoved": {
     "description": "Short message with an undo button"
   },
-  "notesPhotosFull": "A note holds up to {count} photos",
-  "@notesPhotosFull": {
-    "description": "Shown when no more photos fit. The number is always 20.",
+  "photosFull": "No more than {count} photos fit here",
+  "@photosFull": {
+    "description": "Shown when a note or an entry already holds as many photos as it can",
     "placeholders": {
       "count": {
         "type": "String"
@@ -2487,6 +2680,58 @@
       }
     }
   },
+  "entryPartAdd": "Split off a part",
+  "@entryPartAdd": {
+    "description": "Button that puts a part of an amount into another category"
+  },
+  "entryPartAddDetail": "For example the soap among the groceries",
+  "@entryPartAddDetail": {
+    "description": "Example below the button that splits an amount over categories"
+  },
+  "entryPartsTooMuch": "The parts are more than the amount",
+  "@entryPartsTooMuch": {
+    "description": "Error when the split parts add up to more than the amount"
+  },
+  "entryReceipt": "Receipt",
+  "@entryReceipt": {
+    "description": "Row for photos of a receipt that belong to a money entry"
+  },
+  "rulesTitle": "Category rules",
+  "@rulesTitle": {
+    "description": "Title of the rules that sort payments from the bank into categories"
+  },
+  "rulesIntro": "Payments from your bank with these words get their category by themselves.",
+  "@rulesIntro": {
+    "description": "Explains the category rules"
+  },
+  "rulesNew": "New rule",
+  "@rulesNew": {
+    "description": "Button for a new category rule"
+  },
+  "rulesWords": "Words in the payment",
+  "@rulesWords": {
+    "description": "Label of the words a category rule looks for"
+  },
+  "rulesWordsHint": "For example the name of a shop",
+  "@rulesWordsHint": {
+    "description": "Hint for the words of a category rule"
+  },
+  "rangeAny": "Any time",
+  "@rangeAny": {
+    "description": "Filter by date: no limit"
+  },
+  "rangeOwn": "Choose days",
+  "@rangeOwn": {
+    "description": "Filter by date: the user picks the first and the last day"
+  },
+  "rangeFirst": "First day",
+  "@rangeFirst": {
+    "description": "Title when picking where a span of days begins"
+  },
+  "rangeLast": "Last day",
+  "@rangeLast": {
+    "description": "Title when picking where a span of days ends"
+  },
   "accountsTitle": "Accounts",
   "@accountsTitle": {
     "description": "Title of the list of accounts where money lies: bank, card, wallet"
@@ -2629,13 +2874,13 @@
   "@statementImport": {
     "description": "Button that lets the user choose a file from a bank"
   },
-  "statementImportDetail": "Adds the payments in a CSV file from your bank",
+  "statementImportDetail": "Adds the payments in a file from your bank: CSV, OFX, QIF, CAMT or MT940",
   "@statementImportDetail": {
-    "description": "Below the button, CSV is the kind of file"
+    "description": "Detail of importing a bank statement. The names of the formats stay as they are"
   },
-  "statementEmpty": "No payments found. Choose a CSV file from your bank.",
+  "statementEmpty": "No payments found. Choose a CSV, OFX, QIF, CAMT or MT940 file from your bank.",
   "@statementEmpty": {
-    "description": "Shown when a file holds no payments"
+    "description": "Shown when a chosen file has no payments in it"
   },
   "statementNothing": "No payments with these columns",
   "@statementNothing": {
@@ -2749,6 +2994,22 @@
   "subsPaused": "Paused",
   "@subsPaused": {
     "description": "Subscriptions"
+  },
+  "subsOver": "Finished",
+  "@subsOver": {
+    "description": "Header and state of subscriptions and instalments that have ended"
+  },
+  "subsInstalment": "{number} of {total}",
+  "@subsInstalment": {
+    "description": "Which of a fixed number of payments comes next, such as 3 of 12",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   },
   "subsEmptyTitle": "Nothing renews yet",
   "@subsEmptyTitle": {
@@ -3176,6 +3437,15 @@
       }
     }
   },
+  "focusSince": "Since {time}",
+  "@focusSince": {
+    "description": "Below a focus timer that counts up: when it was started",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "focusPlanTitle": "Rhythm",
   "@focusPlanTitle": {
     "description": "Focus"
@@ -3203,6 +3473,22 @@
   "focusFieldGoal": "Daily goal",
   "@focusFieldGoal": {
     "description": "Focus"
+  },
+  "focusOpenEnded": "Stopwatch",
+  "@focusOpenEnded": {
+    "description": "Name of a focus timer that counts up until the user ends it"
+  },
+  "focusOpenEndedDetail": "Counts up until you finish",
+  "@focusOpenEndedDetail": {
+    "description": "Detail of the stopwatch switch in the focus settings"
+  },
+  "focusPresets": "Your rhythms",
+  "@focusPresets": {
+    "description": "Header of the focus rhythms the user has saved under a name"
+  },
+  "focusPresetName": "Save this rhythm as …",
+  "@focusPresetName": {
+    "description": "Hint of the field that saves the current focus rhythm under a name"
   },
   "focusAutoStart": "Go on by itself",
   "@focusAutoStart": {
@@ -3298,6 +3584,22 @@
         "type": "int"
       }
     }
+  },
+  "focusSessionAdd": "Add a session",
+  "@focusSessionAdd": {
+    "description": "Button and title for writing down a focus session that was not timed"
+  },
+  "focusSessionEdit": "Edit session",
+  "@focusSessionEdit": {
+    "description": "Title when correcting a focus session"
+  },
+  "focusSessionLength": "Focused for",
+  "@focusSessionLength": {
+    "description": "How long a focus session took"
+  },
+  "focusSessionAhead": "This session would end in the future",
+  "@focusSessionAhead": {
+    "description": "Error when a focus session that is added by hand is not over yet"
   },
   "focusAverage": "Average per active day",
   "@focusAverage": {
@@ -3415,6 +3717,46 @@
   "journalQuestions": "Three questions",
   "@journalQuestions": {
     "description": "Journal"
+  },
+  "journalOwnQuestions": "Your own questions",
+  "@journalOwnQuestions": {
+    "description": "Title of the questions the user has written for the journal"
+  },
+  "journalOwnIntro": "The journal asks these every day.",
+  "@journalOwnIntro": {
+    "description": "Explains the own questions of the journal"
+  },
+  "journalQuestionNew": "New question",
+  "@journalQuestionNew": {
+    "description": "Button and title for a new question of the journal"
+  },
+  "journalQuestionEdit": "Edit question",
+  "@journalQuestionEdit": {
+    "description": "Title when changing an own question of the journal"
+  },
+  "journalQuestionHint": "For example What made me laugh?",
+  "@journalQuestionHint": {
+    "description": "Hint for an own question of the journal"
+  },
+  "journalQuestionDrop": "Stop asking",
+  "@journalQuestionDrop": {
+    "description": "Button that no longer asks an own question. Earlier answers stay"
+  },
+  "journalQuestionsAside": "No longer asked",
+  "@journalQuestionsAside": {
+    "description": "Header of own questions that were put aside"
+  },
+  "journalQuestionAgain": "Ask again",
+  "@journalQuestionAgain": {
+    "description": "Brings back a question that was put aside"
+  },
+  "journalVaeloQuestions": "Questions from Vaelo",
+  "@journalVaeloQuestions": {
+    "description": "Switch for the questions Vaelo asks by itself"
+  },
+  "journalVaeloQuestionsDetail": "Three every day, always different ones",
+  "@journalVaeloQuestionsDetail": {
+    "description": "Detail of the switch for the questions from Vaelo"
   },
   "journalAnswerHint": "Your answer",
   "@journalAnswerHint": {
@@ -4246,6 +4588,14 @@
   "@timelineNoteWritten": {
     "description": "Life timeline"
   },
+  "timelineEvent": "Event",
+  "@timelineEvent": {
+    "description": "What a calendar event is called on the timeline"
+  },
+  "timelineReview": "Looked back on a week",
+  "@timelineReview": {
+    "description": "A written weekly review on the timeline"
+  },
   "timelineMoneyIn": "Received {amount}",
   "@timelineMoneyIn": {
     "description": "Life timeline",
@@ -4698,6 +5048,10 @@
   "@shareTitle": {
     "description": "Shown after another app shared a text with Vaelo; the answers are a task or a note"
   },
+  "shareUnknown": "Vaelo cannot open this file.",
+  "@shareUnknown": {
+    "description": "Shown when a file from another app is of a kind that Vaelo does not know"
+  },
   "spark1": "One finished thing beats five started ones.",
   "@spark1": {
     "description": "Daily thoughts"
@@ -4873,12 +5227,12 @@
       }
     }
   },
-  "hubTimeline": "{count, plural, =0{Nothing yet} =1{1 moment} other{{count} moments}}",
-  "@hubTimeline": {
-    "description": "Spaces",
+  "hubTimelineSince": "Since {date}",
+  "@hubTimelineSince": {
+    "description": "Since when there is something on the timeline",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "date": {
+        "type": "String"
       }
     }
   },
@@ -5010,6 +5364,14 @@
   "@settingsDayHoursDetail": {
     "description": "Settings"
   },
+  "settingsSwipeRight": "Swipe tasks right",
+  "@settingsSwipeRight": {
+    "description": "Setting for what a swipe to the right over a task does"
+  },
+  "settingsSwipeLeft": "Swipe tasks left",
+  "@settingsSwipeLeft": {
+    "description": "Setting for what a swipe to the left over a task does"
+  },
   "settingsDayStart": "My day begins at",
   "@settingsDayStart": {
     "description": "Settings"
@@ -5034,6 +5396,14 @@
   "@settingsLockAfter": {
     "description": "Settings: how long the app may be out of sight before it locks"
   },
+  "settingsHideButtons": "No buttons on reminders",
+  "@settingsHideButtons": {
+    "description": "Setting: notifications come without the buttons that tick something off or put it off. Only shown while the app is locked"
+  },
+  "settingsHideButtonsDetail": "Without opening the app, nobody can tick anything off or put it off.",
+  "@settingsHideButtonsDetail": {
+    "description": "Explains the setting that removes the buttons from notifications"
+  },
   "settingsLockAtOnce": "Immediately",
   "@settingsLockAtOnce": {
     "description": "Settings: how long the app may be out of sight before it locks"
@@ -5046,13 +5416,13 @@
   "@settingsHideDetail": {
     "description": "Settings"
   },
-  "settingsHideTitles": "Hide titles in reminders",
+  "settingsHideTitles": "Hide titles in reminders and widgets",
   "@settingsHideTitles": {
-    "description": "Setting: notifications do not name the task, habit or event"
+    "description": "Setting: notifications and widgets do not name the task, habit or event"
   },
-  "settingsHideTitlesDetail": "Notifications only say that something is due, not what.",
+  "settingsHideTitlesDetail": "They only say that something is due, not what.",
   "@settingsHideTitlesDetail": {
-    "description": "Explains the setting that hides titles in notifications"
+    "description": "Explains the setting that hides titles in notifications and widgets"
   },
   "settingsPromise": "How your data is protected",
   "@settingsPromise": {
@@ -5186,6 +5556,10 @@
   "@dataRestoreDetail": {
     "description": "Data and backup"
   },
+  "dataRestoreParts": "What should come back?",
+  "@dataRestoreParts": {
+    "description": "Title of the sheet to choose which parts of a backup are restored"
+  },
   "dataRestoreTitle": "Restore this backup?",
   "@dataRestoreTitle": {
     "description": "Data and backup"
@@ -5198,6 +5572,18 @@
         "type": "String"
       },
       "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "dataRestorePartsMessage": "What the backup from {date} has for these parts replaces what is there now: {parts}. Everything else stays as it is.",
+  "@dataRestorePartsMessage": {
+    "description": "Asks before only some parts of a backup are restored. The parts are a list such as Tasks, Notes",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "parts": {
         "type": "String"
       }
     }
@@ -5283,61 +5669,61 @@
   "@calendarFileExport": {
     "description": "Data settings: calendar files; .ics is the ending of the file"
   },
-  "calendarFileExportDetail": "A file for other calendar apps (.ics)",
+  "calendarFileExportDetail": "Events and open tasks for other calendar apps (.ics)",
   "@calendarFileExportDetail": {
-    "description": "Data settings: calendar files; .ics is the ending of the file"
+    "description": "Detail of the row that saves a calendar file"
   },
   "calendarFileImport": "Import calendar",
   "@calendarFileImport": {
     "description": "Data settings: calendar files; .ics is the ending of the file"
   },
-  "calendarFileImportDetail": "Adds the events of an .ics file",
+  "calendarFileImportDetail": "Adds the events and tasks of an .ics file",
   "@calendarFileImportDetail": {
-    "description": "Data settings: calendar files; .ics is the ending of the file"
+    "description": "Detail of the row that reads a calendar file"
   },
-  "calendarFileTitle": "{count, plural, =1{Add 1 event?} other{Add {count} events?}}",
+  "calendarFileTitle": "{count, plural, =1{Add 1 entry?} other{Add {count} entries?}}",
   "@calendarFileTitle": {
-    "description": "Data settings: calendar files; .ics is the ending of the file",
+    "description": "Asks before events and tasks from a calendar file are added",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "calendarFileMessage": "What is already in your calendar stays as it is.",
+  "calendarFileMessage": "What is already in Vaelo stays as it is.",
   "@calendarFileMessage": {
-    "description": "Data settings: calendar files; .ics is the ending of the file"
+    "description": "Explains that reading a calendar file changes nothing that is there"
   },
-  "calendarFileKnown": "{count, plural, =1{1 event is already in your calendar and is left out.} other{{count} events are already in your calendar and are left out.}}",
+  "calendarFileKnown": "{count, plural, =1{1 entry is already there and is left out.} other{{count} entries are already there and are left out.}}",
   "@calendarFileKnown": {
-    "description": "Data settings: calendar files; .ics is the ending of the file",
+    "description": "How many events and tasks of a calendar file Vaelo already has",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "calendarFileSimplified": "{count, plural, =1{1 event repeats in a way Vaelo does not know. Only its first date is added.} other{{count} events repeat in a way Vaelo does not know. Only their first dates are added.}}",
+  "calendarFileSimplified": "{count, plural, =1{1 entry repeats in a way Vaelo does not know. Only its first date is added.} other{{count} entries repeat in a way Vaelo does not know. Only their first dates are added.}}",
   "@calendarFileSimplified": {
-    "description": "Data settings: calendar files; .ics is the ending of the file",
+    "description": "How many events and tasks of a calendar file lose their repetition",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "calendarFileAdded": "{count, plural, =1{1 event added} other{{count} events added}}",
+  "calendarFileAdded": "{count, plural, =1{1 entry added} other{{count} entries added}}",
   "@calendarFileAdded": {
-    "description": "Data settings: calendar files; .ics is the ending of the file",
+    "description": "Message after events and tasks from a calendar file were added",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "calendarFileNone": "This file has no new events.",
+  "calendarFileNone": "There is nothing new in this file.",
   "@calendarFileNone": {
-    "description": "Data settings: calendar files; .ics is the ending of the file"
+    "description": "Shown when everything in a calendar file is already there"
   },
   "calendarFileError": "This file is not a calendar.",
   "@calendarFileError": {
@@ -5398,6 +5784,10 @@
   "dataErrorPassword": "That password does not open this backup.",
   "@dataErrorPassword": {
     "description": "Data and backup"
+  },
+  "dataErrorTooLarge": "This file is too large for Vaelo.",
+  "@dataErrorTooLarge": {
+    "description": "Shown when a file is larger than anything Vaelo writes itself"
   },
   "passwordField": "Password",
   "@passwordField": {
@@ -5597,6 +5987,14 @@
   "@searchNothingMessage": {
     "description": "Search"
   },
+  "searchRecent": "Recent searches",
+  "@searchRecent": {
+    "description": "Header of what was searched for before"
+  },
+  "searchForget": "Clear",
+  "@searchForget": {
+    "description": "Forgets all recent searches"
+  },
   "widgetAllDone": "Everything done for today",
   "@widgetAllDone": {
     "description": "Widget on the home screen"
@@ -5729,6 +6127,18 @@
   "@csvTarget": {
     "description": "Column titles in exported files"
   },
+  "csvProgress": "Progress in percent",
+  "@csvProgress": {
+    "description": "Column of an exported table: how far a goal is, from 0 to 100"
+  },
+  "csvRating": "Rating",
+  "@csvRating": {
+    "description": "Column of an exported table: how a day went, from 1 to 10"
+  },
+  "csvText": "Text",
+  "@csvText": {
+    "description": "Column of an exported table: what was written freely in the journal"
+  },
   "csvType": "Type",
   "@csvType": {
     "description": "Column titles in exported files"
@@ -5800,6 +6210,26 @@
   "aboutLicenses": "Open source licenses",
   "@aboutLicenses": {
     "description": "About"
+  },
+  "errorsTitle": "Error list",
+  "@errorsTitle": {
+    "description": "Title of the page with errors that happened in the app, and of the row that opens it"
+  },
+  "errorsNote": "This list stays on your phone. It only names the place in the app where something went wrong and holds nothing you wrote. If you report a problem, you can save it and send it along.",
+  "@errorsNote": {
+    "description": "Explains the list of errors"
+  },
+  "errorsEmptyTitle": "No errors",
+  "@errorsEmptyTitle": {
+    "description": "Title when no error happened"
+  },
+  "errorsEmptyMessage": "If something goes wrong, it is written down here.",
+  "@errorsEmptyMessage": {
+    "description": "Message when no error happened"
+  },
+  "errorsClear": "Clear list",
+  "@errorsClear": {
+    "description": "Button that empties the list of errors"
   },
   "aboutLicensesCount": "{count, plural, =1{1 license} other{{count} licenses}}",
   "@aboutLicensesCount": {

@@ -49,11 +49,11 @@ void main() {
   test('a restored backup replaces what was read before', () async {
     final v = TestVault();
     final id = await v.tasks.save(const TaskDraft(title: 'Then'));
-    final backup = await v.backup.export();
+    final backup = await v.backup.exportText();
     await v.tasks.setDone(id, done: true);
     expect((await v.tasks.watchAll().first).single.task.isDone, isTrue);
     expect(await v.totalXp(), greaterThan(0));
-    await v.backup.restore(backup);
+    await v.backup.restoreText(backup);
     expect((await v.tasks.watchAll().first).single.task.isDone, isFalse);
     expect(await v.totalXp(), 0);
   });

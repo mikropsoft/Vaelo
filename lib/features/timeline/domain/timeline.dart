@@ -1,9 +1,11 @@
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/recurrence.dart';
+import '../../calendar/domain/calendar_event.dart';
 import '../../finance/domain/finance.dart';
 import '../../habits/domain/habit_math.dart';
-import '../../statistics/domain/data_snapshot.dart';
 
-enum TimelineKind { task, habit, goal, focus, journal, note, money, badge }
+enum TimelineKind { task, habit, goal, event, focus, journal, review, note, money, badge }
 
 /// One moment on the Life Timeline.
 class TimelineMoment {
@@ -15,6 +17,7 @@ class TimelineMoment {
     this.value,
     this.goalCompleted = false,
     this.refId,
+    this.week,
   });
 
   final TimelineKind kind;
@@ -32,13 +35,16 @@ class TimelineMoment {
   /// For goals: the whole goal rather than one milestone.
   final bool goalCompleted;
   final int? refId;
+
+  /// The first day of the week a review is about.
+  final Day? week;
 }
 
 /// Money movements the user did not star appear when they are at least this
 /// many times the average of their kind.
 const _notableFactor = 3;
 
-List<TimelineMoment> buildTimeline(DataSnapshot data) {
+List<TimelineMoment> buildTimeline(DataSnapshot data, DateTime now) {
   final titles = {for (final item in data.tasks) item.id: item.task.title};
   final habits = {for (final habit in data.habits) habit.id: habit.name};
   final moments = <TimelineMoment>[
@@ -72,6 +78,24 @@ List<TimelineMoment> buildTimeline(DataSnapshot data) {
           refId: item.id,
         ),
     ],
+    for (final date in _events(data.events, data.today))
+      if (date.startDay.at(date.event.startMinutes ?? 0) case final at when !at.isAfter(now))
+        TimelineMoment(
+          kind: TimelineKind.event,
+          day: date.startDay,
+          at: at,
+          title: date.event.title,
+          refId: date.event.id,
+        ),
+    for (final review in data.reviews)
+      if (review.isWritten)
+        TimelineMoment(
+          kind: TimelineKind.review,
+          day: Day.of(review.updatedAt),
+          at: review.updatedAt,
+          title: review.wins.isEmpty ? review.lessons : review.wins,
+          week: review.weekStart,
+        ),
     for (final session in data.sessions)
       TimelineMoment(
         kind: TimelineKind.focus,
@@ -123,6 +147,14 @@ List<TimelineMoment> buildTimeline(DataSnapshot data) {
   });
   return moments;
 }
+
+/// What has happened on a date. Of the events that repeat only those of a year
+/// are worth telling, the others are routine.
+Iterable<EventDate> _events(List<CalendarEvent> events, Day today) => [
+  for (final event in events)
+    if ((event.recurrence?.unit ?? RecurrenceUnit.yearly) == RecurrenceUnit.yearly)
+      if (!event.startDay.isAfter(today)) ...event.within(DayRange(event.startDay, today)),
+];
 
 Iterable<TimelineMoment> _habitMoments(HabitProgress habit, Day today) => [
   for (final milestone in habit.streakMilestones(today))

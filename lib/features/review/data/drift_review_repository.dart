@@ -67,7 +67,7 @@ class DriftReviewRepository implements ReviewRepository {
           ),
         );
     if (wins.trim().isNotEmpty || lessons.trim().isNotEmpty) {
-      await _xp.award('review:${weekStart.iso}', XpSource.review, XpRules.review);
+      await _xp.award(XpSource.review, weekStart.iso, XpRules.review);
     }
   });
 

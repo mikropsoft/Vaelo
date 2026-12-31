@@ -1,10 +1,10 @@
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
 import '../../finance/domain/finance_summary.dart';
 import '../../goals/domain/goal.dart';
 import '../../habits/domain/habit_math.dart';
 import '../../journal/domain/journal.dart';
 import '../../tasks/domain/task.dart';
-import 'data_snapshot.dart';
 
 class GoalMovement {
   const GoalMovement({required this.item, required this.before, required this.after});

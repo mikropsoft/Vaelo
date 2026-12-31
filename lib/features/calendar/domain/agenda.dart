@@ -1,12 +1,15 @@
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
 import '../../finance/domain/finance.dart';
 import '../../goals/domain/goal.dart';
 import '../../habits/domain/habit_math.dart';
-import '../../statistics/domain/data_snapshot.dart';
 import '../../tasks/domain/task.dart';
 import 'calendar_event.dart';
 
 enum AgendaKind { event, task, goal, habit, renewal }
+
+/// How much of the calendar is shown at once.
+enum CalendarView { month, week, day }
 
 /// One line of a day's agenda. [minutes] is null for things without a time.
 sealed class AgendaItem {
@@ -88,10 +91,10 @@ List<AgendaItem> agendaFor(
           TaskAgenda(task, task.task.dueMinutes),
     if (kinds.contains(AgendaKind.renewal))
       for (final sub in data.subscriptions)
-        if (!sub.paused &&
+        if (sub.isRunning &&
             !sub.nextDue.isAfter(day) &&
-            RenewalCalendar(startDay: sub.startDay, cycle: sub.cycle).firstOnOrAfter(day) ==
-                day)
+            !sub.calendar.isOverOn(day) &&
+            sub.calendar.firstOnOrAfter(day) == day)
           RenewalAgenda(sub),
     if (kinds.contains(AgendaKind.habit))
       for (final habit in data.activeHabits)

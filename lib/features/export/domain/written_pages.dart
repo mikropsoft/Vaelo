@@ -105,6 +105,7 @@ class WrittenPages {
     if (facts.isNotEmpty) yield PaperBlock(PaperStyle.detail, facts.join('  ·  '));
     for (final (label, text) in [
       (l10n.journalHighlight, entry.highlight),
+      for (final own in item.own) (own.question.question, own.answer),
       for (final answer in item.answers) (question(answer.prompt), answer.answer),
       (l10n.journalReflection, entry.reflection),
     ]) {

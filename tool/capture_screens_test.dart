@@ -23,7 +23,7 @@ void main() {
     WidgetTester tester,
     ThemeChoice theme,
     Map<String, Future<void> Function(AppHarness app)> screens, {
-    AppSettings settings = const AppSettings(displayName: 'Alex'),
+    AppSettings? settings,
     Size size = const Size(411.4286, 914.2857),
     double ratio = 1080 / 411.4286,
   }) async {
@@ -35,7 +35,9 @@ void main() {
       size: size,
       padding: const EdgeInsets.only(top: 32, bottom: 18),
       shadows: true,
-      settings: settings.copyWith(onboarded: true, theme: theme),
+      settings: (settings ?? AppSettings().having(Setting.displayName, 'Alex'))
+          .having(Setting.onboarded, true)
+          .having(Setting.theme, theme),
     );
     for (final MapEntry(key: name, value: open) in screens.entries) {
       await open(app);
@@ -120,9 +122,15 @@ void main() {
     ('hi', 'आरव', 'INR', ThemeChoice.dark, '32-habits-hindi', '/habits'),
   ]) {
     testWidgets(code, (tester) async {
-      await shoot(tester, theme, {
-        screen: at(route),
-      }, settings: AppSettings(displayName: name, localeCode: code, currency: currency));
+      await shoot(
+        tester,
+        theme,
+        {screen: at(route)},
+        settings: AppSettings()
+            .having(Setting.displayName, name)
+            .having(Setting.localeCode, code)
+            .having(Setting.currency, currency),
+      );
     });
   }
 }

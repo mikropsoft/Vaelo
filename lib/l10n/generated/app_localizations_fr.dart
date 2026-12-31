@@ -73,6 +73,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonOff => 'Désactivé';
 
   @override
+  String get commonOn => 'Activé';
+
+  @override
   String get commonDecrease => 'Diminuer';
 
   @override
@@ -115,7 +118,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vaultMessageKeyGone =>
-      'La clé qui protège vos données n\'existe plus : plus personne ne peut ouvrir ces données. Seule une sauvegarde peut les ramener.';
+      'La clé qui protège vos données n\'existe plus : plus personne ne peut ouvrir ces données. Seule une sauvegarde peut les ramener.';
 
   @override
   String get vaultMessageFull =>
@@ -137,6 +140,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Pas encore enregistré. Vaelo continue d\'essayer.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count textes qui n\'avaient pas été enregistrés sont maintenant des notes.',
+      one: 'Un texte qui n\'avait pas été enregistré est maintenant une note.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -429,6 +443,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reminderField => 'Rappel';
 
   @override
+  String get reminderAdd => 'Ajouter une heure';
+
+  @override
   String get reminderNone => 'Aucun rappel';
 
   @override
@@ -493,6 +510,48 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Retirer l\'étiquette $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Aucune étiquette';
+
+  @override
+  String get tagsEmptyMessage =>
+      'Les étiquettes que vous donnez aux tâches et aux notes se retrouvent ici.';
+
+  @override
+  String get tagsPageDetail => 'Les renommer, les fusionner ou les retirer';
+
+  @override
+  String get tagsEdit => 'Modifier l\'étiquette';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Fusionner avec #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Tout ce qui porte #$tag portera #$name à la place.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Retirer #$name partout ?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Les tâches et les notes elles-mêmes restent.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches',
+      one: '$count tâche',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -618,7 +677,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get notifyJournalTitle => 'Comment s\'est passée votre journée ?';
+  String get notifyJournalTitle => 'Comment s\'est passée votre journée ?';
 
   @override
   String get notifyJournalBody => 'Quelques mots dans votre journal suffisent.';
@@ -675,7 +734,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Écrivez un jour comme « demain », une heure comme $time, #mot pour une étiquette, ou !, !! et !!! pour la priorité';
+    return 'Écrivez un jour comme « demain », un rythme comme « chaque lundi », une heure comme $time, #mot pour une étiquette, ou !, !! et !!! pour la priorité';
   }
 
   @override
@@ -683,8 +742,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'chaque, le, les, un | dernier, prochain, saint | aujourd\'hui | demain | après-demain, après demain | lundi, ce lundi | mardi, ce mardi | mercredi, ce mercredi | jeudi, ce jeudi | vendredi, ce vendredi | samedi, ce samedi | dimanche, ce dimanche';
 
   @override
+  String get tasksQuickRepeats =>
+      'chaque jour, tous les jours | chaque semaine, toutes les semaines | chaque mois, tous les mois | chaque année, tous les ans | chaque jour ouvré, du lundi au vendredi | chaque lundi, tous les lundis | chaque mardi, tous les mardis | chaque mercredi, tous les mercredis | chaque jeudi, tous les jeudis | chaque vendredi, tous les vendredis | chaque samedi, tous les samedis | chaque dimanche, tous les dimanches | tous les # jours | toutes les # semaines | tous les # mois';
+
+  @override
   String tasksQuickAdded(String day) {
-    return 'Tâche ajoutée : $day';
+    return 'Tâche ajoutée : $day';
   }
 
   @override
@@ -905,7 +968,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tasksSkippedToast(String day) {
-    return 'Passée. Prochaine : $day';
+    return 'Passée. Prochaine : $day';
   }
 
   @override
@@ -925,6 +988,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tasksEmptyOverdueMessage => 'Aucune tâche n\'est en retard.';
+
+  @override
+  String get tasksEmptyUndatedTitle => 'Chaque tâche a une date';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'Les idées et les tâches pour un jour ou l\'autre, sans date, attendront ici.';
 
   @override
   String get tasksEmptyAllTitle => 'Commencez par une tâche';
@@ -967,6 +1037,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasksFilterReset => 'Réinitialiser les filtres';
 
   @override
+  String filterRemove(String name) {
+    return 'Retirer le filtre : $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Filtres enregistrés';
+
+  @override
+  String get tasksFilterName => 'Enregistrer ce filtre sous…';
+
+  @override
+  String get tasksChange => 'Modifier';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches modifiées',
+      one: '$count tâche modifiée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Durée estimée';
+
+  @override
+  String get tasksNoPlanned => 'Aucune estimation';
+
+  @override
+  String get tasksSwipePostpone => 'Reporter';
+
+  @override
+  String get tasksSwipeMove => 'Choisir un autre jour';
+
+  @override
   String get tasksSort => 'Trier par';
 
   @override
@@ -1006,7 +1113,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tasksMovedTo(String day) {
-    return 'Déplacé : $day';
+    return 'Déplacé : $day';
   }
 
   @override
@@ -1025,8 +1132,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Supprimer $count tâches ?',
-      one: 'Supprimer $count tâche ?',
+      other: 'Supprimer $count tâches ?',
+      one: 'Supprimer $count tâche ?',
     );
     return '$_temp0';
   }
@@ -1221,7 +1328,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String habitsOpenCount(String name, String done, String total) {
-    return '$name : $done sur $total aujourd\'hui. Modifier le nombre';
+    return '$name : $done sur $total aujourd\'hui. Modifier le nombre';
   }
 
   @override
@@ -1278,7 +1385,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get habitsPauseTitle => 'Combien de temps voulez-vous faire une pause ?';
+  String get habitsPauseTitle => 'Combien de temps voulez-vous faire une pause ?';
 
   @override
   String get habitsPauseOpen => 'Jusqu\'à ce que je reprenne';
@@ -1562,6 +1669,63 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notesItemRemove => 'Retirer l\'élément';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirer $count éléments terminés',
+      one: 'Retirer $count élément terminé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments retirés',
+      one: '$count élément retiré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Placer les éléments terminés en bas';
+
+  @override
+  String get notesToChecklist => 'Transformer en liste à cocher';
+
+  @override
+  String get notesToText => 'Transformer en texte';
+
+  @override
+  String get notesNowChecklist => 'La note est maintenant une liste à cocher';
+
+  @override
+  String get notesNowText => 'La liste à cocher est maintenant un texte';
+
+  @override
+  String get notesMakeTask => 'En faire une tâche';
+
+  @override
+  String get notesMakeTasks => 'Faire des tâches des éléments';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches ajoutées',
+      one: '$count tâche ajoutée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Il n\'y a aucun élément ouvert';
+
+  @override
   String get notesUntitled => 'Sans titre';
 
   @override
@@ -1649,8 +1813,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notesPhotoRemoved => 'Photo supprimée';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'Une note contient jusqu\'à $count photos';
+  String photosFull(String count) {
+    return 'Pas plus de $count photos ici';
   }
 
   @override
@@ -1833,6 +1997,46 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Séparer une partie';
+
+  @override
+  String get entryPartAddDetail => 'Par exemple le savon parmi les courses';
+
+  @override
+  String get entryPartsTooMuch => 'Les parties dépassent le montant';
+
+  @override
+  String get entryReceipt => 'Reçu';
+
+  @override
+  String get rulesTitle => 'Règles de catégorie';
+
+  @override
+  String get rulesIntro =>
+      'Les paiements de votre banque qui contiennent ces mots reçoivent leur catégorie tout seuls.';
+
+  @override
+  String get rulesNew => 'Nouvelle règle';
+
+  @override
+  String get rulesWords => 'Mots dans le paiement';
+
+  @override
+  String get rulesWordsHint => 'Par exemple le nom d\'un magasin';
+
+  @override
+  String get rangeAny => 'Toutes les dates';
+
+  @override
+  String get rangeOwn => 'Choisir les jours';
+
+  @override
+  String get rangeFirst => 'Premier jour';
+
+  @override
+  String get rangeLast => 'Dernier jour';
+
+  @override
   String get accountsTitle => 'Comptes';
 
   @override
@@ -1882,7 +2086,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountsNoMoves => 'Ce qui sort de ce compte ou y arrive s\'affiche ici.';
 
   @override
-  String get accountsDeleteTitle => 'Supprimer ce compte ?';
+  String get accountsDeleteTitle => 'Supprimer ce compte ?';
 
   @override
   String get accountsDeleteMessage =>
@@ -1910,12 +2114,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String transferFromName(String name) {
-    return 'De : $name';
+    return 'De : $name';
   }
 
   @override
   String transferToName(String name) {
-    return 'Vers : $name';
+    return 'Vers : $name';
   }
 
   @override
@@ -1925,7 +2129,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get transferNote => 'Un virement ne compte ni comme revenu ni comme dépense.';
 
   @override
-  String get transferDeleteTitle => 'Supprimer ce virement ?';
+  String get transferDeleteTitle => 'Supprimer ce virement ?';
 
   @override
   String get statementTitle => 'Relevé bancaire';
@@ -1934,11 +2138,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statementImport => 'Importer un relevé bancaire';
 
   @override
-  String get statementImportDetail => 'Ajoute les paiements d\'un fichier CSV de votre banque';
+  String get statementImportDetail =>
+      'Ajoute les paiements d\'un fichier de votre banque : CSV, OFX, QIF, CAMT ou MT940';
 
   @override
   String get statementEmpty =>
-      'Aucun paiement trouvé. Choisissez un fichier CSV de votre banque.';
+      'Aucun paiement trouvé. Choisissez un fichier CSV, OFX, QIF, CAMT ou MT940 de votre banque.';
 
   @override
   String get statementNothing => 'Aucun paiement avec ces colonnes';
@@ -2039,6 +2244,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get subsPaused => 'En pause';
 
   @override
+  String get subsOver => 'Terminé';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number sur $total';
+  }
+
+  @override
   String get subsEmptyTitle => 'Rien ne se renouvelle encore';
 
   @override
@@ -2131,11 +2344,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String subsIncomeNext(String day) {
-    return 'Prochain versement : $day';
+    return 'Prochain versement : $day';
   }
 
   @override
-  String get subsIncomeDeleteTitle => 'Supprimer ce revenu régulier ?';
+  String get subsIncomeDeleteTitle => 'Supprimer ce revenu régulier ?';
 
   @override
   String get calendarTitle => 'Calendrier';
@@ -2281,7 +2494,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get calendarFieldUntil => 'Répéter jusqu\'au';
 
   @override
-  String get calendarSaveTitle => 'Que faut-il modifier ?';
+  String get calendarSaveTitle => 'Que faut-il modifier ?';
 
   @override
   String get focusTitle => 'Focus';
@@ -2347,6 +2560,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Depuis $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Rythme';
 
   @override
@@ -2366,6 +2584,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Objectif quotidien';
+
+  @override
+  String get focusOpenEnded => 'Chronomètre';
+
+  @override
+  String get focusOpenEndedDetail => 'Compte jusqu\'à ce que vous ayez fini';
+
+  @override
+  String get focusPresets => 'Vos rythmes';
+
+  @override
+  String get focusPresetName => 'Enregistrer ce rythme sous…';
 
   @override
   String get focusAutoStart => 'Enchaîner tout seul';
@@ -2440,6 +2670,18 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Ajouter une session';
+
+  @override
+  String get focusSessionEdit => 'Modifier la session';
+
+  @override
+  String get focusSessionLength => 'Durée de concentration';
+
+  @override
+  String get focusSessionAhead => 'Cette session se terminerait dans le futur';
 
   @override
   String get focusAverage => 'Moyenne par jour actif';
@@ -2528,6 +2770,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Trois questions';
+
+  @override
+  String get journalOwnQuestions => 'Vos propres questions';
+
+  @override
+  String get journalOwnIntro => 'Le journal les pose chaque jour.';
+
+  @override
+  String get journalQuestionNew => 'Nouvelle question';
+
+  @override
+  String get journalQuestionEdit => 'Modifier la question';
+
+  @override
+  String get journalQuestionHint => 'Par exemple : qu\'est-ce qui m\'a fait rire ?';
+
+  @override
+  String get journalQuestionDrop => 'Ne plus poser';
+
+  @override
+  String get journalQuestionsAside => 'Plus posées';
+
+  @override
+  String get journalQuestionAgain => 'Poser à nouveau';
+
+  @override
+  String get journalVaeloQuestions => 'Questions de Vaelo';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Trois par jour, toujours différentes';
 
   @override
   String get journalAnswerHint => 'Votre réponse';
@@ -3136,6 +3408,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timelineNoteWritten => 'Note écrite';
 
   @override
+  String get timelineEvent => 'Événement';
+
+  @override
+  String get timelineReview => 'Retour sur une semaine';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Reçu : $amount';
   }
@@ -3464,7 +3742,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashCreateTitle => 'Qu\'avez-vous en tête ?';
 
   @override
-  String get shareTitle => 'Que voulez-vous en faire ?';
+  String get shareTitle => 'Que voulez-vous en faire ?';
+
+  @override
+  String get shareUnknown => 'Vaelo ne peut pas ouvrir ce fichier.';
 
   @override
   String get spark1 => 'Une chose finie vaut mieux que cinq commencées.';
@@ -3609,15 +3890,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count moments',
-      one: '$count moment',
-      zero: 'Rien pour l\'instant',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Depuis le $date';
   }
 
   @override
@@ -3720,6 +3994,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'arc de la page Aujourd\'hui va de la première à la seconde heure.';
 
   @override
+  String get settingsSwipeRight => 'Balayer une tâche vers la droite';
+
+  @override
+  String get settingsSwipeLeft => 'Balayer une tâche vers la gauche';
+
+  @override
   String get settingsDayStart => 'Ma journée commence à';
 
   @override
@@ -3740,6 +4020,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLockAfter => 'Verrouiller après';
 
   @override
+  String get settingsHideButtons => 'Rappels sans boutons';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Sans ouvrir l\'application, personne ne peut rien cocher ni reporter.';
+
+  @override
   String get settingsLockAtOnce => 'Immédiatement';
 
   @override
@@ -3750,11 +4037,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une carte vide s\'y affiche. Sous Android 12 et versions antérieures, cela bloque aussi les captures d\'écran.';
 
   @override
-  String get settingsHideTitles => 'Masquer les titres des rappels';
+  String get settingsHideTitles => 'Masquer les titres des rappels et des widgets';
 
   @override
   String get settingsHideTitlesDetail =>
-      'Les notifications disent seulement que quelque chose est prévu, pas quoi.';
+      'Ils disent seulement que quelque chose est prévu, pas quoi.';
 
   @override
   String get settingsPromise => 'Comment vos données sont protégées';
@@ -3859,11 +4146,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataRestoreDetail => 'Remplace ce qui est sur cet appareil';
 
   @override
+  String get dataRestoreParts => 'Que faut-il récupérer ?';
+
+  @override
   String get dataRestoreTitle => 'Restaurer cette sauvegarde ?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Sauvegarde du $date ($rows). Tout ce qui se trouve actuellement dans Vaelo est remplacé.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Ce que la sauvegarde du $date contient pour ces parties remplace ce qui s\'y trouve maintenant : $parts. Tout le reste ne change pas.';
   }
 
   @override
@@ -3934,35 +4229,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get calendarFileExportDetail =>
-      'Un fichier pour d\'autres applications de calendrier (.ics)';
+      'Événements et tâches ouvertes pour d\'autres applications de calendrier (.ics)';
 
   @override
   String get calendarFileImport => 'Importer un calendrier';
 
   @override
-  String get calendarFileImportDetail => 'Ajoute les événements d\'un fichier .ics';
+  String get calendarFileImportDetail =>
+      'Ajoute les événements et les tâches d\'un fichier .ics';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ajouter $count événements ?',
-      one: 'Ajouter $count événement ?',
+      other: 'Ajouter $count éléments ?',
+      one: 'Ajouter $count élément ?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Ce qui est déjà dans votre calendrier ne change pas.';
+  String get calendarFileMessage => 'Ce qui est déjà dans Vaelo ne change pas.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count événements sont déjà dans votre calendrier et seront ignorés.',
-      one: '$count événement est déjà dans votre calendrier et sera ignoré.',
+      other: '$count éléments existent déjà et seront ignorés.',
+      one: '$count élément existe déjà et sera ignoré.',
     );
     return '$_temp0';
   }
@@ -3973,9 +4269,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count événements se répètent d\'une façon que Vaelo ne connaît pas. Seules leurs premières dates sont ajoutées.',
+          '$count éléments se répètent d\'une façon que Vaelo ne connaît pas. Seules leurs premières dates sont ajoutées.',
       one:
-          '$count événement se répète d\'une façon que Vaelo ne connaît pas. Seule sa première date est ajoutée.',
+          '$count élément se répète d\'une façon que Vaelo ne connaît pas. Seule sa première date est ajoutée.',
     );
     return '$_temp0';
   }
@@ -3985,14 +4281,14 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count événements ajoutés',
-      one: '$count événement ajouté',
+      other: '$count éléments ajoutés',
+      one: '$count élément ajouté',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'Ce fichier ne contient aucun nouvel événement.';
+  String get calendarFileNone => 'Ce fichier ne contient rien de nouveau.';
 
   @override
   String get calendarFileError => 'Ce fichier n\'est pas un calendrier.';
@@ -4043,6 +4339,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataErrorPassword => 'Ce mot de passe n\'ouvre pas cette sauvegarde.';
 
   @override
+  String get dataErrorTooLarge => 'Ce fichier est trop volumineux pour Vaelo.';
+
+  @override
   String get passwordField => 'Mot de passe';
 
   @override
@@ -4077,7 +4376,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dataBackupLast(String date) {
-    return 'Dernière sauvegarde : $date';
+    return 'Dernière sauvegarde : $date';
   }
 
   @override
@@ -4088,7 +4387,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String autoBackupOn(String folder) {
-    return 'Chaque jour dans « $folder ». Des copies des derniers jours, semaines et mois sont conservées.';
+    return 'Chaque jour dans « $folder ». Des copies des derniers jours, semaines et mois sont conservées.';
   }
 
   @override
@@ -4134,7 +4433,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dataUndoRestoreDetail(String day) {
-    return 'Restaurée : $day';
+    return 'Restaurée : $day';
   }
 
   @override
@@ -4146,11 +4445,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String vaultAsideDetail(String day) {
-    return 'Mises de côté : $day. Touchez pour réessayer.';
+    return 'Mises de côté : $day. Touchez pour réessayer.';
   }
 
   @override
-  String get vaultAsideTitle => 'Récupérer ces données ?';
+  String get vaultAsideTitle => 'Récupérer ces données ?';
 
   @override
   String get vaultAsideMessage =>
@@ -4166,7 +4465,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataSamplesDetail => 'Ce que vous avez ajouté ou modifié reste';
 
   @override
-  String get dataSamplesTitle => 'Supprimer les exemples ?';
+  String get dataSamplesTitle => 'Supprimer les exemples ?';
 
   @override
   String get dataSamplesMessage =>
@@ -4179,7 +4478,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchHint => 'Rechercher partout';
 
   @override
-  String get searchIdleTitle => 'Que cherchez-vous ?';
+  String get searchIdleTitle => 'Que cherchez-vous ?';
 
   @override
   String get searchIdleMessage =>
@@ -4187,6 +4486,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchNothingMessage => 'Essayez un autre mot ou un mot plus court.';
+
+  @override
+  String get searchRecent => 'Recherches récentes';
+
+  @override
+  String get searchForget => 'Effacer';
 
   @override
   String get widgetAllDone => 'Tout est fait pour aujourd\'hui';
@@ -4255,7 +4560,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String trashDeletedOn(String day) {
-    return 'Supprimé : $day';
+    return 'Supprimé : $day';
   }
 
   @override
@@ -4287,6 +4592,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get csvTarget => 'Cible';
+
+  @override
+  String get csvProgress => 'Progression en pour cent';
+
+  @override
+  String get csvRating => 'Note du jour';
+
+  @override
+  String get csvText => 'Texte';
 
   @override
   String get csvType => 'Type';
@@ -4338,6 +4652,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Licences open source';
+
+  @override
+  String get errorsTitle => 'Liste des erreurs';
+
+  @override
+  String get errorsNote =>
+      'Cette liste reste sur votre téléphone. Elle indique seulement l\'endroit de l\'application où quelque chose s\'est mal passé et ne contient rien de ce que vous avez écrit. Si vous signalez un problème, vous pouvez l\'enregistrer et la joindre.';
+
+  @override
+  String get errorsEmptyTitle => 'Aucune erreur';
+
+  @override
+  String get errorsEmptyMessage => 'Si quelque chose se passe mal, c\'est noté ici.';
+
+  @override
+  String get errorsClear => 'Vider la liste';
 
   @override
   String aboutLicensesCount(int count) {

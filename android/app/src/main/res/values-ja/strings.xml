@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">習慣</string>
+    <string name="widget_events">カレンダー</string>
+    <string name="widget_budget">予算</string>
     <string name="widget_quick_add">すばやく追加</string>
+    <string name="preview_today">今日</string>
+    <string name="preview_task_1">植物に水をやる</string>
+    <string name="preview_task_2">一週間分の食料品を買う</string>
+    <string name="preview_task_3">おばあちゃんに電話する</string>
+    <string name="preview_habit_1">朝の散歩</string>
+    <string name="preview_habit_2">水を飲む</string>
+    <string name="preview_habit_3">20ページ読む</string>
+    <string name="preview_event_1">歯医者</string>
+    <string name="preview_event_2">マヤと夕食</string>
+    <string name="preview_budget_1">食料品</string>
+    <string name="preview_budget_2">外食</string>
 </resources>

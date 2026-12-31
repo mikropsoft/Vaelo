@@ -11,6 +11,7 @@ import 'fit_text.dart';
 import 'glass.dart';
 import 'month_grid.dart';
 import 'overlays.dart';
+import 'period_switcher.dart';
 import 'pressable.dart';
 import 'side_swipe.dart';
 
@@ -206,37 +207,13 @@ class MonthSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final next = month.addMonths(1);
     final canAdvance = reaches(next, last);
-    return Row(
-      children: [
-        IconOrb(
-          icon: VIcon.back,
-          label: context.l10n.pickerPreviousMonth,
-          size: 42,
-          onTap: () => onChanged(month.addMonths(-1)),
-        ),
-        Expanded(
-          child: Column(
-            children: [
-              Text(
-                context.fmt.monthYear(month),
-                textAlign: TextAlign.center,
-                style: context.text.heading,
-              ),
-              if (detail != null)
-                Text(detail!, textAlign: TextAlign.center, style: context.text.caption),
-            ],
-          ),
-        ),
-        Opacity(
-          opacity: canAdvance ? 1 : 0.35,
-          child: IconOrb(
-            icon: VIcon.forward,
-            label: context.l10n.pickerNextMonth,
-            size: 42,
-            onTap: canAdvance ? () => onChanged(next) : null,
-          ),
-        ),
-      ],
+    return PeriodSwitcher(
+      title: context.fmt.monthYear(month),
+      detail: detail,
+      previousLabel: context.l10n.pickerPreviousMonth,
+      nextLabel: context.l10n.pickerNextMonth,
+      canAdvance: canAdvance,
+      onStep: (step) => onChanged(month.addMonths(step)),
     );
   }
 }

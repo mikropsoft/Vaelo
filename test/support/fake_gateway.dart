@@ -73,11 +73,12 @@ class FakeNotificationGateway implements NotificationGateway {
     required String channelName,
     required String title,
     required String body,
-    required DateTime? endsAt,
+    DateTime? endsAt,
+    DateTime? since,
     required String route,
     Map<ReminderAction, String> buttons = const {},
   }) async {
-    countdowns[id] = endsAt;
+    countdowns[id] = endsAt ?? since;
     this.buttons[id] = buttons;
   }
 

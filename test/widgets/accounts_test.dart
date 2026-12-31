@@ -226,7 +226,12 @@ Buchungstag;Text;Betrag
     app.files.next = utf8.encode('Dear diary, today was nice.');
     await app.go('/finance/history');
     await app.tap(find.bySemanticsLabel('Import bank statement'));
-    expect(find.text('No payments found. Choose a CSV file from your bank.'), findsOneWidget);
+    expect(
+      find.text(
+        'No payments found. Choose a CSV, OFX, QIF, CAMT or MT940 file from your bank.',
+      ),
+      findsOneWidget,
+    );
     await app.stop();
   });
 }

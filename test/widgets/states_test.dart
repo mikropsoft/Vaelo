@@ -71,7 +71,9 @@ void main() {
     final app = await AppHarness.start(
       tester,
       now: _now,
-      settings: const AppSettings(onboarded: true, theme: ThemeChoice.light),
+      settings: AppSettings()
+          .having(Setting.onboarded, true)
+          .having(Setting.theme, ThemeChoice.light),
     );
     Brightness shown() =>
         tester.element(find.byType(CustomScrollView).hitTestable().last).colors.brightness;
@@ -95,7 +97,9 @@ void main() {
     final app = await AppHarness.start(
       tester,
       now: _now,
-      settings: const AppSettings(onboarded: true, theme: ThemeChoice.dark),
+      settings: AppSettings()
+          .having(Setting.onboarded, true)
+          .having(Setting.theme, ThemeChoice.dark),
     );
     VaeloColors shown() =>
         tester.element(find.byType(CustomScrollView).hitTestable().last).colors;
@@ -108,7 +112,7 @@ void main() {
     expect(shown().base, const Color(0xFF000000));
     await tester.runAsync(
       () async => app.container.read(updateSettingsProvider)(
-        (s) => s.copyWith(theme: ThemeChoice.light),
+        (s) => s.having(Setting.theme, ThemeChoice.light),
       ),
     );
     await app.settle();

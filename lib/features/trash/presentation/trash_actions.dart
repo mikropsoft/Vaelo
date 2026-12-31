@@ -6,6 +6,7 @@ import '../../../core/domain/trash.dart';
 import '../../../core/icons/icon_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/utils/error_log.dart';
 import '../../../core/widgets/overlays.dart';
 
 /// Asks, deletes, and offers to take it back. [delete] returns the place in
@@ -73,7 +74,10 @@ Future<bool> _restore(BuildContext context, TrashRepository trash, int place) as
   try {
     await trash.restore(place);
     return true;
-  } on Object catch (error) {
+  } on Object catch (error, stack) {
+    if (error is! RestoreConflict) {
+      errorLog.add(error, stack, during: 'restoring from the trash');
+    }
     if (context.mounted) {
       Toasts.show(context, switch (error) {
         RestoreConflict(kind: TrashKind.journal) => l10n.trashDayTaken,

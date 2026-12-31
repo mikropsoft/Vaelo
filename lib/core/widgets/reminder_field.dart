@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/reminders.dart';
 import '../icons/icon_view.dart';
 import '../l10n/l10n.dart';
 import '../providers/providers.dart';
@@ -57,46 +58,67 @@ String remindersLabel(Formats fmt, List<int> offsets, {bool short = false}) {
 /// The minutes before the moment that are offered.
 const _offsets = [0, 5, 15, 30, 60, 120, 1440, 2880, 10080];
 
-/// Chooses how long before the moment to be reminded.
-class ReminderField extends ConsumerWidget {
-  const ReminderField({super.key, required this.offset, required this.onChanged});
+/// Chooses the times of the day to be reminded, up to [mostReminders].
+class ReminderTimesField extends ConsumerWidget {
+  const ReminderTimesField({
+    super.key,
+    required this.label,
+    required this.times,
+    required this.onChanged,
+  });
 
-  final int? offset;
-  final ValueChanged<int?> onChanged;
+  final String label;
+
+  /// In minutes after midnight.
+  final List<int> times;
+  final ValueChanged<List<int>> onChanged;
+
+  Future<void> _change(BuildContext context, WidgetRef ref) async {
+    final fmt = context.fmt;
+    int? old;
+    if (times.isNotEmpty) {
+      const another = -1;
+      final picked = await pickOption<int>(
+        context,
+        title: label,
+        options: [
+          for (final time in times) PickOption(time, fmt.time(time), icon: VIcon.clock),
+          if (times.length < mostReminders)
+            PickOption(another, context.l10n.reminderAdd, icon: VIcon.plus),
+        ],
+      );
+      if (picked == null || !context.mounted) return;
+      if (picked.value != another) old = picked.value;
+    }
+    final time = await pickTime(context, initial: old, title: label, clearable: old != null);
+    if (time == null || !context.mounted) return;
+    if (time.value != null && !await ensureNotifications(context, ref)) return;
+    onChanged(
+      {
+        for (final other in times)
+          if (other != old) other,
+        ?time.value,
+      }.toList()..sort(),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => FormRow(
     icon: VIcon.bell,
-    label: context.l10n.reminderField,
-    value: reminderLabel(context.l10n, offset),
-    onTap: () async {
-      final picked = await pickOption<int?>(
-        context,
-        title: context.l10n.reminderField,
-        selected: offset,
-        options: [
-          for (final choice in const [null, ..._offsets])
-            PickOption(choice, reminderLabel(context.l10n, choice)),
-        ],
-      );
-      if (picked == null || !context.mounted) return;
-      if (picked.value != null && !await ensureNotifications(context, ref)) return;
-      onChanged(picked.value);
-    },
+    label: label,
+    value: times.isEmpty
+        ? context.l10n.commonOff
+        : [for (final time in times) context.fmt.time(time)].join(context.fmt.comma),
+    onTap: () => _change(context, ref),
   );
 }
 
-/// Chooses several moments to be reminded, up to [most].
+/// Chooses how long before the moment to be reminded, up to [mostReminders]
+/// times.
 class RemindersField extends ConsumerWidget {
-  const RemindersField({
-    super.key,
-    required this.offsets,
-    required this.most,
-    required this.onChanged,
-  });
+  const RemindersField({super.key, required this.offsets, required this.onChanged});
 
   final List<int> offsets;
-  final int most;
   final ValueChanged<List<int>> onChanged;
 
   @override
@@ -108,7 +130,7 @@ class RemindersField extends ConsumerWidget {
       final picked = await pickOptions<int>(
         context,
         title: context.l10n.reminderField,
-        most: most,
+        most: mostReminders,
         selected: {...offsets},
         options: [
           for (final choice in {..._offsets, ...offsets}.toList()..sort())

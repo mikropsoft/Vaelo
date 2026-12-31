@@ -80,7 +80,19 @@ int suggestedFirstWeekday(List<Locale> device) {
 }
 
 const _sundayFirst = {
-  'US', 'CA', 'MX', 'BR', 'AR', 'CO', 'CL', 'PE', 'VE', 'GT', 'JP', 'KR', 'TW', //
+  'US',
+  'CA',
+  'MX',
+  'BR',
+  'AR',
+  'CO',
+  'CL',
+  'PE',
+  'VE',
+  'GT',
+  'JP',
+  'KR',
+  'TW', //
   'HK', 'MO', 'IL', 'IN', 'PK', 'BD', 'NP', 'TH', 'PH', 'ID', 'SG', 'KE', 'ZA',
   'SA', 'YE',
 };
@@ -101,7 +113,12 @@ const _saturdayFirst = {
 };
 
 const _currencyOfCountry = {
-  'US': 'USD', 'GB': 'GBP', 'TR': 'TRY', 'JP': 'JPY', 'CN': 'CNY', 'IN': 'INR', //
+  'US': 'USD',
+  'GB': 'GBP',
+  'TR': 'TRY',
+  'JP': 'JPY',
+  'CN': 'CNY',
+  'IN': 'INR', //
   'CA': 'CAD', 'AU': 'AUD', 'CH': 'CHF', 'LI': 'CHF', 'SE': 'SEK', 'NO': 'NOK',
   'DK': 'DKK', 'PL': 'PLN', 'CZ': 'CZK', 'HU': 'HUF', 'RO': 'RON', 'BR': 'BRL',
   'MX': 'MXN', 'KR': 'KRW', 'SA': 'SAR', 'AE': 'AED', 'EG': 'EGP', 'ZA': 'ZAR',

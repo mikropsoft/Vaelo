@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import '../../../core/domain/day.dart';
 import '../../../core/domain/hue.dart';
 import '../../../core/domain/money.dart';
+import '../../../core/domain/photo.dart';
 import 'account.dart';
 
 enum EntryKind { income, expense }
@@ -19,7 +22,12 @@ class LedgerEntry {
     required this.subscriptionDue,
     this.accountId,
     required this.createdAt,
+    this.parts = const [],
+    this.photos = const [],
   });
+
+  /// Every photo makes the backups larger.
+  static const maxPhotos = 5;
 
   final int id;
   final EntryKind kind;
@@ -40,7 +48,86 @@ class LedgerEntry {
   final int? accountId;
   final DateTime createdAt;
 
+  /// What of the amount belongs to other categories.
+  final List<EntryPart> parts;
+
+  /// The receipt.
+  final List<EntryPhoto> photos;
+
   int get signedAmount => kind == EntryKind.income ? amount : -amount;
+
+  /// The categories with what each of them gets, its own one first.
+  Iterable<({int? categoryId, int amount})> get shares sync* {
+    final own = parts.fold(amount, (left, part) => left - part.amount);
+    if (own > 0 || parts.isEmpty) yield (categoryId: categoryId, amount: own);
+    for (final part in parts) {
+      yield (categoryId: part.categoryId, amount: part.amount);
+    }
+  }
+
+  bool isIn(int? category) => shares.any((share) => share.categoryId == category);
+
+  LedgerEntry holding({List<EntryPart>? parts, List<EntryPhoto>? photos}) => LedgerEntry(
+    id: id,
+    kind: kind,
+    amount: amount,
+    categoryId: categoryId,
+    description: description,
+    day: day,
+    starred: starred,
+    subscriptionId: subscriptionId,
+    subscriptionDue: subscriptionDue,
+    accountId: accountId,
+    createdAt: createdAt,
+    parts: parts ?? this.parts,
+    photos: photos ?? this.photos,
+  );
+}
+
+/// A piece of an entry that was spent on something else, such as the soap among
+/// the groceries.
+class EntryPart {
+  const EntryPart({
+    required this.id,
+    required this.entryId,
+    required this.categoryId,
+    required this.amount,
+  });
+
+  final int id;
+  final int entryId;
+  final int? categoryId;
+  final int amount;
+}
+
+typedef PartDraft = ({int? categoryId, int amount});
+
+/// A picture of the receipt.
+class EntryPhoto extends Photo {
+  const EntryPhoto({
+    required super.id,
+    required this.entryId,
+    required super.width,
+    required super.height,
+    required super.sortOrder,
+  });
+
+  final int entryId;
+}
+
+/// Payments from the bank whose text contains [words] belong to a category.
+class CategoryRule {
+  const CategoryRule({
+    required this.id,
+    required this.words,
+    required this.categoryId,
+    required this.createdAt,
+  });
+
+  final int id;
+  final String words;
+  final int categoryId;
+  final DateTime createdAt;
 }
 
 class Budget {
@@ -73,10 +160,12 @@ class Subscription {
     required this.amount,
     required this.kind,
     required this.cycle,
+    this.interval = 1,
     required this.categoryId,
     required this.hue,
     required this.startDay,
     required this.nextDue,
+    this.untilDay,
     required this.reminderDays,
     required this.paused,
     this.accountId,
@@ -89,12 +178,18 @@ class Subscription {
   final int amount;
   final EntryKind kind;
   final BillingCycle cycle;
+
+  /// Every how many weeks, months, quarters or years it comes.
+  final int interval;
   final int? categoryId;
   final Hue hue;
 
   /// First billing date; later renewals keep its day of month.
   final Day startDay;
   final Day nextDue;
+
+  /// The last day on which it may come, such as the end of the instalments.
+  final Day? untilDay;
 
   /// Days before a renewal to be reminded, or null.
   final int? reminderDays;
@@ -105,36 +200,61 @@ class Subscription {
 
   bool get isIncome => kind == EntryKind.income;
 
-  int get perMonth => switch (cycle) {
-    BillingCycle.weekly => (amount * 52 / 12).round(),
-    BillingCycle.monthly => amount,
-    BillingCycle.quarterly => (amount / 3).round(),
-    BillingCycle.yearly => (amount / 12).round(),
-  };
+  /// Whether the last one has been booked.
+  bool get isOver => untilDay != null && nextDue.isAfter(untilDay!);
+  bool get isRunning => !paused && !isOver;
 
-  int get perYear => switch (cycle) {
-    BillingCycle.weekly => amount * 52,
-    BillingCycle.monthly => amount * 12,
-    BillingCycle.quarterly => amount * 4,
-    BillingCycle.yearly => amount,
+  RenewalCalendar get calendar =>
+      RenewalCalendar(startDay: startDay, cycle: cycle, interval: interval, untilDay: untilDay);
+
+  int get perMonth => (amount * _timesPerYear / 12 / interval).round();
+  int get perYear => (amount * _timesPerYear / interval).round();
+
+  int get _timesPerYear => switch (cycle) {
+    BillingCycle.weekly => 52,
+    BillingCycle.monthly => 12,
+    BillingCycle.quarterly => 4,
+    BillingCycle.yearly => 1,
   };
 }
 
 class RenewalCalendar {
-  const RenewalCalendar({required this.startDay, required this.cycle});
+  const RenewalCalendar({
+    required this.startDay,
+    required this.cycle,
+    this.interval = 1,
+    this.untilDay,
+  });
 
   final Day startDay;
   final BillingCycle cycle;
+  final int interval;
+  final Day? untilDay;
+
+  /// Whether nothing comes on [day] any more.
+  bool isOverOn(Day day) => untilDay != null && day.isAfter(untilDay!);
+
+  /// How many there are altogether, or null if it never ends.
+  int? get times => untilDay == null ? null : within(DayRange(startDay, untilDay!)).length;
+
+  /// The same, ending with the one called [count].
+  RenewalCalendar ending(int count) => RenewalCalendar(
+    startDay: startDay,
+    cycle: cycle,
+    interval: interval,
+    untilDay: occurrence(count - 1),
+  );
 
   /// The renewal [index] cycles after the first one. Counting from the start
   /// keeps the 31st from drifting to the 28th.
   Day occurrence(int index) => switch (cycle) {
-    BillingCycle.weekly => startDay.addDays(7 * index),
-    BillingCycle.monthly => startDay.addMonths(index),
-    BillingCycle.quarterly => startDay.addMonths(3 * index),
-    BillingCycle.yearly => startDay.addMonths(12 * index),
+    BillingCycle.weekly => startDay.addDays(7 * interval * index),
+    BillingCycle.monthly => startDay.addMonths(interval * index),
+    BillingCycle.quarterly => startDay.addMonths(3 * interval * index),
+    BillingCycle.yearly => startDay.addMonths(12 * interval * index),
   };
 
+  /// The next one as if there was no end.
   Day firstOnOrAfter(Day day) {
     var index = 0;
     if (day.isAfter(startDay)) {
@@ -145,7 +265,7 @@ class RenewalCalendar {
         BillingCycle.quarterly => 92,
         BillingCycle.yearly => 366,
       };
-      index = elapsed ~/ longest;
+      index = elapsed ~/ (longest * interval);
     }
     var candidate = occurrence(index);
     while (candidate.isBefore(day)) {
@@ -157,8 +277,9 @@ class RenewalCalendar {
   Day after(Day day) => firstOnOrAfter(day.addDays(1));
 
   Iterable<Day> within(DayRange range) sync* {
+    final last = untilDay == null ? range.end : Day.min(range.end, untilDay!);
     var day = firstOnOrAfter(range.start);
-    while (!day.isAfter(range.end)) {
+    while (!day.isAfter(last)) {
       yield day;
       day = after(day);
     }
@@ -175,6 +296,9 @@ class LedgerDraft {
     required this.day,
     this.starred = false,
     this.accountId,
+    this.parts = const [],
+    this.newPhotos = const [],
+    this.droppedPhotos = const {},
   });
 
   final int? id;
@@ -185,6 +309,11 @@ class LedgerDraft {
   final Day day;
   final bool starred;
   final int? accountId;
+  final List<PartDraft> parts;
+
+  /// Pictures to add, and the ids of those to take out.
+  final List<PhotoDraft> newPhotos;
+  final Set<int> droppedPhotos;
 }
 
 class SubscriptionDraft {
@@ -194,9 +323,11 @@ class SubscriptionDraft {
     required this.amount,
     this.kind = EntryKind.expense,
     required this.cycle,
+    this.interval = 1,
     this.categoryId,
     required this.hue,
     required this.startDay,
+    this.untilDay,
     this.reminderDays,
     this.accountId,
     this.note = '',
@@ -207,9 +338,11 @@ class SubscriptionDraft {
   final int amount;
   final EntryKind kind;
   final BillingCycle cycle;
+  final int interval;
   final int? categoryId;
   final Hue hue;
   final Day startDay;
+  final Day? untilDay;
   final int? reminderDays;
   final int? accountId;
   final String note;
@@ -222,6 +355,9 @@ abstract interface class FinanceRepository {
   Stream<List<Account>> watchAccounts();
   Stream<List<Transfer>> watchTransfers();
 
+  /// In the order they were made.
+  Stream<List<CategoryRule>> watchRules();
+
   Future<int> saveEntry(LedgerDraft draft);
 
   /// Saves entries that come from elsewhere in one go and returns their ids.
@@ -229,6 +365,14 @@ abstract interface class FinanceRepository {
 
   /// Takes [saveEntries] back.
   Future<void> removeEntries(List<int> ids);
+
+  /// What the picture of a receipt shows, or null if it is gone.
+  Future<Uint8List?> photo(int id);
+
+  /// Sorts payments with [words] into a category, and no longer into the one
+  /// they had.
+  Future<void> setRule(String words, int categoryId);
+  Future<void> deleteRule(int id);
 
   /// Moves the entry to the trash and returns its place there.
   Future<int?> deleteEntry(int id);

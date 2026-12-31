@@ -1,4 +1,4 @@
-import '../../../core/domain/day.dart';
+import 'day.dart';
 
 enum RecurrenceUnit { daily, weekly, monthly, yearly }
 

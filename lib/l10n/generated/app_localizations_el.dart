@@ -73,6 +73,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get commonOff => 'Ανενεργό';
 
   @override
+  String get commonOn => 'Ενεργό';
+
+  @override
   String get commonDecrease => 'Μείωση';
 
   @override
@@ -136,6 +139,17 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Δεν αποθηκεύτηκε ακόμα. Το Vaelo συνεχίζει να προσπαθεί.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count κείμενα που δεν είχαν αποθηκευτεί είναι τώρα σημειώσεις.',
+      one: 'Ένα κείμενο που δεν είχε αποθηκευτεί είναι τώρα σημείωση.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -433,6 +447,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get reminderField => 'Υπενθύμιση';
 
   @override
+  String get reminderAdd => 'Προσθήκη ώρας';
+
+  @override
   String get reminderNone => 'Χωρίς υπενθύμιση';
 
   @override
@@ -497,6 +514,48 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return 'Αφαίρεση ετικέτας $name';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Δεν υπάρχουν ακόμη ετικέτες';
+
+  @override
+  String get tagsEmptyMessage =>
+      'Οι ετικέτες που δίνεις σε εργασίες και σημειώσεις μαζεύονται εδώ.';
+
+  @override
+  String get tagsPageDetail => 'Μετονομασία, συγχώνευση ή αφαίρεση';
+
+  @override
+  String get tagsEdit => 'Επεξεργασία ετικέτας';
+
+  @override
+  String tagsMerge(String name) {
+    return 'Συγχώνευση με #$name';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return 'Ό,τι έχει #$tag παίρνει στη θέση της #$name.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return 'Αφαίρεση του #$name από παντού;';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Οι εργασίες και οι σημειώσεις μένουν.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count εργασίες',
+      one: '$count εργασία',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -677,12 +736,16 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return 'Γράψε μια μέρα όπως «αύριο», μια ώρα όπως $time, #λέξη για ετικέτα ή !, !! και !!! για προτεραιότητα';
+    return 'Γράψε μια μέρα όπως «αύριο», έναν ρυθμό όπως «κάθε Δευτέρα», μια ώρα όπως $time, #λέξη για ετικέτα ή !, !! και !!! για την προτεραιότητα';
   }
 
   @override
   String get tasksQuickDays =>
       'κάθε, επόμενη, επόμενο, προηγούμενη, περασμένη, περασμένο, η, μεγάλη, μεγάλο, μαύρη | φορά, τάξη, έκδοση, δόση, θέση | σήμερα | αύριο | μεθαύριο | Δευτέρα, τη Δευτέρα, την Δευτέρα | Τρίτη, την Τρίτη | Τετάρτη, την Τετάρτη | Πέμπτη, την Πέμπτη | Παρασκευή, την Παρασκευή | Σάββατο, το Σάββατο | Κυριακή, την Κυριακή';
+
+  @override
+  String get tasksQuickRepeats =>
+      'κάθε μέρα, κάθε ημέρα, καθημερινά | κάθε εβδομάδα, εβδομαδιαία | κάθε μήνα, μηνιαία | κάθε χρόνο, κάθε έτος, ετήσια | κάθε εργάσιμη, κάθε εργάσιμη μέρα, τις εργάσιμες | κάθε δευτέρα | κάθε τρίτη | κάθε τετάρτη | κάθε πέμπτη | κάθε παρασκευή | κάθε σάββατο | κάθε κυριακή | κάθε # μέρες, κάθε # ημέρες | κάθε # εβδομάδες | κάθε # μήνες';
 
   @override
   String tasksQuickAdded(String day) {
@@ -935,6 +998,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Καμία εργασία δεν ξέφυγε.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Κάθε εργασία έχει ημερομηνία';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'Ιδέες και εργασίες για κάποτε περιμένουν εδώ χωρίς ημερομηνία.';
+
+  @override
   String get tasksEmptyAllTitle => 'Ξεκίνα με μία εργασία';
 
   @override
@@ -973,6 +1043,43 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Επαναφορά φίλτρων';
+
+  @override
+  String filterRemove(String name) {
+    return 'Αφαίρεση φίλτρου: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Αποθηκευμένα φίλτρα';
+
+  @override
+  String get tasksFilterName => 'Αποθήκευση φίλτρου ως…';
+
+  @override
+  String get tasksChange => 'Αλλαγή';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Άλλαξαν $count εργασίες',
+      one: 'Άλλαξε $count εργασία',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Εκτιμώμενος χρόνος';
+
+  @override
+  String get tasksNoPlanned => 'Χωρίς εκτίμηση';
+
+  @override
+  String get tasksSwipePostpone => 'Αναβολή';
+
+  @override
+  String get tasksSwipeMove => 'Επιλογή άλλης μέρας';
 
   @override
   String get tasksSort => 'Ταξινόμηση κατά';
@@ -1574,6 +1681,63 @@ class AppLocalizationsEl extends AppLocalizations {
   String get notesItemRemove => 'Αφαίρεση στοιχείου';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Αφαίρεση $count έτοιμων στοιχείων',
+      one: 'Αφαίρεση $count έτοιμου στοιχείου',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Αφαιρέθηκαν $count στοιχεία',
+      one: 'Αφαιρέθηκε $count στοιχείο',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Τα έτοιμα στοιχεία πάνε κάτω';
+
+  @override
+  String get notesToChecklist => 'Μετατροπή σε λίστα';
+
+  @override
+  String get notesToText => 'Μετατροπή σε κείμενο';
+
+  @override
+  String get notesNowChecklist => 'Η σημείωση είναι τώρα λίστα';
+
+  @override
+  String get notesNowText => 'Η λίστα είναι τώρα κείμενο';
+
+  @override
+  String get notesMakeTask => 'Να γίνει εργασία';
+
+  @override
+  String get notesMakeTasks => 'Εργασίες από στοιχεία';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Προστέθηκαν $count εργασίες',
+      one: 'Προστέθηκε $count εργασία',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Δεν υπάρχει ανοιχτό στοιχείο';
+
+  @override
   String get notesUntitled => 'Χωρίς τίτλο';
 
   @override
@@ -1661,8 +1825,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get notesPhotoRemoved => 'Η φωτογραφία διαγράφηκε';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'Μια σημείωση χωρά έως $count φωτογραφίες';
+  String photosFull(String count) {
+    return 'Εδώ χωρούν έως $count φωτογραφίες';
   }
 
   @override
@@ -1845,6 +2009,46 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Διαχωρισμός μέρους';
+
+  @override
+  String get entryPartAddDetail => 'Για παράδειγμα το σαπούνι ανάμεσα στα τρόφιμα';
+
+  @override
+  String get entryPartsTooMuch => 'Τα μέρη ξεπερνούν το ποσό';
+
+  @override
+  String get entryReceipt => 'Απόδειξη';
+
+  @override
+  String get rulesTitle => 'Κανόνες κατηγοριών';
+
+  @override
+  String get rulesIntro =>
+      'Οι πληρωμές από την τράπεζά σου με αυτές τις λέξεις παίρνουν μόνες τους την κατηγορία τους.';
+
+  @override
+  String get rulesNew => 'Νέος κανόνας';
+
+  @override
+  String get rulesWords => 'Λέξεις στην πληρωμή';
+
+  @override
+  String get rulesWordsHint => 'Για παράδειγμα το όνομα ενός καταστήματος';
+
+  @override
+  String get rangeAny => 'Οποτεδήποτε';
+
+  @override
+  String get rangeOwn => 'Επιλογή ημερών';
+
+  @override
+  String get rangeFirst => 'Πρώτη μέρα';
+
+  @override
+  String get rangeLast => 'Τελευταία μέρα';
+
+  @override
   String get accountsTitle => 'Λογαριασμοί';
 
   @override
@@ -1947,11 +2151,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get statementImport => 'Εισαγωγή κίνησης λογαριασμού';
 
   @override
-  String get statementImportDetail => 'Προσθέτει τις πληρωμές από αρχείο CSV της τράπεζάς σου';
+  String get statementImportDetail =>
+      'Προσθέτει τις πληρωμές από αρχείο της τράπεζάς σου: CSV, OFX, QIF, CAMT ή MT940';
 
   @override
   String get statementEmpty =>
-      'Δεν βρέθηκαν πληρωμές. Διάλεξε ένα αρχείο CSV της τράπεζάς σου.';
+      'Δεν βρέθηκαν πληρωμές. Διάλεξε ένα αρχείο CSV, OFX, QIF, CAMT ή MT940 της τράπεζάς σου.';
 
   @override
   String get statementNothing => 'Καμία πληρωμή με αυτές τις στήλες';
@@ -2050,6 +2255,14 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get subsPaused => 'Σε παύση';
+
+  @override
+  String get subsOver => 'Έληξε';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number από $total';
+  }
 
   @override
   String get subsEmptyTitle => 'Δεν ανανεώνεται τίποτα ακόμα';
@@ -2359,6 +2572,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Από $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Ρυθμός';
 
   @override
@@ -2378,6 +2596,18 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Ημερήσιος στόχος';
+
+  @override
+  String get focusOpenEnded => 'Χρονόμετρο';
+
+  @override
+  String get focusOpenEndedDetail => 'Μετράει μέχρι να τελειώσεις';
+
+  @override
+  String get focusPresets => 'Οι ρυθμοί σου';
+
+  @override
+  String get focusPresetName => 'Αποθήκευση ρυθμού ως…';
 
   @override
   String get focusAutoStart => 'Συνέχεια από μόνο του';
@@ -2452,6 +2682,18 @@ class AppLocalizationsEl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Προσθήκη φοράς';
+
+  @override
+  String get focusSessionEdit => 'Επεξεργασία φοράς';
+
+  @override
+  String get focusSessionLength => 'Χρόνος συγκέντρωσης';
+
+  @override
+  String get focusSessionAhead => 'Αυτή η φορά θα τελείωνε στο μέλλον';
 
   @override
   String get focusAverage => 'Μέσος όρος ανά ενεργή μέρα';
@@ -2540,6 +2782,36 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Τρεις ερωτήσεις';
+
+  @override
+  String get journalOwnQuestions => 'Οι δικές σου ερωτήσεις';
+
+  @override
+  String get journalOwnIntro => 'Το ημερολόγιο τις ρωτά κάθε μέρα.';
+
+  @override
+  String get journalQuestionNew => 'Νέα ερώτηση';
+
+  @override
+  String get journalQuestionEdit => 'Επεξεργασία ερώτησης';
+
+  @override
+  String get journalQuestionHint => 'Για παράδειγμα: Τι με έκανε να γελάσω;';
+
+  @override
+  String get journalQuestionDrop => 'Να μη ρωτά πια';
+
+  @override
+  String get journalQuestionsAside => 'Δεν ρωτιούνται πια';
+
+  @override
+  String get journalQuestionAgain => 'Να ρωτά ξανά';
+
+  @override
+  String get journalVaeloQuestions => 'Ερωτήσεις από το Vaelo';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Τρεις κάθε μέρα, πάντα διαφορετικές';
 
   @override
   String get journalAnswerHint => 'Η απάντησή σου';
@@ -3136,6 +3408,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get timelineNoteWritten => 'Γράφτηκε σημείωση';
 
   @override
+  String get timelineEvent => 'Εκδήλωση';
+
+  @override
+  String get timelineReview => 'Ματιά πίσω σε μια εβδομάδα';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Έσοδο $amount';
   }
@@ -3465,6 +3743,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get shareTitle => 'Τι να γίνει αυτό;';
 
   @override
+  String get shareUnknown => 'Το Vaelo δεν μπορεί να ανοίξει αυτό το αρχείο.';
+
+  @override
   String get spark1 => 'Ένα τελειωμένο πράγμα αξίζει όσο πέντε αρχινισμένα.';
 
   @override
@@ -3605,15 +3886,8 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count στιγμές',
-      one: '$count στιγμή',
-      zero: 'Τίποτα ακόμα',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return 'Από $date';
   }
 
   @override
@@ -3716,6 +3990,12 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το τόξο στο Σήμερα πηγαίνει από την πρώτη στη δεύτερη ώρα.';
 
   @override
+  String get settingsSwipeRight => 'Σάρωση εργασίας δεξιά';
+
+  @override
+  String get settingsSwipeLeft => 'Σάρωση εργασίας αριστερά';
+
+  @override
   String get settingsDayStart => 'Η μέρα μου αρχίζει στις';
 
   @override
@@ -3735,6 +4015,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsLockAfter => 'Κλείδωμα μετά από';
 
   @override
+  String get settingsHideButtons => 'Υπενθυμίσεις χωρίς κουμπιά';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Χωρίς να ανοίξει την εφαρμογή, κανείς δεν μπορεί να σημειώσει ή να αναβάλει κάτι.';
+
+  @override
   String get settingsLockAtOnce => 'Αμέσως';
 
   @override
@@ -3745,10 +4032,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εκεί εμφανίζεται μια κενή κάρτα. Σε Android 12 και παλαιότερα εμποδίζει και τα στιγμιότυπα οθόνης.';
 
   @override
-  String get settingsHideTitles => 'Απόκρυψη τίτλων στις υπενθυμίσεις';
+  String get settingsHideTitles => 'Απόκρυψη τίτλων σε υπενθυμίσεις και widget';
 
   @override
-  String get settingsHideTitlesDetail => 'Οι ειδοποιήσεις λένε μόνο ότι κάτι εκκρεμεί, όχι τι.';
+  String get settingsHideTitlesDetail => 'Λένε μόνο ότι κάτι περιμένει, όχι τι.';
 
   @override
   String get settingsPromise => 'Πώς προστατεύονται τα δεδομένα σου';
@@ -3851,11 +4138,19 @@ class AppLocalizationsEl extends AppLocalizations {
   String get dataRestoreDetail => 'Αντικαθιστά όσα υπάρχουν σε αυτή τη συσκευή';
 
   @override
+  String get dataRestoreParts => 'Τι να επιστρέψει;';
+
+  @override
   String get dataRestoreTitle => 'Επαναφορά αυτού του αντιγράφου;';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return 'Αντίγραφο από $date ($rows). Όλα όσα υπάρχουν τώρα στο Vaelo αντικαθίστανται.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return 'Ό,τι έχει το αντίγραφο της $date για αυτά τα μέρη αντικαθιστά ό,τι υπάρχει τώρα: $parts. Όλα τα άλλα μένουν όπως είναι.';
   }
 
   @override
@@ -3925,35 +4220,37 @@ class AppLocalizationsEl extends AppLocalizations {
   String get calendarFileExport => 'Εξαγωγή ημερολογίου';
 
   @override
-  String get calendarFileExportDetail => 'Ένα αρχείο για άλλες εφαρμογές ημερολογίου (.ics)';
+  String get calendarFileExportDetail =>
+      'Εκδηλώσεις και ανοιχτές εργασίες για άλλες εφαρμογές ημερολογίου (.ics)';
 
   @override
   String get calendarFileImport => 'Εισαγωγή ημερολογίου';
 
   @override
-  String get calendarFileImportDetail => 'Προσθέτει τα συμβάντα ενός αρχείου .ics';
+  String get calendarFileImportDetail =>
+      'Προσθέτει τις εκδηλώσεις και τις εργασίες ενός αρχείου .ics';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Προσθήκη $count συμβάντων;',
-      one: 'Προσθήκη $count συμβάντος;',
+      other: 'Προσθήκη $count καταχωρίσεων;',
+      one: 'Προσθήκη $count καταχώρισης;',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Ό,τι υπάρχει ήδη στο ημερολόγιό σου μένει όπως είναι.';
+  String get calendarFileMessage => 'Ό,τι υπάρχει ήδη στο Vaelo μένει όπως είναι.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count συμβάντα υπάρχουν ήδη στο ημερολόγιό σου και παραλείπονται.',
-      one: '$count συμβάν υπάρχει ήδη στο ημερολόγιό σου και παραλείπεται.',
+      other: '$count καταχωρίσεις υπάρχουν ήδη και παραλείπονται.',
+      one: '$count καταχώριση υπάρχει ήδη και παραλείπεται.',
     );
     return '$_temp0';
   }
@@ -3964,9 +4261,9 @@ class AppLocalizationsEl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count συμβάντα επαναλαμβάνονται με τρόπο που το Vaelo δεν γνωρίζει. Προστίθενται μόνο οι πρώτες τους ημερομηνίες.',
+          '$count καταχωρίσεις επαναλαμβάνονται με τρόπο που το Vaelo δεν γνωρίζει. Προστίθενται μόνο οι πρώτες τους ημερομηνίες.',
       one:
-          '$count συμβάν επαναλαμβάνεται με τρόπο που το Vaelo δεν γνωρίζει. Προστίθεται μόνο η πρώτη του ημερομηνία.',
+          '$count καταχώριση επαναλαμβάνεται με τρόπο που το Vaelo δεν γνωρίζει. Προστίθεται μόνο η πρώτη της ημερομηνία.',
     );
     return '$_temp0';
   }
@@ -3976,14 +4273,14 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Προστέθηκαν $count συμβάντα',
-      one: 'Προστέθηκε $count συμβάν',
+      other: 'Προστέθηκαν $count καταχωρίσεις',
+      one: 'Προστέθηκε $count καταχώριση',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'Αυτό το αρχείο δεν έχει νέα συμβάντα.';
+  String get calendarFileNone => 'Δεν υπάρχει τίποτα νέο σε αυτό το αρχείο.';
 
   @override
   String get calendarFileError => 'Αυτό το αρχείο δεν είναι ημερολόγιο.';
@@ -4032,6 +4329,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Αυτός ο κωδικός δεν ανοίγει το αντίγραφο.';
+
+  @override
+  String get dataErrorTooLarge => 'Αυτό το αρχείο είναι πολύ μεγάλο για το Vaelo.';
 
   @override
   String get passwordField => 'Κωδικός';
@@ -4177,6 +4477,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get searchNothingMessage => 'Δοκίμασε άλλη ή πιο σύντομη λέξη.';
 
   @override
+  String get searchRecent => 'Πρόσφατες αναζητήσεις';
+
+  @override
+  String get searchForget => 'Εκκαθάριση';
+
+  @override
   String get widgetAllDone => 'Όλα έτοιμα για σήμερα';
 
   @override
@@ -4277,6 +4583,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get csvTarget => 'Στόχος';
 
   @override
+  String get csvProgress => 'Πρόοδος σε ποσοστό';
+
+  @override
+  String get csvRating => 'Αξιολόγηση';
+
+  @override
+  String get csvText => 'Κείμενο';
+
+  @override
   String get csvType => 'Είδος';
 
   @override
@@ -4326,6 +4641,22 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Άδειες ανοιχτού κώδικα';
+
+  @override
+  String get errorsTitle => 'Λίστα σφαλμάτων';
+
+  @override
+  String get errorsNote =>
+      'Αυτή η λίστα μένει στο τηλέφωνό σου. Αναφέρει μόνο το σημείο της εφαρμογής όπου κάτι πήγε στραβά και δεν περιέχει τίποτα από όσα έγραψες. Αν αναφέρεις ένα πρόβλημα, μπορείς να την αποθηκεύσεις και να τη στείλεις μαζί.';
+
+  @override
+  String get errorsEmptyTitle => 'Κανένα σφάλμα';
+
+  @override
+  String get errorsEmptyMessage => 'Αν κάτι πάει στραβά, σημειώνεται εδώ.';
+
+  @override
+  String get errorsClear => 'Εκκαθάριση λίστας';
 
   @override
   String aboutLicensesCount(int count) {

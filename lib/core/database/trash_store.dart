@@ -9,6 +9,7 @@ import '../domain/failures.dart';
 import '../domain/trash.dart';
 import '../utils/clock.dart';
 import 'app_database.dart';
+import 'foreign_keys.dart';
 import 'migrations.dart';
 import 'raw_rows.dart';
 import 'tag_store.dart';
@@ -40,12 +41,27 @@ class TrashStore implements TrashRepository {
   final AppDatabase _db;
   final Clock _clock;
   final TagStore _tags;
-  late final _keys = _ForeignKeys._known[_db] ??= _ForeignKeys(_db);
+  late final _keys = ForeignKeys.of(_db);
 
   @override
-  Stream<List<TrashItem>> watchAll() => _db.observe([
-    _db.trashItems,
-  ], (_db.select(_db.trashItems)..orderBy([(t) => OrderingTerm.desc(t.id)])).get);
+  Stream<List<TrashItem>> watchAll() => _db.observe([_db.trashItems], () async {
+    // Photos can make the content large, and a list has no use for it.
+    final t = _db.trashItems;
+    final rows =
+        await (_db.selectOnly(t)
+              ..addColumns([t.id, t.kind, t.title, t.deletedAt])
+              ..orderBy([OrderingTerm.desc(t.id)]))
+            .get();
+    return [
+      for (final row in rows)
+        TrashItem(
+          id: row.read(t.id)!,
+          kind: row.readWithConverter(t.kind)!,
+          title: row.read(t.title)!,
+          deletedAt: row.read(t.deletedAt)!,
+        ),
+    ];
+  });
 
   /// Deletes one thing and returns its place in the trash, or null if it was
   /// already gone. [xpKey] names the XP that goes with it.
@@ -209,7 +225,7 @@ class TrashStore implements TrashRepository {
     for (final other in _db.allTables) {
       final name = other.actualTableName;
       if (_tagLinks.contains(name)) continue;
-      for (final key in await _keys.of(name)) {
+      for (final key in await _keys.from(name)) {
         if (key.parent != table) continue;
         for (final row in rows) {
           final found = await _db.rowsOf(name, column: key.column, value: row['id']);
@@ -229,7 +245,7 @@ class TrashStore implements TrashRepository {
 
   /// A category or goal may have been deleted in the meantime.
   Future<void> _forgetLostParents(String table, TableRow row) async {
-    for (final key in await _keys.of(table)) {
+    for (final key in await _keys.from(table)) {
       final parent = row[key.column];
       if (key.cascades || parent == null) continue;
       final found = await _db.rowsOf(key.parent, column: 'id', value: parent);
@@ -261,26 +277,4 @@ class TrashStore implements TrashRepository {
     DriftWrappedException(:final cause?) => _isConflict(cause),
     _ => false,
   };
-}
-
-typedef _ForeignKey = ({String column, String parent, bool cascades});
-
-/// Who points at whom. It cannot change while the app runs, so every table is
-/// only asked once.
-class _ForeignKeys {
-  _ForeignKeys(this._db);
-
-  static final _known = Expando<_ForeignKeys>();
-
-  final AppDatabase _db;
-  final _tables = <String, List<_ForeignKey>>{};
-
-  Future<List<_ForeignKey>> of(String table) async => _tables[table] ??= [
-    for (final row in await _db.customSelect('PRAGMA foreign_key_list("$table")').get())
-      (
-        column: row.read<String>('from'),
-        parent: row.read<String>('table'),
-        cascades: row.read<String>('on_delete') == 'CASCADE',
-      ),
-  ];
 }

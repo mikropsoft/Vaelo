@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">العادات</string>
+    <string name="widget_events">التقويم</string>
+    <string name="widget_budget">الميزانيات</string>
     <string name="widget_quick_add">إضافة سريعة</string>
+    <string name="preview_today">اليوم</string>
+    <string name="preview_task_1">سقي النباتات</string>
+    <string name="preview_task_2">شراء بقالة الأسبوع</string>
+    <string name="preview_task_3">الاتصال بالجدة</string>
+    <string name="preview_habit_1">مشي الصباح</string>
+    <string name="preview_habit_2">شرب الماء</string>
+    <string name="preview_habit_3">قراءة 20 صفحة</string>
+    <string name="preview_event_1">طبيب الأسنان</string>
+    <string name="preview_event_2">عشاء مع مايا</string>
+    <string name="preview_budget_1">البقالة</string>
+    <string name="preview_budget_2">الأكل خارج المنزل</string>
 </resources>

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -24,7 +25,7 @@ extension RawRows on AppDatabase {
   /// screen waiting.
   Future<void> eachPageOf(
     String table,
-    void Function(List<TableRow> rows) read, {
+    FutureOr<void> Function(List<TableRow> rows) read, {
     required int size,
   }) async {
     for (var from = 0; ; from += size) {
@@ -32,7 +33,7 @@ extension RawRows on AppDatabase {
         'SELECT * FROM "$table" ORDER BY rowid LIMIT ?1 OFFSET ?2',
         variables: [Variable(size), Variable(from)],
       ).get();
-      if (rows.isNotEmpty) read([for (final row in rows) row.data]);
+      if (rows.isNotEmpty) await read([for (final row in rows) row.data]);
       if (rows.length < size) return;
     }
   }

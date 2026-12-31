@@ -8,11 +8,13 @@ import '../../../core/database/row_memory.dart';
 import '../../../core/database/tag_store.dart';
 import '../../../core/database/trash_store.dart';
 import '../../../core/domain/day.dart';
+import '../../../core/domain/recurrence.dart';
+import '../../../core/domain/reminders.dart';
+import '../../../core/domain/tag.dart';
 import '../../../core/domain/trash.dart';
 import '../../../core/utils/clock.dart';
 import '../../achievements/data/xp_ledger.dart';
 import '../../achievements/domain/experience.dart';
-import '../domain/recurrence.dart';
 import '../domain/task.dart';
 
 class DriftTaskRepository implements TaskRepository {
@@ -76,7 +78,7 @@ class DriftTaskRepository implements TaskRepository {
     final dueDay = draft.dueDay ?? (draft.recurrence == null ? null : Day.of(now));
     final reminders = dueDay == null
         ? const <int>[]
-        : {?draft.reminderOffset, ...draft.extraReminders}.take(Task.maxReminders).toList();
+        : {?draft.reminderOffset, ...draft.extraReminders}.take(mostReminders).toList();
     final fields = TasksCompanion(
       title: Value(title),
       description: Value(draft.description.trim()),
@@ -99,6 +101,7 @@ class DriftTaskRepository implements TaskRepository {
       seriesDay: Value(
         _keepsSeries(draft.recurrence, dueDay, existing) ? existing!.seriesDay : null,
       ),
+      plannedMinutes: Value(draft.plannedMinutes),
       updatedAt: Value(now.toUtc()),
     );
 
@@ -122,6 +125,16 @@ class DriftTaskRepository implements TaskRepository {
   });
 
   @override
+  Future<List<int>> addAll(List<TaskDraft> drafts) => _db.transaction(
+    // Each one goes on top of the others.
+    () async => [for (final draft in drafts.reversed) await save(draft)],
+  );
+
+  @override
+  Future<void> removeAll(Iterable<int> ids) =>
+      (_db.delete(_db.tasks)..where((t) => t.id.isIn(ids))).go();
+
+  @override
   Future<void> setDone(int id, {required bool done}) => _db.transaction(() async {
     final task = await _find(id);
     if (task == null || task.isDone == done) return;
@@ -137,8 +150,8 @@ class DriftTaskRepository implements TaskRepository {
     if (done) {
       final subtasks = await _subtasksOf(id);
       await _xp.award(
-        'task:$id',
         XpSource.task,
+        id,
         XpRules.task(
           priority: task.priority.index,
           subtasks: subtasks.where((s) => s.done).length,
@@ -146,7 +159,7 @@ class DriftTaskRepository implements TaskRepository {
       );
       await _spawnNext(task, subtasks, now);
     } else {
-      await _xp.revoke('task:$id');
+      await _xp.revoke(XpSource.task, id);
       await _removeUntouchedSpawn(id);
     }
   });
@@ -279,6 +292,56 @@ class DriftTaskRepository implements TaskRepository {
   });
 
   @override
+  Future<List<TaskTraits>> style(
+    Iterable<int> ids, {
+    TaskPriority? priority,
+    int? Function()? categoryId,
+    List<String> addTags = const [],
+  }) => _db.transaction(() async {
+    final before = <TaskTraits>[];
+    for (final id in ids) {
+      final task = await _find(id);
+      if (task == null) continue;
+      final traits = TaskTraits(
+        taskId: id,
+        priority: task.priority,
+        categoryId: task.categoryId,
+        tags: await _tags.taskTags(id),
+      );
+      before.add(traits);
+      await _applyTraits(
+        TaskTraits(
+          taskId: id,
+          priority: priority ?? task.priority,
+          categoryId: categoryId == null ? task.categoryId : categoryId(),
+          tags: [...traits.tags, ...addTags],
+        ),
+      );
+    }
+    return before;
+  });
+
+  @override
+  Future<void> undoStyle(List<TaskTraits> traits) => _db.transaction(() async {
+    for (final one in traits) {
+      await _applyTraits(one);
+    }
+  });
+
+  Future<void> _applyTraits(TaskTraits traits) async {
+    final id = traits.taskId;
+    await _db.claim('tasks', id);
+    final found = await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+      TasksCompanion(
+        priority: Value(traits.priority),
+        categoryId: Value(traits.categoryId),
+        updatedAt: Value(_clock().toUtc()),
+      ),
+    );
+    if (found > 0) await _tags.setTaskTags(id, traits.tags);
+  }
+
+  @override
   Future<int?> delete(int id) async {
     final task = await _find(id);
     return task == null ? null : _trash.discard(TrashKind.task, id, title: task.title);
@@ -395,6 +458,7 @@ class DriftTaskRepository implements TaskRepository {
             recurrence: Value(task.recurrence),
             untilDay: Value(task.untilDay),
             timesLeft: Value(_oneLess(task.timesLeft)),
+            plannedMinutes: Value(task.plannedMinutes),
             spawnedFromId: Value(task.id),
             sortOrder: task.sortOrder,
             createdAt: now.toUtc(),

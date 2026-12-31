@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../database/app_database.dart';
+import '../database/device_store.dart';
 import '../domain/day.dart';
 import '../providers/providers.dart';
+import '../utils/trouble.dart';
+import 'notification_id.dart';
 import 'reminder_planner.dart';
 
 /// Keeps the alarms registered with Android equal to what the data asks for.
@@ -14,9 +15,6 @@ class ReminderSync {
 
   /// Remembers on which day every reminder was last set anew.
   static const _renewedKey = 'remindersRenewed';
-
-  /// The device's clock format, for work done while the app is closed.
-  static const clockKey = 'device24Hour';
 
   /// Android says which reminders it was given, but not that it still keeps
   /// them: stopping an app by force drops its alarms silently. The next ones
@@ -63,9 +61,8 @@ class ReminderSync {
     }
   }
 
-  static void _report(Object error, StackTrace stack) => FlutterError.reportError(
-    FlutterErrorDetails(exception: error, stack: stack, library: 'vaelo reminders'),
-  );
+  static void _report(Object error, StackTrace stack) =>
+      reportTrouble(error, stack, 'reminders');
 
   ReminderPlanner get _planner => ReminderPlanner(
     now: _ref.read(clockProvider)(),
@@ -85,12 +82,12 @@ class ReminderSync {
     final starting = _known == null;
     final known = _known ??= await gateway.pending();
     for (final MapEntry(key: id, value: reminder) in known.entries.toList()) {
-      if (!ReminderPlanner.owns(id) || wanted.contains(id)) continue;
+      if (!NotificationId.isPlanned(id) || wanted.contains(id)) continue;
       // One that is on the screen, or was put off, stays while it is useful.
       final outside =
-          ReminderPlanner.isSnoozed(id) || !(reminder?.when.isAfter(planner.now) ?? true);
+          NotificationId.isSnoozed(id) || !(reminder?.when.isAfter(planner.now) ?? true);
       if (reminder != null && outside && planner.isOpen(reminder, data)) {
-        // Put off before the titles were hidden, it would still tell its own.
+        // Put off before that was hidden, it would still show its own words.
         final veiled = planner.veiled(reminder);
         if (reminder.when.isAfter(planner.now) && veiled.payload != reminder.payload) {
           await _schedule(veiled);
@@ -101,7 +98,7 @@ class ReminderSync {
       known.remove(id);
     }
 
-    final all = _renewAll || starting && await _stored(_renewedKey) != today;
+    final all = _renewAll || starting && await _device.read(_renewedKey) != today;
     _renewAll = false;
     final renewBefore = starting ? planner.now.add(_alwaysAhead) : planner.now;
     for (final reminder in planned) {
@@ -109,8 +106,10 @@ class ReminderSync {
       if (set && !all && reminder.when.isAfter(renewBefore)) continue;
       await _schedule(reminder);
     }
-    if (all) await _store(_renewedKey, today);
-    if (starting || all) await _store(clockKey, '${planner.formats.use24Hour}');
+    if (all) await _device.write(_renewedKey, today);
+    if (starting || all) {
+      await _device.write(DeviceStore.use24Hour, '${planner.formats.use24Hour}');
+    }
   }
 
   /// A reminder that Android refuses must not keep the others from being set.
@@ -132,29 +131,35 @@ class ReminderSync {
   /// Shows [reminder] once more in a while.
   Future<void> snooze(PlannedReminder reminder) => _schedule(_planner.snoozed(reminder));
 
-  Future<String?> _stored(String key) async {
-    final db = _ref.read(databaseProvider);
-    final row = await (db.select(
-      db.settingRows,
-    )..where((r) => r.key.equals(key))).getSingleOrNull();
-    return row?.value;
-  }
-
-  Future<void> _store(String key, String value) async {
-    if (await _stored(key) == value) return;
-    final db = _ref.read(databaseProvider);
-    await db
-        .into(db.settingRows)
-        .insertOnConflictUpdate(SettingRowsCompanion.insert(key: key, value: value));
-  }
+  DeviceStore get _device => _ref.read(deviceStoreProvider);
 }
 
 final reminderSyncProvider = Provider<ReminderSync>((ref) {
   final sync = ReminderSync(ref);
   ref.onDispose(sync.dispose);
-  ref.listen(snapshotProvider, (_, next) {
-    if (next.hasValue) sync.request();
-  });
+  ref.listen(
+    snapshotProvider.select(
+      (data) => switch (data.value) {
+        // What ReminderPlanner reads.
+        final data? => (
+          data.today,
+          data.tasks,
+          data.habitProgress,
+          data.events,
+          data.subscriptions,
+          data.goals,
+          data.journal,
+          data.reviews,
+          data.firstDay,
+        ),
+        null => null,
+      },
+    ),
+    (_, parts) {
+      if (parts != null) sync.request();
+    },
+    fireImmediately: true,
+  );
   ref.listen(
     settingsProvider.select(
       (s) => (
@@ -165,6 +170,7 @@ final reminderSyncProvider = Provider<ReminderSync>((ref) {
         s.summaryMinutes,
         s.snoozeMinutes,
         s.hideTitles,
+        s.hideButtons,
         s.lastBackup,
       ),
     ),

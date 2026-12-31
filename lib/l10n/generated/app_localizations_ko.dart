@@ -73,6 +73,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonOff => '끔';
 
   @override
+  String get commonOn => '켬';
+
+  @override
   String get commonDecrease => '줄이기';
 
   @override
@@ -133,6 +136,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get saveRetrying => '아직 저장되지 않았어요. Vaelo가 계속 시도하고 있어요.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '저장되지 않았던 글 $count개를 메모로 남겼어요.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -423,6 +436,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reminderField => '알림';
 
   @override
+  String get reminderAdd => '시간 추가';
+
+  @override
   String get reminderNone => '알림 없음';
 
   @override
@@ -470,6 +486,42 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return '$name 태그 제거';
+  }
+
+  @override
+  String get tagsEmptyTitle => '아직 태그가 없어요';
+
+  @override
+  String get tagsEmptyMessage => '할 일과 메모에 붙인 태그가 여기에 모여요.';
+
+  @override
+  String get tagsPageDetail => '이름 변경, 합치기, 삭제';
+
+  @override
+  String get tagsEdit => '태그 편집';
+
+  @override
+  String tagsMerge(String name) {
+    return '#$name에 합치기';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return '#$tag 태그가 붙은 모든 항목이 대신 #$name 태그를 받아요.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return '#$name 태그를 모든 곳에서 뗄까요?';
+  }
+
+  @override
+  String get tagsRemoveMessage => '할 일과 메모는 그대로 남아요.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '할 일 $count개');
+    return '$_temp0';
   }
 
   @override
@@ -650,12 +702,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return '‘내일’ 같은 날, $time 같은 시간, 태그는 #단어, 우선순위는 !, !!, !!!로 입력하세요';
+    return '‘내일’ 같은 날, ‘매주 월요일’ 같은 반복, $time 같은 시간, 태그는 #단어, 우선순위는 !, !!, !!!로 입력하세요';
   }
 
   @override
   String get tasksQuickDays =>
       '매주, 지난주, 다음주, 주, 다음, 지난, 매 |  | 오늘 | 내일 | 모레 | 월요일, 월요일에, 이번 월요일 | 화요일, 화요일에, 이번 화요일 | 수요일, 수요일에, 이번 수요일 | 목요일, 목요일에, 이번 목요일 | 금요일, 금요일에, 이번 금요일 | 토요일, 토요일에, 이번 토요일 | 일요일, 일요일에, 이번 일요일';
+
+  @override
+  String get tasksQuickRepeats =>
+      '매일, 날마다 | 매주 | 매월, 매달 | 매년, 해마다 | 평일마다, 매 평일 | 매주 월요일, 월요일마다 | 매주 화요일, 화요일마다 | 매주 수요일, 수요일마다 | 매주 목요일, 목요일마다 | 매주 금요일, 금요일마다 | 매주 토요일, 토요일마다 | 매주 일요일, 일요일마다 | #일마다, # 일마다 | #주마다, # 주마다 | #개월마다, # 개월마다, #달마다';
 
   @override
   String tasksQuickAdded(String day) {
@@ -885,6 +941,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tasksEmptyOverdueMessage => '기한이 지난 할 일이 없어요.';
 
   @override
+  String get tasksEmptyUndatedTitle => '모든 할 일에 날짜가 있어요';
+
+  @override
+  String get tasksEmptyUndatedMessage => '언젠가 할 일과 아이디어를 날짜 없이 여기에 둘 수 있어요.';
+
+  @override
   String get tasksEmptyAllTitle => '할 일 하나로 시작하세요';
 
   @override
@@ -922,6 +984,42 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tasksFilterReset => '필터 초기화';
+
+  @override
+  String filterRemove(String name) {
+    return '필터 해제: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => '저장한 필터';
+
+  @override
+  String get tasksFilterName => '이 필터를 다음 이름으로 저장…';
+
+  @override
+  String get tasksChange => '변경';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '할 일 $count개를 변경했어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => '예상 시간';
+
+  @override
+  String get tasksNoPlanned => '예상 없음';
+
+  @override
+  String get tasksSwipePostpone => '미루기';
+
+  @override
+  String get tasksSwipeMove => '다른 날 선택';
 
   @override
   String get tasksSort => '정렬 기준';
@@ -1481,6 +1579,60 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notesItemRemove => '항목 삭제';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '완료한 항목 $count개 삭제',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개를 삭제했어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => '완료한 항목을 아래로 이동';
+
+  @override
+  String get notesToChecklist => '체크리스트로 바꾸기';
+
+  @override
+  String get notesToText => '글로 바꾸기';
+
+  @override
+  String get notesNowChecklist => '메모가 체크리스트로 바뀌었어요';
+
+  @override
+  String get notesNowText => '체크리스트가 글로 바뀌었어요';
+
+  @override
+  String get notesMakeTask => '할 일로 만들기';
+
+  @override
+  String get notesMakeTasks => '항목을 할 일로 만들기';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '할 일 $count개를 추가했어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => '남은 항목이 없어요';
+
+  @override
   String get notesUntitled => '제목 없음';
 
   @override
@@ -1568,8 +1720,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notesPhotoRemoved => '사진을 삭제했어요';
 
   @override
-  String notesPhotosFull(String count) {
-    return '메모 하나에 사진을 $count장까지 넣을 수 있어요';
+  String photosFull(String count) {
+    return '여기에는 사진을 $count장까지만 넣을 수 있어요';
   }
 
   @override
@@ -1747,6 +1899,45 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => '일부 나누기';
+
+  @override
+  String get entryPartAddDetail => '예: 식료품과 함께 산 비누';
+
+  @override
+  String get entryPartsTooMuch => '나눈 금액이 전체 금액보다 많아요';
+
+  @override
+  String get entryReceipt => '영수증';
+
+  @override
+  String get rulesTitle => '카테고리 규칙';
+
+  @override
+  String get rulesIntro => '이 단어가 들어 있는 은행 결제는 카테고리가 자동으로 정해져요.';
+
+  @override
+  String get rulesNew => '새 규칙';
+
+  @override
+  String get rulesWords => '결제에 들어 있는 단어';
+
+  @override
+  String get rulesWordsHint => '예: 가게 이름';
+
+  @override
+  String get rangeAny => '전체 기간';
+
+  @override
+  String get rangeOwn => '기간 선택';
+
+  @override
+  String get rangeFirst => '첫날';
+
+  @override
+  String get rangeLast => '마지막 날';
+
+  @override
   String get accountsTitle => '계좌';
 
   @override
@@ -1846,10 +2037,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statementImport => '은행 거래 내역 가져오기';
 
   @override
-  String get statementImportDetail => '은행에서 받은 CSV 파일의 결제를 추가해요';
+  String get statementImportDetail => '은행 파일의 결제를 추가해요: CSV, OFX, QIF, CAMT, MT940';
 
   @override
-  String get statementEmpty => '결제를 찾지 못했어요. 은행에서 받은 CSV 파일을 고르세요.';
+  String get statementEmpty => '결제를 찾지 못했어요. 은행의 CSV, OFX, QIF, CAMT, MT940 파일을 선택하세요.';
 
   @override
   String get statementNothing => '이 열로는 결제를 찾지 못했어요';
@@ -1944,6 +2135,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get subsPaused => '일시 중지됨';
+
+  @override
+  String get subsOver => '종료됨';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number/$total';
+  }
 
   @override
   String get subsEmptyTitle => '아직 갱신될 구독이 없어요';
@@ -2250,6 +2449,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return '$time부터';
+  }
+
+  @override
   String get focusPlanTitle => '리듬';
 
   @override
@@ -2269,6 +2473,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get focusFieldGoal => '하루 목표';
+
+  @override
+  String get focusOpenEnded => '스톱워치';
+
+  @override
+  String get focusOpenEndedDetail => '끝낼 때까지 시간을 재요';
+
+  @override
+  String get focusPresets => '나만의 리듬';
+
+  @override
+  String get focusPresetName => '이 리듬을 다음 이름으로 저장…';
 
   @override
   String get focusAutoStart => '자동으로 이어가기';
@@ -2341,6 +2557,18 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => '기록 추가';
+
+  @override
+  String get focusSessionEdit => '기록 편집';
+
+  @override
+  String get focusSessionLength => '집중한 시간';
+
+  @override
+  String get focusSessionAhead => '이 기록은 미래에 끝나게 돼요';
 
   @override
   String get focusAverage => '활동한 날 평균';
@@ -2427,6 +2655,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get journalQuestions => '세 가지 질문';
+
+  @override
+  String get journalOwnQuestions => '나만의 질문';
+
+  @override
+  String get journalOwnIntro => '일기가 매일 물어봐요.';
+
+  @override
+  String get journalQuestionNew => '새 질문';
+
+  @override
+  String get journalQuestionEdit => '질문 편집';
+
+  @override
+  String get journalQuestionHint => '예: 오늘 무엇 때문에 웃었나요?';
+
+  @override
+  String get journalQuestionDrop => '그만 묻기';
+
+  @override
+  String get journalQuestionsAside => '더 이상 묻지 않는 질문';
+
+  @override
+  String get journalQuestionAgain => '다시 묻기';
+
+  @override
+  String get journalVaeloQuestions => 'Vaelo의 질문';
+
+  @override
+  String get journalVaeloQuestionsDetail => '매일 세 가지, 항상 다른 질문';
 
   @override
   String get journalAnswerHint => '나의 답';
@@ -3011,6 +3269,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get timelineNoteWritten => '메모 작성';
 
   @override
+  String get timelineEvent => '일정';
+
+  @override
+  String get timelineReview => '한 주를 돌아봤어요';
+
+  @override
   String timelineMoneyIn(String amount) {
     return '$amount 받음';
   }
@@ -3328,6 +3592,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shareTitle => '무엇으로 만들까요?';
 
   @override
+  String get shareUnknown => 'Vaelo에서 이 파일을 열 수 없어요.';
+
+  @override
   String get spark1 => '끝낸 일 하나가 시작한 일 다섯보다 나아요.';
 
   @override
@@ -3465,14 +3732,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '순간 $count개',
-      zero: '아직 없음',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return '$date부터';
   }
 
   @override
@@ -3572,6 +3833,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDayHoursDetail => '오늘 화면의 호는 첫 번째 시각부터 두 번째 시각까지 채워져요.';
 
   @override
+  String get settingsSwipeRight => '할 일을 오른쪽으로 밀기';
+
+  @override
+  String get settingsSwipeLeft => '할 일을 왼쪽으로 밀기';
+
+  @override
   String get settingsDayStart => '하루 시작 시각';
 
   @override
@@ -3590,6 +3857,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLockAfter => '잠금까지 시간';
 
   @override
+  String get settingsHideButtons => '버튼 없는 알림';
+
+  @override
+  String get settingsHideButtonsDetail => '앱을 열지 않으면 아무것도 완료하거나 미룰 수 없어요.';
+
+  @override
   String get settingsLockAtOnce => '바로';
 
   @override
@@ -3599,10 +3872,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsHideDetail => '그곳에 빈 카드가 보여요. Android 12 이하에서는 화면 캡처도 막혀요.';
 
   @override
-  String get settingsHideTitles => '알림에서 제목 숨기기';
+  String get settingsHideTitles => '알림과 위젯에서 제목 숨기기';
 
   @override
-  String get settingsHideTitlesDetail => '알림은 할 일이 있다는 것만 알려 주고 내용은 숨겨요.';
+  String get settingsHideTitlesDetail => '무언가 있다는 것만 알리고 내용은 보여 주지 않아요.';
 
   @override
   String get settingsPromise => '데이터를 보호하는 방법';
@@ -3704,11 +3977,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataRestoreDetail => '이 기기의 내용을 바꿔요';
 
   @override
+  String get dataRestoreParts => '무엇을 되돌릴까요?';
+
+  @override
   String get dataRestoreTitle => '이 백업을 복원할까요?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return '$date에 만든 백업이에요($rows). 지금 Vaelo에 있는 모든 내용이 바뀌어요.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return '$date 백업에 있는 다음 부분이 지금 내용을 대신해요: $parts. 나머지는 모두 그대로예요.';
   }
 
   @override
@@ -3772,33 +4053,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get calendarFileExport => '캘린더 내보내기';
 
   @override
-  String get calendarFileExportDetail => '다른 캘린더 앱용 파일 (.ics)';
+  String get calendarFileExportDetail => '다른 캘린더 앱을 위한 일정과 남은 할 일(.ics)';
 
   @override
   String get calendarFileImport => '캘린더 가져오기';
 
   @override
-  String get calendarFileImportDetail => '.ics 파일의 일정을 추가해요';
+  String get calendarFileImportDetail => '.ics 파일의 일정과 할 일을 추가해요';
 
   @override
   String calendarFileTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '일정 $count개를 추가할까요?',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count개를 추가할까요?');
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => '캘린더에 이미 있는 것은 그대로 남아요.';
+  String get calendarFileMessage => '이미 Vaelo에 있는 것은 그대로예요.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '일정 $count개는 이미 캘린더에 있어서 건너뛰어요.',
+      other: '$count개는 이미 있어서 건너뛰어요.',
     );
     return '$_temp0';
   }
@@ -3808,23 +4085,19 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '일정 $count개는 Vaelo가 모르는 방식으로 반복돼요. 첫 날짜만 추가돼요.',
+      other: '$count개는 Vaelo가 지원하지 않는 방식으로 반복돼요. 첫 날짜만 추가돼요.',
     );
     return '$_temp0';
   }
 
   @override
   String calendarFileAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '일정 $count개를 추가했어요',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count개를 추가했어요');
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => '이 파일에는 새 일정이 없어요.';
+  String get calendarFileNone => '이 파일에는 새로운 것이 없어요.';
 
   @override
   String get calendarFileError => '이 파일은 캘린더가 아니에요.';
@@ -3870,6 +4143,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dataErrorPassword => '이 비밀번호로는 백업이 열리지 않아요.';
+
+  @override
+  String get dataErrorTooLarge => '이 파일은 Vaelo에서 열기에 너무 커요.';
 
   @override
   String get passwordField => '비밀번호';
@@ -4010,6 +4286,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchNothingMessage => '다른 단어나 더 짧은 단어로 찾아보세요.';
 
   @override
+  String get searchRecent => '최근 검색';
+
+  @override
+  String get searchForget => '지우기';
+
+  @override
   String get widgetAllDone => '오늘 할 일을 모두 마쳤어요';
 
   @override
@@ -4103,6 +4385,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get csvTarget => '목표';
 
   @override
+  String get csvProgress => '퍼센트로 본 진행률';
+
+  @override
+  String get csvRating => '평가';
+
+  @override
+  String get csvText => '글';
+
+  @override
   String get csvType => '종류';
 
   @override
@@ -4152,6 +4443,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aboutLicenses => '오픈소스 라이선스';
+
+  @override
+  String get errorsTitle => '오류 목록';
+
+  @override
+  String get errorsNote =>
+      '이 목록은 휴대폰에만 남아요. 앱에서 문제가 생긴 위치만 적고, 직접 쓴 내용은 담지 않아요. 문제를 알릴 때 저장해서 함께 보낼 수 있어요.';
+
+  @override
+  String get errorsEmptyTitle => '오류 없음';
+
+  @override
+  String get errorsEmptyMessage => '문제가 생기면 여기에 기록돼요.';
+
+  @override
+  String get errorsClear => '목록 지우기';
 
   @override
   String aboutLicensesCount(int count) {

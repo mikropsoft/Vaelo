@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Звички</string>
+    <string name="widget_events">Календар</string>
+    <string name="widget_budget">Бюджети</string>
     <string name="widget_quick_add">Швидке додавання</string>
+    <string name="preview_today">Сьогодні</string>
+    <string name="preview_task_1">Полити квіти</string>
+    <string name="preview_task_2">Купити продукти на тиждень</string>
+    <string name="preview_task_3">Зателефонувати бабусі</string>
+    <string name="preview_habit_1">Ранкова прогулянка</string>
+    <string name="preview_habit_2">Пити воду</string>
+    <string name="preview_habit_3">Прочитати 20 сторінок</string>
+    <string name="preview_event_1">Стоматолог</string>
+    <string name="preview_event_2">Вечеря з Маєю</string>
+    <string name="preview_budget_1">Продукти</string>
+    <string name="preview_budget_2">Кафе й ресторани</string>
 </resources>

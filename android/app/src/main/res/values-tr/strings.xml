@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_habits">Alışkanlıklar</string>
+    <string name="widget_events">Takvim</string>
+    <string name="widget_budget">Bütçeler</string>
     <string name="widget_quick_add">Hızlı ekle</string>
+    <string name="preview_today">Bugün</string>
+    <string name="preview_task_1">Çiçekleri sula</string>
+    <string name="preview_task_2">Haftalık market alışverişi</string>
+    <string name="preview_task_3">Anneannemi ara</string>
+    <string name="preview_habit_1">Sabah yürüyüşü</string>
+    <string name="preview_habit_2">Su iç</string>
+    <string name="preview_habit_3">20 sayfa oku</string>
+    <string name="preview_event_1">Dişçi</string>
+    <string name="preview_event_2">Maya ile akşam yemeği</string>
+    <string name="preview_budget_1">Market</string>
+    <string name="preview_budget_2">Dışarıda yemek</string>
 </resources>

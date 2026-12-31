@@ -117,11 +117,19 @@ void main() {
     final eve = Day(2026, 12, 24);
     for (final (code, date) in [
       ('en', '2026-12-24'), ('en', 'December 24'), ('en', '24 December'), //
-      ('en', 'December 24, 2026'), ('en', '24th of December'), ('en', '12/24/2026'),
+      ('en', 'December 24, 2026'),
+      ('en', '24th of December'),
+      ('en', '12/24/2026'),
       ('tr', '24 Aralık'), ('tr', '24.12.2026'), ('tr', '24 aralık 2026'),
-      ('de', '24.12.'), ('de', '24. Dezember'), ('fr', '24 décembre'), ('fr', '24/12/2026'),
+      ('de', '24.12.'),
+      ('de', '24. Dezember'),
+      ('fr', '24 décembre'),
+      ('fr', '24/12/2026'),
       ('es', '24 de diciembre'), ('pl', '24 grudnia'), ('ru', '24 декабря'),
-      ('vi', '24 tháng 12'), ('ja', '12月24日'), ('zh', '2026年12月24日'), ('ko', '12월 24일'),
+      ('vi', '24 tháng 12'),
+      ('ja', '12月24日'),
+      ('zh', '2026年12月24日'),
+      ('ko', '12월 24일'),
       ('ar', '٢٤ ديسمبر'), ('hu', 'december 24.'),
     ]) {
       expect(day(code, date), eve, reason: '$code: $date');
@@ -130,7 +138,14 @@ void main() {
     expect(day('en', 'July 21'), Day(2027, 7, 21), reason: 'the next one');
     expect(day('en', 'February 29 2028'), Day(2028, 2, 29));
     for (final other in [
-      '24/7', '1/2', '3.5', '12.50', '24.12.', '2020-01-01', 'February 30', '13/13/2026', //
+      '24/7',
+      '1/2',
+      '3.5',
+      '12.50',
+      '24.12.',
+      '2020-01-01',
+      'February 30',
+      '13/13/2026', //
       '2126-01-01', 'May', '1.2.3',
     ]) {
       expect(day('en', other), isNull, reason: other);

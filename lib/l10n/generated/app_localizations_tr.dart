@@ -73,6 +73,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get commonOff => 'Kapalı';
 
   @override
+  String get commonOn => 'Açık';
+
+  @override
   String get commonDecrease => 'Azalt';
 
   @override
@@ -136,6 +139,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get saveRetrying => 'Henüz kaydedilmedi. Vaelo denemeye devam ediyor.';
+
+  @override
+  String saveRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaydedilmemiş $count metin artık bir not.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String vaultRestoreMessage(String date, String rows) {
@@ -428,6 +441,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reminderField => 'Hatırlatıcı';
 
   @override
+  String get reminderAdd => 'Saat ekle';
+
+  @override
   String get reminderNone => 'Hatırlatma yok';
 
   @override
@@ -480,6 +496,42 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String tagsRemove(String name) {
     return '$name etiketini kaldır';
+  }
+
+  @override
+  String get tagsEmptyTitle => 'Henüz etiket yok';
+
+  @override
+  String get tagsEmptyMessage => 'Görevlere ve notlara verdiğin etiketler burada toplanır.';
+
+  @override
+  String get tagsPageDetail => 'Yeniden adlandır, birleştir veya kaldır';
+
+  @override
+  String get tagsEdit => 'Etiketi düzenle';
+
+  @override
+  String tagsMerge(String name) {
+    return '#$name ile birleştir';
+  }
+
+  @override
+  String tagsMergeDetail(String tag, String name) {
+    return '#$tag etiketi olan her şey onun yerine #$name alır.';
+  }
+
+  @override
+  String tagsRemoveTitle(String name) {
+    return '#$name her yerden kaldırılsın mı?';
+  }
+
+  @override
+  String get tagsRemoveMessage => 'Görevler ve notlar yerinde kalır.';
+
+  @override
+  String tagsTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count görev');
+    return '$_temp0';
   }
 
   @override
@@ -660,12 +712,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String tasksQuickHelp(String time) {
-    return '“yarın” gibi bir gün, $time gibi bir saat, etiket için #kelime, öncelik için !, !! veya !!! yaz';
+    return '“yarın” gibi bir gün, “her pazartesi” gibi bir düzen, $time gibi bir saat, etiket için #kelime, öncelik için !, !! veya !!! yaz';
   }
 
   @override
   String get tasksQuickDays =>
       'her, geçen, önceki, sonraki, kara, efsane | namazı, namazına, namazından, pazarı, pazarına | bugün | yarın | öbür gün, yarından sonra | pazartesi, pazartesi günü, bu pazartesi | salı, salı günü, bu salı | çarşamba, çarşamba günü, bu çarşamba | perşembe, perşembe günü, bu perşembe | cuma, cuma günü, bu cuma | cumartesi, cumartesi günü, bu cumartesi | pazar günü, bu pazar';
+
+  @override
+  String get tasksQuickRepeats =>
+      'her gün, günlük olarak | her hafta, haftalık olarak | her ay, aylık olarak | her yıl, her sene | hafta içi her gün, her iş günü | her pazartesi, pazartesileri | her salı, salıları | her çarşamba, çarşambaları | her perşembe, perşembeleri | her cuma, cumaları | her cumartesi, cumartesileri | her pazar, pazarları | her # günde bir, # günde bir | her # haftada bir, # haftada bir | her # ayda bir, # ayda bir';
 
   @override
   String tasksQuickAdded(String day) {
@@ -900,6 +956,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tasksEmptyOverdueMessage => 'Tarihi geçmiş görev yok.';
 
   @override
+  String get tasksEmptyUndatedTitle => 'Her görevin bir tarihi var';
+
+  @override
+  String get tasksEmptyUndatedMessage =>
+      'Fikirler ve bir gün yapılacak tarihsiz görevler burada bekler.';
+
+  @override
   String get tasksEmptyAllTitle => 'Tek bir görevle başla';
 
   @override
@@ -937,6 +1000,42 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tasksFilterReset => 'Filtreleri sıfırla';
+
+  @override
+  String filterRemove(String name) {
+    return 'Filtreyi kaldır: $name';
+  }
+
+  @override
+  String get tasksSavedFilters => 'Kayıtlı filtreler';
+
+  @override
+  String get tasksFilterName => 'Bu filtreyi şu adla kaydet…';
+
+  @override
+  String get tasksChange => 'Değiştir';
+
+  @override
+  String tasksChangedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count görev değiştirildi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFieldPlanned => 'Tahmini süre';
+
+  @override
+  String get tasksNoPlanned => 'Tahmin yok';
+
+  @override
+  String get tasksSwipePostpone => 'Ertele';
+
+  @override
+  String get tasksSwipeMove => 'Başka bir gün seç';
 
   @override
   String get tasksSort => 'Sıralama';
@@ -1519,6 +1618,60 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notesItemRemove => 'Maddeyi kaldır';
 
   @override
+  String notesDoneClear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Biten $count maddeyi kaldır',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDoneCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count madde kaldırıldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesDoneLast => 'Biten maddeleri alta taşı';
+
+  @override
+  String get notesToChecklist => 'Kontrol listesine çevir';
+
+  @override
+  String get notesToText => 'Metne çevir';
+
+  @override
+  String get notesNowChecklist => 'Not artık bir kontrol listesi';
+
+  @override
+  String get notesNowText => 'Kontrol listesi artık bir metin';
+
+  @override
+  String get notesMakeTask => 'Göreve dönüştür';
+
+  @override
+  String get notesMakeTasks => 'Maddeleri göreve dönüştür';
+
+  @override
+  String notesTasksMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count görev eklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesNoOpenItems => 'Açık madde yok';
+
+  @override
   String get notesUntitled => 'Adsız';
 
   @override
@@ -1606,8 +1759,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notesPhotoRemoved => 'Fotoğraf silindi';
 
   @override
-  String notesPhotosFull(String count) {
-    return 'Bir nota en fazla $count fotoğraf eklenebilir';
+  String photosFull(String count) {
+    return 'Buraya en fazla $count fotoğraf sığar';
   }
 
   @override
@@ -1787,6 +1940,46 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get entryPartAdd => 'Bir kısmını ayır';
+
+  @override
+  String get entryPartAddDetail => 'Örneğin market alışverişindeki sabun';
+
+  @override
+  String get entryPartsTooMuch => 'Kısımların toplamı tutardan fazla';
+
+  @override
+  String get entryReceipt => 'Fiş';
+
+  @override
+  String get rulesTitle => 'Kategori kuralları';
+
+  @override
+  String get rulesIntro =>
+      'Bankandan gelen ve bu kelimeleri içeren ödemeler kategorisini kendiliğinden alır.';
+
+  @override
+  String get rulesNew => 'Yeni kural';
+
+  @override
+  String get rulesWords => 'Ödemedeki kelimeler';
+
+  @override
+  String get rulesWordsHint => 'Örneğin bir mağazanın adı';
+
+  @override
+  String get rangeAny => 'Tüm zamanlar';
+
+  @override
+  String get rangeOwn => 'Günleri seç';
+
+  @override
+  String get rangeFirst => 'İlk gün';
+
+  @override
+  String get rangeLast => 'Son gün';
+
+  @override
   String get accountsTitle => 'Hesaplar';
 
   @override
@@ -1887,10 +2080,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statementImport => 'Banka ekstresi içe aktar';
 
   @override
-  String get statementImportDetail => 'Bankanın CSV dosyasındaki ödemeleri ekler';
+  String get statementImportDetail =>
+      'Bankandan aldığın dosyadaki ödemeleri ekler: CSV, OFX, QIF, CAMT veya MT940';
 
   @override
-  String get statementEmpty => 'Ödeme bulunamadı. Bankandan aldığın bir CSV dosyası seç.';
+  String get statementEmpty =>
+      'Ödeme bulunamadı. Bankandan aldığın bir CSV, OFX, QIF, CAMT veya MT940 dosyası seç.';
 
   @override
   String get statementNothing => 'Bu sütunlarla ödeme bulunamadı';
@@ -1986,6 +2181,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get subsPaused => 'Duraklatılan';
+
+  @override
+  String get subsOver => 'Bitti';
+
+  @override
+  String subsInstalment(String number, String total) {
+    return '$number/$total';
+  }
 
   @override
   String get subsEmptyTitle => 'Henüz yenilenen bir şey yok';
@@ -2295,6 +2498,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String focusSince(String time) {
+    return 'Başlangıç: $time';
+  }
+
+  @override
   String get focusPlanTitle => 'Ritim';
 
   @override
@@ -2314,6 +2522,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get focusFieldGoal => 'Günlük hedef';
+
+  @override
+  String get focusOpenEnded => 'Kronometre';
+
+  @override
+  String get focusOpenEndedDetail => 'Sen bitirene kadar sayar';
+
+  @override
+  String get focusPresets => 'Ritimlerin';
+
+  @override
+  String get focusPresetName => 'Bu ritmi şu adla kaydet…';
 
   @override
   String get focusAutoStart => 'Kendiliğinden devam et';
@@ -2388,6 +2608,18 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get focusSessionAdd => 'Seans ekle';
+
+  @override
+  String get focusSessionEdit => 'Seansı düzenle';
+
+  @override
+  String get focusSessionLength => 'Odaklanma süresi';
+
+  @override
+  String get focusSessionAhead => 'Bu seans gelecekte bitmiş olurdu';
 
   @override
   String get focusAverage => 'Etkin gün ortalaması';
@@ -2475,6 +2707,36 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get journalQuestions => 'Üç soru';
+
+  @override
+  String get journalOwnQuestions => 'Kendi soruların';
+
+  @override
+  String get journalOwnIntro => 'Günlük bunları her gün sorar.';
+
+  @override
+  String get journalQuestionNew => 'Yeni soru';
+
+  @override
+  String get journalQuestionEdit => 'Soruyu düzenle';
+
+  @override
+  String get journalQuestionHint => 'Örneğin: Beni ne güldürdü?';
+
+  @override
+  String get journalQuestionDrop => 'Artık sorma';
+
+  @override
+  String get journalQuestionsAside => 'Artık sorulmayanlar';
+
+  @override
+  String get journalQuestionAgain => 'Yeniden sor';
+
+  @override
+  String get journalVaeloQuestions => 'Vaelo\'nun soruları';
+
+  @override
+  String get journalVaeloQuestionsDetail => 'Her gün üç tane, hep farklı';
 
   @override
   String get journalAnswerHint => 'Yanıtın';
@@ -3077,6 +3339,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get timelineNoteWritten => 'Not yazıldı';
 
   @override
+  String get timelineEvent => 'Etkinlik';
+
+  @override
+  String get timelineReview => 'Bir haftaya dönüp bakıldı';
+
+  @override
   String timelineMoneyIn(String amount) {
     return 'Gelen: $amount';
   }
@@ -3400,6 +3668,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shareTitle => 'Bu ne olsun?';
 
   @override
+  String get shareUnknown => 'Vaelo bu dosyayı açamıyor.';
+
+  @override
   String get spark1 => 'Biten tek bir iş, başlanmış beş işten iyidir.';
 
   @override
@@ -3540,15 +3811,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String hubTimeline(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count an',
-      one: '$count an',
-      zero: 'Henüz bir şey yok',
-    );
-    return '$_temp0';
+  String hubTimelineSince(String date) {
+    return '$date tarihinden beri';
   }
 
   @override
@@ -3650,6 +3914,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bugün sayfasındaki yay, ilk saatten ikinci saate kadar ilerler.';
 
   @override
+  String get settingsSwipeRight => 'Görevi sağa kaydırınca';
+
+  @override
+  String get settingsSwipeLeft => 'Görevi sola kaydırınca';
+
+  @override
   String get settingsDayStart => 'Günüm şu saatte başlar';
 
   @override
@@ -3668,6 +3938,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsLockAfter => 'Kilitlenme süresi';
 
   @override
+  String get settingsHideButtons => 'Hatırlatıcılarda düğme olmasın';
+
+  @override
+  String get settingsHideButtonsDetail =>
+      'Uygulamayı açmayan biri hiçbir şeyi işaretleyemez veya erteleyemez.';
+
+  @override
   String get settingsLockAtOnce => 'Hemen';
 
   @override
@@ -3678,11 +3955,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Orada boş bir kart görünür. Android 12 ve öncesinde ekran görüntüsü almayı da engeller.';
 
   @override
-  String get settingsHideTitles => 'Hatırlatıcılarda başlıkları gizle';
+  String get settingsHideTitles => 'Hatırlatıcılarda ve widget\'larda başlıkları gizle';
 
   @override
   String get settingsHideTitlesDetail =>
-      'Bildirimler yalnızca bir şeyin zamanı geldiğini söyler, ne olduğunu değil.';
+      'Yalnızca bir şeyin zamanı geldiğini söylerler, ne olduğunu değil.';
 
   @override
   String get settingsPromise => 'Verilerin nasıl korunuyor';
@@ -3786,11 +4063,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataRestoreDetail => 'Bu cihazdakilerin yerine geçer';
 
   @override
+  String get dataRestoreParts => 'Neler geri gelsin?';
+
+  @override
   String get dataRestoreTitle => 'Bu yedek geri yüklensin mi?';
 
   @override
   String dataRestoreMessage(String date, String rows) {
     return '$date tarihli yedek ($rows). Şu anda Vaelo\'da olan her şeyin yerine geçer.';
+  }
+
+  @override
+  String dataRestorePartsMessage(String date, String parts) {
+    return '$date tarihli yedekte bu bölümler için ne varsa şu anda olanın yerine geçer: $parts. Geri kalan her şey olduğu gibi kalır.';
   }
 
   @override
@@ -3855,33 +4140,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get calendarFileExport => 'Takvimi dışa aktar';
 
   @override
-  String get calendarFileExportDetail => 'Diğer takvim uygulamaları için bir dosya (.ics)';
+  String get calendarFileExportDetail =>
+      'Diğer takvim uygulamaları için etkinlikler ve açık görevler (.ics)';
 
   @override
   String get calendarFileImport => 'Takvim içe aktar';
 
   @override
-  String get calendarFileImportDetail => 'Bir .ics dosyasındaki etkinlikleri ekler';
+  String get calendarFileImportDetail =>
+      'Bir .ics dosyasındaki etkinlikleri ve görevleri ekler';
 
   @override
   String calendarFileTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count etkinlik eklensin mi?',
+      other: '$count kayıt eklensin mi?',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileMessage => 'Takviminde zaten olanlar olduğu gibi kalır.';
+  String get calendarFileMessage => 'Vaelo\'da zaten olanlar olduğu gibi kalır.';
 
   @override
   String calendarFileKnown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count etkinlik takviminde zaten var ve atlanacak.',
+      other: '$count kayıt zaten var ve atlanacak.',
     );
     return '$_temp0';
   }
@@ -3892,7 +4179,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count etkinlik Vaelo\'nun bilmediği bir şekilde tekrarlanıyor. Yalnızca ilk tarihleri eklenecek.',
+          '$count kayıt Vaelo\'nun bilmediği bir şekilde tekrarlanıyor. Yalnızca ilk tarihleri eklenecek.',
     );
     return '$_temp0';
   }
@@ -3902,13 +4189,13 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count etkinlik eklendi',
+      other: '$count kayıt eklendi',
     );
     return '$_temp0';
   }
 
   @override
-  String get calendarFileNone => 'Bu dosyada yeni etkinlik yok.';
+  String get calendarFileNone => 'Bu dosyada yeni bir şey yok.';
 
   @override
   String get calendarFileError => 'Bu dosya bir takvim değil.';
@@ -3956,6 +4243,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataErrorPassword => 'Bu parola yedeği açmıyor.';
+
+  @override
+  String get dataErrorTooLarge => 'Bu dosya Vaelo için çok büyük.';
 
   @override
   String get passwordField => 'Parola';
@@ -4101,6 +4391,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchNothingMessage => 'Başka ya da daha kısa bir kelime dene.';
 
   @override
+  String get searchRecent => 'Son aramalar';
+
+  @override
+  String get searchForget => 'Temizle';
+
+  @override
   String get widgetAllDone => 'Bugünlük her şey tamam';
 
   @override
@@ -4199,6 +4495,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get csvTarget => 'Hedef';
 
   @override
+  String get csvProgress => 'Yüzde olarak ilerleme';
+
+  @override
+  String get csvRating => 'Puan';
+
+  @override
+  String get csvText => 'Metin';
+
+  @override
   String get csvType => 'Tür';
 
   @override
@@ -4248,6 +4553,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Açık kaynak lisansları';
+
+  @override
+  String get errorsTitle => 'Hata listesi';
+
+  @override
+  String get errorsNote =>
+      'Bu liste telefonunda kalır. Yalnızca uygulamanın neresinde bir şeyin ters gittiğini söyler, yazdığın hiçbir şeyi içermez. Bir sorun bildirirsen listeyi kaydedip gönderebilirsin.';
+
+  @override
+  String get errorsEmptyTitle => 'Hata yok';
+
+  @override
+  String get errorsEmptyMessage => 'Bir şey ters giderse buraya yazılır.';
+
+  @override
+  String get errorsClear => 'Listeyi temizle';
 
   @override
   String aboutLicensesCount(int count) {

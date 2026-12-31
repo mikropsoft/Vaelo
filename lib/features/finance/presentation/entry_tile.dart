@@ -27,9 +27,13 @@ class EntryTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    final category = ref.watch(categoryByIdProvider)[entry.categoryId];
+    final lookup = ref.watch(categoryByIdProvider);
+    final category = lookup[entry.categoryId];
     final income = entry.kind == EntryKind.income;
-    final name = context.categoryName(category);
+    final name = entry.parts.isEmpty
+        ? context.categoryName(category)
+        : {for (final share in entry.shares) context.categoryName(lookup[share.categoryId])}
+              .join(context.fmt.comma);
     final title = entry.description.isEmpty ? name : entry.description;
     final account = showsAccount ? ref.watch(accountByIdProvider)[entry.accountId]?.name : null;
     final detail = [?day, if (entry.description.isNotEmpty) name, ?account].join('  ·  ');
@@ -77,6 +81,15 @@ class EntryTile extends ConsumerWidget {
                             size: 14,
                             color: colors.warning,
                             semanticLabel: context.l10n.financeFieldStarred,
+                          ),
+                        ],
+                        if (entry.photos.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          VIconView(
+                            VIcon.photo,
+                            size: 14,
+                            color: colors.inkFaint,
+                            semanticLabel: context.l10n.entryReceipt,
                           ),
                         ],
                         if (entry.subscriptionDue != null) ...[

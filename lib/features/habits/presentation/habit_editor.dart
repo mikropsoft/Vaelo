@@ -57,7 +57,7 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
   late int _interval = _savedAmount(HabitCadence.interval) ?? 2;
   late int _target = _habit?.targetCount ?? 1;
   late bool _focusMinutes = _habit?.focusMinutes ?? false;
-  late int? _reminder = _habit?.reminderMinutes;
+  late List<int> _reminders = _habit?.reminders ?? const [];
   late Day _start = _habit?.startDay ?? ref.read(todayProvider);
   bool _submitted = false;
   bool _changed = false;
@@ -132,22 +132,11 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
             focusMinutes: _focusMinutes,
             goalId: _goalId,
             startDay: _start,
-            reminderMinutes: _reminder,
+            reminderMinutes: _reminders.firstOrNull,
+            extraReminders: [..._reminders.skip(1)],
           ),
         );
     if (mounted) Navigator.of(context).pop(id);
-  }
-
-  Future<void> _pickReminder() async {
-    final picked = await pickTime(
-      context,
-      initial: _reminder,
-      title: context.l10n.habitsFieldReminder,
-      clearable: true,
-    );
-    if (picked == null || !mounted) return;
-    if (picked.value != null && !await ensureNotifications(context, ref)) return;
-    _set(() => _reminder = picked.value);
   }
 
   @override
@@ -255,11 +244,10 @@ class _HabitEditorState extends ConsumerState<HabitEditor> with SaveOnce {
                     ),
                   ),
                 ],
-                FormRow(
-                  icon: VIcon.bell,
+                ReminderTimesField(
                   label: l10n.habitsFieldReminder,
-                  value: _reminder == null ? l10n.commonOff : fmt.time(_reminder!),
-                  onTap: _pickReminder,
+                  times: _reminders,
+                  onChanged: (v) => _set(() => _reminders = v),
                 ),
                 FormRow(
                   icon: VIcon.calendar,

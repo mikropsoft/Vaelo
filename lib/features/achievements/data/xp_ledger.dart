@@ -15,7 +15,7 @@ class XpLedger {
   final AppDatabase _db;
   final Clock _clock;
 
-  Future<void> award(String key, XpSource source, int amount) async {
+  Future<void> award(XpSource source, Object id, int amount) async {
     final now = _clock();
     final day = Day.of(now);
     var granted = amount;
@@ -38,7 +38,7 @@ class XpLedger {
         .into(_db.xpEvents)
         .insert(
           XpEventsCompanion.insert(
-            key: key,
+            key: source.keyOf(id),
             source: source,
             amount: granted,
             day: day,
@@ -48,6 +48,6 @@ class XpLedger {
         );
   }
 
-  Future<void> revoke(String key) =>
-      (_db.delete(_db.xpEvents)..where((e) => e.key.equals(key))).go();
+  Future<void> revoke(XpSource source, Object id) =>
+      (_db.delete(_db.xpEvents)..where((e) => e.key.equals(source.keyOf(id)))).go();
 }

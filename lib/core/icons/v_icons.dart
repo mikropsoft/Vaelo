@@ -324,8 +324,30 @@ enum VIcon {
 
   /// The icons offered when personalizing a habit or category.
   static const choices = [
-    heart, drop, dumbbell, pulse, book, pen, spark, sprout, leaf, moon, sun, cup, //
-    apple, music, brush, code, home, briefcase, user, users, cart, bag, car, ticket,
+    heart,
+    drop,
+    dumbbell,
+    pulse,
+    book,
+    pen,
+    spark,
+    sprout,
+    leaf,
+    moon,
+    sun,
+    cup, //
+    apple,
+    music,
+    brush,
+    code,
+    home,
+    briefcase,
+    user,
+    users,
+    cart,
+    bag,
+    car,
+    ticket,
     gift, coins, wallet, bank, bulb, bookmark, repeat, star, flag,
   ];
 }

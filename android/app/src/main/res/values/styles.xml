@@ -17,6 +17,30 @@
         <item name="android:textColor">@color/widget_ink</item>
         <item name="android:textSize">14sp</item>
     </style>
+    <style name="WidgetPreviewRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="WidgetPreviewCheck">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:contentDescription">@null</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+    <style name="WidgetBar" parent="@android:style/Widget.DeviceDefault.Light.ProgressBar.Horizontal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">5dp</item>
+        <item name="android:layout_marginTop">5dp</item>
+        <item name="android:layout_marginEnd">10dp</item>
+        <item name="android:max">100</item>
+        <item name="android:progressDrawable">@drawable/widget_bar</item>
+    </style>
     <style name="WidgetButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>

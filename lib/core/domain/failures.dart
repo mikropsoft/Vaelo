@@ -28,7 +28,7 @@ class UpgradeFailure extends VaeloFailure {
   String toString() => 'UpgradeFailure: $cause';
 }
 
-enum BackupProblem { notJson, notVaelo, newerVersion, corrupted, wrongPassword }
+enum BackupProblem { notJson, notVaelo, newerVersion, corrupted, tooLarge, wrongPassword }
 
 /// What should come back from the trash has been replaced by something new.
 class RestoreConflict extends VaeloFailure {

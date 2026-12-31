@@ -19,8 +19,14 @@ const _pluralForms = {
 
 /// Texts that only ever count from two.
 const _neverOne = {
-  'notifyHabitStreak', 'tasksRepeatDays', 'tasksRepeatWeeks', 'tasksRepeatMonths', //
-  'tasksRepeatYears', 'habitsLabelInterval', 'achManyTitle', 'timelineHabitStreak',
+  'notifyHabitStreak',
+  'tasksRepeatDays',
+  'tasksRepeatWeeks',
+  'tasksRepeatMonths', //
+  'tasksRepeatYears',
+  'habitsLabelInterval',
+  'achManyTitle',
+  'timelineHabitStreak',
 };
 
 /// Placeholders for the languages that need them. Others leave them out.
@@ -134,8 +140,19 @@ void main() {
       final names = File(
         'android/app/src/main/res/${folders[code] ?? 'values-$code'}/strings.xml',
       ).readAsStringSync();
-      expect(names, contains('"widget_habits">${texts['navHabits']}<'), reason: code);
+      for (final MapEntry(key: name, value: text) in {
+        'widget_habits': 'navHabits',
+        'widget_events': 'moduleCalendar',
+        'widget_budget': 'financeBudgets',
+        'preview_today': 'dayToday',
+        'preview_event_1': 'sampleEventDentist',
+        'preview_budget_1': 'categoryGroceries',
+      }.entries) {
+        final plain = '${texts[text]}'.replaceAll('&', '&amp;').replaceAll("'", r"\'");
+        expect(names, contains('"$name">$plain<'), reason: code);
+      }
       expect(names, matches(RegExp('"widget_quick_add">[^<]+<')), reason: code);
+      expect('<string '.allMatches(names), hasLength(code == 'en' ? 16 : 15), reason: code);
     }
   });
 

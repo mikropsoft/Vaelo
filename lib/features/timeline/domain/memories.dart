@@ -1,5 +1,5 @@
+import '../../../core/domain/data_snapshot.dart';
 import '../../../core/domain/day.dart';
-import '../../statistics/domain/data_snapshot.dart';
 import '../../tasks/domain/task.dart';
 import 'timeline.dart';
 
@@ -44,6 +44,7 @@ List<Memory> memoriesOf(DataSnapshot data) {
             notes: data.notes,
             unlocks: data.unlocks,
           ),
+          today.at(0),
         )
         ..removeWhere((moment) => !days.containsKey(moment.day))
         ..sort((a, b) => _order.indexOf(a.kind).compareTo(_order.indexOf(b.kind)));

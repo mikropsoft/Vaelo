@@ -13,11 +13,12 @@ import '../../features/habits/domain/habit.dart';
 import '../../features/journal/domain/journal.dart';
 import '../../features/notes/domain/note.dart';
 import '../../features/review/domain/weekly_review.dart';
-import '../../features/tasks/domain/recurrence.dart';
 import '../../features/tasks/domain/task.dart';
 import '../domain/day.dart';
 import '../domain/failures.dart';
 import '../domain/hue.dart';
+import '../domain/recurrence.dart';
+import '../domain/tag.dart';
 import '../domain/trash.dart';
 import 'converters.dart';
 import 'default_categories.dart';
@@ -49,12 +50,17 @@ part 'app_database.g.dart';
     Transfers,
     Subscriptions,
     LedgerEntries,
+    EntryParts,
+    EntryPhotos,
+    CategoryRules,
     Budgets,
     CalendarEvents,
     FocusSessions,
     ActiveFocusRows,
     JournalEntries,
     JournalAnswers,
+    JournalQuestions,
+    OwnAnswers,
     WeeklyReviews,
     WeeklyIntentions,
     XpEvents,
@@ -62,13 +68,14 @@ part 'app_database.g.dart';
     TrashItems,
     SafetyCopies,
     SampleMarks,
+    DeviceRows,
     SettingRows,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  static const currentSchema = 5;
+  static const currentSchema = 6;
   var _opened = false;
 
   @override

@@ -12,6 +12,9 @@ abstract final class BackupHistory {
 
   static String nameFor(Day day, String extension) => 'vaelo-auto-${day.iso}.$extension';
 
+  /// Whether there is a copy at all.
+  static bool holdsCopy(Iterable<String> names) => names.any(_name.hasMatch);
+
   /// The copies among [names] that are no longer needed. Files that Vaelo has
   /// not made are never among them.
   static List<String> outdated(Iterable<String> names) {

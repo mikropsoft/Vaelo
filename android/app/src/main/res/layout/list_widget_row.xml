@@ -19,6 +19,14 @@
         android:src="@drawable/widget_open" />
 
     <TextView
+        android:id="@+id/widget_time"
+        style="@style/WidgetText"
+        android:layout_width="wrap_content"
+        android:maxWidth="150dp"
+        android:textColor="@color/widget_accent"
+        android:visibility="gone" />
+
+    <TextView
         android:id="@+id/widget_text"
         style="@style/WidgetText"
         android:layout_width="0dp"
